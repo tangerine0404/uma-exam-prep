@@ -332,6 +332,18 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
   background:#f0f9ff;
 }
 
+
+.owned-chips{display:flex;flex-wrap:wrap;gap:6px}
+.owned-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border:1px solid #b7d8ec;background:#eef8ff;border-radius:18px;font-size:12px}
+.owned-chip button{border:0;background:transparent;color:#27658b;padding:0 2px;font-weight:700}
+.owned-suggestion{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left;padding:9px 10px;border:0;border-bottom:1px solid #e7eef3;background:#fff;color:inherit}
+.owned-suggestion small{color:#667b8c}
+.recommend-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}
+.recommend-table th,.recommend-table td{padding:7px 5px;border-bottom:1px solid #e4edf3;text-align:left}
+.recommend-score{font-weight:700;color:#0877b5}
+.recommend-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.recommend-note{padding:9px 10px;border-radius:8px;background:#f0f8fc;color:#35576b;font-size:12px;margin-top:8px}
+
 </style>
 </head>
 <body>
@@ -365,6 +377,19 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
 </div>
 <h3 style="margin-top:18px">가계도 구성원 필수 적성</h3><p class="muted">부모 2명과 조부모 4명 모두 각 항목 D 이상을 기본 조건으로 적용합니다.</p><div class="checks" id="minChecks"></div><label>추가로 높이고 싶은 구성원 적성</label><div class="checks" id="extraChecks"></div>
 <div class="actions"><button class="btn primary" onclick="savePedigree()">설정 저장</button><button class="btn" onclick="exportData()">설정 백업(JSON)</button><button class="btn" onclick="document.getElementById('importFile').click()">백업 불러오기</button><input id="importFile" type="file" accept=".json" class="hidden" onchange="importData(event)"></div><div id="savedMsg" class="muted" style="margin-top:10px"></div></div>
+<div class="card span12" id="ownedManager">
+<h2>보유 캐릭터 등록</h2>
+<p class="muted">자동 추천에 사용할 캐릭터만 등록해 주세요. 같은 캐릭터의 다른 의상은 하나로 합쳐집니다.</p>
+<div class="autocomplete-wrap"><input id="ownedSearch" autocomplete="off" placeholder="보유 캐릭터 이름 검색"><div id="ownedSuggestions" class="suggestions hidden"></div></div>
+<div id="ownedChips" class="owned-chips" style="margin-top:10px"></div>
+<div class="muted" id="ownedCount" style="margin-top:6px">보유 캐릭터 0명</div>
+</div>
+<div class="card span12" id="recommendCard">
+<h2>자동 가계도 추천</h2>
+<p class="muted">등록한 보유 캐릭터만 대상으로 2명의 부모와 4명의 조부모를 조합합니다. 필수 적성(잔디·더트·마일·중거리·장거리 D 이상)을 만족하는 조합을 우선 탐색합니다.</p>
+<button class="btn primary" id="recommendButton" type="button" onclick="runAutoRecommendation()">보유 캐릭터로 자동 추천</button>
+<div id="recommendResult" style="margin-top:12px"></div>
+</div>
 <div class="card span12"><h2>추천 엔진 상태</h2><div class="tree"><div class="node"><strong>조부모 A</strong><span class="muted">라인의 부모 후보</span></div><div class="node"><strong>조부모 B</strong><span class="muted">라인의 부모 후보</span></div><div class="node"><strong>조부모 C</strong><span class="muted">스골의 부모 후보</span></div><div class="node"><strong>조부모 D</strong><span class="muted">스골의 부모 후보</span></div></div><div class="notice">현재는 가계도 입력·조건 저장 단계입니다. 상성 → 목표 적성 계승 보정 → 더트 인자작 부담 순으로 후보를 평가하도록 설계했으며, 실제 추천값은 공식 게임 규칙과 검증 데이터가 확보된 뒤 계산합니다.</div></div>
 </div></section>
 <section id="inventory" class="tab hidden"><div class="grid">
@@ -542,11 +567,128 @@ function renderCharacterOptions(){
   x.addEventListener('blur',()=>setTimeout(()=>{const selected=CHARACTER_DATA.find(ch=>String(ch.id)===String(x.dataset.characterId));if(selected)x.value=characterDisplay(selected)},180));
  });
 }
+
+let RELATION_TYPES=[],RELATION_GROUPS=[];
+function uniqueOwnedCharacters(){
+ const ids=new Set(get('ownedCharacters',[]).map(Number));
+ const byChar=new Map();
+ CHARACTER_DATA.forEach(ch=>{if(!byChar.has(Number(ch.charId)))byChar.set(Number(ch.charId),ch)});
+ return [...ids].map(id=>byChar.get(id)).filter(Boolean);
+}
+function renderOwnedCharacters(){
+ const host=$('ownedChips'); if(!host)return;
+ const owned=uniqueOwnedCharacters();
+ host.innerHTML=owned.length?owned.map(ch=>'<span class="owned-chip">'+characterDisplay(ch)+' <button type="button" aria-label="'+ch.name+' 보유 해제" onclick="toggleOwnedCharacter('+ch.charId+')">×</button></span>').join(''):'<span class="muted">아직 등록된 캐릭터가 없습니다.</span>';
+ $('ownedCount').textContent='보유 캐릭터 '+owned.length+'명';
+}
+function toggleOwnedCharacter(charId){
+ let ids=get('ownedCharacters',[]).map(Number);
+ ids=ids.includes(Number(charId))?ids.filter(x=>x!==Number(charId)):[...ids,Number(charId)];
+ put('ownedCharacters',ids);renderOwnedCharacters();renderOwnedSuggestions();
+}
+function renderOwnedSuggestions(){
+ const input=$('ownedSearch'),panel=$('ownedSuggestions');if(!input||!panel)return;
+ const q=input.value.trim().toLocaleLowerCase();
+ if(!q){panel.classList.add('hidden');return}
+ const owned=new Set(get('ownedCharacters',[]).map(Number)),seen=new Set();
+ const matches=CHARACTER_DATA.filter(ch=>{
+  if(seen.has(Number(ch.charId))||owned.has(Number(ch.charId)))return false;
+  seen.add(Number(ch.charId));return ch.name.toLocaleLowerCase().includes(q);
+ }).slice(0,15);
+ panel.innerHTML='';
+ if(!matches.length){panel.innerHTML='<div class="suggestion-empty">추가할 캐릭터가 없습니다.</div>';panel.classList.remove('hidden');return}
+ matches.forEach(ch=>{
+  const b=document.createElement('button');b.type='button';b.className='owned-suggestion';
+  b.innerHTML='<span><strong></strong><br><small></small></span><span>＋</span>';
+  b.querySelector('strong').textContent=ch.name;b.querySelector('small').textContent='잔디 '+ch.aptitude.turf+' · 더트 '+ch.aptitude.dirt;
+  b.addEventListener('pointerdown',e=>e.preventDefault());b.addEventListener('click',()=>{toggleOwnedCharacter(ch.charId);input.value='';panel.classList.add('hidden')});panel.appendChild(b);
+ });
+ panel.classList.remove('hidden');
+}
+function affinityScore(ids){
+ const groups=new Map();
+ RELATION_GROUPS.forEach(row=>{if(!groups.has(Number(row.relation_type)))groups.set(Number(row.relation_type),new Set());groups.get(Number(row.relation_type)).add(Number(row.chara_id))});
+ const points=RELATION_TYPES.map(x=>[Number(x.relation_type),Number(x.relation_point)]);
+ const has=(type,id)=>groups.get(type)?.has(Number(id))||false;
+ const pair=(a,b)=>{let total=0;for(const [t,p] of points)if(has(t,a)&&has(t,b))total+=p;return total};
+ const triple=(a,b,c)=>{let total=0;for(const [t,p] of points)if(has(t,a)&&has(t,b)&&has(t,c))total+=p;return total};
+ const [trainee,p1,g1,g2,p2,g3,g4]=ids;
+ return pair(trainee,p1)+pair(trainee,p2)+pair(p1,p2)+triple(trainee,p1,g1)+triple(trainee,p1,g2)+triple(trainee,p2,g3)+triple(trainee,p2,g4);
+}
+function rankValue(v){return ({G:0,F:1,E:2,D:3,C:4,B:5,A:6,S:7})[String(v||'G').toUpperCase()]??0}
+function meetsMinimum(ch){return ['turf','dirt','mile','medium','long'].every(k=>rankValue(ch.aptitude?.[k])>=3)}
+function aptitudeFit(ch,goals){
+ const keys=Object.keys(goals||{}).filter(k=>goals[k]);
+ if(!keys.length)return 0;
+ return keys.reduce((sum,k)=>sum+rankValue(ch.aptitude?.[k]),0);
+}
+function setRecommendedSlots(tree){
+ const trainee=CHARACTER_DATA.find(ch=>Number(ch.charId)===Number(tree[0]));
+ if(!trainee)return;
+ $('trainee').value=characterDisplay(trainee);$('trainee').dataset.characterId=trainee.id;
+ $('traineeAptitudes').innerHTML=aptitudeMarkup(trainee);renderGoalAptitudes(trainee);
+ const parentIds=[tree[1],tree[4]];
+ parentIds.forEach((id,i)=>{const ch=CHARACTER_DATA.find(x=>Number(x.charId)===Number(id));const el=document.querySelector('.parentname[data-i="'+i+'"]');el.value=characterDisplay(ch);el.dataset.characterId=ch.id;document.querySelector('.parentapt[data-i="'+i+'"]').innerHTML=parentCardMarkup(ch)});
+ [tree[2],tree[3],tree[5],tree[6]].forEach((id,i)=>{const ch=CHARACTER_DATA.find(x=>Number(x.charId)===Number(id));const el=document.querySelector('.gpname[data-i="'+i+'"]');el.value=characterDisplay(ch);el.dataset.characterId=ch.id;document.querySelector('.gpapt[data-i="'+i+'"]').innerHTML=aptitudeMarkup(ch)});
+ const p=get('pedigree',{});p.trainee=characterDisplay(trainee);p.traineeId=trainee.id;p.traineeAptitude=trainee.aptitude;
+ p.parents=parentIds.map(id=>{const ch=CHARACTER_DATA.find(x=>Number(x.charId)===Number(id));return {name:characterDisplay(ch),id:ch.id,aptitude:ch.aptitude}});
+ p.gp=[tree[2],tree[3],tree[5],tree[6]].map(id=>{const ch=CHARACTER_DATA.find(x=>Number(x.charId)===Number(id));return {name:characterDisplay(ch),id:ch.id,aptitude:ch.aptitude}});
+ put('pedigree',p);
+}
+function runAutoRecommendation(){
+ const out=$('recommendResult'),trainee=findCharacter($('trainee').value)||CHARACTER_DATA.find(ch=>String(ch.id)===$('trainee').dataset.characterId);
+ if(!trainee){out.innerHTML='<div class="notice">먼저 육성 캐릭터를 선택해 주세요.</div>';return}
+ if(!RELATION_TYPES.length||!RELATION_GROUPS.length){out.innerHTML='<div class="notice">상성 데이터가 아직 로드되지 않았습니다. 새로고침 후 다시 시도해 주세요.</div>';return}
+ const owned=uniqueOwnedCharacters().filter(ch=>Number(ch.charId)!==Number(trainee.charId)&&meetsMinimum(ch));
+ if(owned.length<6){out.innerHTML='<div class="notice">필수 적성(잔디·더트·마일·중거리·장거리 D 이상)을 만족하는 보유 캐릭터가 최소 6명 필요합니다. 현재 후보는 '+owned.length+'명입니다.</div>';return}
+ const ids=owned.map(ch=>Number(ch.charId)),goals=get('pedigree',{}).goals||{};
+ const scorePair=(a,b)=>{let sc=0;for(const row of RELATION_TYPES){const t=Number(row.relation_type),p=Number(row.relation_point),set=RELATION_GROUPS.filter(x=>Number(x.relation_type)===t).map(x=>Number(x.chara_id));if(set.includes(a)&&set.includes(b))sc+=p}return sc};
+ const triple=(a,b,c)=>{let sc=0;for(const row of RELATION_TYPES){const t=Number(row.relation_type),p=Number(row.relation_point);let n=0;for(const x of RELATION_GROUPS)if(Number(x.relation_type)===t){const id=Number(x.chara_id);if(id===a||id===b||id===c)n++}if(n===3)sc+=p}return sc};
+ const aptMap=new Map(owned.map(ch=>[Number(ch.charId),ch]));
+ const candidates=ids.map(id=>({id,fit:aptitudeFit(aptMap.get(id),goals)}));
+ const pairList=[];
+ for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++){
+  const a=ids[i],b=ids[j];if(a===b)continue;
+  pairList.push({a,b,base:scorePair(a,b)+scorePair(Number(trainee.charId),a)+scorePair(Number(trainee.charId),b)});
+ }
+ pairList.sort((x,y)=>y.base-x.base);
+ const topPairs=pairList.slice(0,Math.min(120,pairList.length));
+ const results=[];
+ for(const pp of topPairs){
+  const used=new Set([Number(trainee.charId),pp.a,pp.b]);
+  const ga=candidates.filter(c=>!used.has(c.id)).map(c=>({...c,rel:triple(Number(trainee.charId),pp.a,c.id)})).sort((a,b)=>b.rel-a.rel||b.fit-a.fit).slice(0,12);
+  const gb=candidates.filter(c=>!used.has(c.id)).map(c=>({...c,rel:triple(Number(trainee.charId),pp.b,c.id)})).sort((a,b)=>b.rel-a.rel||b.fit-a.fit).slice(0,12);
+  const pairsA=[];for(let i=0;i<ga.length;i++)for(let j=i+1;j<ga.length;j++)pairsA.push({a:ga[i],b:ga[j],score:ga[i].rel+ga[j].rel,fit:ga[i].fit+ga[j].fit});
+  const pairsB=[];for(let i=0;i<gb.length;i++)for(let j=i+1;j<gb.length;j++)pairsB.push({a:gb[i],b:gb[j],score:gb[i].rel+gb[j].rel,fit:gb[i].fit+gb[j].fit});
+  let best=null;
+  for(const pa of pairsA)for(const pb of pairsB){
+   const chosen=[pa.a.id,pa.b.id,pb.a.id,pb.b.id];
+   if(new Set(chosen).size!==4)continue;
+   const affinity=pp.base+pa.score+pb.score;
+   const fit=aptMap.get(pp.a).aptitude.dirt?rankValue(aptMap.get(pp.a).aptitude.dirt):0;
+   const fitSum=pa.fit+pb.fit+aptMap.get(pp.a).aptitude.dirt*0+aptMap.get(pp.b).aptitude.dirt*0;
+   const dirt=chosen.reduce((sum,id)=>sum+rankValue(aptMap.get(id).aptitude.dirt),0)+rankValue(aptMap.get(pp.a).aptitude.dirt)+rankValue(aptMap.get(pp.b).aptitude.dirt);
+   const goalBonus=candidates.length?([pp.a,pp.b,...chosen].reduce((sum,id)=>sum+aptitudeFit(aptMap.get(id),goals),0)):0;
+   const total=affinity*100+goalBonus*2+dirt;
+   if(!best||total>best.total)best={tree:[Number(trainee.charId),pp.a,pa.a.id,pa.b.id,pp.b,pb.a.id,pb.b.id],affinity,goalBonus,dirt,total};
+  }
+  if(best)results.push(best);
+ }
+ results.sort((a,b)=>b.total-a.total);
+ const unique=[],seen=new Set();
+ results.forEach(r=>{const key=r.tree.slice(1).join('-');if(!seen.has(key)){seen.add(key);unique.push(r)}});
+ const top=unique.slice(0,5);
+ if(!top.length){out.innerHTML='<div class="notice">조건에 맞는 가계도를 찾지 못했습니다. 보유 캐릭터를 더 등록해 주세요.</div>';return}
+ window._lastRecommendations=top;
+ out.innerHTML='<p><strong>추천 조합 '+top.length+'개</strong> · 상성 점수 우선, 목표 적성 적합도와 더트 적성은 보조 기준으로 반영</p>'+top.map((r,i)=>'<div class="node" style="text-align:left;margin:8px 0"><strong>'+(i+1)+'위 · 상성 '+r.affinity+'점 ('+(r.affinity>=151?'◎':r.affinity>=51?'○':'△')+')</strong><table class="recommend-table"><tr><th>부모 A</th><td>'+characterDisplay(aptMap.get(r.tree[1]))+'</td><th>부모 B</th><td>'+characterDisplay(aptMap.get(r.tree[4]))+'</td></tr><tr><th>조부모 A</th><td>'+characterDisplay(aptMap.get(r.tree[2]))+'</td><th>조부모 B</th><td>'+characterDisplay(aptMap.get(r.tree[3]))+'</td></tr><tr><th>조부모 C</th><td>'+characterDisplay(aptMap.get(r.tree[5]))+'</td><th>조부모 D</th><td>'+characterDisplay(aptMap.get(r.tree[6]))+'</td></tr></table><div class="recommend-actions"><button class="btn primary" type="button" onclick="applyRecommendation('+i+')">이 조합 적용</button></div></div>').join('')+'<div class="recommend-note">상성 점수는 GameTora 공개 관계 그룹·가중치 자료를 사용합니다. 목표 적성은 보유 캐릭터의 기본 적성 등급을 이용한 참고 점수이며, 실제 보유 인자 별 개수/별 등급과 계승 확률을 직접 계산한 값은 아닙니다. 더트 적성은 인자작 부담을 줄이는 보조 기준입니다.</div>';
+}
+function applyRecommendation(i){const r=window._lastRecommendations?.[i];if(!r)return;setRecommendedSlots(r.tree);$('savedMsg').textContent='추천 가계도를 적용했습니다. 설정 저장을 눌러 확정해 주세요.';document.getElementById('parentColumn').scrollIntoView({behavior:'smooth',block:'center'});}
+
 async function loadCharacterData(){
  try{
-  const res=await fetch('./data/characters.json');
-  if(!res.ok)throw new Error('HTTP '+res.status);
-  CHARACTER_DATA=await res.json();
+  const [res,rt,rg]=await Promise.all([fetch('./data/characters.json'),fetch('./data/relationTypes.json'),fetch('./data/relationGroups.json')]);
+  if(!res.ok||!rt.ok||!rg.ok)throw new Error('데이터 파일 로드 실패');
+  [CHARACTER_DATA,RELATION_TYPES,RELATION_GROUPS]=await Promise.all([res.json(),rt.json(),rg.json()]);
   CHARACTER_DATA.push(
    {id:990001,charId:1109,name:'라인 크라프트',baseName:'라인 크라프트',outfit:'[Eternal Fairytale]',outfitName:'Eternal Fairytale',searchName:'라인 크라프트 Eternal Fairytale',image:'https://gametora.com/images/umamusume/characters/thumb/chara_stand_1109_110902.png',aptitude:{turf:'A',dirt:'G',sprint:'B',mile:'A',medium:'A',long:'G',front_runner:'E',pace_chaser:'A',late_surger:'C',end_closer:'G'}},
    {id:990003,charId:1109,name:'라인 크라프트',baseName:'라인 크라프트',outfit:'[Dream Successor]',outfitName:'Dream Successor',searchName:'라인 크라프트 Dream Successor',image:'https://gametora.com/images/umamusume/characters/thumb/chara_stand_1109_110901.png',aptitude:{turf:'A',dirt:'G',sprint:'B',mile:'A',medium:'A',long:'G',front_runner:'E',pace_chaser:'A',late_surger:'C',end_closer:'G'}},
@@ -583,6 +725,6 @@ function addRecord(){let c=$('recordChar').value.trim(),s=$('recordScore').value
 function renderRecords(){let a=get('records',[]),h=get('archived_exams',[]);$('recordList').innerHTML=(a.length?'<table><tr><th>날짜</th><th>시험</th><th>대상</th><th>점수</th><th>메모</th></tr>'+a.map(x=>`<tr><td>${x.date}</td><td>${x.exam||''}</td><td>${x.c}</td><td>${x.s}</td><td>${x.m||''}</td></tr>`).join('')+'</table>':'아직 저장된 점수 기록이 없습니다.')+(h.length?'<h3 style="margin-top:18px">종료된 시험 보관함</h3>'+h.map(x=>`<div class="node" style="text-align:left;margin:8px 0"><strong>${x.name||'이름 없는 시험'}</strong><div class="muted">종료일: ${x.end||'미입력'} · 보관: ${x.archivedAt||''}</div><div class="muted">보관된 점수 기록: ${(x.records||[]).length}건</div></div>`).join(''):'')}
 function exportData(){let o={};Object.keys(localStorage).filter(k=>k.startsWith('prep_')).forEach(k=>o[k]=JSON.parse(localStorage[k]));let b=new Blob([JSON.stringify(o,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='uma-exam-prep-backup.json';a.click();URL.revokeObjectURL(a.href)}
 function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let o=JSON.parse(r.result);Object.entries(o).forEach(([k,v])=>localStorage.setItem(k,JSON.stringify(v)));location.reload()}catch{alert('올바른 백업 파일이 아닙니다.')}};r.readAsText(f)}
-renderChecks();renderGrand();loadCharacterData();renderLists();renderRecords();renderScenarioSchedule();
+renderChecks();renderGrand();loadCharacterData().then(()=>{renderOwnedCharacters();$('ownedSearch').addEventListener('input',renderOwnedSuggestions);$('ownedSearch').addEventListener('focus',renderOwnedSuggestions);document.addEventListener('click',e=>{if(!e.target.closest('#ownedManager'))$('ownedSuggestions').classList.add('hidden')})});renderLists();renderRecords();renderScenarioSchedule();
 
 </script></body></html>

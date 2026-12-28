@@ -857,6 +857,11 @@ function runAutoRecommendationCore(){
   return (required.options||[]).some(o=>o.name===event.name&&(!o.grade||o.grade==='G1'));
  };
  const baseCanRaceName=(ch,raceName)=>G1_RACES.some(event=>event.name===raceName&&baseCanRaceEvent(ch,event)===true);
+ const additionalG1TurnCount=ch=>{
+  const objectives=CAREER_OBJECTIVES[ch?.baseName]||[];
+  const mandatoryTurns=new Set(objectives.flatMap(o=>(o.options||[]).map(x=>Number(x.turn??o.turn))));
+  return new Set(G1_RACES.filter(ev=>!mandatoryTurns.has(Number(ev.turn))&&baseCanRaceEvent(ch,ev)===true).map(ev=>Number(ev.turn))).size;
+ };
  const nodeDescendants=node=>{
   const kids=node?.children||[],grand=kids.flatMap(n=>n.children||[]);
   return [...kids,...grand].slice(0,6);
@@ -896,8 +901,9 @@ function runAutoRecommendationCore(){
       const sharedPotential=branchNames.filter(name=>characterCanRunRaceName(parentCh,name)&&characterCanRunRaceName(ch,name)).length;
       const goalStars=depth<=2?keys.reduce((n,k)=>n+factorStars(id,k),0):0;
       const canReceive=depth<=2&&inventory.every(f=>Number(f.charId)!==id)?keys.filter(k=>rankValue(ch.aptitude?.[k])>=4).length:0;
+      const careerOpportunity=additionalG1TurnCount(ch);
       const stageBonus=depth===1?18:depth===2?10:depth===3?4:1;
-      return {id,ch,score:rel*1000+sharedPotential*300+canReceive*stageBonus*500+goalStars*stageBonus*100,goalStars,canReceive,apt:0,rel};
+      return {id,ch,score:careerOpportunity*stageBonus*2500+rel*1000+sharedPotential*300+canReceive*stageBonus*500+goalStars*stageBonus*100,goalStars,canReceive,careerOpportunity,apt:0,rel};
     }).sort((a,b)=>b.score-a.score||a.id-b.id);
    const chosen=[];
    for(const c of candidates){if(chosen.length===2)break;if(!useDup&&used.has(c.id))continue;chosen.push(c);if(!useDup)used.add(c.id);}
@@ -916,7 +922,7 @@ function runAutoRecommendationCore(){
   const ch=node?.ch,objectives=CAREER_OBJECTIVES[ch?.baseName]||[],required=objectives.filter(o=>(o.options||[]).some(x=>x.grade==='G1'));
   const covered=required.filter(o=>G1_RACES.some(ev=>(o.options||[]).some(x=>x.grade==='G1'&&x.name===ev.name&&Number(x.turn??o.turn)===Number(ev.turn))&&nodeCanRaceEvent(node,ev))).length;
   const mandatoryTurns=new Set(objectives.flatMap(o=>(o.options||[]).map(x=>Number(x.turn??o.turn))));
-  const additional=G1_RACES.filter(ev=>!mandatoryTurns.has(Number(ev.turn))&&baseCanRaceEvent(ch,ev)===true&&nodeCanRaceEvent(node,ev)).length;
+  const additional=new Set(G1_RACES.filter(ev=>!mandatoryTurns.has(Number(ev.turn))&&baseCanRaceEvent(ch,ev)===true&&nodeCanRaceEvent(node,ev)).map(ev=>Number(ev.turn))).size;
   return {covered,total:required.length,additional};
  };
  const pairList=[];

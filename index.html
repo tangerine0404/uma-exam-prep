@@ -980,7 +980,7 @@ function runAutoRecommendationCore(){
   const traineeAptitudePlan=aptitudeKeys.map(key=>{const from=rankValue(trainee.aptitude?.[key]),target=traineeGoals[key]?Math.max(from,traineeTargetRank(key)):from,need=traineeGoals[key]?starsForRaise(from,target):0,have=traineeFactorStars(key);return {key,from,target,need,have,missing:Math.max(0,need-have),selected:!!traineeGoals[key]};});
   const traineeFactorNodes=[...branchA.children.slice(0,2).map((n,i)=>({id:n.id,nodeKey:n.nodeKey,label:'조부모 '+(i+1),nodeRef:n})),...branchB.children.slice(0,2).map((n,i)=>({id:n.id,nodeKey:n.nodeKey,label:'조부모 '+(i+3),nodeRef:n})),{id:pp.a,nodeKey:branchA.node.nodeKey,label:'부모 1',nodeRef:branchA.node},{id:pp.b,nodeKey:branchB.node.nodeKey,label:'부모 2',nodeRef:branchB.node}];
   const factorKeyNames=FACTOR_TYPE_LABELS;
-  const traineeFactorAssignments=traineeFactorNodes.map(node=>{const existingFactors=inventory.filter(f=>Number(f.charId)===Number(node.id)).map(f=>({type:normalizeFactorType(f.type),label:factorTypeLabel(f.type),stars:Math.min(3,Number(f.stars)||0)}));const parentAssigned=plannedFactorMap.get(Number(node.id))||[];return {...node,ch:byId.get(Number(node.id)),existingFactors:[...existingFactors,...parentAssigned.map(f=>({type:f.type,label:factorTypeLabel(f.type),stars:f.stars,parentBoost:true}))],assignedFactors:[]};});
+  const traineeFactorAssignments=traineeFactorNodes.map(node=>{const existingFactors=inventory.filter(f=>Number(f.charId)===Number(node.id)).map(f=>({type:normalizeFactorType(f.type),label:factorTypeLabel(f.type),stars:Math.min(3,Number(f.stars)||0)}));const parentAssigned=plannedFactorMap.get(node.nodeKey)||[];return {...node,ch:byId.get(Number(node.id)),existingFactors:[...existingFactors,...parentAssigned.map(f=>({type:f.type,label:factorTypeLabel(f.type),stars:f.stars,parentBoost:true}))],assignedFactors:[]};});
   const factorSlotOccupied=node=>inventory.some(f=>Number(f.charId)===Number(node.id))||(plannedFactorMap.get(node.nodeKey)||[]).length>0;
   const naturalReceiverRank=(node,key)=>rankValue((node?.ch||byId.get(Number(node?.id)))?.aptitude?.[key]);
   const needs=traineeAptitudePlan.filter(x=>x.missing>0).sort((a,b)=>factorPriority.indexOf(a.key)-factorPriority.indexOf(b.key)||b.missing-a.missing);
@@ -988,30 +988,16 @@ function runAutoRecommendationCore(){
    let remain=need.missing;
    const eligible=traineeFactorAssignments.filter(node=>!factorSlotOccupied(node)&&naturalReceiverRank(node.nodeRef,need.key)>=6)
     .sort((a,b)=>naturalReceiverRank(b.nodeRef,need.key)-naturalReceiverRank(a.nodeRef,need.key)||Number(a.id)-Number(b.id));
-   const sideA=eligible.filter(n=>n.label==='부모 1'||n.label==='조부모 1'||n.label==='조부모 2');
-   const sideB=eligible.filter(n=>n.label==='부모 2'||n.label==='조부모 3'||n.label==='조부모 4');
-   const sideTargets=[Math.ceil(remain/2),Math.floor(remain/2)];
-   for(const [sideIndex,side] of [sideA,sideB].entries()){
-    let sideRemain=sideTargets[sideIndex];
-    for(const node of side){
-     if(sideRemain<=0||remain<=0)break;
-     const stars=Math.min(3,sideRemain,remain);
-     node.assignedFactors.push({type:need.key,stars,traineePriority:true});
-     remain-=stars;sideRemain-=stars;
-     const prev=plannedFactorMap.get(node.nodeKey)||[];
-     prev.push({type:need.key,stars,traineePriority:true});
-     plannedFactorMap.set(node.nodeKey,prev);
-    }
-   }
-   if(remain>0)for(const node of eligible){
+   // 필요한 별 수를 최소 개수의 개체에 배정합니다. 양쪽 혈통에 불필요하게 나누지 않습니다.
+   for(const node of eligible){
     if(remain<=0)break;
-    if(node.assignedFactors.length||factorSlotOccupied(node.id))continue;
+    if(node.assignedFactors.length||factorSlotOccupied(node))continue;
     const stars=Math.min(3,remain);
     node.assignedFactors.push({type:need.key,stars,traineePriority:true});
     remain-=stars;
-    const prev=plannedFactorMap.get(Number(node.id))||[];
+    const prev=plannedFactorMap.get(node.nodeKey)||[];
     prev.push({type:need.key,stars,traineePriority:true});
-    plannedFactorMap.set(Number(node.id),prev);
+    plannedFactorMap.set(node.nodeKey,prev);
    }
    need.unassigned=remain;
   }
@@ -1071,7 +1057,7 @@ function runAutoRecommendationCore(){
  const renderAptitudeMini=(node)=>{const ch=node.ch||byId.get(Number(node.id))||CHARACTER_DATA.find(c=>Number(c.charId)===Number(node.id));if(!ch)return '';const groups=[['turf','dirt'],['sprint','mile','medium','long'],['front_runner','pace_chaser','late_surger','end_closer']],labels={turf:'잔디',dirt:'더트',sprint:'단',mile:'마',medium:'중',long:'장',front_runner:'도',pace_chaser:'행',late_surger:'입',end_closer:'추'},letters=['G','F','E','D','C','B','A','S'];return '<div class="lineage-aptitude-mini">'+groups.map((group,i)=>'<div class="lineage-aptitude-row">'+group.map(key=>{const base=rankValue(ch.aptitude?.[key]),effective=nodeRank(node,key),boosted=effective>base;return '<span class="lineage-aptitude-cell"><small>'+labels[key]+'</small><b'+(boosted?' class="aptitude-glow" title="인자 보정 적용"':'')+'>'+letters[Math.max(0,Math.min(7,effective))]+'</b></span>';}).join('')+'</div>').join('')+'</div>';};
  const renderCareerRoute=(node)=>{const ch=node?.ch||byId.get(Number(node?.id));const objectives=CAREER_OBJECTIVES[ch?.baseName];if(!Array.isArray(objectives))return '<div class="lineage-career-route muted">육성 목표 미확인</div>';const rows=objectives.map(o=>(o.options||[]).filter(x=>x.grade==='G1')).filter(x=>x.length);const names=new Set(rows.flat().map(x=>x.name));const classic=['Satsuki Sho','Tokyo Yushun (Japanese Derby)','Kikuka Sho'].every(x=>names.has(x));const tiara=names.has('Oka Sho')&&names.has('Shuka Sho')&&(names.has('Japanese Oaks')||names.has('Tokyo Yushun (Japanese Derby)')||names.has('NHK Mile Cup'));const dirt=rows.filter(x=>x.length&&x.every(o=>o.surface==='Dirt')).length;const sprint=rows.filter(x=>x.length&&x.every(o=>o.distance==='Sprint')).length;const mile=rows.filter(x=>x.length&&x.every(o=>o.distance==='Mile')).length;const middleLong=rows.filter(x=>x.length&&x.every(o=>o.distance==='Medium'||o.distance==='Long')).length;let route='복합 로테이션';if(classic)route='클래식 삼관';else if(tiara)route=names.has('Japanese Oaks')&&names.has('Tokyo Yushun (Japanese Derby)')?'티아라·더비 병행':names.has('NHK Mile Cup')&&!names.has('Japanese Oaks')?'티아라·마일 혼합':'트리플 티아라';else if(dirt>=Math.ceil(rows.length/2))route='더트 중심';else if(sprint>0&&mile>0)route='마일·스프린트 혼합';else if(sprint>=Math.ceil(rows.length/2))route='스프린트 중심';else if(mile>=Math.ceil(rows.length/2))route='마일 중심';else if(names.has('Satsuki Sho')&&names.has('Tokyo Yushun (Japanese Derby)')&&names.has('NHK Mile Cup'))route='클래식·마일 혼합';else if(names.has('Satsuki Sho')&&names.has('Tokyo Yushun (Japanese Derby)')&&!names.has('Kikuka Sho'))route='클래식·중장거리 혼합';else if(mile>0&&middleLong>0)route='마일·중장거리 혼합';else if(middleLong>=Math.ceil(rows.length/2))route='중장거리 중심';return '<div class="lineage-career-route">목표 로테이션 · <b>'+route+'</b></div>';};
  
- const renderAncestorCard=(node,showName=false,recommendation=null)=>{const ch=node.ch||byId.get(Number(node.id))||CHARACTER_DATA.find(c=>Number(c.charId)===Number(node.id));return '<div class="lineage-ancestor-card">'+renderCharacterImage(ch,node.id)+renderAptitudeMini(node)+(showName?'<strong class="lineage-grandparent-name">'+escapeHtml(characterDisplay(ch))+'</strong>':'')+renderCareerRoute(node)+renderFactor({id:node.id},recommendation)+'</div>';};
+ const renderAncestorCard=(node,showName=false,recommendation=null)=>{const ch=node.ch||byId.get(Number(node.id))||CHARACTER_DATA.find(c=>Number(c.charId)===Number(node.id));return '<div class="lineage-ancestor-card">'+renderCharacterImage(ch,node.id)+renderAptitudeMini(node)+(showName?'<strong class="lineage-grandparent-name">'+escapeHtml(characterDisplay(ch))+'</strong>':'')+renderCareerRoute(node)+renderFactor(node,recommendation)+'</div>';};
  const flattenGeneration=(nodes,depth)=>{if(depth===1)return nodes||[];return (nodes||[]).flatMap(n=>flattenGeneration(n.children||[],depth-1));};
  const compactFactorText=(node,recommendation)=>{const plan=(recommendation?.allFactorAssignments||recommendation?.traineeFactorAssignments||[]).find(x=>x.nodeKey===node.nodeKey);const existing=[...(plan?.existingFactors||[]),...inventory.filter(f=>Number(f.charId)===Number(node.id)).map(f=>({type:normalizeFactorType(f.type),label:factorTypeLabel(f.type),stars:f.stars}))].filter((f,i,a)=>a.findIndex(x=>normalizeFactorType(x.type||x.label)===normalizeFactorType(f.type||f.label)&&Number(x.stars)===Number(f.stars))===i);const assigned=plan?.assignedFactors||[];const names={turf:'잔디',dirt:'더트',sprint:'단',mile:'마',medium:'중',long:'장',front_runner:'도',pace_chaser:'행',late_surger:'입',end_closer:'추'};const items=[...existing.map(f=>({label:names[normalizeFactorType(f.type||f.label)]||factorTypeLabel(f.type||f.label)||'인자',stars:f.stars})),...assigned.map(f=>({label:names[normalizeFactorType(f.type)]||factorTypeLabel(f.type),stars:f.stars}))];return items.length?items.map(f=>escapeHtml(f.label)+' '+('★'.repeat(Math.max(1,Math.min(3,Number(f.stars)||1))))).join(' / '):'적인자 없음';};
  const renderCompactAncestorPair=(pair,r,index)=>'<div class="lineage-compact-pair"><button class="lineage-compact-toggle" type="button" onclick="this.nextElementSibling.classList.toggle(&quot;hidden&quot;);this.querySelector(&quot;.lineage-compact-chevron&quot;).textContent=this.nextElementSibling.classList.contains(&quot;hidden&quot;)?&quot;＋&quot;:&quot;－&quot;"><span>A · '+compactFactorText(pair[0],r)+'</span><span>B · '+compactFactorText(pair[1],r)+'</span><span class="lineage-compact-chevron">＋</span></button><div class="lineage-compact-detail hidden"><div class="lineage-compact-detail-grid">'+pair.map(n=>renderAncestorCard(n,true,r)).join('')+'</div></div></div>';

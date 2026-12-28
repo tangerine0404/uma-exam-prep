@@ -934,7 +934,8 @@ function runAutoRecommendationCore(){
  };
  const parentCareerStats=node=>{
   const ch=node?.ch,objectives=CAREER_OBJECTIVES[ch?.baseName]||[],required=objectives.filter(o=>(o.options||[]).some(x=>x.grade==='G1'));
-  const covered=required.filter(o=>G1_RACES.some(ev=>(o.options||[]).some(x=>x.grade==='G1'&&x.name===ev.name&&Number(x.turn??o.turn)===Number(ev.turn))&&nodeCanRaceEvent(node,ev))).length;\n  const g1Types=new Set(G1_RACES.filter(ev=>nodeCanRaceEvent(node,ev)).map(ev=>ev.name)).size;
+  const covered=required.filter(o=>G1_RACES.some(ev=>(o.options||[]).some(x=>x.grade==='G1'&&x.name===ev.name&&Number(x.turn??o.turn)===Number(ev.turn))&&nodeCanRaceEvent(node,ev))).length;
+  const g1Types=new Set(G1_RACES.filter(ev=>nodeCanRaceEvent(node,ev)).map(ev=>ev.name)).size;
   const mandatoryTurns=new Set(objectives.flatMap(o=>(o.options||[]).map(x=>Number(x.turn??o.turn))));
   const additional=new Set(G1_RACES.filter(ev=>!mandatoryTurns.has(Number(ev.turn))&&baseCanRaceEvent(ch,ev)===true&&nodeCanRaceEvent(node,ev)).map(ev=>Number(ev.turn))).size;
   return {covered,total:required.length,additional,g1Types};
@@ -950,7 +951,8 @@ function runAutoRecommendationCore(){
   const parentGoalCoverageA=targetNames[0].filter(name=>characterCanRunRaceName(ca,name)).length;
   const parentGoalCoverageB=targetNames[1].filter(name=>characterCanRunRaceName(cb,name)).length;
   const parentGoalFit=parentGoalCoverageA+parentGoalCoverageB;
-  const parentAdditionalPotential=additionalG1TurnCount(ca)+additionalG1TurnCount(cb);\n  const parentG1TypePotential=new Set(G1_RACES.filter(ev=>baseCanRaceEvent(ca,ev)===true).map(ev=>ev.name)).size+new Set(G1_RACES.filter(ev=>baseCanRaceEvent(cb,ev)===true).map(ev=>ev.name)).size;
+  const parentAdditionalPotential=additionalG1TurnCount(ca)+additionalG1TurnCount(cb);
+  const parentG1TypePotential=new Set(G1_RACES.filter(ev=>baseCanRaceEvent(ca,ev)===true).map(ev=>ev.name)).size+new Set(G1_RACES.filter(ev=>baseCanRaceEvent(cb,ev)===true).map(ev=>ev.name)).size;
   const shared=targetNames[0].filter(name=>targetNames[1].includes(name)&&characterCanRunRaceName(ca,name)&&characterCanRunRaceName(cb,name)).length;
   const goalFit=aptPotential(ca,targetKeys[0])+aptPotential(cb,targetKeys[1])+targetKeys[0].reduce((sum,k)=>sum+factorStars(a,k)+factorStars(b,k),0)*10;
   const traineeGoals=get('pedigree',{}).goals||{};
@@ -1058,7 +1060,10 @@ function runAutoRecommendationCore(){
   scoreInternal(branchA.node,'부모 1 라인',targetNames[0]);
   scoreInternal(branchB.node,'부모 2 라인',targetNames[1]);
   const lineageG1Count=g1Pairs.reduce((n,p)=>n+p.names.length,0),g1Bonus=lineageG1Count*3;
-  const pairAffinity=scorePair(Number(trainee.charId),pp.a)+scorePair(Number(trainee.charId),pp.b);\n  const lineageAffinity=triple(Number(trainee.charId),pp.a,branchA.children[0]?.id||0)+triple(Number(trainee.charId),pp.a,branchA.children[1]?.id||0)+triple(Number(trainee.charId),pp.b,branchB.children[0]?.id||0)+triple(Number(trainee.charId),pp.b,branchB.children[1]?.id||0);\n  const baseAffinity=pairAffinity+lineageAffinity;\n  const affinity=baseAffinity,missing=branchA.missing+branchB.missing;
+  const pairAffinity=scorePair(Number(trainee.charId),pp.a)+scorePair(Number(trainee.charId),pp.b);
+  const lineageAffinity=triple(Number(trainee.charId),pp.a,branchA.children[0]?.id||0)+triple(Number(trainee.charId),pp.a,branchA.children[1]?.id||0)+triple(Number(trainee.charId),pp.b,branchB.children[0]?.id||0)+triple(Number(trainee.charId),pp.b,branchB.children[1]?.id||0);
+  const baseAffinity=pairAffinity+lineageAffinity;
+  const affinity=baseAffinity,missing=branchA.missing+branchB.missing;
   const total=pp.parentGoalFit*1000000000000+pp.parentGoalCoverageA*1000000000+pp.parentGoalCoverageB*1000000+traineeFactorCovered*10000-traineeFactorMissing*1000+dirtFactorCovered*100-dirtFactorMissing*10+sprintFactorCovered+lineageG1Count*10000+affinity*100+pp.goalFit*10-pp.rootDeficit;
   const tree=[Number(trainee.charId),pp.a,branchA.children?.[0]?.id,branchA.children?.[1]?.id,pp.b,branchB.children?.[0]?.id,branchB.children?.[1]?.id];
   const variantIds=Object.fromEntries([[Number(trainee.charId),Number(trainee.id)],...owned.map(ch=>[Number(ch.charId),Number(ch.id)])]);

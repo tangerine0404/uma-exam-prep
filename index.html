@@ -743,15 +743,21 @@ function toggleOwnedCharacter(id){
  ids=ids.includes(Number(id))?ids.filter(x=>x!==Number(id)):[...ids,Number(id)];
  put('ownedCharacters',ids);renderOwnedCharacters();
 }
-let UTOOLS_PAIR_OVERRIDES=new Map([['1008:1009',39]]);
+let UTOOLS_PAIR_OVERRIDES=new Map(),UTOOLS_CHARACTER_GROUPS=new Map(),UTOOLS_GROUP_WEIGHTS=new Map();
 function affinityPairScore(a,b){
- const key=[Number(a),Number(b)].sort((x,y)=>x-y).join(':');
+ a=Number(a);b=Number(b);if(a===b)return 0;
+ const key=[a,b].sort((x,y)=>x-y).join(':');
  if(UTOOLS_PAIR_OVERRIDES.has(key))return UTOOLS_PAIR_OVERRIDES.get(key);
  let total=0;
- for(const row of RELATION_TYPES){const set=RELATION_MEMBERS.get(Number(row.relation_type));if(set?.has(Number(a))&&set.has(Number(b)))total+=Number(row.relation_point)}
+ for(const row of RELATION_TYPES){const set=RELATION_MEMBERS.get(Number(row.relation_type));if(set?.has(a)&&set.has(b))total+=Number(row.relation_point)}
  return total;
 }
-function affinityTripleScore(a,b,c){let total=0;for(const row of RELATION_TYPES){const set=RELATION_MEMBERS.get(Number(row.relation_type));if(set?.has(Number(a))&&set.has(Number(b))&&set.has(Number(c)))total+=Number(row.relation_point)}return total;}
+function affinityTripleScore(a,b,c){
+ a=Number(a);b=Number(b);c=Number(c);if(a===b||a===c||b===c)return 0;
+ const A=UTOOLS_CHARACTER_GROUPS.get(a),B=UTOOLS_CHARACTER_GROUPS.get(b),C=UTOOLS_CHARACTER_GROUPS.get(c);
+ if(A&&B&&C){let total=0;for(const id of A)if(B.has(id)&&C.has(id))total+=UTOOLS_GROUP_WEIGHTS.get(id)??1;return total;}
+ let total=0;for(const row of RELATION_TYPES){const set=RELATION_MEMBERS.get(Number(row.relation_type));if(set?.has(a)&&set.has(b)&&set.has(c))total+=Number(row.relation_point)}return total;
+}
 function affinityScore(ids){
  const [trainee,p1,g1,g2,p2,g3,g4]=ids;
  return affinityPairScore(trainee,p1)+affinityPairScore(trainee,p2)+affinityPairScore(p1,p2)+affinityTripleScore(trainee,p1,g1)+affinityTripleScore(trainee,p1,g2)+affinityTripleScore(trainee,p2,g3)+affinityTripleScore(trainee,p2,g4);
@@ -967,6 +973,9 @@ async function loadCharacterData(){
   G1_RACES=loaded[3].races||[];
   CAREER_OBJECTIVES=loaded[4].characters||{};
   UTOOLS_PAIR_OVERRIDES=new Map(Object.entries(loaded[5]?.pairScores||{}).map(([key,value])=>[key,Number(value)]));
+  UTOOLS_CHARACTER_GROUPS=new Map(Object.entries(loaded[5]?.characterGroups||{}).map(([id,groups])=>[Number(id),new Set(groups.map(Number))]));
+  UTOOLS_GROUP_WEIGHTS=new Map(Object.entries(loaded[5]?.groupWeights||{}).map(([id,value])=>[Number(id),Number(value)]));
+  if(UTOOLS_PAIR_OVERRIDES.size!==7381||UTOOLS_CHARACTER_GROUPS.size!==122)throw new Error('U-tools 상성 데이터가 완전하지 않습니다.');
   RELATION_MEMBERS=new Map();RELATION_GROUPS.forEach(row=>{const key=Number(row.relation_type);if(!RELATION_MEMBERS.has(key))RELATION_MEMBERS.set(key,new Set());RELATION_MEMBERS.get(key).add(Number(row.chara_id))});
 
   const savedPedigree=get('pedigree',{});

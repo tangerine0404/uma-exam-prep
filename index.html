@@ -722,7 +722,6 @@ function runAutoRecommendation(){
  if(!G1_RACES.length){out.innerHTML='<div class="notice">G1 레이스 데이터를 불러오지 못했습니다. 새로고침 후 다시 시도해 주세요.</div>';return}
  const defaultCandidates=defaultParentCandidates();
  const defaultCandidateIds=new Set(defaultCandidates.map(ch=>Number(ch.charId)));
- if(stayGoldIsLocked()&&!fixedStayGold){out.innerHTML='<div class="notice">온천향 기능시험 기간이 끝났습니다. 스테이 골드 캐릭터 데이터가 아직 반영되지 않아 고정 혈통을 구성할 수 없습니다. 캐릭터 데이터가 업데이트되면 자동으로 부모 2에 고정됩니다.</div>';return}
  const owned=uniqueOwnedCharacters().filter(ch=>Number(ch.charId)!==Number(trainee.charId));
  if(owned.length<30){out.innerHTML='<div class="notice">31칸 혈통을 중복 없이 구성하려면 육성 캐릭터를 제외하고 보유 캐릭터가 최소 30명 필요합니다. 현재 '+owned.length+'명입니다.</div>';return}
  const ids=owned.map(ch=>Number(ch.charId)),byId=new Map(owned.map(ch=>[Number(ch.charId),ch]));

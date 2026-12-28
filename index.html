@@ -741,7 +741,7 @@ function uniqueOwnedCharacters(preferredKeys=[]){
  const score=ch=>keys.reduce((n,k)=>n+rankValue(ch.aptitude?.[k])*10,0)+['turf','dirt','sprint','mile','medium','long'].reduce((n,k)=>n+rankValue(ch.aptitude?.[k]),0);
  CHARACTER_DATA.filter(ch=>owned.has(Number(ch.id))).forEach(ch=>{
   const key=Number(ch.charId),current=byChar.get(key);
-  if(!current||(lineAltOwned&&key===1109&&Number(ch.id)===110902)||score(ch)>score(current)||(score(ch)===score(current)&&Number(ch.id)%100===1&&Number(current.id)%100!==1))byChar.set(key,ch);
+  if(!current||(lineAltOwned&&key===1109&&Number(ch.id)===110902)||score(ch)>score(current)||(score(ch)===score(current)&&(String(ch.releaseDate||'')>String(current.releaseDate||'')||(String(ch.releaseDate||'')===String(current.releaseDate||'')&&Number(ch.id)>Number(current.id)))))byChar.set(key,ch);
  });
  return [...byChar.values()];
 }

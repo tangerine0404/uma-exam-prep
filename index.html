@@ -314,13 +314,14 @@ function renderCharacterOptions(){
  document.querySelectorAll('.parentname').forEach(x=>{
   const panel=document.querySelector('.parent-suggestions[data-i="'+x.dataset.i+'"]');
   const apt=document.querySelector('.parentapt[data-i="'+x.dataset.i+'"]');
-  x.addEventListener('input',()=>{apt.innerHTML=parentCardMarkup(findCharacter(x.value));showCharacterSuggestions(x,panel,apt)});
-  x.addEventListener('focus',()=>showCharacterSuggestions(x,panel,apt));
+  x.addEventListener('input',()=>{x.dataset.characterId='';apt.innerHTML=parentCardMarkup(findCharacter(x.value));showCharacterSuggestions(x,panel,apt)});
+  x.addEventListener('focus',()=>{const selected=CHARACTER_DATA.find(ch=>String(ch.id)===String(x.dataset.characterId));if(selected){x.value=selected.baseName;x.select()}showCharacterSuggestions(x,panel,apt)});
+  x.addEventListener('blur',()=>setTimeout(()=>{if(x.dataset.characterId){const selected=CHARACTER_DATA.find(ch=>String(ch.id)===String(x.dataset.characterId));if(selected)x.value=characterDisplay(selected)}},180));
  });
  document.querySelectorAll('.gpname').forEach(x=>{
   const panel=document.querySelector('.gp-suggestions[data-i="'+x.dataset.i+'"]');
   const apt=document.querySelector('.gpapt[data-i="'+x.dataset.i+'"]');
-  x.addEventListener('input',()=>{apt.innerHTML=aptitudeMarkup(findCharacter(x.value));showCharacterSuggestions(x,panel,apt)});
+  x.addEventListener('input',()=>{x.dataset.characterId='';apt.innerHTML=aptitudeMarkup(findCharacter(x.value));showCharacterSuggestions(x,panel,apt)});
   x.addEventListener('focus',()=>showCharacterSuggestions(x,panel,apt));
  });
 }
@@ -330,7 +331,8 @@ async function loadCharacterData(){
   if(!res.ok)throw new Error('HTTP '+res.status);
   CHARACTER_DATA=await res.json();
   CHARACTER_DATA.push(
-   {id:990001,charId:1109,name:'라인 크라프트',baseName:'라인 크라프트',outfit:'[Eternal Fairytale]',outfitName:'Eternal Fairytale',searchName:'라인 크라프트 Eternal Fairytale',image:'https://gametora.com/images/umamusume/characters/thumb/chara_stand_1109_110901.png',aptitude:{turf:'A',dirt:'G',sprint:'B',mile:'A',medium:'A',long:'G',front_runner:'E',pace_chaser:'A',late_surger:'C',end_closer:'G'}},
+   {id:990001,charId:1109,name:'라인 크라프트',baseName:'라인 크라프트',outfit:'[Eternal Fairytale]',outfitName:'Eternal Fairytale',searchName:'라인 크라프트 Eternal Fairytale',image:'https://gametora.com/images/umamusume/characters/thumb/chara_stand_1109_110902.png',aptitude:{turf:'A',dirt:'G',sprint:'B',mile:'A',medium:'A',long:'G',front_runner:'E',pace_chaser:'A',late_surger:'C',end_closer:'G'}},
+   {id:990003,charId:1109,name:'라인 크라프트',baseName:'라인 크라프트',outfit:'[Original]',outfitName:'기본 승부복',searchName:'라인 크라프트 기본 승부복 Original',image:'https://gametora.com/images/umamusume/characters/thumb/chara_stand_1109_110901.png',aptitude:{turf:'A',dirt:'G',sprint:'B',mile:'A',medium:'A',long:'G',front_runner:'E',pace_chaser:'A',late_surger:'C',end_closer:'G'}},
    {id:990002,charId:1135,name:'스테이 골드',baseName:'스테이 골드',outfit:'[Sunlit Outsider]',outfitName:'Sunlit Outsider',searchName:'스테이 골드 Sunlit Outsider',image:'https://gametora.com/images/umamusume/characters/thumb/chara_stand_1135_113501.png',aptitude:{turf:'A',dirt:'G',sprint:'G',mile:'G',medium:'A',long:'A',front_runner:'G',pace_chaser:'B',late_surger:'A',end_closer:'C'}}
   );
   const savedPedigree=get('pedigree',{});

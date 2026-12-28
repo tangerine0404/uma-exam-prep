@@ -654,7 +654,7 @@ function imageProxy(src){return src?'https://images.weserv.nl/?url='+encodeURICo
 function imageTag(ch,cls,alt){if(!ch?.image)return '';const src=escapeHtml(imageProxy(ch.image)),original=escapeHtml(ch.image);return '<img class="'+cls+'" src="'+src+'" data-original="'+original+'" alt="'+escapeHtml(alt||characterDisplay(ch))+'" loading="lazy" referrerpolicy="no-referrer" onerror="if(this.dataset.original&&this.src!==this.dataset.original){this.src=this.dataset.original;this.dataset.original=\'\';}else{this.style.display=\'none\';}">';}
 function renderBlueprintRoot(ch){const host=$('blueprintTraineePortrait'),name=$('blueprintTraineeName');if(name)name.textContent=ch?characterDisplay(ch):'육성 캐릭터를 먼저 선택해 주세요';if(host)host.innerHTML=imageTag(ch,'blueprint-trainee-image',characterDisplay(ch));}
 function parentCardMarkup(ch){if(!ch)return '캐릭터를 선택하면 적성이 표시됩니다.';return aptitudeMarkup(ch)+lineageFactorMarkup(ch);}
-function lineageFactorMarkup(ch){if(!ch)return '';const p=get('pedigree',{}),node=(p.factorAssignments||[]).find(x=>Number(x.id)===Number(ch.charId)),assigned=node?.assignedFactors||[];if(!assigned.length)return '';const names={turf:'잔디',dirt:'더트',sprint:'단거리',mile:'마일',medium:'중거리',long:'장거리',front_runner:'도주',pace_chaser:'행',late_surger:'선입',end_closer:'추입'};return '<div class="lineage-assigned-factors"><strong>추천 인자작 배정</strong>'+assigned.map(f=>'<span class="lineage-assigned-factor">'+(names[f.type]||f.type)+' '+('★'.repeat(Math.max(1,Math.min(3,Number(f.stars)||1))))+'</span>').join('')+'</div>'; }
+function lineageFactorMarkup(ch){if(!ch)return '';const p=get('pedigree',{}),node=(p.factorAssignments||[]).find(x=>Number(x.id)===Number(ch.charId)),assigned=node?.assignedFactors||[],existing=node?.existingFactors||[];if(!assigned.length&&!existing.length)return '';const names={turf:'잔디',dirt:'더트',sprint:'단거리',mile:'마일',medium:'중거리',long:'장거리',front_runner:'도주',pace_chaser:'행',late_surger:'선입',end_closer:'추입'};const items=[...existing.map(f=>({...f,owned:true})),...assigned];return '<div class="lineage-assigned-factors"><strong>추천 인자작 배정</strong>'+items.map(f=>'<span class="lineage-assigned-factor">'+(names[f.type]||f.label||f.type)+' '+('★'.repeat(Math.max(1,Math.min(3,Number(f.stars)||1))))+(f.owned?' · 보유':'')+'</span>').join('')+'</div>'; }
 function aptitudeMarkup(ch){
  if(!ch)return '캐릭터를 선택하면 마장·거리·각질 적성이 표시됩니다.';
  const groups=[
@@ -790,7 +790,7 @@ function aptitudeFit(ch,goals){
  return keys.reduce((sum,k)=>sum+rankValue(ch.aptitude?.[k]),0);
 }
 function setRecommendedSlots(tree,variantIds={},factorAssignments=[]){
- const p=get('pedigree',{});p.factorAssignments=(factorAssignments||[]).map(n=>({id:Number(n.id),label:n.label,assignedFactors:(n.assignedFactors||[]).map(f=>({type:f.type,stars:f.stars}))}));put('pedigree',p);
+ const p=get('pedigree',{});p.factorAssignments=(factorAssignments||[]).map(n=>({id:Number(n.id),label:n.label,existingFactors:(n.existingFactors||[]).map(f=>({type:f.type,label:f.label,stars:f.stars})),assignedFactors:(n.assignedFactors||[]).map(f=>({type:f.type,stars:f.stars}))}));put('pedigree',p);
  const trainee=CHARACTER_DATA.find(ch=>Number(ch.id)===Number(variantIds[tree[0]]))||CHARACTER_DATA.find(ch=>Number(ch.charId)===Number(tree[0]));
  if(!trainee)return;
  $('trainee').value=characterDisplay(trainee);$('trainee').dataset.characterId=trainee.id;renderBlueprintRoot(trainee);
@@ -863,10 +863,14 @@ function runAutoRecommendationCore(){
  let plannedFactorMap=new Map();
  const plannedStars=(id,key)=>plannedFactorMap.get(Number(id))?.filter(f=>f.type===key).reduce((sum,f)=>sum+Number(f.stars||0),0)||0;
  const nodeRank=(node,key)=>{
-  const rank=rankValue(node?.ch?.aptitude?.[key]);
+  const base=rankValue(node?.ch?.aptitude?.[key]);
   const stars=nodeDescendants(node).reduce((sum,n)=>sum+factorStars(n.id,key)+plannedStars(n.id,key),0);
-  const steps=stars>=1?1+Math.floor((stars-1)/3):0;
-  return Math.min(7,rank+steps);
+  let result=base;
+  for(let target=base+1;target<=7;target++){
+   if(stars<starsForRaise(base,target))break;
+   result=target;
+  }
+  return result;
  };
  const nodeCanRaceEvent=(node,event)=>{
   const ch=node?.ch;if(!ch||baseCanRaceEvent(ch,event)!==true)return false;

@@ -900,13 +900,27 @@ function runAutoRecommendationCore(){
       const id=Number(ch.charId),rel=scorePair(parentId,id)+(depth===1?triple(Number(trainee.charId),rootId,id):0);
       const sharedPotential=branchNames.filter(name=>characterCanRunRaceName(parentCh,name)&&characterCanRunRaceName(ch,name)).length;
       const goalStars=depth<=2?keys.reduce((n,k)=>n+factorStars(id,k),0):0;
-      const canReceive=depth<=2&&inventory.every(f=>Number(f.charId)!==id)?keys.filter(k=>rankValue(ch.aptitude?.[k])>=4).length:0;
+      const canReceive=depth<=2&&inventory.every(f=>Number(f.charId)!==id)?keys.filter(k=>rankValue(ch.aptitude?.[k])>=6).length:0;
       const careerOpportunity=additionalG1TurnCount(ch);
       const stageBonus=depth===1?18:depth===2?10:depth===3?4:1;
       return {id,ch,score:careerOpportunity*stageBonus*2500+rel*1000+sharedPotential*300+canReceive*stageBonus*500+goalStars*stageBonus*100,goalStars,canReceive,careerOpportunity,apt:0,rel};
     }).sort((a,b)=>b.score-a.score||a.id-b.id);
-   const chosen=[];
-   for(const c of candidates){if(chosen.length===2)break;if(!useDup&&used.has(c.id))continue;chosen.push(c);if(!useDup)used.add(c.id);}
+   let chosen=[];
+   let bestPairScore=-Infinity;
+   for(let i=0;i<candidates.length;i++)for(let j=i+1;j<candidates.length;j++){
+    const a=candidates[i],b=candidates[j];
+    if(!useDup&&(used.has(a.id)||used.has(b.id)))continue;
+    const siblingAffinity=scorePair(a.id,b.id);
+    const siblingShared=branchNames.filter(name=>characterCanRunRaceName(a.ch,name)&&characterCanRunRaceName(b.ch,name)).length;
+    const aptitudeComplement=keys.reduce((sum,key)=>{
+     const ar=rankValue(a.ch.aptitude?.[key]),br=rankValue(b.ch.aptitude?.[key]);
+     return sum+(Math.max(ar,br)>=6?1:0)+(ar>=6&&br>=6?0.5:0);
+    },0);
+    const pairScore=a.score+b.score+siblingAffinity*1000+siblingShared*300+aptitudeComplement*250;
+    if(pairScore>bestPairScore){bestPairScore=pairScore;chosen=[a,b];}
+   }
+   if(!chosen.length&&candidates.length&&useDup)chosen=[candidates[0]];
+   chosen.forEach(c=>{if(!useDup)used.add(c.id);});
    return chosen.map(c=>({id:c.id,ch:c.ch,depth,rel:c.rel,stars:c.goalStars,apt:c.apt,children:build(c.id,depth+1)}));
   };
   const children=build(rootId,1),six=[];
@@ -936,6 +950,7 @@ function runAutoRecommendationCore(){
   const parentGoalCoverageA=targetNames[0].filter(name=>characterCanRunRaceName(ca,name)).length;
   const parentGoalCoverageB=targetNames[1].filter(name=>characterCanRunRaceName(cb,name)).length;
   const parentGoalFit=parentGoalCoverageA+parentGoalCoverageB;
+  const parentAdditionalPotential=additionalG1TurnCount(ca)+additionalG1TurnCount(cb);
   const shared=targetNames[0].filter(name=>targetNames[1].includes(name)&&characterCanRunRaceName(ca,name)&&characterCanRunRaceName(cb,name)).length;
   const goalFit=aptPotential(ca,targetKeys[0])+aptPotential(cb,targetKeys[1])+targetKeys[0].reduce((sum,k)=>sum+factorStars(a,k)+factorStars(b,k),0)*10;
   const traineeGoals=get('pedigree',{}).goals||{};
@@ -950,11 +965,11 @@ function runAutoRecommendationCore(){
   const lineFairytalePriority=Number(ca.id)===110902?1:0;
   const defaultFit=(defaultCandidateIds.has(Number(ca.charId))&&styleDefaultEligible(ca)?1:0)+(defaultCandidateIds.has(Number(cb.charId))&&styleDefaultEligible(cb)?1:0);
   const rootDeficit=deficit(ca,targetKeys[0])+deficit(cb,targetKeys[1]);
-  pairList.push({a,b,rootsScore,shared,goalFit,rootDeficit,defaultFit,lineFairytalePriority,parentGoalFit,parentGoalCoverageA,parentGoalCoverageB});
+  pairList.push({a,b,rootsScore,shared,goalFit,rootDeficit,defaultFit,lineFairytalePriority,parentGoalFit,parentGoalCoverageA,parentGoalCoverageB,parentAdditionalPotential});
  }
- pairList.sort((a,b)=>b.parentGoalFit-a.parentGoalFit||b.parentGoalCoverageA-a.parentGoalCoverageA||b.parentGoalCoverageB-a.parentGoalCoverageB||b.rootsScore-a.rootsScore||b.goalFit-a.goalFit||b.shared-a.shared||b.defaultFit-a.defaultFit||a.rootDeficit-b.rootDeficit||b.lineFairytalePriority-a.lineFairytalePriority);
+ pairList.sort((a,b)=>b.parentGoalFit-a.parentGoalFit||b.parentGoalCoverageA-a.parentGoalCoverageA||b.parentGoalCoverageB-a.parentGoalCoverageB||b.parentAdditionalPotential-a.parentAdditionalPotential||b.rootsScore-a.rootsScore||b.goalFit-a.goalFit||b.shared-a.shared||b.defaultFit-a.defaultFit||a.rootDeficit-b.rootDeficit||b.lineFairytalePriority-a.lineFairytalePriority);
  const results=[];
- for(const pp of pairList.slice(0,Math.min(60,pairList.length))){
+ for(const pp of pairList.slice(0,Math.min(120,pairList.length))){
   plannedFactorMap=new Map();
   const used=new Set([Number(trainee.charId),pp.a,pp.b]);
   const selectedParentIds=new Set([Number(pp.a),Number(pp.b)]);const branchA=makeBranch(pp.a,targets[0],used,selectedParentIds);

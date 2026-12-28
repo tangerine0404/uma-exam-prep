@@ -92,7 +92,30 @@ function showTab(id){document.querySelectorAll('.tab').forEach(x=>x.classList.to
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
 function get(k,d){try{return JSON.parse(localStorage.getItem('prep_'+k))??d}catch{return d}}function put(k,v){localStorage.setItem('prep_'+k,JSON.stringify(v))}
 function renderChecks(){ $('minChecks').innerHTML=APTS.map(a=>`<span class="check">${a} D 이상</span>`).join('');$('extraChecks').innerHTML=APTS.map(a=>`<label class="check"><input type="checkbox" value="${a}" class="extraApt"> ${a} 추가 강화</label>`).join('');}
-function renderGoalAptitudes(ch){const host=$('traineeAptitudes');if(!ch){host.innerHTML='캐릭터를 검색해 선택하면 적성별 목표 등급을 바로 설정할 수 있습니다.';return;}const saved=get('pedigree',{}).goals||{};const groups=[{title:'마장',keys:['turf','dirt']},{title:'거리',keys:['sprint','mile','medium','long']},{title:'각질',keys:['front_runner','pace_chaser','late_surger','end_closer']}];const ranks=['','G','F','E','D','C','B','A','S'];const image=ch.image?'<img class="trainee-portrait" src="'+ch.image+'" alt="'+ch.name+'" loading="lazy" >':'';host.innerHTML='<div class="character-profile"><div class="character-profile-head">'+image+'<div><strong>'+ch.name+'</strong><div class="muted">'+(ch.outfitName||ch.outfit)+'</div><div class="muted">현재 적성 옆에서 목표 등급을 선택하세요.</div></div></div>'+groups.map(g=>'<div class="aptitude-group"><span class="aptitude-group-title">'+g.title+'</span><div class="aptitude-edit-list">'+g.keys.map(k=>{const item=GOAL_APTS.find(x=>x[0]===k),rank=String(ch.aptitude[k]||'?').toUpperCase(),goal=saved[k]||'';return '<div class="aptitude-edit-item"><span class="aptitude-chip"><span class="aptitude-label">'+item[1]+'</span><span class="aptitude-rank rank-'+rank+'">'+rank+'</span></span><select class="aptitude-goal-select" data-key="'+k+'" aria-label="'+item[1]+' 목표 적성 등급">'+ranks.map(v=>'<option value="'+v+'" '+(goal===v?'selected':'')+'>'+(v?v+' 이상':'목표 선택 안 함')+'</option>').join('')+'</select></div>'}).join('')+'</div></div>').join('')}</div>';$('blueprintTraineeName').textContent=ch.name+' · '+(ch.outfitName||ch.outfit);}
+function renderGoalAptitudes(ch){
+ const host=$('traineeAptitudes');
+ if(!ch){host.innerHTML='캐릭터를 검색해 선택하면 적성별 목표 등급을 바로 설정할 수 있습니다.';return;}
+ const saved=get('pedigree',{}).goals||{};
+ const groups=[
+  {title:'마장',keys:['turf','dirt']},
+  {title:'거리',keys:['sprint','mile','medium','long']},
+  {title:'각질',keys:['front_runner','pace_chaser','late_surger','end_closer']}
+ ];
+ const ranks=['','G','F','E','D','C','B','A','S'];
+ const image=ch.image?'<img class="trainee-portrait" src="'+ch.image+'" alt="'+ch.name+'" loading="lazy">':'';
+ const groupHtml=groups.map(g=>{
+  const items=g.keys.map(k=>{
+   const item=GOAL_APTS.find(x=>x[0]===k);
+   const rank=String(ch.aptitude[k]||'?').toUpperCase();
+   const goal=saved[k]||'';
+   const options=ranks.map(v=>'<option value="'+v+'" '+(goal===v?'selected':'')+'>'+(v?v+' 이상':'목표 선택 안 함')+'</option>').join('');
+   return '<div class="aptitude-edit-item"><span class="aptitude-chip"><span class="aptitude-label">'+item[1]+'</span><span class="aptitude-rank rank-'+rank+'">'+rank+'</span></span><select class="aptitude-goal-select" data-key="'+k+'" aria-label="'+item[1]+' 목표 적성 등급">'+options+'</select></div>';
+  }).join('');
+  return '<div class="aptitude-group"><span class="aptitude-group-title">'+g.title+'</span><div class="aptitude-edit-list">'+items+'</div></div>';
+ }).join('');
+ host.innerHTML='<div class="character-profile"><div class="character-profile-head">'+image+'<div><strong>'+ch.name+'</strong><div class="muted">'+(ch.outfitName||ch.outfit)+'</div><div class="muted">현재 적성 옆에서 목표 등급을 선택하세요.</div></div></div>'+groupHtml+'</div>';
+ $('blueprintTraineeName').textContent=ch.name+' · '+(ch.outfitName||ch.outfit);
+}
 function renderTasks(){let ts=get('tasks',['시험 조건 확인','목표 캐릭터 선정','필수 부모 확인','조부모 후보 검토','부족한 인자작 계획']);$('tasks').innerHTML=ts.map((t,i)=>`<label><input type="checkbox" class="task" data-i="${i}" ${get('done',[]).includes(i)?'checked':''}> ${t}</label>`).join('');if($('homeTasks'))$('homeTasks').innerHTML=$('tasks').innerHTML;document.querySelectorAll('.task').forEach(c=>c.onchange=()=>{let d=get('done',[]);d=c.checked?[...new Set([...d,+c.dataset.i])]:d.filter(x=>x!==+c.dataset.i);put('done',d);updateProgress()});updateProgress()}
 function updateProgress(){let n=get('tasks',[]).length,d=get('done',[]).length;$('progress').textContent=(n?Math.round(d/n*100):0)+'%'}
 function addTask(){let v=prompt('추가할 준비 항목');if(!v)return;let a=get('tasks',['시험 조건 확인']);a.push(v);put('tasks',a);renderTasks()}

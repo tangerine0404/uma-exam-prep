@@ -34,7 +34,50 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
 .fixed-parent-grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:12px}.fixed-parent{border:1px solid var(--line);border-radius:14px;padding:12px;background:#fbfdff}.fixed-parent-head{display:flex;align-items:center;gap:12px;min-height:92px}.fixed-parent-image{width:78px;height:100px;object-fit:contain;object-position:center bottom;flex:none;background:#f2f8fc;border-radius:10px;border:1px solid #dce8f0}.character-profile{display:flex;flex-direction:column;gap:10px}.character-profile-head{display:flex;align-items:center;gap:12px;min-height:96px}.trainee-portrait{width:88px;height:112px;object-fit:contain;object-position:center bottom;flex:none;background:#f4f9fd;border:1px solid #dce8f0;border-radius:12px}.aptitude-group{display:grid;grid-template-columns:42px 1fr;align-items:center;gap:8px;padding-top:8px;border-top:1px solid #e8eef3}.aptitude-group-title{font-size:12px;font-weight:800;color:#536471}.aptitude-list{display:flex;flex-wrap:wrap;gap:7px;margin-top:0}.aptitude-chip{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid #d7e0e8;border-radius:9px;padding:5px 7px;font-size:13px;line-height:1.2}.aptitude-label{color:#263746;font-weight:650}.aptitude-rank{display:inline-flex;align-items:center;justify-content:center;min-width:25px;height:25px;padding:0 5px;border:1.5px solid currentColor;border-radius:6px;font-size:14px;font-weight:850;line-height:1}.rank-S{color:#b77900;background:#fff4c2;border-color:#e0aa26}.rank-A{color:#c45b35;background:#fff0e8;border-color:#e58b65}.rank-B{color:#c74772;background:#fff0f5;border-color:#df7798}.rank-C{color:#398b52;background:#eff9f0;border-color:#79b989}.rank-D{color:#7653ad;background:#f4efff;border-color:#a78bd4}.rank-E{color:#3479b8;background:#edf6ff;border-color:#78aee0}.rank-F{color:#268b98;background:#eafafb;border-color:#70bdc5}.rank-G{color:#65717d;background:#f0f2f4;border-color:#a8b0b8}
 
 .blueprint-board{display:flex;flex-direction:column;gap:14px}.blueprint-parent-column{display:grid;grid-template-columns:1fr 1fr;gap:14px}.blueprint-parent-card{min-width:0}.blueprint-grandparents{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;padding-top:12px;border-top:2px solid #cfe5f5}.grandparent-slot{min-width:0;background:#fff;border:1px dashed #b7cbd9;border-radius:12px;padding:9px}.grandparent-slot .gpname{font-size:13px;padding:9px}.grandparent-slot .gpapt{font-size:11px;line-height:1.35}.blueprint-root{align-self:center;text-align:center;min-width:min(100%,320px);padding:14px 20px;border:2px solid #91c9ed;background:#eff8ff;border-radius:16px;display:flex;flex-direction:column;gap:3px}.blueprint-root strong{font-size:17px}.target-aptitude-picker{display:flex;flex-direction:column;gap:9px}.target-aptitude-row{display:grid;grid-template-columns:42px 1fr;align-items:center;gap:8px}.target-aptitude-options{display:flex;flex-wrap:wrap;gap:7px}.target-aptitude{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 9px;display:flex;align-items:center;gap:7px;cursor:pointer;font:inherit}.target-aptitude.selected{border:2px solid #1d9bf0;background:#e8f5fd;box-shadow:0 0 0 2px #1d9bf022}.target-aptitude .aptitude-rank{min-width:23px;height:23px}@media(max-width:700px){.blueprint-parent-column{grid-template-columns:1fr}.blueprint-parent-card{padding:10px}.blueprint-grandparents{gap:6px}.grandparent-slot{padding:7px}}
-.aptitude-edit-list{display:flex;flex-wrap:wrap;gap:8px}.aptitude-edit-item{display:flex;align-items:center;gap:6px;padding:5px 7px;background:#f7fbff;border:1px solid #e1eaf1;border-radius:10px}.aptitude-goal-select{width:auto;min-width:105px;padding:6px 8px;font-size:12px;border-radius:8px;background:#fff}.score-rule-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.score-rule{border:1px solid var(--line);border-radius:13px;padding:13px;background:#f7fbff}.score-rule h3{margin-bottom:9px}.score-line{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #e5edf3}.score-line:last-child{border-bottom:0}.score-value{font-weight:850;color:#0877bd;white-space:nowrap;font-size:16px}.score-desc{font-size:13px;color:var(--muted)}@media(max-width:700px){.score-rule-grid{grid-template-columns:1fr}.aptitude-edit-item{flex:1 1 145px;justify-content:space-between}.aptitude-goal-select{min-width:95px}}</style>
+.aptitude-edit-list{display:flex;flex-wrap:wrap;gap:8px}.aptitude-edit-item{display:flex;align-items:center;gap:6px;padding:5px 7px;background:#f7fbff;border:1px solid #e1eaf1;border-radius:10px}.aptitude-goal-select{width:auto;min-width:105px;padding:6px 8px;font-size:12px;border-radius:8px;background:#fff}.score-rule-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.score-rule{border:1px solid var(--line);border-radius:13px;padding:13px;background:#f7fbff}.score-rule h3{margin-bottom:9px}.score-line{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #e5edf3}.score-line:last-child{border-bottom:0}.score-value{font-weight:850;color:#0877bd;white-space:nowrap;font-size:16px}.score-desc{font-size:13px;color:var(--muted)}@media(max-width:700px){.score-rule-grid{grid-template-columns:1fr}.aptitude-edit-item{flex:1 1 145px;justify-content:space-between}.aptitude-goal-select{min-width:95px}}
+/* In-game inspired visual refresh */
+:root{--bg:#edf4fa;--panel:#fff;--ink:#263b52;--muted:#71869a;--green:#238fd0;--line:#d5e3ef;--soft:#eaf5fc;--accent:#b9e0f7}
+body{background:radial-gradient(ellipse at 12% 0%,#f8fcff 0,#edf4fa 52%,#e8f1f8 100%);color:var(--ink)}
+header{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(112deg,#dff3ff 0%,#f5fbff 48%,#e7f4fc 100%);border-bottom:1px solid #c7ddeb;padding-top:25px;padding-bottom:27px}
+header:before{content:"";position:absolute;z-index:-1;right:-38px;top:-92px;width:280px;height:280px;border:1px solid #b9dff4;border-radius:50%;box-shadow:0 0 0 18px #ffffff30,0 0 0 38px #ffffff20}
+header:after{content:"";position:absolute;z-index:-1;right:8%;bottom:0;width:190px;height:5px;background:linear-gradient(90deg,transparent,#77c4ed,transparent);transform:skewX(-35deg)}
+header small{display:inline-flex;align-items:center;gap:8px;padding:5px 11px;border:1px solid #b7dced;border-radius:5px;background:#ffffffa8;color:#1684c4;font-size:10px;letter-spacing:.13em}
+header small:before{content:"";width:7px;height:7px;border-radius:50%;background:#35a8e5;box-shadow:0 0 0 3px #35a8e522}
+h1{color:#244b6b;letter-spacing:-.045em;text-shadow:0 1px #fff}
+header p{color:#668198;font-size:13px}
+main{margin-top:17px}
+nav{gap:6px;padding:7px;margin-bottom:13px;border:1px solid #d5e4ef;border-radius:13px;background:#e5eff7;box-shadow:inset 0 1px 2px #23445a0b}
+nav button,.btn{border:1px solid transparent;border-radius:9px;background:transparent;color:#607b91;padding:9px 15px;transition:background .16s,border-color .16s,transform .16s}
+nav button:hover,.btn:hover{background:#fff;border-color:#d2e4f1}
+nav button.active,.btn.primary{background:linear-gradient(180deg,#45a9e2,#218bcf);border-color:#258ac7;color:#fff;box-shadow:0 3px 8px #2089c833,inset 0 1px #ffffff55}
+nav button.active{position:relative}
+nav button.active:after{content:"";position:absolute;left:18px;right:18px;bottom:3px;height:2px;border-radius:2px;background:#dff5ff}
+.card{position:relative;border:1px solid #d5e3ee;border-radius:15px;background:linear-gradient(155deg,#fff 0%,#fcfeff 100%);box-shadow:0 5px 16px #42627a0b,0 1px 2px #42627a08}
+.card>h2{position:relative;padding:0 0 10px;margin-bottom:13px;border-bottom:1px solid #e4edf4;color:#315773;font-size:17px;letter-spacing:-.025em}
+.card>h2:before{content:"";display:inline-block;width:4px;height:15px;margin:0 9px -2px 0;border-radius:3px;background:linear-gradient(#69c4ef,#238fd0)}
+.card>h3{color:#3d607a}
+.pill{border:1px solid #c7e5f6;background:#e9f6fd;color:#1685c4;border-radius:5px;letter-spacing:.02em}
+.notice{border:1px solid #c8e2f2;border-left:4px solid #58b6e8;border-radius:9px;background:linear-gradient(100deg,#eef9ff,#f7fcff);color:#456b86}
+.score-rule{border:1px solid #dbe8f1;border-radius:11px;background:linear-gradient(145deg,#f9fcff,#f0f7fc)}
+.score-line{border-color:#e3edf4}
+.score-value{color:#1689ca}
+input,select,textarea{border:1px solid #d4e1eb;border-radius:8px;background:#fbfdff;color:#29465e}
+input:focus,select:focus,textarea:focus{outline:2px solid #8ed0f3;outline-offset:1px;border-color:#58b4e6}
+.check{border:1px solid #d8e8f2;border-radius:8px;background:#f0f8fd;color:#45647b}
+.node{border:1px solid #d5e4ef;border-radius:10px;background:linear-gradient(150deg,#fff,#f3f9fd)}
+.blueprint-root{border:2px solid #8bc9ec;border-radius:12px;background:linear-gradient(145deg,#f1faff,#e3f4fd);box-shadow:0 4px 12px #258dcc12}
+.fixed-parent{border-color:#d4e4ef;border-radius:12px;background:linear-gradient(145deg,#fff,#f7fbfe)}
+.grandparent-slot{border-color:#bfd5e4;border-radius:9px;background:#fafdff}
+.aptitude-chip{border-color:#d8e5ee;border-radius:7px}
+.aptitude-edit-item{border-color:#e0eaf1;border-radius:8px;background:#f7fbfe}
+.target-aptitude{border-radius:8px}
+.target-aptitude.selected{border-color:#2699d9;background:#eaf7ff;box-shadow:0 0 0 2px #2699d91c}
+.suggestions{border-color:#c7dce9;border-radius:10px}
+.suggestion-item:hover,.suggestion-item:active{background:#eef8fe}
+footer{color:#8195a6}
+@media(max-width:700px){header{padding-top:21px;padding-bottom:22px}nav{border-radius:11px}nav button{padding:9px 12px;font-size:13px}.card{border-radius:12px}}
+
+</style>
 </head>
 <body>
 <header><small>UMAMUSUME · TRAINER SKILL EXAM</small><h1>기능시험 준비실</h1><p>프리 과정 고점 갱신 · 스코어 보너스 관리 · 시나리오 자동 전환</p></header>

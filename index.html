@@ -487,7 +487,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
 <div class="card span12" id="recommendCard">
 <h2>자동 가계도 추천</h2>
 <p class="muted">등록한 보유 캐릭터로 부모 2명부터 고조부모 세대까지 31칸 혈통을 구성합니다. 본육성 캐릭터의 적성을 D 이상으로 보정할 수 있는지를 가장 먼저 평가하고, 부모와 조부모의 적인자를 우선 배치해 출전 가능한 G1을 최대한 늘립니다.</p>
-<div class="row" style="gap:8px;margin:10px 0;flex-wrap:wrap"><button class="btn" type="button" onclick="togglePedigreeOptions()">옵션</button><button class="btn primary" id="recommendButton" type="button" onclick="runAutoRecommendation()">최적 가계도 추천</button></div><div class="lineage-view-picker"><span>계보 표시</span><button type="button" class="btn lineage-view-choice is-active" data-lineage-view="expanded" onclick="setLineageViewMode('expanded')">펼쳐지는 형태</button><button type="button" class="btn lineage-view-choice" data-lineage-view="columns" onclick="setLineageViewMode('columns')">A/B 세로형</button></div><div id="pedigreeOptions" class="card hidden" style="margin:8px 0;background:#f7fbff"><h3>추천 옵션</h3><p class="muted" style="margin:0 0 8px">추천 혈통은 부모부터 고조부모까지 A/B 양쪽 계보 전체에서 같은 캐릭터를 중복 배치하지 않습니다.</p><label class="check" style="margin-top:8px"><input id="useOwnedFactorsPedigree" type="checkbox" checked onchange="syncFactorCheckboxes()"> 보유 인자를 최적 세팅에 반영</label><label for="defaultFactorStars">추천 적인자 기본 별수</label><select id="defaultFactorStars" onchange="saveFactorStarDefault()"><option value="2">2성 기본</option><option value="3">3성 기본</option></select><p class="muted" style="margin:8px 0 0">본육성의 필요한 적인자는 더트부터 우선 배정하고, 부모·조부모 중 실제 인자를 가져올 수 있는 캐릭터를 확보합니다. 필요한 별수를 선택한 기본 별수 단위로 배정합니다.</p></div>
+<div class="row" style="gap:8px;margin:10px 0;flex-wrap:wrap"><button class="btn" type="button" onclick="togglePedigreeOptions()">옵션</button><button class="btn primary" id="recommendButton" type="button" onclick="runAutoRecommendation()">최적 가계도 추천</button></div><div class="lineage-view-picker"><span>계보 표시</span><button type="button" class="btn lineage-view-choice is-active" data-lineage-view="expanded" onclick="setLineageViewMode('expanded')">펼쳐지는 형태</button><button type="button" class="btn lineage-view-choice" data-lineage-view="columns" onclick="setLineageViewMode('columns')">A/B 세로형</button></div><div id="pedigreeOptions" class="card hidden" style="margin:8px 0;background:#f7fbff"><h3>추천 옵션</h3><p class="muted" style="margin:0 0 8px">같은 캐릭터는 다른 가지·세대에 다시 배치될 수 있지만, 한 캐릭터의 조상 경로 안에 본인이 다시 등장하는 배치는 제외합니다.</p><label class="check" style="margin-top:8px"><input id="useOwnedFactorsPedigree" type="checkbox" checked onchange="syncFactorCheckboxes()"> 보유 인자를 최적 세팅에 반영</label><label for="defaultFactorStars">추천 적인자 기본 별수</label><select id="defaultFactorStars" onchange="saveFactorStarDefault()"><option value="2">2성 기본</option><option value="3">3성 기본</option></select><p class="muted" style="margin:8px 0 0">본육성의 필요한 적인자를 우선 배정하고, 각 계보에서 공통 G1 레이스가 많은 조합을 상성에 반영합니다. 필요한 별수를 선택한 기본 별수 단위로 배정합니다.</p></div>
 <div id="recommendResult" style="margin-top:12px"></div>
 </div>
 <div class="card span12"><h2>추천 엔진 상태</h2><div class="tree"><div class="node"><strong>조부모 A</strong><span class="muted">라인의 부모 후보</span></div><div class="node"><strong>조부모 B</strong><span class="muted">라인의 부모 후보</span></div><div class="node"><strong>조부모 C</strong><span class="muted">스골의 부모 후보</span></div><div class="node"><strong>조부모 D</strong><span class="muted">스골의 부모 후보</span></div></div><div class="notice">추천 점수는 기본 상성 + 라인별 공통 G1 출전 가능 후보(+3점/레이스)를 먼저 반영하고, 그다음 적인자 보정 가능성과 적성 적합도를 평가합니다. 캐릭터별 필수 레이스 일정이 등록된 경우 같은 턴의 출전 충돌을 검사합니다. 실제 G1 우승 이력은 아직 반영하지 않습니다.</div></div>
@@ -888,7 +888,7 @@ function runAutoRecommendationCore(){
  const triple=(a,b,c)=>{const key=[a,b,c].sort((x,y)=>x-y).join(':');if(tripleScoreCache.has(key))return tripleScoreCache.get(key);const n=affinityTripleScore(a,b,c);tripleScoreCache.set(key,n);return n};
  const deficit=(ch,keys)=>keys.reduce((sum,k)=>{const r=rankValue(ch.aptitude?.[k]);return sum+(r<3?(r===0?7:r===1?4:1):0)},0);
  const aptPotential=(ch,keys)=>keys.reduce((sum,k)=>sum+Math.max(0,rankValue(ch.aptitude?.[k])-3),0);
- const useDup=false; // 추천 혈통 31칸은 육성 캐릭터를 제외하고 전 세대·양쪽 계보 모두 중복을 금지합니다.
+ // 중복은 전역 금지가 아닙니다. 각 캐릭터의 조상 경로에 자기 자신이 다시 등장하는 경우만 금지합니다.
  const scheduleKnown=ch=>Array.isArray(CAREER_OBJECTIVES[ch?.baseName]);
  const baseCanRaceEvent=(ch,event)=>{
   const objectives=CAREER_OBJECTIVES[ch?.baseName];if(!Array.isArray(objectives))return null;
@@ -930,13 +930,13 @@ function runAutoRecommendationCore(){
  const sharedG1=(a,b,names)=>{
   return [...new Set(names||[])].filter(name=>nodeCanRunRaceName(a,name)&&nodeCanRunRaceName(b,name));
  };
- const makeBranch=(rootId,rootTargets,globalUsed,selectedParentIds)=>{
-  const root=byId.get(rootId),used=new Set(globalUsed),parentRaceKeys=[...new Set(G1_RACES.filter(ev=>baseCanRaceEvent(root,ev)===true).flatMap(ev=>[ev.surface==='Dirt'?'dirt':'turf',({Sprint:'sprint',Mile:'mile',Medium:'medium',Long:'long'})[ev.distance]]))],keys=['turf','dirt','sprint','mile','medium','long'];
+ const makeBranch=(rootId,rootTargets)=>{
+  const root=byId.get(rootId),parentRaceKeys=[...new Set(G1_RACES.filter(ev=>baseCanRaceEvent(root,ev)===true).flatMap(ev=>[ev.surface==='Dirt'?'dirt':'turf',({Sprint:'sprint',Mile:'mile',Medium:'medium',Long:'long'})[ev.distance]]))],keys=['turf','dirt','sprint','mile','medium','long'];
   const branchNames=targetNames[rootTargets===targets[0]?0:1]||[];
-  const build=(parentId,depth,parentNodeKey)=>{
+  const build=(parentId,depth,parentNodeKey,ancestorPath)=>{
    if(depth>3)return [];
-   const parentCh=byId.get(parentId);
-   const candidates=owned.filter(ch=>Number(ch.charId)!==Number(trainee.charId)&&!selectedParentIds.has(Number(ch.charId))&&(!used.has(Number(ch.charId))||useDup)&&Number(ch.charId)!==parentId)
+   const parentCh=byId.get(parentId),pathUsed=new Set(ancestorPath||[rootId]);
+   const candidates=owned.filter(ch=>Number(ch.charId)!==Number(trainee.charId)&&!pathUsed.has(Number(ch.charId))&&Number(ch.charId)!==parentId)
     .map(ch=>{
       const id=Number(ch.charId),rel=triple(Number(trainee.charId),rootId,id);
       const sharedPotential=branchNames.filter(name=>characterCanRunRaceName(parentCh,name)&&characterCanRunRaceName(ch,name)).length;
@@ -953,20 +953,20 @@ function runAutoRecommendationCore(){
        if(!records.length&&rankValue(ch.aptitude?.[k])>=6)return sum+300;
        return sum;
       },0);
-      const lineageOverlap=[...used].filter(other=>Number(other)!==id&&Number(other)!==Number(trainee.charId)).reduce((sum,other)=>sum+scorePair(other,id),0);
+      const lineageOverlap=[...pathUsed].filter(other=>Number(other)!==id&&Number(other)!==Number(trainee.charId)).reduce((sum,other)=>sum+scorePair(other,id),0);
+      const sharedCareerG1=[...new Set(G1_RACES.filter(ev=>baseCanRaceEvent(parentCh,ev)===true).map(ev=>ev.name))].filter(name=>characterCanRunRaceName(ch,name)).length;
       const stageBonus=depth===1?18:depth===2?10:depth===3?4:1;
       // 인자 기여도를 최우선으로 하고, 이미 선택한 혈통과의 공통 상성 그룹을 다음으로 평가합니다.
       const factorScore=factorDonorPotential*1000+parentFactorPotential*100+goalStars*stageBonus*10+canReceive*stageBonus;
-      return {id,ch,score:factorScore*1000000+lineageOverlap*10000+careerG1Types*1000+sharedPotential*100+rel*10+careerOpportunity,goalStars,canReceive,careerOpportunity,careerG1Types,factorDonorPotential,parentFactorPotential,lineageOverlap,apt:0,rel};
+      return {id,ch,score:factorScore*1000000+sharedCareerG1*100000+lineageOverlap*10000+careerG1Types*1000+sharedPotential*100+rel*10+careerOpportunity,goalStars,canReceive,careerOpportunity,careerG1Types,sharedCareerG1,factorDonorPotential,parentFactorPotential,lineageOverlap,apt:0,rel};
     }).sort((a,b)=>b.score-a.score||a.id-b.id);
    // 후보는 이미 개별 점수순으로 정렬되어 있습니다.
    // 형제 후보끼리 모든 조합(O(n²))을 다시 비교하면 추천 계산이 브라우저를 멈추게 하므로
    // 각 후보의 본육성-부모-조부모 상성과 G1/적인자 기여도를 기준으로 상위 두 명만 선택합니다.
    const chosen=candidates.slice(0,2);
-   chosen.forEach(c=>{if(!useDup)used.add(c.id);});
-   return chosen.map((c,index)=>{const nodeKey=parentNodeKey+'/'+depth+':'+index+':'+c.id;return {id:c.id,nodeKey,ch:c.ch,depth,rel:c.rel,stars:c.goalStars,apt:c.apt,children:build(c.id,depth+1,nodeKey)};});
+   return chosen.map((c,index)=>{const nodeKey=parentNodeKey+'/'+depth+':'+index+':'+c.id,nextPath=new Set(pathUsed);nextPath.add(c.id);return {id:c.id,nodeKey,ch:c.ch,depth,rel:c.rel,stars:c.goalStars,apt:c.apt,children:build(c.id,depth+1,nodeKey,nextPath)};});
   };
-  const children=build(rootId,1,'root:'+rootId),six=[];
+  const children=build(rootId,1,'root:'+rootId,new Set([Number(rootId)])),six=[];
   const collect=(arr,d)=>{(arr||[]).forEach(n=>{if(d<=2)six.push(n);collect(n.children,d+1)})};collect(children,1);
   const parentFactorAssignments=six.map(n=>({id:Number(n.id),nodeKey:n.nodeKey,label:n.depth===1?'조부모':'증조부모',ch:n.ch||byId.get(Number(n.id)),nodeRef:n,existingFactors:inventory.filter(f=>Number(f.charId)===Number(n.id)).map(f=>({type:normalizeFactorType(f.type),label:factorTypeLabel(f.type),stars:Math.min(3,Number(f.stars)||0)})),assignedFactors:[]}));
   const parentNeeds=keys.map(k=>{const rank=rankValue(root.aptitude?.[k]);return {key:k,need:rank<3?starsForRaise(rank,3):0,have:six.reduce((sum,n)=>sum+factorStars(n,k)+plannedStars(n,k),0),assigned:0,missing:0}});
@@ -1032,10 +1032,8 @@ function runAutoRecommendationCore(){
  const results=[];
  for(const pp of pairList.slice(0,Math.min(300,pairList.length))){
   plannedFactorMap=new Map();currentInventoryNodeMap=new Map();
-  const used=new Set([Number(trainee.charId),pp.a,pp.b]);
-  const selectedParentIds=new Set([Number(pp.a),Number(pp.b)]);const branchA=makeBranch(pp.a,targets[0],used,selectedParentIds);
-  const branchUsed=new Set(used);const addIds=arr=>(arr||[]).forEach(n=>{branchUsed.add(n.id);addIds(n.children)});addIds(branchA.children);
-  const branchB=makeBranch(pp.b,targets[1],branchUsed,selectedParentIds);
+  const branchA=makeBranch(pp.a,targets[0]);
+  const branchB=makeBranch(pp.b,targets[1]);
   // 같은 캐릭터의 중복 개체는 인벤토리 인자도 개체별로 하나씩만 연결합니다.
   const allPedigreeNodes=[branchA.node,branchB.node];
   const collectNodes=arr=>(arr||[]).forEach(n=>{allPedigreeNodes.push(n);collectNodes(n.children);});

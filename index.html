@@ -942,7 +942,7 @@ function runAutoRecommendationCore(){
   if(!ownedFactors.length&&rankValue(ch.aptitude?.[need.key])>=6)return sum+Math.min(need.need,3)*50;
   return sum;
  },0);
- const parentAptitudeDonorPotential=ch=>keys.filter(key=>rankValue(ch.aptitude?.[key])<3).filter(key=>owned.some(donor=>{
+ const parentAptitudeDonorPotential=ch=>aptitudeKeys.filter(key=>rankValue(ch.aptitude?.[key])<3).filter(key=>owned.some(donor=>{
   if(Number(donor.charId)===Number(ch.charId))return false;
   const records=inventory.filter(f=>Number(f.charId)===Number(donor.charId));
   const same=records.some(f=>normalizeFactorType(f.type)===key);

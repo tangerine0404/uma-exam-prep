@@ -50,7 +50,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
 <div class="card span6"><h2>준비 체크리스트</h2><div id="tasks"></div><div class="actions"><button class="btn" onclick="addTask()">항목 추가</button></div></div>
 </div></section>
 <section id="pedigree" class="tab hidden"><div class="grid">
-<div class="card span6"><h2>본육성 목표</h2><label>육성 캐릭터</label><input id="trainee" placeholder="캐릭터 이름 입력"><label>이번 육성에서 올릴 적성</label><div class="checks" id="aptitudeChecks"></div><label>목표 적성 등급</label><select id="targetGrade"><option>D 이상</option><option>C 이상</option><option>B 이상</option><option>A 이상</option><option>S 이상</option><option>가능한 최고 등급</option></select><p class="muted">선택한 적성은 본육성 캐릭터의 초기 적성과 계승 보정량을 계산하는 목표로 사용합니다.</p></div>
+<div class="card span6"><h2>본육성 목표</h2><label>육성 캐릭터</label><input id="trainee" list="characterOptions" placeholder="캐릭터 이름 또는 의상 검색"><datalist id="characterOptions"></datalist><div id="traineeAptitudes" class="notice" style="margin-top:10px">캐릭터를 검색해 선택하면 기본 적성이 자동으로 표시됩니다.</div><label>이번 육성에서 올릴 적성</label><div class="checks" id="aptitudeChecks"></div><label>목표 적성 등급</label><select id="targetGrade"><option>D 이상</option><option>C 이상</option><option>B 이상</option><option>A 이상</option><option>S 이상</option><option>가능한 최고 등급</option></select><p class="muted">선택한 적성은 본육성 캐릭터의 초기 적성과 계승 보정량을 계산하는 목표로 사용합니다.</p></div>
 <div class="card span6"><h2>필수 부모</h2><div class="notice">라인과 스골은 부모 슬롯에 고정합니다. 실제 게임 내 캐릭터 식별명·적성·상성 데이터 확인 후 정확한 캐릭터 데이터에 연결합니다.</div><div class="row" style="margin-top:12px"><div style="flex:1"><label>부모 A</label><input value="라인" disabled></div><div style="flex:1"><label>부모 B</label><input value="스골" disabled></div></div><h3 style="margin-top:18px">가계도 구성원 필수 적성</h3><p class="muted">부모 2명과 조부모 4명 모두 각 항목 D 이상을 기본 조건으로 적용합니다.</p><div class="checks" id="minChecks"></div><label>추가로 높이고 싶은 구성원 적성</label><div class="checks" id="extraChecks"></div></div>
 <div class="card span12"><h2>조부모 후보 입력</h2><p class="muted">실제 보유 여부와 무관하게 이론상 최적 가계도를 탐색하는 것이 기본 방향입니다. 아래는 후보를 기록하기 위한 입력 UI이며, 자동 최적화는 검증된 상성·인자 데이터 연결 후 활성화됩니다.</p><div class="grid" id="grandparents"></div><div class="actions"><button class="btn primary" onclick="savePedigree()">설정 저장</button><button class="btn" onclick="exportData()">설정 백업(JSON)</button><button class="btn" onclick="document.getElementById('importFile').click()">백업 불러오기</button><input id="importFile" type="file" accept=".json" class="hidden" onchange="importData(event)"></div><div id="savedMsg" class="muted" style="margin-top:10px"></div></div>
 <div class="card span12"><h2>추천 엔진 상태</h2><div class="tree"><div class="node"><strong>조부모 A</strong><span class="muted">라인의 부모 후보</span></div><div class="node"><strong>조부모 B</strong><span class="muted">라인의 부모 후보</span></div><div class="node"><strong>조부모 C</strong><span class="muted">스골의 부모 후보</span></div><div class="node"><strong>조부모 D</strong><span class="muted">스골의 부모 후보</span></div></div><div class="notice">현재는 가계도 입력·조건 저장 단계입니다. 상성 → 목표 적성 계승 보정 → 더트 인자작 부담 순으로 후보를 평가하도록 설계했으며, 실제 추천값은 공식 게임 규칙과 검증 데이터가 확보된 뒤 계산합니다.</div></div>
@@ -117,8 +117,43 @@ function checkExamPeriod(){
 }
 
 function saveExam(){let e={name:$('examName').value, start:$('examStart').value, end:$('examEnd').value, course:$('course').value, notes:$('examNotes').value};put('exam',e);checkExamPeriod();alert('시험 정보를 이 브라우저에 저장했습니다.')}
-function renderGrand(){let names=['라인의 부모 A','라인의 부모 B','스골의 부모 A','스골의 부모 B'];$('grandparents').innerHTML=names.map((n,i)=>`<div class="card span6"><h3>${n}</h3><label>후보 캐릭터</label><input class="gpname" data-i="${i}" placeholder="캐릭터명"><label>메모 (상성·적성·인자)</label><textarea class="gpnote" data-i="${i}" rows="2" placeholder="확인된 정보만 기록"></textarea></div>`).join('');let p=get('pedigree',{});document.querySelectorAll('.gpname').forEach((x,i)=>x.value=p.gp?.[i]?.name||'');document.querySelectorAll('.gpnote').forEach((x,i)=>x.value=p.gp?.[i]?.note||'')}
-function savePedigree(){let p={trainee:$('trainee').value,goals:[...document.querySelectorAll('.goalApt:checked')].map(x=>x.value),grade:$('targetGrade').value,extra:[...document.querySelectorAll('.extraApt:checked')].map(x=>x.value),gp:[0,1,2,3].map(i=>({name:document.querySelector(`.gpname[data-i="${i}"]`).value,note:document.querySelector(`.gpnote[data-i="${i}"]`).value}))};put('pedigree',p);$('savedMsg').textContent='가계도 조건을 저장했습니다.'}
+let CHARACTER_DATA=[];
+const APTITUDE_LABELS=[['turf','잔디'],['dirt','더트'],['sprint','단거리'],['mile','마일'],['medium','중거리'],['long','장거리'],['front_runner','도주'],['pace_chaser','선행'],['late_surger','선입'],['end_closer','추입']];
+function characterDisplay(ch){return ch.name+' '+ch.outfit.replace(/^\\[|\\]$/g,'').trim()}
+function findCharacter(value){
+ const v=(value||'').trim();
+ return CHARACTER_DATA.find(ch=>characterDisplay(ch)===v)||null;
+}
+function aptitudeMarkup(ch){
+ if(!ch)return '목록의 의상 버전까지 정확히 선택해 주세요.';
+ return '<strong>'+ch.name+' · '+ch.outfit+'</strong><div class="row" style="margin-top:8px;gap:6px">'+APTITUDE_LABELS.map(([k,l])=>'<span class="check">'+l+' '+ch.aptitude[k]+'</span>').join('')+'</div><div class="muted" style="margin-top:6px">GameTora 데이터 · 카드 ID '+ch.id+'</div>';
+}
+function renderCharacterOptions(){
+ const dl=$('characterOptions');
+ dl.innerHTML=CHARACTER_DATA.map(ch=>'<option value="'+characterDisplay(ch).replaceAll('"','&quot;')+'"></option>').join('');
+ $('trainee').addEventListener('input',()=>{$('traineeAptitudes').innerHTML=aptitudeMarkup(findCharacter($('trainee').value))});
+ document.querySelectorAll('.gpname').forEach(x=>x.addEventListener('input',()=>{
+  const el=document.querySelector('.gpapt[data-i="'+x.dataset.i+'"]');
+  el.innerHTML=aptitudeMarkup(findCharacter(x.value));
+ }));
+}
+async function loadCharacterData(){
+ try{
+  const res=await fetch('./data/characters.json');
+  if(!res.ok)throw new Error('HTTP '+res.status);
+  CHARACTER_DATA=await res.json();
+  renderCharacterOptions();
+  $('traineeAptitudes').innerHTML=aptitudeMarkup(findCharacter($('trainee').value));
+  document.querySelectorAll('.gpname').forEach(x=>{
+   const el=document.querySelector('.gpapt[data-i="'+x.dataset.i+'"]');
+   el.innerHTML=aptitudeMarkup(findCharacter(x.value));
+  });
+ }catch(e){
+  $('traineeAptitudes').textContent='캐릭터 데이터 로드 실패: 페이지를 새로고침하거나 잠시 후 다시 시도해 주세요.';
+ }
+}
+function renderGrand(){let names=['라인의 부모 A','라인의 부모 B','스골의 부모 A','스골의 부모 B'];$('grandparents').innerHTML=names.map((n,i)=>`<div class="card span6"><h3>${n}</h3><label>후보 캐릭터</label><input class="gpname" data-i="${i}" list="characterOptions" placeholder="캐릭터 이름 또는 의상 검색"><div class="muted gpapt" data-i="${i}" style="margin:6px 0 10px">캐릭터 선택 시 적성 자동 표시</div><label>메모 (상성·적성·인자)<textarea class="gpnote" data-i="${i}" rows="2" placeholder="확인된 정보만 기록"></textarea></div>`).join('');let p=get('pedigree',{});document.querySelectorAll('.gpname').forEach((x,i)=>x.value=p.gp?.[i]?.name||'');document.querySelectorAll('.gpnote').forEach((x,i)=>x.value=p.gp?.[i]?.note||'')}
+function savePedigree(){let chosen=findCharacter($('trainee').value);let p={trainee:$('trainee').value,traineeId:chosen?.id||null,traineeAptitude:chosen?.aptitude||null,goals:[...document.querySelectorAll('.goalApt:checked')].map(x=>x.value),grade:$('targetGrade').value,extra:[...document.querySelectorAll('.extraApt:checked')].map(x=>x.value),gp:[0,1,2,3].map(i=>{let n=document.querySelector(`.gpname[data-i="${i}"]`).value,ch=findCharacter(n);return {name:n,id:ch?.id||null,aptitude:ch?.aptitude||null,note:document.querySelector(`.gpnote[data-i="${i}"]`).value}})};put('pedigree',p);$('savedMsg').textContent='가계도 조건을 저장했습니다.'}
 function addList(key,input,list){let v=$(input).value.trim();if(!v)return;let a=get(key,[]);a.push(v);put(key,a);$(input).value='';renderLists()}
 function renderLists(){['cards','factors'].forEach((k,i)=>{let id=i?'factorList':'cardList';$(id).innerHTML=get(k,[]).map((x,n)=>`<li>${x} <button onclick="removeList('${k}',${n})">삭제</button></li>`).join('')})}
 function removeList(k,n){let a=get(k,[]);a.splice(n,1);put(k,a);renderLists()}
@@ -126,6 +161,6 @@ function addRecord(){let c=$('recordChar').value.trim(),s=$('recordScore').value
 function renderRecords(){let a=get('records',[]),h=get('archived_exams',[]);$('recordList').innerHTML=(a.length?'<table><tr><th>날짜</th><th>시험</th><th>대상</th><th>점수</th><th>메모</th></tr>'+a.map(x=>`<tr><td>${x.date}</td><td>${x.exam||''}</td><td>${x.c}</td><td>${x.s}</td><td>${x.m||''}</td></tr>`).join('')+'</table>':'아직 저장된 점수 기록이 없습니다.')+(h.length?'<h3 style="margin-top:18px">종료된 시험 보관함</h3>'+h.map(x=>`<div class="node" style="text-align:left;margin:8px 0"><strong>${x.name||'이름 없는 시험'}</strong><div class="muted">종료일: ${x.end||'미입력'} · 보관: ${x.archivedAt||''}</div><div class="muted">보관된 점수 기록: ${(x.records||[]).length}건</div></div>`).join(''):'')}
 function exportData(){let o={};Object.keys(localStorage).filter(k=>k.startsWith('prep_')).forEach(k=>o[k]=JSON.parse(localStorage[k]));let b=new Blob([JSON.stringify(o,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='uma-exam-prep-backup.json';a.click();URL.revokeObjectURL(a.href)}
 function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let o=JSON.parse(r.result);Object.entries(o).forEach(([k,v])=>localStorage.setItem(k,JSON.stringify(v)));location.reload()}catch{alert('올바른 백업 파일이 아닙니다.')}};r.readAsText(f)}
-renderChecks();renderTasks();renderGrand();renderLists();renderRecords();renderScenarioSchedule();$('scenarioPreset').onchange=()=>showScenarioSummary($('scenarioPreset').value);checkExamPeriod();
+renderChecks();renderTasks();renderGrand();loadCharacterData();renderLists();renderRecords();renderScenarioSchedule();$('scenarioPreset').onchange=()=>showScenarioSummary($('scenarioPreset').value);checkExamPeriod();
 let ex=get('exam',{});$('examName').value=ex.name||'';$('examStart').value=ex.start||'';$('examEnd').value=ex.end||'';$('course').value=ex.course||'';$('examNotes').value=ex.notes||'';
 </script></body></html>

@@ -789,14 +789,18 @@ function runAutoRecommendationCore(){
  const defaultCandidateIds=new Set(defaultCandidates.map(ch=>Number(ch.charId)));
  if(owned.length<30){out.innerHTML='<div class="notice">31칸 혈통을 중복 없이 구성하려면 육성 캐릭터를 제외하고 보유 캐릭터가 최소 30명 필요합니다. 현재 '+owned.length+'명입니다.</div>';return}
  const ids=owned.map(ch=>Number(ch.charId)),byId=new Map(owned.map(ch=>[Number(ch.charId),ch]));
- const targets=get('parentG1Targets',defaultParentG1Targets());
  const factorEnabled=$('useOwnedFactorsPedigree')?.checked??get('useOwnedFactors',true);
  const inventory=factorEnabled?get('factorInventory',[]).filter(f=>!f.used):[];
  const factorTypeKey={'잔디':'turf','더트':'dirt','단거리':'sprint','마일':'mile','중거리':'medium','장거리':'long'};
  const factorStars=(id,key)=>inventory.filter(f=>Number(f.charId)===Number(id)&&factorTypeKey[f.type]===key).reduce((n,f)=>n+Number(f.stars||0),0);
- const targetNames=targets.map(t=>[...new Set(targetG1Races(t).map(r=>r.name))]);
- if(!targetNames[0].length&&!targetNames[1].length){out.innerHTML='<div class="notice">부모 1·2 라인에서 목표로 삼을 G1이 없습니다. 마장과 거리를 하나 이상 선택해 주세요.</div>';return}
- const targetKeys=targets.map(t=>[...(t.surfaces||[]).map(x=>x==='Turf'?'turf':'dirt'),...(t.distances||[]).map(x=>({Sprint:'sprint',Mile:'mile',Medium:'medium',Long:'long'})[x])]);
+ const aptitudeKeys=['turf','dirt','sprint','mile','medium','long'];
+ const traineeGoals=get('pedigree',{}).goals||{};
+ const traineeTargetRank=key=>Math.min(6,Math.max(3,traineeGoals[key]?rankValue(traineeGoals[key]):3));
+ const starsForRaise=(from,to)=>{const steps=Math.max(0,to-from);return steps?1+(steps-1)*3:0;};
+ const targetKeys=[aptitudeKeys.filter(k=>rankValue(trainee.aptitude?.[k])<3||!!traineeGoals[k]),aptitudeKeys.filter(k=>rankValue(trainee.aptitude?.[k])<3||!!traineeGoals[k])];
+ const targets=[{surfaces:['Turf','Dirt'],distances:['Sprint','Mile','Medium','Long']},{surfaces:['Turf','Dirt'],distances:['Sprint','Mile','Medium','Long']}];
+ const allG1Names=[...new Set(G1_RACES.map(r=>r.name))];
+ const targetNames=[allG1Names,allG1Names];
  const pairScoreCache=new Map(),tripleScoreCache=new Map();
  const scorePair=(a,b)=>{const key=a<b?a+':'+b:b+':'+a;if(pairScoreCache.has(key))return pairScoreCache.get(key);let n=0;for(const row of RELATION_TYPES){const set=RELATION_MEMBERS.get(Number(row.relation_type));if(set?.has(a)&&set.has(b))n+=Number(row.relation_point)}pairScoreCache.set(key,n);return n};
  const triple=(a,b,c)=>{const key=[a,b,c].sort((x,y)=>x-y).join(':');if(tripleScoreCache.has(key))return tripleScoreCache.get(key);let n=0;for(const row of RELATION_TYPES){const set=RELATION_MEMBERS.get(Number(row.relation_type));if(set?.has(a)&&set.has(b)&&set.has(c))n+=Number(row.relation_point)}tripleScoreCache.set(key,n);return n};

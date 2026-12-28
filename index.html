@@ -528,7 +528,7 @@ const SCENARIO_SCHEDULE = [
 ];
 function dateISO(d){return d.toISOString().slice(0,10)}
 function stayGoldIsLocked(){return dateISO(new Date())>SCENARIO_SCHEDULE[0].end;}
-function getStayGoldCharacter(){return CHARACTER_DATA.find(ch=>/^stay gold$/i.test(ch.baseName||'')||/스테이\\s*골드|ステイゴールド/i.test(ch.name||''))||null;}
+function getStayGoldCharacter(){return CHARACTER_DATA.find(ch=>/^stay gold$/i.test(ch.baseName||'')||/스테이\s*골드|ステイゴールド/i.test(ch.name||''))||null;}
 function syncStayGoldParent(){
  const input=document.querySelector('.parentname[data-i="1"]'),panel=document.querySelector('.parentapt[data-i="1"]');if(!input||!panel)return;
  const locked=stayGoldIsLocked(),ch=getStayGoldCharacter();

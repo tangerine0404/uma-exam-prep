@@ -743,7 +743,7 @@ function toggleOwnedCharacter(id){
  ids=ids.includes(Number(id))?ids.filter(x=>x!==Number(id)):[...ids,Number(id)];
  put('ownedCharacters',ids);renderOwnedCharacters();
 }
-const UTOOLS_PAIR_OVERRIDES=new Map([['1008:1009',39]]);
+let UTOOLS_PAIR_OVERRIDES=new Map([['1008:1009',39]]);
 function affinityPairScore(a,b){
  const key=[Number(a),Number(b)].sort((x,y)=>x-y).join(':');
  if(UTOOLS_PAIR_OVERRIDES.has(key))return UTOOLS_PAIR_OVERRIDES.get(key);
@@ -960,12 +960,13 @@ function applyRecommendation(i){const r=window._lastRecommendations?.[i];if(!r)r
 
 async function loadCharacterData(){
  try{
-  const [res,rt,rg,gr,ob]=await Promise.all([fetch('./data/characters.json'),fetch('./data/relationTypes.json'),fetch('./data/relationGroups.json'),fetch('./data/g1_races.json'),fetch('./data/character_objectives.json')]);
+  const [res,rt,rg,gr,ob,ua]=await Promise.all([fetch('./data/characters.json'),fetch('./data/relationTypes.json'),fetch('./data/relationGroups.json'),fetch('./data/g1_races.json'),fetch('./data/character_objectives.json'),fetch('./data/utools_pair_affinity.json').catch(()=>null)]);
   if(!res.ok||!rt.ok||!rg.ok||!gr.ok||!ob.ok)throw new Error('데이터 파일 로드 실패');
-  const loaded=await Promise.all([res.json(),rt.json(),rg.json(),gr.json(),ob.json()]);
+  const loaded=await Promise.all([res.json(),rt.json(),rg.json(),gr.json(),ob.json(),ua?.ok?ua.json():{}]);
   [CHARACTER_DATA,RELATION_TYPES,RELATION_GROUPS]=loaded.slice(0,3);
   G1_RACES=loaded[3].races||[];
   CAREER_OBJECTIVES=loaded[4].characters||{};
+  UTOOLS_PAIR_OVERRIDES=new Map(Object.entries(loaded[5]?.pairScores||{}).map(([key,value])=>[key,Number(value)]));
   RELATION_MEMBERS=new Map();RELATION_GROUPS.forEach(row=>{const key=Number(row.relation_type);if(!RELATION_MEMBERS.has(key))RELATION_MEMBERS.set(key,new Set());RELATION_MEMBERS.get(key).add(Number(row.chara_id))});
 
   const savedPedigree=get('pedigree',{});

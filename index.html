@@ -648,7 +648,7 @@ function characterOutfitLabel(ch){return String(ch.outfitName||ch.outfit||'').re
 function characterDisplay(ch){const outfit=characterOutfitLabel(ch);return outfit?ch.name+' ['+outfit+']':ch.name}
 function findCharacter(value){
  const v=(value||'').trim();
- return CHARACTER_DATA.find(ch=>characterDisplay(ch)===v || ch.name===v || (ch.name+' ('+characterOutfitLabel(ch)+')')===v || (ch.name+' '+characterOutfitLabel(ch))===v || ch.id===Number(v))||null;
+ return CHARACTER_DATA.find(ch=>characterDisplay(ch)===v || ch.name===v || (ch.name+' ('+characterOutfitLabel(ch)+')')===v || (ch.name+' '+characterOutfitLabel(ch))===v || ch.id===Number(v))||CHARACTER_DATA.find(ch=>String(ch.searchName||'').toLocaleLowerCase().includes(v.toLocaleLowerCase()))||null;
 }
 function imageProxy(src){return src?'https://images.weserv.nl/?url='+encodeURIComponent(String(src).replace('https://','').replace('http://','')):'';}
 function imageTag(ch,cls,alt){if(!ch?.image)return '';const src=escapeHtml(imageProxy(ch.image)),original=escapeHtml(ch.image);return '<img class="'+cls+'" src="'+src+'" data-original="'+original+'" alt="'+escapeHtml(alt||characterDisplay(ch))+'" loading="lazy" referrerpolicy="no-referrer" onerror="if(this.dataset.original&&this.src!==this.dataset.original){this.src=this.dataset.original;this.dataset.original=\'\';}else{this.style.display=\'none\';}">';}
@@ -668,7 +668,7 @@ function aptitudeMarkup(ch){
 function showCharacterSuggestions(input,panel,aptPanel){
  const q=input.value.trim().toLocaleLowerCase();
  if(!q){panel.classList.add('hidden');return}
- const matches=CHARACTER_DATA.filter(ch=>ch.name.toLocaleLowerCase().includes(q)).slice(0,12);
+ const matches=CHARACTER_DATA.filter(ch=>[ch.name,characterOutfitLabel(ch),ch.searchName,ch.baseName].some(v=>String(v||'').toLocaleLowerCase().includes(q))).slice(0,20);
  panel.innerHTML='';
  if(!matches.length){panel.innerHTML='<div class="suggestion-empty">일치하는 캐릭터가 없습니다.</div>';panel.classList.remove('hidden');return}
  matches.forEach(ch=>{
@@ -690,13 +690,13 @@ function showCharacterSuggestions(input,panel,aptPanel){
 function renderCharacterOptions(){
  const trainee=$('trainee'),tp=$('traineeSuggestions'),ta=$('traineeAptitudes');
  trainee.addEventListener('input',()=>{trainee.dataset.characterId='';const ch=findCharacter(trainee.value);ta.innerHTML=aptitudeMarkup(ch);renderGoalAptitudes(ch);showCharacterSuggestions(trainee,tp,ta)});
- trainee.addEventListener('focus',()=>{const selected=CHARACTER_DATA.find(ch=>String(ch.id)===String(trainee.dataset.characterId))||findCharacter(trainee.value);if(selected){trainee.dataset.characterId=selected.id;trainee.value=selected.baseName;trainee.select()}showCharacterSuggestions(trainee,tp,ta)});
+ trainee.addEventListener('focus',()=>{const selected=CHARACTER_DATA.find(ch=>String(ch.id)===String(trainee.dataset.characterId))||findCharacter(trainee.value);if(selected){trainee.dataset.characterId=selected.id;trainee.value=selected.name;trainee.select()}showCharacterSuggestions(trainee,tp,ta)});
  trainee.addEventListener('blur',()=>setTimeout(()=>{const selected=CHARACTER_DATA.find(ch=>String(ch.id)===String(trainee.dataset.characterId));if(selected)trainee.value=characterDisplay(selected)},180));
  document.querySelectorAll('.parentname').forEach(x=>{
   const panel=document.querySelector('.parent-suggestions[data-i="'+x.dataset.i+'"]');
   const apt=document.querySelector('.parentapt[data-i="'+x.dataset.i+'"]');
   x.addEventListener('input',()=>{x.dataset.characterId='';apt.innerHTML=parentCardMarkup(findCharacter(x.value));showCharacterSuggestions(x,panel,apt)});
-  x.addEventListener('focus',()=>{const selected=CHARACTER_DATA.find(ch=>String(ch.id)===String(x.dataset.characterId))||findCharacter(x.value);if(selected){x.dataset.characterId=selected.id;x.value=selected.baseName;x.select()}showCharacterSuggestions(x,panel,apt)});
+  x.addEventListener('focus',()=>{const selected=CHARACTER_DATA.find(ch=>String(ch.id)===String(x.dataset.characterId))||findCharacter(x.value);if(selected){x.dataset.characterId=selected.id;x.value=selected.name;x.select()}showCharacterSuggestions(x,panel,apt)});
   x.addEventListener('blur',()=>setTimeout(()=>{if(x.dataset.characterId){const selected=CHARACTER_DATA.find(ch=>String(ch.id)===String(x.dataset.characterId));if(selected)x.value=characterDisplay(selected)}},180));
  });
  document.querySelectorAll('.gpname').forEach(x=>{

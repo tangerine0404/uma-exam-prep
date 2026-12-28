@@ -973,8 +973,24 @@ function runAutoRecommendationCore(){
    let remain=need.missing;
    const eligible=traineeFactorAssignments.filter(node=>!factorSlotOccupied(node.id)&&naturalReceiverRank(node.nodeRef,need.key)>=6)
     .sort((a,b)=>naturalReceiverRank(b.nodeRef,need.key)-naturalReceiverRank(a.nodeRef,need.key)||Number(a.id)-Number(b.id));
-   for(const node of eligible){
+   const sideA=eligible.filter(n=>n.label==='부모 1'||n.label==='조부모 1'||n.label==='조부모 2');
+   const sideB=eligible.filter(n=>n.label==='부모 2'||n.label==='조부모 3'||n.label==='조부모 4');
+   const sideTargets=[Math.ceil(remain/2),Math.floor(remain/2)];
+   for(const [sideIndex,side] of [sideA,sideB].entries()){
+    let sideRemain=sideTargets[sideIndex];
+    for(const node of side){
+     if(sideRemain<=0||remain<=0)break;
+     const stars=Math.min(3,sideRemain,remain);
+     node.assignedFactors.push({type:need.key,stars,traineePriority:true});
+     remain-=stars;sideRemain-=stars;
+     const prev=plannedFactorMap.get(Number(node.id))||[];
+     prev.push({type:need.key,stars,traineePriority:true});
+     plannedFactorMap.set(Number(node.id),prev);
+    }
+   }
+   if(remain>0)for(const node of eligible){
     if(remain<=0)break;
+    if(node.assignedFactors.length||factorSlotOccupied(node.id))continue;
     const stars=Math.min(3,remain);
     node.assignedFactors.push({type:need.key,stars,traineePriority:true});
     remain-=stars;

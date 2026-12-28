@@ -940,6 +940,7 @@ function runAutoRecommendationCore(){
     .map(ch=>{
       const id=Number(ch.charId),rel=triple(Number(childId),Number(parentId),id);
       const sharedPotential=branchNames.filter(name=>characterCanRunRaceName(parentCh,name)&&characterCanRunRaceName(ch,name)).length;
+      const targetRouteFit=branchNames.reduce((sum,name)=>{const ev=G1_RACES.find(x=>x.name===name);if(!ev||!characterCanRunRaceName(parentCh,name)||!characterCanRunRaceName(ch,name))return sum;const surface=ev.surface==='Dirt'?'dirt':'turf',distance=({Sprint:'sprint',Mile:'mile',Medium:'medium',Long:'long'})[ev.distance];return sum+10+rankValue(ch.aptitude?.[surface])+rankValue(ch.aptitude?.[distance]);},0);
       const goalStars=depth<=2?keys.reduce((n,k)=>n+factorStars(id,k),0):0;
       const canReceive=depth<=2&&inventory.every(f=>Number(f.charId)!==id)?keys.filter(k=>rankValue(ch.aptitude?.[k])>=6).length:0;
       const careerOpportunity=additionalG1TurnCount(ch);
@@ -959,7 +960,7 @@ function runAutoRecommendationCore(){
       // 실제로 인자를 배정할 수 있는 세대만 인자 기여도를 반영하고, 각 수령자-부모-조부모의 인접 3자 상성과 공통 G1을 평가합니다.
       const factorScore=Math.min(300,factorDonorPotential)*20+Math.min(300,parentFactorPotential)*5+goalStars*stageBonus+canReceive*stageBonus;
       // 인접 3자 상성과 실제 공통 G1을 인자 제공자 여부보다 우선합니다. 잔디 인자는 적성·로테이션이 맞는 후보 중에서 확보합니다.
-      return {id,ch,score:rel*100000+sharedCareerG1*10000+lineageOverlap*1000+careerG1Types*100+sharedPotential*10+factorScore+careerOpportunity,goalStars,canReceive,careerOpportunity,careerG1Types,sharedCareerG1,factorDonorPotential,parentFactorPotential,lineageOverlap,apt:0,rel};
+      return {id,ch,score:rel*100000+targetRouteFit*1000+sharedCareerG1*10000+lineageOverlap*1000+careerG1Types*100+factorScore+careerOpportunity,goalStars,canReceive,careerOpportunity,careerG1Types,sharedCareerG1,targetRouteFit,factorDonorPotential,parentFactorPotential,lineageOverlap,apt:0,rel};
     }).sort((a,b)=>b.score-a.score||a.id-b.id);
    // 후보는 이미 개별 점수순으로 정렬되어 있습니다.
    // 형제 후보끼리 모든 조합(O(n²))을 다시 비교하면 추천 계산이 브라우저를 멈추게 하므로

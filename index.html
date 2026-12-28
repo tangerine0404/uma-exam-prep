@@ -723,14 +723,14 @@ async function loadCharacterData(){
   document.querySelectorAll('.parentname').forEach((x,i)=>{
    const name=savedPedigree.parents?.[i]?.name||characterDisplay(CHARACTER_DATA.find(ch=>ch.id===(i===0?110902:113501)));
    x.value=name;
-   const chosen=findCharacter(name)||CHARACTER_DATA.find(ch=>String(ch.id)===String(savedPedigree.parents?.[i]?.id))||CHARACTER_DATA.find(ch=>ch.id===(i===0?110902:113501));
+   const chosen=findCharacter(name)||CHARACTER_DATA.find(ch=>String(ch.id)===String(canonicalCharacterId(savedPedigree.parents?.[i]?.id)))||CHARACTER_DATA.find(ch=>ch.id===(i===0?110902:113501));
    if(chosen)x.dataset.characterId=chosen.id;
    const el=document.querySelector('.parentapt[data-i="'+i+'"]');
    el.innerHTML=parentCardMarkup(chosen);
   });
   document.querySelectorAll('.gpname').forEach(x=>{
    const saved=savedPedigree.gp?.[Number(x.dataset.i)];
-   const chosen=findCharacter(x.value)||CHARACTER_DATA.find(ch=>String(ch.id)===String(saved?.id));
+   const chosen=findCharacter(x.value)||CHARACTER_DATA.find(ch=>String(ch.id)===String(canonicalCharacterId(saved?.id)));
    if(chosen){x.dataset.characterId=chosen.id;x.value=characterDisplay(chosen)}
    const el=document.querySelector('.gpapt[data-i="'+x.dataset.i+'"]');
    el.innerHTML=aptitudeMarkup(chosen);

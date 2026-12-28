@@ -170,11 +170,13 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
 </main><footer>기능시험 준비실 · 점수 경쟁 준비 도구 · 데이터는 이 기기의 브라우저에 저장됩니다.</footer>
 <script>
 const $=id=>document.getElementById(id), APTS=['마일','중거리','장거리','잔디','더트'], GOAL_APTS=[['turf','잔디'],['dirt','더트'],['sprint','단거리'],['mile','마일'],['medium','중거리'],['long','장거리'],['front_runner','도주'],['pace_chaser','선행'],['late_surger','선입'],['end_closer','추입']];
-function showTab(id){if(!document.getElementById(id)||!document.getElementById(id).classList.contains('tab'))id='home';document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('hidden',x.id!==id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));try{localStorage.setItem('prep_activeTab',id);if(location.hash!=='#'+id)history.replaceState(null,'','#'+id)}catch(e){}}
+function showTab(id){if(!document.getElementById(id)||!document.getElementById(id).classList.contains('tab'))id='home';document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('hidden',x.id!==id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));try{localStorage.setItem('prep_activeTab',id)}catch(e){}}
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
 function get(k,d){try{return JSON.parse(localStorage.getItem('prep_'+k))??d}catch{return d}}function put(k,v){localStorage.setItem('prep_'+k,JSON.stringify(v))}
-// 마지막으로 열어 둔 탭을 복원합니다.
-showTab((location.hash||'').slice(1)||get('activeTab','home'));
+// 탭은 저장값으로 복원하고, 브라우저의 해시 앵커 스크롤은 사용하지 않습니다.
+try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);if('scrollRestoration'in history)history.scrollRestoration='manual'}catch(e){}
+showTab(get('activeTab','home'));
+window.addEventListener('pageshow',()=>window.scrollTo(0,0));
 function renderChecks(){ $('minChecks').innerHTML=APTS.map(a=>`<span class="check">${a} D 이상</span>`).join('');$('extraChecks').innerHTML=APTS.map(a=>`<label class="check"><input type="checkbox" value="${a}" class="extraApt"> ${a} 추가 강화</label>`).join('');}
 function renderGoalAptitudes(ch){
  const host=$('traineeAptitudes');

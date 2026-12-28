@@ -457,9 +457,10 @@ function renderChecks(){
  document.querySelectorAll('.parent-g1-option').forEach(x=>x.addEventListener('change',saveParentGoals));
  [0,1].forEach(renderParentG1Preview);
 }
-function saveParentGoals(){
+function saveParentGoals(event){
  const v=[0,1].map(i=>({surfaces:[...document.querySelectorAll('.parent-g1-option[data-parent="'+i+'"][data-kind="surfaces"]:checked')].map(x=>x.value),distances:[...document.querySelectorAll('.parent-g1-option[data-parent="'+i+'"][data-kind="distances"]:checked')].map(x=>x.value)}));
- put('parentG1Targets',v);put('parentG1TargetsCustom',[true,true]);[0,1].forEach(renderParentG1Preview);
+ const custom=get('parentG1TargetsCustom',[false,false]);if(event?.target?.dataset?.parent!==undefined)custom[Number(event.target.dataset.parent)]=true;
+ put('parentG1Targets',v);put('parentG1TargetsCustom',custom);[0,1].forEach(renderParentG1Preview);
 }
 function raceDisplayName(name){
  const ko={'Asahi Hai Futurity Stakes':'아사히배 퓨처리티 스테이크스','Hanshin Juvenile Fillies':'한신 쥬버나일 필리스','Hopeful Stakes':'호프풀 스테이크스','Zen-Nippon Junior Yushun':'전일본 2세 우준','Oka Sho':'오카상','Satsuki Sho':'사츠키상','NHK Mile Cup':'NHK 마일컵','Japanese Oaks':'일본 오크스','Tokyo Yushun (Japanese Derby)':'일본 더비','Yasuda Kinen':'야스다 기념','Takarazuka Kinen':'다카라즈카 기념','Japan Dirt Derby':'재팬 더트 더비','Sprinters Stakes':'스프린터스 스테이크스','M.C. Nambu Hai':'마일 챔피언십 남부배','Kikuka Sho':'키쿠카상','Shuka Sho':'슈카상','Tenno Sho (Autumn)':'천황상(가을)','JBC Classic':'JBC 클래식','JBC Ladies’ Classic':'JBC 레이디스 클래식','JBC Sprint':'JBC 스프린트','Queen Elizabeth II Cup':'엘리자베스 여왕배','Japan Cup':'재팬컵','Mile Championship':'마일 챔피언십','Champions Cup':'챔피언스컵','Arima Kinen':'아리마 기념','Tokyo Daishoten':'도쿄 대상전','Kawasaki Kinen':'가와사키 기념','February Stakes':'페브러리 스테이크스','Osaka Hai':'오사카배','Takamatsunomiya Kinen':'타카마츠노미야 기념','Tenno Sho (Spring)':'천황상(봄)','Kashiwa Kinen':'카시와 기념','Victoria Mile':'빅토리아 마일','Teio Sho':'테이오상'};
@@ -724,6 +725,7 @@ function setRecommendedSlots(tree){
  $('traineeAptitudes').innerHTML=aptitudeMarkup(trainee);renderGoalAptitudes(trainee);
  const parentIds=[tree[1],tree[4]];
  parentIds.forEach((id,i)=>{const ch=CHARACTER_DATA.find(x=>Number(x.charId)===Number(id));const el=document.querySelector('.parentname[data-i="'+i+'"]');el.value=characterDisplay(ch);el.dataset.characterId=ch.id;document.querySelector('.parentapt[data-i="'+i+'"]').innerHTML=parentCardMarkup(ch)});
+ applyParentAptitudeDefaults();renderChecks();
  [tree[2],tree[3],tree[5],tree[6]].forEach((id,i)=>{const ch=CHARACTER_DATA.find(x=>Number(x.charId)===Number(id));const el=document.querySelector('.gpname[data-i="'+i+'"]');el.value=characterDisplay(ch);el.dataset.characterId=ch.id;document.querySelector('.gpapt[data-i="'+i+'"]').innerHTML=aptitudeMarkup(ch)});
  const p=get('pedigree',{});p.trainee=characterDisplay(trainee);p.traineeId=trainee.id;p.traineeAptitude=trainee.aptitude;
  p.parents=parentIds.map(id=>{const ch=CHARACTER_DATA.find(x=>Number(x.charId)===Number(id));return {name:characterDisplay(ch),id:ch.id,aptitude:ch.aptitude}});

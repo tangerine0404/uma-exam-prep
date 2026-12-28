@@ -322,7 +322,8 @@ function renderCharacterOptions(){
   const panel=document.querySelector('.gp-suggestions[data-i="'+x.dataset.i+'"]');
   const apt=document.querySelector('.gpapt[data-i="'+x.dataset.i+'"]');
   x.addEventListener('input',()=>{x.dataset.characterId='';apt.innerHTML=aptitudeMarkup(findCharacter(x.value));showCharacterSuggestions(x,panel,apt)});
-  x.addEventListener('focus',()=>showCharacterSuggestions(x,panel,apt));
+  x.addEventListener('focus',()=>{const selected=CHARACTER_DATA.find(ch=>String(ch.id)===String(x.dataset.characterId))||findCharacter(x.value);if(selected){x.dataset.characterId=selected.id;x.value=selected.name;x.select()}showCharacterSuggestions(x,panel,apt)});
+  x.addEventListener('blur',()=>setTimeout(()=>{const selected=CHARACTER_DATA.find(ch=>String(ch.id)===String(x.dataset.characterId));if(selected)x.value=characterDisplay(selected)},180));
  });
 }
 async function loadCharacterData(){
@@ -342,12 +343,17 @@ async function loadCharacterData(){
   document.querySelectorAll('.parentname').forEach((x,i)=>{
    const name=savedPedigree.parents?.[i]?.name||characterDisplay(CHARACTER_DATA.find(ch=>ch.id===(i===0?990001:990002)));
    x.value=name;
+   const chosen=findCharacter(name)||CHARACTER_DATA.find(ch=>String(ch.id)===String(savedPedigree.parents?.[i]?.id))||CHARACTER_DATA.find(ch=>ch.id===(i===0?990001:990002));
+   if(chosen)x.dataset.characterId=chosen.id;
    const el=document.querySelector('.parentapt[data-i="'+i+'"]');
-   el.innerHTML=parentCardMarkup(findCharacter(name));
+   el.innerHTML=parentCardMarkup(chosen);
   });
   document.querySelectorAll('.gpname').forEach(x=>{
+   const saved=savedPedigree.gp?.[Number(x.dataset.i)];
+   const chosen=findCharacter(x.value)||CHARACTER_DATA.find(ch=>String(ch.id)===String(saved?.id));
+   if(chosen){x.dataset.characterId=chosen.id;x.value=characterDisplay(chosen)}
    const el=document.querySelector('.gpapt[data-i="'+x.dataset.i+'"]');
-   el.innerHTML=aptitudeMarkup(findCharacter(x.value));
+   el.innerHTML=aptitudeMarkup(chosen);
   });
  }catch(e){
   $('traineeAptitudes').textContent='캐릭터 데이터 로드 실패: 페이지를 새로고침하거나 잠시 후 다시 시도해 주세요.';

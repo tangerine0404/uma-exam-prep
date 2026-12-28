@@ -170,12 +170,14 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
 </main><footer>기능시험 준비실 · 점수 경쟁 준비 도구 · 데이터는 이 기기의 브라우저에 저장됩니다.</footer>
 <script>
 const $=id=>document.getElementById(id), APTS=['마일','중거리','장거리','잔디','더트'], GOAL_APTS=[['turf','잔디'],['dirt','더트'],['sprint','단거리'],['mile','마일'],['medium','중거리'],['long','장거리'],['front_runner','도주'],['pace_chaser','선행'],['late_surger','선입'],['end_closer','추입']];
-function showTab(id){if(!document.getElementById(id)||!document.getElementById(id).classList.contains('tab'))id='home';document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('hidden',x.id!==id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));try{localStorage.setItem('prep_activeTab',id)}catch(e){}}
+function showTab(id){if(!document.getElementById(id)||!document.getElementById(id).classList.contains('tab'))id='home';document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('hidden',x.id!==id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));try{localStorage.setItem('prep_activeTab',id);sessionStorage.setItem('prep_activeTab',id)}catch(e){}}
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
 function get(k,d){try{return JSON.parse(localStorage.getItem('prep_'+k))??d}catch{return d}}function put(k,v){localStorage.setItem('prep_'+k,JSON.stringify(v))}
-// 탭은 저장값으로 복원하고, 브라우저의 해시 앵커 스크롤은 사용하지 않습니다.
+// 마지막으로 사용한 탭을 복원합니다. 세션 저장값을 우선하고 로컬 저장값을 보조로 사용합니다.
 try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);if('scrollRestoration'in history)history.scrollRestoration='manual'}catch(e){}
-showTab(get('activeTab','home'));
+let savedTab='home';try{savedTab=sessionStorage.getItem('prep_activeTab')||localStorage.getItem('prep_activeTab')||'home'}catch(e){savedTab=get('activeTab','home')}
+showTab(savedTab);
+window.addEventListener('pagehide',()=>{const active=document.querySelector('nav button.active')?.dataset.tab||'home';try{localStorage.setItem('prep_activeTab',active);sessionStorage.setItem('prep_activeTab',active)}catch(e){}});
 window.addEventListener('pageshow',()=>window.scrollTo(0,0));
 function renderChecks(){ $('minChecks').innerHTML=APTS.map(a=>`<span class="check">${a} D 이상</span>`).join('');$('extraChecks').innerHTML=APTS.map(a=>`<label class="check"><input type="checkbox" value="${a}" class="extraApt"> ${a} 추가 강화</label>`).join('');}
 function renderGoalAptitudes(ch){
@@ -229,7 +231,7 @@ function renderGoalAptitudes(ch){
    select.addEventListener('blur',apply,{once:true});
   });
  });
- $('blueprintTraineeName').textContent=ch.name+' · '+(ch.outfitName||ch.outfit);
+ $('blueprintTraineeName').textContent=characterDisplay(ch);
 }
 function renderTasks(){let ts=get('tasks',['시험 조건 확인','목표 캐릭터 선정','필수 부모 확인','조부모 후보 검토','부족한 인자작 계획']);$('tasks').innerHTML=ts.map((t,i)=>`<label><input type="checkbox" class="task" data-i="${i}" ${get('done',[]).includes(i)?'checked':''}> ${t}</label>`).join('');if($('homeTasks'))$('homeTasks').innerHTML=$('tasks').innerHTML;document.querySelectorAll('.task').forEach(c=>c.onchange=()=>{let d=get('done',[]);d=c.checked?[...new Set([...d,+c.dataset.i])]:d.filter(x=>x!==+c.dataset.i);put('done',d);updateProgress()});updateProgress()}
 function updateProgress(){let n=get('tasks',[]).length,d=get('done',[]).length;$('progress').textContent=(n?Math.round(d/n*100):0)+'%'}
@@ -267,16 +269,16 @@ function checkExamPeriod(){
 function saveExam(){let e={name:$('examName').value, start:$('examStart').value, end:$('examEnd').value, course:$('course').value, notes:$('examNotes').value};put('exam',e);checkExamPeriod();alert('시험 정보를 이 브라우저에 저장했습니다.')}
 let CHARACTER_DATA=[];
 const APTITUDE_LABELS=[['turf','잔디'],['dirt','더트'],['sprint','단거리'],['mile','마일'],['medium','중거리'],['long','장거리'],['front_runner','도주'],['pace_chaser','선행'],['late_surger','선입'],['end_closer','추입']];
-function characterOutfitLabel(ch){return ch.id===990001?'[Eternal Fairytale]':(ch.outfitName||ch.outfit.slice(1,-1).trim())}
-function characterDisplay(ch){return ch.id===990001?'[Eternal Fairytale] '+ch.name:ch.name+' ('+characterOutfitLabel(ch)+')'}
+function characterOutfitLabel(ch){return String(ch.outfitName||ch.outfit||'').replace(/^\\[|\\]$/g,'').trim()}
+function characterDisplay(ch){const outfit=characterOutfitLabel(ch);return outfit?ch.name+' ['+outfit+']':ch.name}
 function findCharacter(value){
  const v=(value||'').trim();
- return CHARACTER_DATA.find(ch=>characterDisplay(ch)===v || (ch.name+' '+ch.outfit.slice(1,-1).trim())===v || ch.id===Number(v))||null;
+ return CHARACTER_DATA.find(ch=>characterDisplay(ch)===v || ch.name===v || (ch.name+' ('+characterOutfitLabel(ch)+')')===v || (ch.name+' '+characterOutfitLabel(ch))===v || ch.id===Number(v))||null;
 }
 function parentCardMarkup(ch){
  if(!ch)return '캐릭터를 선택하면 적성이 표시됩니다.';
  const img=ch.image?'<img class="parent-portrait" src="'+ch.image+'" alt="'+ch.name+'" loading="lazy">':'';
- return '<div class="parent-card-head">'+img+'<div><strong>'+ch.name+'</strong><div class="muted">'+characterOutfitLabel(ch)+'</div></div></div>'+aptitudeMarkup(ch);
+ return '<div class="parent-card-head">'+img+'<div><strong>'+characterDisplay(ch)+'</strong></div></div>'+aptitudeMarkup(ch);
 }
 function aptitudeMarkup(ch){
  if(!ch)return '캐릭터를 선택하면 마장·거리·각질 적성이 표시됩니다.';
@@ -286,12 +288,12 @@ function aptitudeMarkup(ch){
   {title:'각질',items:[['front_runner','도주'],['pace_chaser','선행'],['late_surger','선입'],['end_closer','추입']]}
  ];
  const image=ch.image?'<img class="trainee-portrait" src="'+ch.image+'" alt="'+ch.name+'" loading="lazy">':'';
- return '<div class="character-profile"><div class="character-profile-head">'+image+'<div><strong>'+ch.name+'</strong><div class="muted">'+characterOutfitLabel(ch)+'</div><div class="muted">카드 ID '+ch.id+'</div></div></div>'+groups.map(g=>'<div class="aptitude-group"><span class="aptitude-group-title">'+g.title+'</span><div class="aptitude-list">'+g.items.map(([k,l])=>{const rank=String(ch.aptitude[k]||'?').toUpperCase();return '<span class="aptitude-chip"><span class="aptitude-label">'+l+'</span><span class="aptitude-rank rank-'+rank+'">'+rank+'</span></span>'}).join('')+'</div></div>').join('')+'</div>';
+ return '<div class="character-profile"><div class="character-profile-head">'+image+'<div><strong>'+characterDisplay(ch)+'</strong><div class="muted">카드 ID '+ch.id+'</div></div></div>'+groups.map(g=>'<div class="aptitude-group"><span class="aptitude-group-title">'+g.title+'</span><div class="aptitude-list">'+g.items.map(([k,l])=>{const rank=String(ch.aptitude[k]||'?').toUpperCase();return '<span class="aptitude-chip"><span class="aptitude-label">'+l+'</span><span class="aptitude-rank rank-'+rank+'">'+rank+'</span></span>'}).join('')+'</div></div>').join('')+'</div>';
 }
 function showCharacterSuggestions(input,panel,aptPanel){
  const q=input.value.trim().toLocaleLowerCase();
  if(!q){panel.classList.add('hidden');return}
- const matches=CHARACTER_DATA.filter(ch=>(ch.searchName||characterDisplay(ch)).toLocaleLowerCase().includes(q)||ch.baseName.toLocaleLowerCase().includes(q)).slice(0,12);
+ const matches=CHARACTER_DATA.filter(ch=>ch.name.toLocaleLowerCase().includes(q)).slice(0,12);
  panel.innerHTML='';
  if(!matches.length){panel.innerHTML='<div class="suggestion-empty">일치하는 캐릭터가 없습니다.</div>';panel.classList.remove('hidden');return}
  matches.forEach(ch=>{

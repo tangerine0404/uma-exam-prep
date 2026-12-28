@@ -1,7 +1,7 @@
 {
   "source": "steve1316/uma-android-automation src/data/character_objectives.json",
   "updated": "2026-12-28",
-  "coverage": 81,
+  "coverage": 122,
   "characters": {
     "Admire Vega": [
       {
@@ -7102,6 +7102,3821 @@
         "options": [
           {
             "name": "Japan Cup",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 72,
+        "options": [
+          {
+            "name": "Arima Kinen",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Long"
+          }
+        ]
+      }
+    ],
+    "Biko Pegasus": [
+      {
+        "turn": 31,
+        "options": [
+          {
+            "name": "New Zealand Trophy",
+            "grade": "G2",
+            "surface": "Turf",
+            "distance": "Mile"
+          }
+        ]
+      },
+      {
+        "turn": 42,
+        "options": [
+          {
+            "name": "Sprinters Stakes",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Sprint"
+          }
+        ]
+      },
+      {
+        "turn": 46,
+        "options": [
+          {
+            "name": "Mile Championship",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Mile"
+          }
+        ]
+      },
+      {
+        "turn": 52,
+        "options": [
+          {
+            "name": "February Stakes",
+            "grade": "G1",
+            "surface": "Dirt",
+            "distance": "Mile"
+          }
+        ]
+      },
+      {
+        "turn": 54,
+        "options": [
+          {
+            "name": "Takamatsunomiya Kinen",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Sprint"
+          }
+        ]
+      },
+      {
+        "turn": 59,
+        "options": [
+          {
+            "name": "Yasuda Kinen",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Mile"
+          }
+        ]
+      },
+      {
+        "turn": 65,
+        "options": [
+          {
+            "name": "Centaur Stakes",
+            "grade": "G2",
+            "surface": "Turf",
+            "distance": "Sprint"
+          }
+        ]
+      },
+      {
+        "turn": 66,
+        "options": [
+          {
+            "name": "Sprinters Stakes",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Sprint"
+          }
+        ]
+      },
+      {
+        "turn": 70,
+        "options": [
+          {
+            "name": "Mile Championship",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Mile"
+          }
+        ]
+      }
+    ],
+    "Marvelous Sunday": [
+      {
+        "turn": 27,
+        "options": []
+      },
+      {
+        "turn": 47,
+        "options": [
+          {
+            "name": "Challenge Cup",
+            "grade": "G3",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 54,
+        "options": [
+          {
+            "name": "Osaka Hai",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 56,
+        "options": [
+          {
+            "name": "Tenno Sho (Spring)",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Long"
+          }
+        ]
+      },
+      {
+        "turn": 60,
+        "options": [
+          {
+            "name": "Takarazuka Kinen",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 68,
+        "options": [
+          {
+            "name": "Tenno Sho (Autumn)",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 70,
+        "options": [
+          {
+            "name": "Japan Cup",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 72,
+        "options": [
+          {
+            "name": "Arima Kinen",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Long"
+          }
+        ]
+      }
+    ],
+    "Ikuno Dictus": [
+      {
+        "turn": 23,
+        "options": [
+          {
+            "name": "Hanshin Juvenile Fillies",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Mile"
+          }
+        ]
+      },
+      {
+        "turn": 31,
+        "options": [
+          {
+            "name": "Oka Sho",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Mile"
+          }
+        ]
+      },
+      {
+        "turn": 32,
+        "options": [
+          {
+            "name": "Flora Stakes",
+            "grade": "G2",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 34,
+        "options": [
+          {
+            "name": "Japanese Oaks",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 44,
+        "options": [
+          {
+            "name": "Shuka Sho",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 54,
+        "options": [
+          {
+            "name": "Osaka Hai",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 56,
+        "options": [
+          {
+            "name": "Tenno Sho (Spring)",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Long"
+          }
+        ]
+      },
+      {
+        "turn": 59,
+        "options": [
+          {
+            "name": "Yasuda Kinen",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Mile"
+          }
+        ]
+      },
+      {
+        "turn": 60,
+        "options": [
+          {
+            "name": "Takarazuka Kinen",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 66,
+        "options": [
+          {
+            "name": "All Comers",
+            "grade": "G2",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 69,
+        "options": [
+          {
+            "name": "Queen Elizabeth II Cup",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 70,
+        "options": [
+          {
+            "name": "Mile Championship",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Mile"
+          }
+        ]
+      },
+      {
+        "turn": 72,
+        "options": [
+          {
+            "name": "Arima Kinen",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Long"
+          }
+        ]
+      }
+    ],
+    "Sirius Symboli": [
+      {
+        "turn": 19,
+        "options": [
+          {
+            "name": "Saudi Arabia Royal Cup",
+            "grade": "G3",
+            "surface": "Turf",
+            "distance": "Mile"
+          }
+        ]
+      },
+      {
+        "turn": 31,
+        "options": [
+          {
+            "name": "Satsuki Sho",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 34,
+        "options": [
+          {
+            "name": "Tokyo Yushun (Japanese Derby)",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 44,
+        "options": [
+          {
+            "name": "Kikuka Sho",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Long"
+          }
+        ]
+      },
+      {
+        "turn": 48,
+        "options": [
+          {
+            "name": "Arima Kinen",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Long"
+          }
+        ]
+      },
+      {
+        "turn": 54,
+        "options": [
+          {
+            "name": "Osaka Hai",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 60,
+        "options": [
+          {
+            "name": "Takarazuka Kinen",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 70,
+        "options": [
+          {
+            "name": "Japan Cup",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 72,
+        "options": [
+          {
+            "name": "Arima Kinen",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Long"
+          }
+        ]
+      }
+    ],
+    "Tsurumaru Tsuyoshi": [
+      {
+        "turn": 33,
+        "options": []
+      },
+      {
+        "turn": 44,
+        "options": [
+          {
+            "name": "Kikuka Sho",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Long"
+          }
+        ]
+      },
+      {
+        "turn": 56,
+        "options": [
+          {
+            "name": "Tenno Sho (Spring)",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Long"
+          }
+        ]
+      },
+      {
+        "turn": 60,
+        "options": [
+          {
+            "name": "Takarazuka Kinen",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 67,
+        "options": [
+          {
+            "name": "Kyoto Daishoten",
+            "grade": "G2",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 68,
+        "options": [
+          {
+            "name": "Tenno Sho (Autumn)",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 72,
+        "options": [
+          {
+            "name": "Arima Kinen",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Long"
+          }
+        ]
+      }
+    ],
+    "Sakura Laurel": [
+      {
+        "turn": 25,
+        "options": []
+      },
+      {
+        "turn": 32,
+        "options": []
+      },
+      {
+        "turn": 46,
+        "options": []
+      },
+      {
+        "turn": 49,
+        "options": [
+          {
+            "name": "Nakayama Kimpai",
+            "grade": "G3",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 56,
+        "options": [
+          {
+            "name": "Tenno Sho (Spring)",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Long"
+          }
+        ]
+      },
+      {
+        "turn": 68,
+        "options": [
+          {
+            "name": "Tenno Sho (Autumn)",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 70,
+        "options": [
+          {
+            "name": "Japan Cup",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 72,
+        "options": [
+          {
+            "name": "Arima Kinen",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Long"
+          }
+        ]
+      }
+    ],
+    "Narita Top Road": [
+      {
+        "turn": 24,
+        "options": []
+      },
+      {
+        "turn": 29,
+        "options": [
+          {
+            "name": "Yayoi Sho",
+            "grade": "G2",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 31,
+        "options": [
+          {
+            "name": "Satsuki Sho",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 34,
+        "options": [
+          {
+            "name": "Tokyo Yushun (Japanese Derby)",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 44,
+        "options": [
+          {
+            "name": "Kikuka Sho",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Long"
+          }
+        ]
+      },
+      {
+        "turn": 56,
+        "options": [
+          {
+            "name": "Tenno Sho (Spring)",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Long"
+          }
+        ]
+      },
+      {
+        "turn": 60,
+        "options": [
+          {
+            "name": "Takarazuka Kinen",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 68,
+        "options": [
+          {
+            "name": "Tenno Sho (Autumn)",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 70,
+        "options": [
+          {
+            "name": "Japan Cup",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 72,
+        "options": [
+          {
+            "name": "Arima Kinen",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Long"
+          }
+        ]
+      }
+    ],
+    "Furioso": [
+      {
+        "turn": 24,
+        "options": [
+          {
+            "name": "Zen-Nippon Junior Yushun",
+            "grade": "G1",
+            "surface": "Dirt",
+            "distance": "Mile"
+          }
+        ]
+      },
+      {
+        "turn": 37,
+        "options": [
+          {
+            "name": "Japan Dirt Derby",
+            "grade": "G1",
+            "surface": "Dirt",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 45,
+        "options": [
+          {
+            "name": "JBC Classic",
+            "grade": "G1",
+            "surface": "Dirt",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 47,
+        "options": [
+          {
+            "name": "Champions Cup",
+            "grade": "G1",
+            "surface": "Dirt",
+            "distance": "Mile"
+          }
+        ]
+      },
+      {
+        "turn": 48,
+        "options": [
+          {
+            "name": "Tokyo Daishoten",
+            "grade": "G1",
+            "surface": "Dirt",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 52,
+        "options": [
+          {
+            "name": "February Stakes",
+            "grade": "G1",
+            "surface": "Dirt",
+            "distance": "Mile"
+          }
+        ]
+      },
+      {
+        "turn": 57,
+        "options": [
+          {
+            "name": "Kashiwa Kinen",
+            "grade": "G1",
+            "surface": "Dirt",
+            "distance": "Mile"
+          }
+        ]
+      },
+      {
+        "turn": 60,
+        "options": [
+          {
+            "name": "Teio Sho",
+            "grade": "G1",
+            "surface": "Dirt",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 69,
+        "options": [
+          {
+            "name": "JBC Classic",
+            "grade": "G1",
+            "surface": "Dirt",
+            "distance": "Medium"
+          }
+        ]
+      }
+    ],
+    "Transcend": [
+      {
+        "turn": 32,
+        "options": []
+      },
+      {
+        "turn": 39,
+        "options": [
+          {
+            "name": "Leopard Stakes",
+            "grade": "G3",
+            "surface": "Dirt",
+            "distance": "Mile"
+          }
+        ]
+      },
+      {
+        "turn": 45,
+        "options": [
+          {
+            "name": "Miyako Stakes",
+            "grade": "G3",
+            "surface": "Dirt",
+            "distance": "Mile"
+          }
+        ]
+      },
+      {
+        "turn": 47,
+        "options": [
+          {
+            "name": "Champions Cup",
+            "grade": "G1",
+            "surface": "Dirt",
+            "distance": "Mile"
+          }
+        ]
+      },
+      {
+        "turn": 52,
+        "options": [
+          {
+            "name": "February Stakes",
+            "grade": "G1",
+            "surface": "Dirt",
+            "distance": "Mile"
+          }
+        ]
+      },
+      {
+        "turn": 60,
+        "options": [
+          {
+            "name": "Teio Sho",
+            "grade": "G1",
+            "surface": "Dirt",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 67,
+        "options": [
+          {
+            "name": "M.C. Nambu Hai",
+            "grade": "G1",
+            "surface": "Dirt",
+            "distance": "Mile"
+          }
+        ]
+      },
+      {
+        "turn": 69,
+        "options": [
+          {
+            "name": "JBC Classic",
+            "grade": "G1",
+            "surface": "Dirt",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 71,
+        "options": [
+          {
+            "name": "Champions Cup",
+            "grade": "G1",
+            "surface": "Dirt",
+            "distance": "Mile"
+          }
+        ]
+      }
+    ],
+    "Espoir City": [
+      {
+        "turn": 26,
+        "options": []
+      },
+      {
+        "turn": 38,
+        "options": []
+      },
+      {
+        "turn": 43,
+        "options": [
+          {
+            "name": "M.C. Nambu Hai",
+            "grade": "G1",
+            "surface": "Dirt",
+            "distance": "Mile"
+          }
+        ]
+      },
+      {
+        "turn": 47,
+        "options": [
+          {
+            "name": "Champions Cup",
+            "grade": "G1",
+            "surface": "Dirt",
+            "distance": "Mile"
+          }
+        ]
+      },
+      {
+        "turn": 52,
+        "options": [
+          {
+            "name": "February Stakes",
+            "grade": "G1",
+            "surface": "Dirt",
+            "distance": "Mile"
+          }
+        ]
+      },
+      {
+        "turn": 57,
+        "options": [
+          {
+            "name": "Kashiwa Kinen",
+            "grade": "G1",
+            "surface": "Dirt",
+            "distance": "Mile"
+          }
+        ]
+      },
+      {
+        "turn": 60,
+        "options": [
+          {
+            "name": "Teio Sho",
+            "grade": "G1",
+            "surface": "Dirt",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 67,
+        "options": [
+          {
+            "name": "M.C. Nambu Hai",
+            "grade": "G1",
+            "surface": "Dirt",
+            "distance": "Mile"
+          }
+        ]
+      },
+      {
+        "turn": 69,
+        "options": [
+          {
+            "name": "JBC Sprint",
+            "grade": "G1",
+            "surface": "Dirt",
+            "distance": "Sprint",
+            "turn": 69
+          },
+          {
+            "name": "Champions Cup",
+            "grade": "G1",
+            "surface": "Dirt",
+            "distance": "Mile",
+            "turn": 71
+          }
+        ]
+      }
+    ],
+    "North Flight": [
+      {
+        "turn": 33,
+        "options": []
+      },
+      {
+        "turn": 43,
+        "options": [
+          {
+            "name": "Fuchu Umamusume Stakes",
+            "grade": "G2",
+            "surface": "Turf",
+            "distance": "Mile"
+          }
+        ]
+      },
+      {
+        "turn": 44,
+        "options": [
+          {
+            "name": "Shuka Sho",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 54,
+        "options": [
+          {
+            "name": "Takamatsunomiya Kinen",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Sprint"
+          }
+        ]
+      },
+      {
+        "turn": 56,
+        "options": [
+          {
+            "name": "Milers Cup",
+            "grade": "G2",
+            "surface": "Turf",
+            "distance": "Mile"
+          }
+        ]
+      },
+      {
+        "turn": 59,
+        "options": [
+          {
+            "name": "Yasuda Kinen",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Mile"
+          }
+        ]
+      },
+      {
+        "turn": 68,
+        "options": [
+          {
+            "name": "Swan Stakes",
+            "grade": "G2",
+            "surface": "Turf",
+            "distance": "Sprint"
+          }
+        ]
+      },
+      {
+        "turn": 70,
+        "options": [
+          {
+            "name": "Mile Championship",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Mile"
+          }
+        ]
+      }
+    ],
+    "Satono Crown": [
+      {
+        "turn": 22,
+        "options": [
+          {
+            "name": "Tokyo Sports Hai Junior Stakes",
+            "grade": "G3",
+            "surface": "Turf",
+            "distance": "Mile"
+          }
+        ]
+      },
+      {
+        "turn": 29,
+        "options": [
+          {
+            "name": "Yayoi Sho",
+            "grade": "G2",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 31,
+        "options": [
+          {
+            "name": "Satsuki Sho",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 34,
+        "options": [
+          {
+            "name": "Tokyo Yushun (Japanese Derby)",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 51,
+        "options": [
+          {
+            "name": "Kyoto Kinen",
+            "grade": "G2",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 54,
+        "options": [
+          {
+            "name": "Osaka Hai",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 60,
+        "options": [
+          {
+            "name": "Takarazuka Kinen",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 68,
+        "options": [
+          {
+            "name": "Tenno Sho (Autumn)",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 70,
+        "options": [
+          {
+            "name": "Japan Cup",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      }
+    ],
+    "Cheval Grand": [
+      {
+        "turn": 24,
+        "options": []
+      },
+      {
+        "turn": 47,
+        "options": []
+      },
+      {
+        "turn": 54,
+        "options": [
+          {
+            "name": "Hanshin Daishoten",
+            "grade": "G2",
+            "surface": "Turf",
+            "distance": "Long"
+          }
+        ]
+      },
+      {
+        "turn": 56,
+        "options": [
+          {
+            "name": "Tenno Sho (Spring)",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Long"
+          }
+        ]
+      },
+      {
+        "turn": 60,
+        "options": [
+          {
+            "name": "Takarazuka Kinen",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 67,
+        "options": [
+          {
+            "name": "Kyoto Daishoten",
+            "grade": "G2",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 70,
+        "options": [
+          {
+            "name": "Japan Cup",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      }
+    ],
+    "Verxina": [
+      {
+        "turn": 23,
+        "options": []
+      },
+      {
+        "turn": 31,
+        "options": [
+          {
+            "name": "Oka Sho",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Mile"
+          }
+        ]
+      },
+      {
+        "turn": 34,
+        "options": [
+          {
+            "name": "Japanese Oaks",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 44,
+        "options": [
+          {
+            "name": "Shuka Sho",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 54,
+        "options": [
+          {
+            "name": "Osaka Hai",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 57,
+        "options": [
+          {
+            "name": "Victoria Mile",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Mile"
+          }
+        ]
+      },
+      {
+        "turn": 69,
+        "options": [
+          {
+            "name": "Queen Elizabeth II Cup",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 70,
+        "options": [
+          {
+            "name": "Japan Cup",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      }
+    ],
+    "Vivlos": [
+      {
+        "turn": 30,
+        "options": []
+      },
+      {
+        "turn": 31,
+        "options": [
+          {
+            "name": "Oka Sho",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Mile"
+          }
+        ]
+      },
+      {
+        "turn": 34,
+        "options": [
+          {
+            "name": "Japanese Oaks",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 41,
+        "options": [
+          {
+            "name": "Shion Stakes",
+            "grade": "G3",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 44,
+        "options": [
+          {
+            "name": "Shuka Sho",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 52,
+        "options": [
+          {
+            "name": "Nakayama Kinen",
+            "grade": "G2",
+            "surface": "Turf",
+            "distance": "Mile"
+          }
+        ]
+      },
+      {
+        "turn": 57,
+        "options": [
+          {
+            "name": "Victoria Mile",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Mile"
+          }
+        ]
+      },
+      {
+        "turn": 60,
+        "options": [
+          {
+            "name": "Takarazuka Kinen",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 70,
+        "options": [
+          {
+            "name": "Japan Cup",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      }
+    ],
+    "Dantsu Flame": [
+      {
+        "turn": 27,
+        "options": [
+          {
+            "name": "Kisaragi Sho",
+            "grade": "G3",
+            "surface": "Turf",
+            "distance": "Mile"
+          }
+        ]
+      },
+      {
+        "turn": 31,
+        "options": [
+          {
+            "name": "Satsuki Sho",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 34,
+        "options": [
+          {
+            "name": "Tokyo Yushun (Japanese Derby)",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 44,
+        "options": [
+          {
+            "name": "Kikuka Sho",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Long"
+          }
+        ]
+      },
+      {
+        "turn": 46,
+        "options": [
+          {
+            "name": "Mile Championship",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Mile"
+          }
+        ]
+      },
+      {
+        "turn": 57,
+        "options": [
+          {
+            "name": "Niigata Daishoten",
+            "grade": "G3",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 59,
+        "options": [
+          {
+            "name": "Yasuda Kinen",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Mile"
+          }
+        ]
+      },
+      {
+        "turn": 60,
+        "options": [
+          {
+            "name": "Takarazuka Kinen",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 68,
+        "options": [
+          {
+            "name": "Tenno Sho (Autumn)",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 70,
+        "options": [
+          {
+            "name": "Japan Cup",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      }
+    ],
+    "K.S.Miracle": [
+      {
+        "turn": 34,
+        "options": [
+          {
+            "name": "Aoi Stakes",
+            "grade": "G3",
+            "surface": "Turf",
+            "distance": "Sprint"
+          }
+        ]
+      },
+      {
+        "turn": 36,
+        "options": [
+          {
+            "name": "Hakodate Sprint Stakes",
+            "grade": "G3",
+            "surface": "Turf",
+            "distance": "Sprint"
+          }
+        ]
+      },
+      {
+        "turn": 40,
+        "options": [
+          {
+            "name": "Keeneland Cup",
+            "grade": "G3",
+            "surface": "Turf",
+            "distance": "Sprint"
+          }
+        ]
+      },
+      {
+        "turn": 41,
+        "options": [
+          {
+            "name": "Centaur Stakes",
+            "grade": "G2",
+            "surface": "Turf",
+            "distance": "Sprint"
+          }
+        ]
+      },
+      {
+        "turn": 42,
+        "options": [
+          {
+            "name": "Sprinters Stakes",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Sprint"
+          }
+        ]
+      },
+      {
+        "turn": 44,
+        "options": [
+          {
+            "name": "Swan Stakes",
+            "grade": "G2",
+            "surface": "Turf",
+            "distance": "Sprint"
+          }
+        ]
+      },
+      {
+        "turn": 46,
+        "options": [
+          {
+            "name": "Mile Championship",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Mile"
+          }
+        ]
+      },
+      {
+        "turn": 54,
+        "options": [
+          {
+            "name": "Takamatsunomiya Kinen",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Sprint"
+          }
+        ]
+      },
+      {
+        "turn": 59,
+        "options": [
+          {
+            "name": "Yasuda Kinen",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Mile"
+          }
+        ]
+      },
+      {
+        "turn": 66,
+        "options": [
+          {
+            "name": "Sprinters Stakes",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Sprint"
+          }
+        ]
+      }
+    ],
+    "Jungle Pocket": [
+      {
+        "turn": 24,
+        "options": [
+          {
+            "name": "Hopeful Stakes",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 31,
+        "options": [
+          {
+            "name": "Satsuki Sho",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 34,
+        "options": [
+          {
+            "name": "Tokyo Yushun (Japanese Derby)",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 44,
+        "options": [
+          {
+            "name": "Kikuka Sho",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Long"
+          }
+        ]
+      },
+      {
+        "turn": 46,
+        "options": [
+          {
+            "name": "Japan Cup",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 54,
+        "options": [
+          {
+            "name": "Hanshin Daishoten",
+            "grade": "G2",
+            "surface": "Turf",
+            "distance": "Long"
+          }
+        ]
+      },
+      {
+        "turn": 56,
+        "options": [
+          {
+            "name": "Tenno Sho (Spring)",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Long"
+          }
+        ]
+      },
+      {
+        "turn": 70,
+        "options": [
+          {
+            "name": "Japan Cup",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 72,
+        "options": [
+          {
+            "name": "Arima Kinen",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Long"
+          }
+        ]
+      }
+    ],
+    "Believe": [
+      {
+        "turn": 30,
+        "options": [
+          {
+            "name": "Falcon Stakes",
+            "grade": "G3",
+            "surface": "Turf",
+            "distance": "Sprint"
+          }
+        ]
+      },
+      {
+        "turn": 40,
+        "options": [
+          {
+            "name": "Kitakyushu Kinen",
+            "grade": "G3",
+            "surface": "Turf",
+            "distance": "Sprint"
+          }
+        ]
+      },
+      {
+        "turn": 41,
+        "options": [
+          {
+            "name": "Centaur Stakes",
+            "grade": "G2",
+            "surface": "Turf",
+            "distance": "Sprint"
+          }
+        ]
+      },
+      {
+        "turn": 42,
+        "options": [
+          {
+            "name": "Sprinters Stakes",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Sprint"
+          }
+        ]
+      },
+      {
+        "turn": 54,
+        "options": [
+          {
+            "name": "Takamatsunomiya Kinen",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Sprint"
+          }
+        ]
+      },
+      {
+        "turn": 65,
+        "options": [
+          {
+            "name": "Centaur Stakes",
+            "grade": "G2",
+            "surface": "Turf",
+            "distance": "Sprint"
+          }
+        ]
+      },
+      {
+        "turn": 66,
+        "options": [
+          {
+            "name": "Sprinters Stakes",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Sprint"
+          }
+        ]
+      }
+    ],
+    "No Reason": [
+      {
+        "turn": 27,
+        "options": []
+      },
+      {
+        "turn": 31,
+        "options": [
+          {
+            "name": "Satsuki Sho",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 34,
+        "options": [
+          {
+            "name": "Tokyo Yushun (Japanese Derby)",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 44,
+        "options": [
+          {
+            "name": "Kikuka Sho",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Long"
+          }
+        ]
+      },
+      {
+        "turn": 48,
+        "options": [
+          {
+            "name": "Arima Kinen",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Long"
+          }
+        ]
+      },
+      {
+        "turn": 60,
+        "options": [
+          {
+            "name": "Takarazuka Kinen",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 68,
+        "options": [
+          {
+            "name": "Tenno Sho (Autumn)",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 70,
+        "options": [
+          {
+            "name": "Japan Cup",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      }
+    ],
+    "Still in Love": [
+      {
+        "turn": 25,
+        "options": []
+      },
+      {
+        "turn": 31,
+        "options": [
+          {
+            "name": "Oka Sho",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Mile"
+          }
+        ]
+      },
+      {
+        "turn": 34,
+        "options": [
+          {
+            "name": "Japanese Oaks",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 44,
+        "options": [
+          {
+            "name": "Shuka Sho",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 45,
+        "options": [
+          {
+            "name": "Queen Elizabeth II Cup",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 53,
+        "options": [
+          {
+            "name": "Kinko Sho",
+            "grade": "G2",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 60,
+        "options": [
+          {
+            "name": "Takarazuka Kinen",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 69,
+        "options": [
+          {
+            "name": "Queen Elizabeth II Cup",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 70,
+        "options": [
+          {
+            "name": "Japan Cup",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      }
+    ],
+    "Sounds of Earth": [
+      {
+        "turn": 28,
+        "options": []
+      },
+      {
+        "turn": 33,
+        "options": [
+          {
+            "name": "Kyoto Shimbun Hai",
+            "grade": "G2",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 34,
+        "options": [
+          {
+            "name": "Tokyo Yushun (Japanese Derby)",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 44,
+        "options": [
+          {
+            "name": "Kikuka Sho",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Long"
+          }
+        ]
+      },
+      {
+        "turn": 54,
+        "options": [
+          {
+            "name": "Nikkei Sho",
+            "grade": "G2",
+            "surface": "Turf",
+            "distance": "Long"
+          }
+        ]
+      },
+      {
+        "turn": 56,
+        "options": [
+          {
+            "name": "Tenno Sho (Spring)",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Long"
+          }
+        ]
+      },
+      {
+        "turn": 64,
+        "options": [
+          {
+            "name": "Sapporo Kinen",
+            "grade": "G2",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 70,
+        "options": [
+          {
+            "name": "Japan Cup",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 72,
+        "options": [
+          {
+            "name": "Arima Kinen",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Long"
+          }
+        ]
+      }
+    ],
+    "Katsuragi Ace": [
+      {
+        "turn": 30,
+        "options": []
+      },
+      {
+        "turn": 31,
+        "options": [
+          {
+            "name": "Satsuki Sho",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 34,
+        "options": [
+          {
+            "name": "Tokyo Yushun (Japanese Derby)",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 44,
+        "options": [
+          {
+            "name": "Kikuka Sho",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Long"
+          }
+        ]
+      },
+      {
+        "turn": 54,
+        "options": [
+          {
+            "name": "Osaka Hai",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 60,
+        "options": [
+          {
+            "name": "Takarazuka Kinen",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 68,
+        "options": [
+          {
+            "name": "Tenno Sho (Autumn)",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 70,
+        "options": [
+          {
+            "name": "Japan Cup",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 72,
+        "options": [
+          {
+            "name": "Arima Kinen",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Long"
+          }
+        ]
+      }
+    ],
+    "Neo Universe": [
+      {
+        "turn": 24,
+        "options": []
+      },
+      {
+        "turn": 31,
+        "options": [
+          {
+            "name": "Satsuki Sho",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 34,
+        "options": [
+          {
+            "name": "Tokyo Yushun (Japanese Derby)",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 36,
+        "options": [
+          {
+            "name": "Takarazuka Kinen",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 44,
+        "options": [
+          {
+            "name": "Kikuka Sho",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Long"
+          }
+        ]
+      },
+      {
+        "turn": 46,
+        "options": [
+          {
+            "name": "Japan Cup",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 54,
+        "options": [
+          {
+            "name": "Osaka Hai",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 56,
+        "options": [
+          {
+            "name": "Tenno Sho (Spring)",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Long"
+          }
+        ]
+      },
+      {
+        "turn": 68,
+        "options": [
+          {
+            "name": "Tenno Sho (Autumn)",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 70,
+        "options": [
+          {
+            "name": "Japan Cup",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      }
+    ],
+    "Hishi Miracle": [
+      {
+        "turn": 34,
+        "options": []
+      },
+      {
+        "turn": 42,
+        "options": [
+          {
+            "name": "Kobe Shimbun Hai",
+            "grade": "G2",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 44,
+        "options": [
+          {
+            "name": "Kikuka Sho",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Long"
+          }
+        ]
+      },
+      {
+        "turn": 56,
+        "options": [
+          {
+            "name": "Tenno Sho (Spring)",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Long"
+          }
+        ]
+      },
+      {
+        "turn": 60,
+        "options": [
+          {
+            "name": "Takarazuka Kinen",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 68,
+        "options": [
+          {
+            "name": "Tenno Sho (Autumn)",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 70,
+        "options": [
+          {
+            "name": "Japan Cup",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 72,
+        "options": [
+          {
+            "name": "Arima Kinen",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Long"
+          }
+        ]
+      }
+    ],
+    "Tap Dance City": [
+      {
+        "turn": 30,
+        "options": []
+      },
+      {
+        "turn": 47,
+        "options": [
+          {
+            "name": "Challenge Cup",
+            "grade": "G3",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 53,
+        "options": [
+          {
+            "name": "Kinko Sho",
+            "grade": "G2",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 60,
+        "options": [
+          {
+            "name": "Takarazuka Kinen",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 70,
+        "options": [
+          {
+            "name": "Japan Cup",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 72,
+        "options": [
+          {
+            "name": "Arima Kinen",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Long"
+          }
+        ]
+      }
+    ],
+    "Duramente": [
+      {
+        "turn": 27,
+        "options": [
+          {
+            "name": "Kyodo News Hai",
+            "grade": "G3",
+            "surface": "Turf",
+            "distance": "Mile"
+          }
+        ]
+      },
+      {
+        "turn": 31,
+        "options": [
+          {
+            "name": "Satsuki Sho",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 34,
+        "options": [
+          {
+            "name": "Tokyo Yushun (Japanese Derby)",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 44,
+        "options": [
+          {
+            "name": "Kikuka Sho",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Long"
+          }
+        ]
+      },
+      {
+        "turn": 52,
+        "options": [
+          {
+            "name": "Nakayama Kinen",
+            "grade": "G2",
+            "surface": "Turf",
+            "distance": "Mile"
+          }
+        ]
+      },
+      {
+        "turn": 54,
+        "options": [
+          {
+            "name": "Osaka Hai",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 60,
+        "options": [
+          {
+            "name": "Takarazuka Kinen",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 68,
+        "options": [
+          {
+            "name": "Tenno Sho (Autumn)",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 70,
+        "options": [
+          {
+            "name": "Japan Cup",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      }
+    ],
+    "Cesario": [
+      {
+        "turn": 30,
+        "options": [
+          {
+            "name": "Flower Cup",
+            "grade": "G3",
+            "surface": "Turf",
+            "distance": "Mile"
+          }
+        ]
+      },
+      {
+        "turn": 31,
+        "options": [
+          {
+            "name": "Oka Sho",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Mile"
+          }
+        ]
+      },
+      {
+        "turn": 34,
+        "options": [
+          {
+            "name": "Japanese Oaks",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 44,
+        "options": [
+          {
+            "name": "Shuka Sho",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 57,
+        "options": [
+          {
+            "name": "Victoria Mile",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Mile"
+          }
+        ]
+      },
+      {
+        "turn": 69,
+        "options": [
+          {
+            "name": "Queen Elizabeth II Cup",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 70,
+        "options": [
+          {
+            "name": "Japan Cup",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      }
+    ],
+    "Air Messiah": [
+      {
+        "turn": 27,
+        "options": []
+      },
+      {
+        "turn": 31,
+        "options": [
+          {
+            "name": "Oka Sho",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Mile"
+          }
+        ]
+      },
+      {
+        "turn": 34,
+        "options": [
+          {
+            "name": "Japanese Oaks",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 44,
+        "options": [
+          {
+            "name": "Shuka Sho",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 45,
+        "options": [
+          {
+            "name": "Queen Elizabeth II Cup",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 57,
+        "options": [
+          {
+            "name": "Victoria Mile",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Mile"
+          }
+        ]
+      },
+      {
+        "turn": 69,
+        "options": [
+          {
+            "name": "Queen Elizabeth II Cup",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      }
+    ],
+    "Fusaichi Pandora": [
+      {
+        "turn": 23,
+        "options": [
+          {
+            "name": "Hanshin Juvenile Fillies",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Mile"
+          }
+        ]
+      },
+      {
+        "turn": 31,
+        "options": [
+          {
+            "name": "Oka Sho",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Mile"
+          }
+        ]
+      },
+      {
+        "turn": 34,
+        "options": [
+          {
+            "name": "Japanese Oaks",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 44,
+        "options": [
+          {
+            "name": "Shuka Sho",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 45,
+        "options": [
+          {
+            "name": "Queen Elizabeth II Cup",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 57,
+        "options": [
+          {
+            "name": "Victoria Mile",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Mile"
+          }
+        ]
+      },
+      {
+        "turn": 64,
+        "options": [
+          {
+            "name": "Sapporo Kinen",
+            "grade": "G2",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 69,
+        "options": [
+          {
+            "name": "Queen Elizabeth II Cup",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      }
+    ],
+    "Buena Vista": [
+      {
+        "turn": 23,
+        "options": [
+          {
+            "name": "Hanshin Juvenile Fillies",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Mile"
+          }
+        ]
+      },
+      {
+        "turn": 31,
+        "options": [
+          {
+            "name": "Oka Sho",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Mile"
+          }
+        ]
+      },
+      {
+        "turn": 34,
+        "options": [
+          {
+            "name": "Japanese Oaks",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 44,
+        "options": [
+          {
+            "name": "Shuka Sho",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 48,
+        "options": [
+          {
+            "name": "Arima Kinen",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Long"
+          }
+        ]
+      },
+      {
+        "turn": 57,
+        "options": [
+          {
+            "name": "Victoria Mile",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Mile"
+          }
+        ]
+      },
+      {
+        "turn": 60,
+        "options": [
+          {
+            "name": "Takarazuka Kinen",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 68,
+        "options": [
+          {
+            "name": "Tenno Sho (Autumn)",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 70,
+        "options": [
+          {
+            "name": "Japan Cup",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 72,
+        "options": [
+          {
+            "name": "Arima Kinen",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Long"
+          }
+        ]
+      }
+    ],
+    "Orfevre": [
+      {
+        "turn": 28,
+        "options": []
+      },
+      {
+        "turn": 31,
+        "options": [
+          {
+            "name": "Satsuki Sho",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 34,
+        "options": [
+          {
+            "name": "Tokyo Yushun (Japanese Derby)",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 44,
+        "options": [
+          {
+            "name": "Kikuka Sho",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Long"
+          }
+        ]
+      },
+      {
+        "turn": 48,
+        "options": [
+          {
+            "name": "Arima Kinen",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Long"
+          }
+        ]
+      },
+      {
+        "turn": 56,
+        "options": [
+          {
+            "name": "Tenno Sho (Spring)",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Long"
+          }
+        ]
+      },
+      {
+        "turn": 60,
+        "options": [
+          {
+            "name": "Takarazuka Kinen",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 70,
+        "options": [
+          {
+            "name": "Japan Cup",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 72,
+        "options": [
+          {
+            "name": "Arima Kinen",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Long"
+          }
+        ]
+      }
+    ],
+    "Gentildonna": [
+      {
+        "turn": 31,
+        "options": [
+          {
+            "name": "Oka Sho",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Mile"
+          }
+        ]
+      },
+      {
+        "turn": 34,
+        "options": [
+          {
+            "name": "Japanese Oaks",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 44,
+        "options": [
+          {
+            "name": "Shuka Sho",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 46,
+        "options": [
+          {
+            "name": "Japan Cup",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 54,
+        "options": [
+          {
+            "name": "Osaka Hai",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 60,
+        "options": [
+          {
+            "name": "Takarazuka Kinen",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 68,
+        "options": [
+          {
+            "name": "Tenno Sho (Autumn)",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 70,
+        "options": [
+          {
+            "name": "Japan Cup",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 72,
+        "options": [
+          {
+            "name": "Arima Kinen",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Long"
+          }
+        ]
+      }
+    ],
+    "Win Variation": [
+      {
+        "turn": 27,
+        "options": []
+      },
+      {
+        "turn": 32,
+        "options": [
+          {
+            "name": "Aoba Sho",
+            "grade": "G2",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 34,
+        "options": [
+          {
+            "name": "Tokyo Yushun (Japanese Derby)",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 44,
+        "options": [
+          {
+            "name": "Kikuka Sho",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Long"
+          }
+        ]
+      },
+      {
+        "turn": 46,
+        "options": [
+          {
+            "name": "Japan Cup",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 54,
+        "options": [
+          {
+            "name": "Nikkei Sho",
+            "grade": "G2",
+            "surface": "Turf",
+            "distance": "Long"
+          }
+        ]
+      },
+      {
+        "turn": 56,
+        "options": [
+          {
+            "name": "Tenno Sho (Spring)",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Long"
+          }
+        ]
+      },
+      {
+        "turn": 60,
+        "options": [
+          {
+            "name": "Takarazuka Kinen",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 72,
+        "options": [
+          {
+            "name": "Arima Kinen",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Long"
+          }
+        ]
+      }
+    ],
+    "Dream Journey": [
+      {
+        "turn": 23,
+        "options": [
+          {
+            "name": "Asahi Hai Futurity Stakes",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Mile"
+          }
+        ]
+      },
+      {
+        "turn": 31,
+        "options": [
+          {
+            "name": "Satsuki Sho",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 34,
+        "options": [
+          {
+            "name": "Tokyo Yushun (Japanese Derby)",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 44,
+        "options": [
+          {
+            "name": "Kikuka Sho",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Long"
+          }
+        ]
+      },
+      {
+        "turn": 54,
+        "options": [
+          {
+            "name": "Osaka Hai",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 56,
+        "options": [
+          {
+            "name": "Tenno Sho (Spring)",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Long"
+          }
+        ]
+      },
+      {
+        "turn": 60,
+        "options": [
+          {
+            "name": "Takarazuka Kinen",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 66,
+        "options": [
+          {
+            "name": "All Comers",
+            "grade": "G2",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 72,
+        "options": [
+          {
+            "name": "Arima Kinen",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Long"
+          }
+        ]
+      }
+    ],
+    "Calstone Light O": [
+      {
+        "turn": 23,
+        "options": [
+          {
+            "name": "Asahi Hai Futurity Stakes",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Mile"
+          }
+        ]
+      },
+      {
+        "turn": 34,
+        "options": [
+          {
+            "name": "Aoi Stakes",
+            "grade": "G3",
+            "surface": "Turf",
+            "distance": "Sprint"
+          }
+        ]
+      },
+      {
+        "turn": 38,
+        "options": [
+          {
+            "name": "Ibis Summer Dash",
+            "grade": "G3",
+            "surface": "Turf",
+            "distance": "Sprint"
+          }
+        ]
+      },
+      {
+        "turn": 42,
+        "options": [
+          {
+            "name": "Sprinters Stakes",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Sprint"
+          }
+        ]
+      },
+      {
+        "turn": 54,
+        "options": [
+          {
+            "name": "Takamatsunomiya Kinen",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Sprint"
+          }
+        ]
+      },
+      {
+        "turn": 62,
+        "options": [
+          {
+            "name": "Ibis Summer Dash",
+            "grade": "G3",
+            "surface": "Turf",
+            "distance": "Sprint"
+          }
+        ]
+      },
+      {
+        "turn": 66,
+        "options": [
+          {
+            "name": "Sprinters Stakes",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Sprint"
+          }
+        ]
+      }
+    ],
+    "Bubble Gum Fellow": [
+      {
+        "turn": 23,
+        "options": [
+          {
+            "name": "Asahi Hai Futurity Stakes",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Mile"
+          }
+        ]
+      },
+      {
+        "turn": 31,
+        "options": [
+          {
+            "name": "Satsuki Sho",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 34,
+        "options": [
+          {
+            "name": "Tokyo Yushun (Japanese Derby)",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 44,
+        "options": [
+          {
+            "name": "Tenno Sho (Autumn)",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 46,
+        "options": [
+          {
+            "name": "Japan Cup",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 60,
+        "options": [
+          {
+            "name": "Takarazuka Kinen",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 68,
+        "options": [
+          {
+            "name": "Tenno Sho (Autumn)",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 70,
+        "options": [
+          {
+            "name": "Japan Cup",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      }
+    ],
+    "Fenomeno": [
+      {
+        "turn": 24,
+        "options": [
+          {
+            "name": "Hopeful Stakes",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 32,
+        "options": [
+          {
+            "name": "Aoba Sho",
+            "grade": "G2",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 34,
+        "options": [
+          {
+            "name": "Tokyo Yushun (Japanese Derby)",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 44,
+        "options": [
+          {
+            "name": "Tenno Sho (Autumn)",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 46,
+        "options": [
+          {
+            "name": "Japan Cup",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 54,
+        "options": [
+          {
+            "name": "Nikkei Sho",
+            "grade": "G2",
+            "surface": "Turf",
+            "distance": "Long"
+          }
+        ]
+      },
+      {
+        "turn": 56,
+        "options": [
+          {
+            "name": "Tenno Sho (Spring)",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Long"
+          }
+        ]
+      },
+      {
+        "turn": 60,
+        "options": [
+          {
+            "name": "Takarazuka Kinen",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 72,
+        "options": [
+          {
+            "name": "Arima Kinen",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Long"
+          }
+        ]
+      }
+    ],
+    "Gran Alegria": [
+      {
+        "turn": 23,
+        "options": [
+          {
+            "name": "Asahi Hai Futurity Stakes",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Mile"
+          }
+        ]
+      },
+      {
+        "turn": 31,
+        "options": [
+          {
+            "name": "Oka Sho",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Mile"
+          }
+        ]
+      },
+      {
+        "turn": 33,
+        "options": [
+          {
+            "name": "NHK Mile Cup",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Mile"
+          }
+        ]
+      },
+      {
+        "turn": 48,
+        "options": [
+          {
+            "name": "Hanshin Cup",
+            "grade": "G2",
+            "surface": "Turf",
+            "distance": "Sprint"
+          }
+        ]
+      },
+      {
+        "turn": 54,
+        "options": [
+          {
+            "name": "Takamatsunomiya Kinen",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Sprint"
+          }
+        ]
+      },
+      {
+        "turn": 59,
+        "options": [
+          {
+            "name": "Yasuda Kinen",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Mile"
+          }
+        ]
+      },
+      {
+        "turn": 66,
+        "options": [
+          {
+            "name": "Sprinters Stakes",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Sprint"
+          }
+        ]
+      },
+      {
+        "turn": 68,
+        "options": [
+          {
+            "name": "Tenno Sho (Autumn)",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 70,
+        "options": [
+          {
+            "name": "Mile Championship",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Mile"
+          }
+        ]
+      }
+    ],
+    "Loves Only You": [
+      {
+        "turn": 24,
+        "options": []
+      },
+      {
+        "turn": 31,
+        "options": [
+          {
+            "name": "Oka Sho",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Mile"
+          },
+          {
+            "name": "Wasurenagusa Sho",
+            "grade": "OP",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 34,
+        "options": [
+          {
+            "name": "Japanese Oaks",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 45,
+        "options": [
+          {
+            "name": "Queen Elizabeth II Cup",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 51,
+        "options": [
+          {
+            "name": "Kyoto Kinen",
+            "grade": "G2",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 57,
+        "options": [
+          {
+            "name": "Victoria Mile",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Mile"
+          }
+        ]
+      },
+      {
+        "turn": 60,
+        "options": [
+          {
+            "name": "Takarazuka Kinen",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 69,
+        "options": [
+          {
+            "name": "Queen Elizabeth II Cup",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 70,
+        "options": [
+          {
+            "name": "Japan Cup",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      }
+    ],
+    "Chrono Genesis": [
+      {
+        "turn": 23,
+        "options": [
+          {
+            "name": "Hanshin Juvenile Fillies",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Mile"
+          }
+        ]
+      },
+      {
+        "turn": 31,
+        "options": [
+          {
+            "name": "Oka Sho",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Mile"
+          }
+        ]
+      },
+      {
+        "turn": 34,
+        "options": [
+          {
+            "name": "Japanese Oaks",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 44,
+        "options": [
+          {
+            "name": "Shuka Sho",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 54,
+        "options": [
+          {
+            "name": "Osaka Hai",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 60,
+        "options": [
+          {
+            "name": "Takarazuka Kinen",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
+      },
+      {
+        "turn": 68,
+        "options": [
+          {
+            "name": "Tenno Sho (Autumn)",
             "grade": "G1",
             "surface": "Turf",
             "distance": "Medium"

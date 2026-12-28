@@ -393,7 +393,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
   <div class="blueprint-grandparent-pair" id="grandparentB"></div>
 </div>
 </div>
-<h3 style="margin-top:18px">부모 라인별 목표 G1 레이스</h3><p class="muted">부모 1·2가 각각 담당할 혈통 라인의 공통 G1 목표를 설정합니다. 기본은 잔디 + 마일·중거리·장거리이며, 더트와 단거리를 추가하거나 제외할 수 있습니다. 선택한 마장과 거리에 해당하는 G1 레이스를 자동으로 목표 목록에 반영합니다.</p><div class="parent-goal-grid"><div class="parent-goal-card"><strong>부모 1 라인 · 목표 G1</strong><div class="g1-filter-group"><b>마장</b><div class="checks" id="parentGoalChecks0"></div></div><div class="g1-filter-group"><b>거리</b><div class="checks" id="parentDistanceChecks0"></div></div><div class="g1-preview" id="parentG1Preview0"></div></div><div class="parent-goal-card"><strong>부모 2 라인 · 목표 G1</strong><div class="g1-filter-group"><b>마장</b><div class="checks" id="parentGoalChecks1"></div></div><div class="g1-filter-group"><b>거리</b><div class="checks" id="parentDistanceChecks1"></div></div><div class="g1-preview" id="parentG1Preview1"></div></div></div>
+<h3 style="margin-top:18px">부모 라인별 목표 G1 레이스</h3><p class="muted">부모 A와 부모 B의 적성 중 C 이상인 마장·거리로 목표 G1을 기본 설정합니다. 체크박스에서 원하는 조건을 직접 추가하거나 제외할 수 있습니다.</p><div class="parent-goal-grid"><div class="parent-goal-card"><strong id="parentG1Title0">부모 A · 목표 G1</strong><div class="g1-filter-group"><b>마장</b><div class="checks" id="parentGoalChecks0"></div></div><div class="g1-filter-group"><b>거리</b><div class="checks" id="parentDistanceChecks0"></div></div><div class="g1-preview" id="parentG1Preview0"></div></div><div class="parent-goal-card"><strong id="parentG1Title1">부모 B · 목표 G1</strong><div class="g1-filter-group"><b>마장</b><div class="checks" id="parentGoalChecks1"></div></div><div class="g1-filter-group"><b>거리</b><div class="checks" id="parentDistanceChecks1"></div></div><div class="g1-preview" id="parentG1Preview1"></div></div></div>
 <div class="actions"><button class="btn primary" onclick="savePedigree()">설정 저장</button><button class="btn" onclick="exportData()">설정 백업(JSON)</button><button class="btn" onclick="document.getElementById('importFile').click()">백업 불러오기</button><input id="importFile" type="file" accept=".json" class="hidden" onchange="importData(event)"></div><div id="savedMsg" class="muted" style="margin-top:10px"></div></div>
 <div class="card span12" id="recommendCard">
 <h2>자동 가계도 추천</h2>
@@ -434,7 +434,17 @@ let savedTab='home';try{savedTab=sessionStorage.getItem('prep_activeTab')||local
 showTab(savedTab);
 window.addEventListener('pagehide',()=>{const active=document.querySelector('nav button.active')?.dataset.tab||'home';try{localStorage.setItem('prep_activeTab',active);sessionStorage.setItem('prep_activeTab',active)}catch(e){}});
 window.addEventListener('pageshow',()=>window.scrollTo(0,0));
-function defaultParentG1Targets(){return [0,1].map(()=>({surfaces:['Turf'],distances:['Mile','Medium','Long']}));}
+function parentCharacterAt(i){const input=document.querySelector('.parentname[data-i="'+i+'"]');return input?(CHARACTER_DATA.find(ch=>String(ch.id)===String(input.dataset.characterId))||findCharacter(input.value)):null;}
+function targetFromParentAptitude(ch){
+ const apt=ch?.aptitude||{},surfaces=[['turf','Turf'],['dirt','Dirt']].filter(([k])=>rankValue(apt[k])>=4).map(x=>x[1]),distances=[['sprint','Sprint'],['mile','Mile'],['medium','Medium'],['long','Long']].filter(([k])=>rankValue(apt[k])>=4).map(x=>x[1]);
+ return {surfaces,distances};
+}
+function defaultParentG1Targets(){return [0,1].map(i=>targetFromParentAptitude(parentCharacterAt(i)));}
+function applyParentAptitudeDefaults(changedIndex=null){
+ const custom=get('parentG1TargetsCustom',[false,false]),targets=get('parentG1Targets',defaultParentG1Targets());
+ [0,1].forEach(i=>{if((changedIndex===null||changedIndex===i)&&!custom[i])targets[i]=targetFromParentAptitude(parentCharacterAt(i));});
+ put('parentG1Targets',targets);return targets;
+}
 function renderChecks(){
  const saved=get('parentG1Targets',defaultParentG1Targets());
  const surfaces=[['Turf','잔디'],['Dirt','더트']],distances=[['Sprint','단거리'],['Mile','마일'],['Medium','중거리'],['Long','장거리']];
@@ -449,7 +459,11 @@ function renderChecks(){
 }
 function saveParentGoals(){
  const v=[0,1].map(i=>({surfaces:[...document.querySelectorAll('.parent-g1-option[data-parent="'+i+'"][data-kind="surfaces"]:checked')].map(x=>x.value),distances:[...document.querySelectorAll('.parent-g1-option[data-parent="'+i+'"][data-kind="distances"]:checked')].map(x=>x.value)}));
- put('parentG1Targets',v);[0,1].forEach(renderParentG1Preview);
+ put('parentG1Targets',v);put('parentG1TargetsCustom',[true,true]);[0,1].forEach(renderParentG1Preview);
+}
+function raceDisplayName(name){
+ const ko={'Asahi Hai Futurity Stakes':'아사히배 퓨처리티 스테이크스','Hanshin Juvenile Fillies':'한신 쥬버나일 필리스','Hopeful Stakes':'호프풀 스테이크스','Zen-Nippon Junior Yushun':'전일본 2세 우준','Oka Sho':'오카상','Satsuki Sho':'사츠키상','NHK Mile Cup':'NHK 마일컵','Japanese Oaks':'일본 오크스','Tokyo Yushun (Japanese Derby)':'일본 더비','Yasuda Kinen':'야스다 기념','Takarazuka Kinen':'다카라즈카 기념','Japan Dirt Derby':'재팬 더트 더비','Sprinters Stakes':'스프린터스 스테이크스','M.C. Nambu Hai':'마일 챔피언십 남부배','Kikuka Sho':'키쿠카상','Shuka Sho':'슈카상','Tenno Sho (Autumn)':'천황상(가을)','JBC Classic':'JBC 클래식','JBC Ladies’ Classic':'JBC 레이디스 클래식','JBC Sprint':'JBC 스프린트','Queen Elizabeth II Cup':'엘리자베스 여왕배','Japan Cup':'재팬컵','Mile Championship':'마일 챔피언십','Champions Cup':'챔피언스컵','Arima Kinen':'아리마 기념','Tokyo Daishoten':'도쿄 대상전','Kawasaki Kinen':'가와사키 기념','February Stakes':'페브러리 스테이크스','Osaka Hai':'오사카배','Takamatsunomiya Kinen':'타카마츠노미야 기념','Tenno Sho (Spring)':'천황상(봄)','Kashiwa Kinen':'카시와 기념','Victoria Mile':'빅토리아 마일','Teio Sho':'테이오상'};
+ return ko[name]||name;
 }
 function targetG1Races(target){
  if(!Array.isArray(G1_RACES))return [];
@@ -459,8 +473,9 @@ function targetG1Races(target){
 function renderParentG1Preview(i){
  const host=$('parentG1Preview'+i);if(!host)return;
  const targets=get('parentG1Targets',defaultParentG1Targets()),races=targetG1Races(targets[i]||{});
- const names=[...new Set(races.map(r=>r.name))].sort((a,b)=>a.localeCompare(b));
- host.innerHTML='<strong>선택된 목표: '+names.length+'종 G1 · 커리어 일정 '+races.length+'회</strong>'+(names.length?'<details><summary>목표 G1 레이스 목록 보기</summary><div class="g1-race-list">'+names.map(n=>'<span>'+escapeHtml(n)+'</span>').join('')+'</div></details>':'<div>마장과 거리를 하나 이상 선택해 주세요.</div>');
+ const names=[...new Set(races.map(r=>r.name))].sort((a,b)=>raceDisplayName(a).localeCompare(raceDisplayName(b),'ko'));
+ const ch=parentCharacterAt(i),title=$('parentG1Title'+i);if(title)title.textContent='부모 '+(i===0?'A':'B')+(ch?' · '+characterDisplay(ch):'')+' · 목표 G1';
+ host.innerHTML='<strong>선택된 목표: '+names.length+'종 G1 · 커리어 일정 '+races.length+'회</strong>'+(names.length?'<details><summary>목표 G1 레이스 목록 보기</summary><div class="g1-race-list">'+names.map(n=>'<span>'+escapeHtml(raceDisplayName(n))+'</span>').join('')+'</div></details>':'<div>C 이상인 마장·거리 적성이 없습니다. 체크박스에서 직접 선택해 주세요.</div>');
 }
 function renderGoalAptitudes(ch){
  const host=$('traineeAptitudes');
@@ -605,7 +620,7 @@ function showCharacterSuggestions(input,panel,aptPanel){
    input.value=characterDisplay(ch);panel.classList.add('hidden');aptPanel.innerHTML=(input.classList.contains('parentname')?parentCardMarkup(ch):aptitudeMarkup(ch));input.dataset.characterId=ch.id;
    const pedigree=get('pedigree',{});
    if(input.id==='trainee'){pedigree.trainee=input.value;pedigree.traineeId=ch.id;pedigree.traineeAptitude=ch.aptitude;put('pedigree',pedigree);renderGoalAptitudes(ch)}
-   else if(input.classList.contains('parentname')){const i=Number(input.dataset.i);pedigree.parents=pedigree.parents||[];pedigree.parents[i]={name:input.value,id:ch.id,aptitude:ch.aptitude};put('pedigree',pedigree)}
+   else if(input.classList.contains('parentname')){const i=Number(input.dataset.i);pedigree.parents=pedigree.parents||[];pedigree.parents[i]={name:input.value,id:ch.id,aptitude:ch.aptitude};put('pedigree',pedigree);applyParentAptitudeDefaults(i);renderChecks()}
    else if(input.classList.contains('gpname')){const i=Number(input.dataset.i);pedigree.gp=pedigree.gp||[];pedigree.gp[i]={...(pedigree.gp[i]||{}),name:input.value,id:ch.id,aptitude:ch.aptitude};put('pedigree',pedigree)}
   });
   panel.appendChild(btn);
@@ -874,6 +889,7 @@ async function loadCharacterData(){
    const el=document.querySelector('.parentapt[data-i="'+i+'"]');
    el.innerHTML=parentCardMarkup(chosen);
   });
+  applyParentAptitudeDefaults();renderChecks();
   document.querySelectorAll('.gpname').forEach(x=>{
    const saved=savedPedigree.gp?.[Number(x.dataset.i)];
    const chosen=findCharacter(x.value)||CHARACTER_DATA.find(ch=>String(ch.id)===String(canonicalCharacterId(saved?.id)));

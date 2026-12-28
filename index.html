@@ -804,12 +804,13 @@ function runAutoRecommendation(){
   const rootsScore=scorePair(Number(trainee.charId),a)+scorePair(Number(trainee.charId),b)+scorePair(a,b);
   const shared=targetNames[0].filter(name=>targetNames[1].includes(name)&&characterCanRunRaceName(ca,name)&&characterCanRunRaceName(cb,name)).length;
   const goalFit=aptPotential(ca,targetKeys[0])+aptPotential(cb,targetKeys[1]);
-  const styleRanks=['front_runner','pace_chaser','late_surger','end_closer'].map(k=>rankValue(trainee.aptitude?.[k]));
-  const bestStyle=Math.max(...styleRanks);
+  const traineeGoals=get('pedigree',{}).goals||{};
+  const effectiveStyleRank=key=>rankValue(traineeGoals[key]||trainee.aptitude?.[key]);
   const styleDefaultEligible=ch=>{
    const bn=(ch.baseName||'').toLowerCase(),nm=ch.name||'';
-   if(/stay gold|스테이\s*골드|ステイゴールド/i.test(bn+' '+nm))return Math.max(rankValue(trainee.aptitude?.late_surger),rankValue(trainee.aptitude?.end_closer))>=bestStyle;
-   if(/epiphaneia|에피파네이아|エピファネイア/i.test(bn+' '+nm))return Math.max(rankValue(trainee.aptitude?.front_runner),rankValue(trainee.aptitude?.pace_chaser))>=bestStyle;
+   const preferred=Math.max(...['front_runner','pace_chaser','late_surger','end_closer'].map(effectiveStyleRank));
+   if(/stay gold|스테이\s*골드|ステイゴールド/i.test(bn+' '+nm))return Math.max(effectiveStyleRank('late_surger'),effectiveStyleRank('end_closer'))>=preferred;
+   if(/epiphaneia|에피파네이아|エピファネイア/i.test(bn+' '+nm))return Math.max(effectiveStyleRank('front_runner'),effectiveStyleRank('pace_chaser'))>=preferred;
    return true;
   };
   const defaultFit=(defaultCandidateIds.has(Number(ca.charId))&&styleDefaultEligible(ca)?1:0)+(defaultCandidateIds.has(Number(cb.charId))&&styleDefaultEligible(cb)?1:0);

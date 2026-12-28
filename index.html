@@ -966,13 +966,24 @@ function runAutoRecommendationCore(){
   const traineeFactorNodes=[...branchA.children.slice(0,2).map((n,i)=>({id:n.id,label:'조부모 '+(i+1),nodeRef:n})),...branchB.children.slice(0,2).map((n,i)=>({id:n.id,label:'조부모 '+(i+3),nodeRef:n})),{id:pp.a,label:'부모 1',nodeRef:branchA.node},{id:pp.b,label:'부모 2',nodeRef:branchB.node}];
   const factorKeyNames=FACTOR_TYPE_LABELS;
   const traineeFactorAssignments=traineeFactorNodes.map(node=>{const existingFactors=inventory.filter(f=>Number(f.charId)===Number(node.id)).map(f=>({type:normalizeFactorType(f.type),label:factorTypeLabel(f.type),stars:Math.min(3,Number(f.stars)||0)}));const parentAssigned=plannedFactorMap.get(Number(node.id))||[];return {...node,ch:byId.get(Number(node.id)),existingFactors:[...existingFactors,...parentAssigned.map(f=>({type:f.type,label:factorTypeLabel(f.type),stars:f.stars,parentBoost:true}))],assignedFactors:[]};});
-  const traineeSupportAssignments=[];
-  const allParentSlots=[...branchA.parentFactorAssignments,...branchB.parentFactorAssignments];
   const factorSlotOccupied=id=>inventory.some(f=>Number(f.charId)===Number(id))||(plannedFactorMap.get(Number(id))||[]).length>0;
-  const getSupportSlot=node=>{let slot=allParentSlots.find(x=>Number(x.id)===Number(node.id))||traineeSupportAssignments.find(x=>Number(x.id)===Number(node.id));if(slot)return slot;slot={id:Number(node.id),label:'상위 세대',ch:node.ch||byId.get(Number(node.id)),nodeRef:node,existingFactors:inventory.filter(f=>Number(f.charId)===Number(node.id)).map(f=>({type:normalizeFactorType(f.type),label:factorTypeLabel(f.type),stars:Math.min(3,Number(f.stars)||0)})),assignedFactors:[]};traineeSupportAssignments.push(slot);return slot;};
-  const planSupportForReceiver=(receiver,key,visited=new Set())=>{let current=nodeRank(receiver,key);if(current>=6)return true;const receiverId=Number(receiver?.id);if(visited.has(receiverId))return false;visited.add(receiverId);let remain=starsForRaise(current,6);const descendants=nodeDescendants(receiver).sort((a,b)=>(Number(b.depth)||0)-(Number(a.depth)||0));for(const descendant of descendants){if(remain<=0)break;if(factorSlotOccupied(descendant.id))continue;if(nodeRank(descendant,key)<6)planSupportForReceiver(descendant,key,visited);if(factorSlotOccupied(descendant.id)||nodeRank(descendant,key)<6)continue;const stars=Math.min(3,remain),slot=getSupportSlot(descendant);slot.assignedFactors.push({type:key,stars,traineeSupport:true});const prev=plannedFactorMap.get(Number(descendant.id))||[];prev.push({type:key,stars,traineeSupport:true});plannedFactorMap.set(Number(descendant.id),prev);remain-=stars;}return nodeRank(receiver,key)>=6;};
+  const naturalReceiverRank=(node,key)=>rankValue((node?.ch||byId.get(Number(node?.id)))?.aptitude?.[key]);
   const needs=traineeAptitudePlan.filter(x=>x.missing>0).sort((a,b)=>factorPriority.indexOf(a.key)-factorPriority.indexOf(b.key)||b.missing-a.missing);
-  const defaultStars=Math.min(3,Math.max(2,Number(get('defaultFactorStars',2))||2));for(const need of needs){let remain=need.missing;for(const node of traineeFactorAssignments){if(remain>0&&!factorSlotOccupied(node.id)){if(nodeRank(node.nodeRef,need.key)<6)planSupportForReceiver(node.nodeRef,need.key);if(!factorSlotOccupied(node.id)&&nodeRank(node.nodeRef,need.key)>=6){const stars=Math.min(3,remain);node.assignedFactors.push({type:need.key,stars});remain-=stars;const prev=plannedFactorMap.get(Number(node.id))||[];prev.push({type:need.key,stars,traineePriority:true});plannedFactorMap.set(Number(node.id),prev);}}if(remain<=0)break;}need.unassigned=remain;}
+  for(const need of needs){
+   let remain=need.missing;
+   const eligible=traineeFactorAssignments.filter(node=>!factorSlotOccupied(node.id)&&naturalReceiverRank(node.nodeRef,need.key)>=6)
+    .sort((a,b)=>naturalReceiverRank(b.nodeRef,need.key)-naturalReceiverRank(a.nodeRef,need.key)||Number(a.id)-Number(b.id));
+   for(const node of eligible){
+    if(remain<=0)break;
+    const stars=Math.min(3,remain);
+    node.assignedFactors.push({type:need.key,stars,traineePriority:true});
+    remain-=stars;
+    const prev=plannedFactorMap.get(Number(node.id))||[];
+    prev.push({type:need.key,stars,traineePriority:true});
+    plannedFactorMap.set(Number(node.id),prev);
+   }
+   need.unassigned=remain;
+  }
  
   const parentDefaultStars=Math.min(3,Math.max(2,Number(get('defaultFactorStars',2))||2));
   const finalizeParentBranch=branch=>{
@@ -986,7 +997,7 @@ function runAutoRecommendationCore(){
     let remain=Math.max(0,need.need-have);
     for(const slot of slots){
      if(remain<=0)break;
-     if(slot.existingFactors.length+slot.assignedFactors.length>=1||nodeRank(slot.nodeRef,need.key)<6)continue;
+     if(slot.existingFactors.length+slot.assignedFactors.length>=1||rankValue((slot.nodeRef?.ch||byId.get(Number(slot.id)))?.aptitude?.[need.key])<6)continue;
      const stars=Math.min(parentDefaultStars,remain);
      slot.assignedFactors.push({type:need.key,stars,parentBoost:true});remain-=stars;
      const prev=plannedFactorMap.get(Number(slot.id))||[];prev.push({type:need.key,stars,parentBoost:true});plannedFactorMap.set(Number(slot.id),prev);
@@ -1017,7 +1028,7 @@ function runAutoRecommendationCore(){
   const total=pp.parentGoalFit*1000000000000+pp.parentGoalCoverageA*1000000000+pp.parentGoalCoverageB*1000000+traineeFactorCovered*10000-traineeFactorMissing*1000+dirtFactorCovered*100-dirtFactorMissing*10+sprintFactorCovered+lineageG1Count*10000+affinity*100+pp.goalFit*10-pp.rootDeficit;
   const tree=[Number(trainee.charId),pp.a,branchA.children?.[0]?.id,branchA.children?.[1]?.id,pp.b,branchB.children?.[0]?.id,branchB.children?.[1]?.id];
   const variantIds=Object.fromEntries([[Number(trainee.charId),Number(trainee.id)],...owned.map(ch=>[Number(ch.charId),Number(ch.id)])]);
-  const allFactorAssignments=[...branchA.parentFactorAssignments,...branchB.parentFactorAssignments,...traineeSupportAssignments,...traineeFactorAssignments].reduce((arr,slot)=>{const prev=arr.find(x=>Number(x.id)===Number(slot.id));if(!prev)arr.push({...slot,existingFactors:[...(slot.existingFactors||[])],assignedFactors:[...(slot.assignedFactors||[])]});else{prev.assignedFactors=[...(prev.assignedFactors||[]),...(slot.assignedFactors||[])];const merged=[...(prev.existingFactors||[]),...(slot.existingFactors||[])];prev.existingFactors=merged.filter((f,i,a)=>a.findIndex(x=>normalizeFactorType(x.type||x.label)===normalizeFactorType(f.type||f.label)&&Number(x.stars)===Number(f.stars))===i);}return arr;},[]);
+  const allFactorAssignments=[...branchA.parentFactorAssignments,...branchB.parentFactorAssignments,...traineeFactorAssignments].reduce((arr,slot)=>{const prev=arr.find(x=>Number(x.id)===Number(slot.id));if(!prev)arr.push({...slot,existingFactors:[...(slot.existingFactors||[])],assignedFactors:[...(slot.assignedFactors||[])]});else{prev.assignedFactors=[...(prev.assignedFactors||[]),...(slot.assignedFactors||[])];const merged=[...(prev.existingFactors||[]),...(slot.existingFactors||[])];prev.existingFactors=merged.filter((f,i,a)=>a.findIndex(x=>normalizeFactorType(x.type||x.label)===normalizeFactorType(f.type||f.label)&&Number(x.stars)===Number(f.stars))===i);}return arr;},[]);
   results.push({tree,variantIds,lineFairytalePriority:pp.lineFairytalePriority,evolutionPriority:pp.defaultFit,parentGoalFit:pp.parentGoalFit,parentGoalCoverageA:pp.parentGoalCoverageA,parentGoalCoverageB:pp.parentGoalCoverageB,parentMandatoryCovered,parentMandatoryTotal,parentAdditionalG1,ancestorMandatoryCovered,ancestorMandatoryTotal,ancestorAdditionalG1,parentStatsA,parentStatsB,affinity,baseAffinity,traineeAptitudePlan,traineeFactorAssignments,allFactorAssignments,traineeFactorCovered,traineeFactorMissing,dirtFactorCovered,dirtFactorMissing,sprintFactorCovered,lineageG1Count,g1Bonus:0,g1Pairs,rootShared,branchA,branchB,total});
  }
  results.sort((a,b)=>(b.parentMandatoryCovered/b.parentMandatoryTotal||0)-(a.parentMandatoryCovered/a.parentMandatoryTotal||0)||b.parentMandatoryCovered-a.parentMandatoryCovered||(b.ancestorMandatoryCovered/b.ancestorMandatoryTotal||0)-(a.ancestorMandatoryCovered/a.ancestorMandatoryTotal||0)||b.ancestorMandatoryCovered-a.ancestorMandatoryCovered||b.ancestorAdditionalG1-a.ancestorAdditionalG1||b.parentAdditionalG1-a.parentAdditionalG1||b.affinity-a.affinity||b.traineeFactorCovered-a.traineeFactorCovered||a.traineeFactorMissing-b.traineeFactorMissing||b.dirtFactorCovered-a.dirtFactorCovered||a.dirtFactorMissing-b.dirtFactorMissing||b.sprintFactorCovered-a.sprintFactorCovered||b.affinity-a.affinity||b.lineageG1Count-a.lineageG1Count||b.evolutionPriority-a.evolutionPriority||b.lineFairytalePriority-a.lineFairytalePriority||b.total-a.total);

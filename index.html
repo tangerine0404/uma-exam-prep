@@ -971,7 +971,7 @@ function runAutoRecommendationCore(){
     if(reserved?.assignedFactors.length)slot.existingFactors.push(...reserved.assignedFactors.map(f=>({type:f.type,label:factorKeyNames[f.type]||f.type,stars:f.stars,traineePriority:true})));
    }
    for(const need of branch.parentNeeds){
-    const slots=branch.parentFactorAssignments;
+    const slots=[...branch.parentFactorAssignments].sort((a,b)=>(b.nodeRef?.depth||0)-(a.nodeRef?.depth||0));
     const have=slots.reduce((sum,slot)=>sum+factorStars(slot.id,need.key)+plannedStars(slot.id,need.key),0);
     let remain=Math.max(0,need.need-have);
     for(const slot of slots){

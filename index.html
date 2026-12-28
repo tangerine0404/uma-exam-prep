@@ -316,6 +316,22 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
   .parentapt .aptitude-chip,.gpapt .aptitude-chip{padding:2px 3px !important}
 }
 
+
+/* 목표 등급이 지정된 적성은 파란 강조 셀로 구분 */
+.game-rank-button.goal-set{
+  color:#075985 !important;
+  background:#dff2ff !important;
+  border:2px solid #168bd0 !important;
+  box-shadow:0 0 0 2px #168bd022, inset 0 0 0 1px #fff;
+}
+.game-aptitude-row.has-goal{
+  margin:1px -3px;
+  padding:4px 5px;
+  border:1px solid #b7def5;
+  border-radius:8px;
+  background:#f0f9ff;
+}
+
 </style>
 </head>
 <body>
@@ -393,7 +409,7 @@ function renderGoalAptitudes(ch){
    const goal=saved[k]||'';
    const shown=goal||rank;
    const canRaise=currentIndex>=0&&currentIndex<ranks.length-1;
-   return '<div class="game-aptitude-row"><span class="game-aptitude-name">'+item[1]+'</span><button type="button" class="game-rank-button rank-'+shown+'" data-key="'+k+'" '+(!canRaise?'disabled':'')+' aria-label="'+item[1]+' 적성 '+shown+' 등급, 눌러서 상향"> '+shown+' </button></div>';
+   return '<div class="game-aptitude-row '+(goal?'has-goal':'')+'"><span class="game-aptitude-name">'+item[1]+'</span><button type="button" class="game-rank-button rank-'+shown+(goal?' goal-set':'')+'" data-key="'+k+'" '+(!canRaise?'disabled':'')+' aria-label="'+item[1]+' 적성 '+shown+' 등급'+(goal?' 목표 등급 설정됨':'')+', 눌러서 상향"> '+shown+' </button></div>';
   }).join('');
   return '<div class="game-aptitude-group"><strong>'+g.title+'</strong><div class="game-aptitude-grid">'+items+'</div></div>';
  }).join('');

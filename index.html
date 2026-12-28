@@ -933,40 +933,40 @@ function runAutoRecommendationCore(){
  const makeBranch=(rootId,rootTargets)=>{
   const root=byId.get(rootId),parentRaceKeys=[...new Set(G1_RACES.filter(ev=>baseCanRaceEvent(root,ev)===true).flatMap(ev=>[ev.surface==='Dirt'?'dirt':'turf',({Sprint:'sprint',Mile:'mile',Medium:'medium',Long:'long'})[ev.distance]]))],keys=['turf','dirt','sprint','mile','medium','long'];
   const branchNames=targetNames[rootTargets===targets[0]?0:1]||[];
-  const build=(parentId,depth,parentNodeKey,ancestorPath)=>{
+  const build=(parentId,depth,parentNodeKey,ancestorPath,childId)=>{
    if(depth>3)return [];
    const parentCh=byId.get(parentId),pathUsed=new Set(ancestorPath||[rootId]);
    const candidates=owned.filter(ch=>Number(ch.charId)!==Number(trainee.charId)&&!pathUsed.has(Number(ch.charId))&&Number(ch.charId)!==parentId)
     .map(ch=>{
-      const id=Number(ch.charId),rel=triple(Number(trainee.charId),rootId,id);
+      const id=Number(ch.charId),rel=triple(Number(childId),Number(parentId),id);
       const sharedPotential=branchNames.filter(name=>characterCanRunRaceName(parentCh,name)&&characterCanRunRaceName(ch,name)).length;
       const goalStars=depth<=2?keys.reduce((n,k)=>n+factorStars(id,k),0):0;
       const canReceive=depth<=2&&inventory.every(f=>Number(f.charId)!==id)?keys.filter(k=>rankValue(ch.aptitude?.[k])>=6).length:0;
       const careerOpportunity=additionalG1TurnCount(ch);
       const careerG1Types=new Set(G1_RACES.filter(ev=>baseCanRaceEvent(ch,ev)===true).map(ev=>ev.name)).size;
-      const factorDonorPotential=traineeFactorDonorValue(ch);
+      const factorDonorPotential=depth===1?traineeFactorDonorValue(ch):0;
       const parentNeedKeys=keys.filter(k=>rankValue(parentCh.aptitude?.[k])<3);
-      const parentFactorPotential=parentNeedKeys.reduce((sum,k)=>{
+      const parentFactorPotential=depth<=2?parentNeedKeys.reduce((sum,k)=>{
        const records=inventory.filter(f=>Number(f.charId)===id);
        const ownedStars=records.filter(f=>normalizeFactorType(f.type)===k).reduce((n,f)=>n+Math.min(3,Number(f.stars)||0),0);
        if(ownedStars)return sum+ownedStars*100;
        if(!records.length&&rankValue(ch.aptitude?.[k])>=6)return sum+300;
        return sum;
-      },0);
+      },0):0;
       const lineageOverlap=[...pathUsed].filter(other=>Number(other)!==id&&Number(other)!==Number(trainee.charId)).reduce((sum,other)=>sum+scorePair(other,id),0);
       const sharedCareerG1=[...new Set(G1_RACES.filter(ev=>baseCanRaceEvent(parentCh,ev)===true).map(ev=>ev.name))].filter(name=>characterCanRunRaceName(ch,name)).length;
       const stageBonus=depth===1?18:depth===2?10:depth===3?4:1;
-      // 인자 기여도를 최우선으로 하고, 이미 선택한 혈통과의 공통 상성 그룹을 다음으로 평가합니다.
+      // 실제로 인자를 배정할 수 있는 세대만 인자 기여도를 반영하고, 각 수령자-부모-조부모의 인접 3자 상성과 공통 G1을 평가합니다.
       const factorScore=factorDonorPotential*1000+parentFactorPotential*100+goalStars*stageBonus*10+canReceive*stageBonus;
-      return {id,ch,score:factorScore*1000000+sharedCareerG1*100000+lineageOverlap*10000+careerG1Types*1000+sharedPotential*100+rel*10+careerOpportunity,goalStars,canReceive,careerOpportunity,careerG1Types,sharedCareerG1,factorDonorPotential,parentFactorPotential,lineageOverlap,apt:0,rel};
+      return {id,ch,score:factorScore*1000000+sharedCareerG1*100000+lineageOverlap*10000+careerG1Types*1000+sharedPotential*100+rel*1000+careerOpportunity,goalStars,canReceive,careerOpportunity,careerG1Types,sharedCareerG1,factorDonorPotential,parentFactorPotential,lineageOverlap,apt:0,rel};
     }).sort((a,b)=>b.score-a.score||a.id-b.id);
    // 후보는 이미 개별 점수순으로 정렬되어 있습니다.
    // 형제 후보끼리 모든 조합(O(n²))을 다시 비교하면 추천 계산이 브라우저를 멈추게 하므로
    // 각 후보의 본육성-부모-조부모 상성과 G1/적인자 기여도를 기준으로 상위 두 명만 선택합니다.
    const chosen=candidates.slice(0,2);
-   return chosen.map((c,index)=>{const nodeKey=parentNodeKey+'/'+depth+':'+index+':'+c.id,nextPath=new Set(pathUsed);nextPath.add(c.id);return {id:c.id,nodeKey,ch:c.ch,depth,rel:c.rel,stars:c.goalStars,apt:c.apt,children:build(c.id,depth+1,nodeKey,nextPath)};});
+   return chosen.map((c,index)=>{const nodeKey=parentNodeKey+'/'+depth+':'+index+':'+c.id,nextPath=new Set(pathUsed);nextPath.add(c.id);return {id:c.id,nodeKey,ch:c.ch,depth,rel:c.rel,stars:c.goalStars,apt:c.apt,children:build(c.id,depth+1,nodeKey,nextPath,parentId)};});
   };
-  const children=build(rootId,1,'root:'+rootId,new Set([Number(rootId)])),six=[];
+  const children=build(rootId,1,'root:'+rootId,new Set([Number(rootId)]),Number(trainee.charId)),six=[];
   const collect=(arr,d)=>{(arr||[]).forEach(n=>{if(d<=2)six.push(n);collect(n.children,d+1)})};collect(children,1);
   const parentFactorAssignments=six.map(n=>({id:Number(n.id),nodeKey:n.nodeKey,label:n.depth===1?'조부모':'증조부모',ch:n.ch||byId.get(Number(n.id)),nodeRef:n,existingFactors:inventory.filter(f=>Number(f.charId)===Number(n.id)).map(f=>({type:normalizeFactorType(f.type),label:factorTypeLabel(f.type),stars:Math.min(3,Number(f.stars)||0)})),assignedFactors:[]}));
   const parentNeeds=keys.map(k=>{const rank=rankValue(root.aptitude?.[k]);return {key:k,need:rank<3?starsForRaise(rank,3):0,have:six.reduce((sum,n)=>sum+factorStars(n,k)+plannedStars(n,k),0),assigned:0,missing:0}});

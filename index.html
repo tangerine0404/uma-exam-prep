@@ -957,8 +957,9 @@ function runAutoRecommendationCore(){
       const sharedCareerG1=[...new Set(G1_RACES.filter(ev=>baseCanRaceEvent(parentCh,ev)===true).map(ev=>ev.name))].filter(name=>characterCanRunRaceName(ch,name)).length;
       const stageBonus=depth===1?18:depth===2?10:depth===3?4:1;
       // 실제로 인자를 배정할 수 있는 세대만 인자 기여도를 반영하고, 각 수령자-부모-조부모의 인접 3자 상성과 공통 G1을 평가합니다.
-      const factorScore=factorDonorPotential*1000+parentFactorPotential*100+goalStars*stageBonus*10+canReceive*stageBonus;
-      return {id,ch,score:factorScore*1000000+sharedCareerG1*100000+lineageOverlap*10000+careerG1Types*1000+sharedPotential*100+rel*1000+careerOpportunity,goalStars,canReceive,careerOpportunity,careerG1Types,sharedCareerG1,factorDonorPotential,parentFactorPotential,lineageOverlap,apt:0,rel};
+      const factorScore=Math.min(300,factorDonorPotential)*20+Math.min(300,parentFactorPotential)*5+goalStars*stageBonus+canReceive*stageBonus;
+      // 인접 3자 상성과 실제 공통 G1을 인자 제공자 여부보다 우선합니다. 잔디 인자는 적성·로테이션이 맞는 후보 중에서 확보합니다.
+      return {id,ch,score:rel*100000+sharedCareerG1*10000+lineageOverlap*1000+careerG1Types*100+sharedPotential*10+factorScore+careerOpportunity,goalStars,canReceive,careerOpportunity,careerG1Types,sharedCareerG1,factorDonorPotential,parentFactorPotential,lineageOverlap,apt:0,rel};
     }).sort((a,b)=>b.score-a.score||a.id-b.id);
    // 후보는 이미 개별 점수순으로 정렬되어 있습니다.
    // 형제 후보끼리 모든 조합(O(n²))을 다시 비교하면 추천 계산이 브라우저를 멈추게 하므로
@@ -1005,6 +1006,7 @@ function runAutoRecommendationCore(){
   if(!fixedLocks[0]&&lineFairytaleOwned&&Number(byId.get(a)?.id)!==110902)continue;
   const ca=byId.get(a),cb=byId.get(b);
   const rootsScore=scorePair(Number(trainee.charId),a)+scorePair(Number(trainee.charId),b);
+  const affinityFit=rootsScore+scorePair(a,b);
   const parentGoalCoverageA=targetNames[0].filter(name=>characterCanRunRaceName(ca,name)).length;
   const parentGoalCoverageB=targetNames[1].filter(name=>characterCanRunRaceName(cb,name)).length;
   const parentGoalFit=parentGoalCoverageA+parentGoalCoverageB;
@@ -1026,9 +1028,9 @@ function runAutoRecommendationCore(){
   const lineFairytalePriority=Number(ca.id)===110902?1:0;
   const defaultFit=(defaultCandidateIds.has(Number(ca.charId))&&styleDefaultEligible(ca)?1:0)+(defaultCandidateIds.has(Number(cb.charId))&&styleDefaultEligible(cb)?1:0);
   const rootDeficit=deficit(ca,targetKeys[0])+deficit(cb,targetKeys[1]);
-  pairList.push({a,b,rootsScore,shared,goalFit,rootDeficit,defaultFit,lineFairytalePriority,parentGoalFit,parentGoalCoverageA,parentGoalCoverageB,parentAdditionalPotential,parentG1TypePotential,parentFactorDonorPotential,parentAptitudeDonorFit});
+  pairList.push({a,b,rootsScore,affinityFit,shared,goalFit,rootDeficit,defaultFit,lineFairytalePriority,parentGoalFit,parentGoalCoverageA,parentGoalCoverageB,parentAdditionalPotential,parentG1TypePotential,parentFactorDonorPotential,parentAptitudeDonorFit});
  }
- pairList.sort((a,b)=>b.parentFactorDonorPotential-a.parentFactorDonorPotential||b.parentAptitudeDonorFit-a.parentAptitudeDonorFit||a.rootDeficit-b.rootDeficit||b.parentG1TypePotential-a.parentG1TypePotential||b.parentGoalFit-a.parentGoalFit||b.parentAdditionalPotential-a.parentAdditionalPotential||b.rootsScore-a.rootsScore||b.parentGoalCoverageA-a.parentGoalCoverageA||b.parentGoalCoverageB-a.parentGoalCoverageB||b.goalFit-a.goalFit||b.shared-a.shared||b.defaultFit-a.defaultFit||b.lineFairytalePriority-a.lineFairytalePriority);
+ pairList.sort((a,b)=>b.affinityFit-a.affinityFit||b.parentGoalFit-a.parentGoalFit||b.parentG1TypePotential-a.parentG1TypePotential||b.parentAdditionalPotential-a.parentAdditionalPotential||a.rootDeficit-b.rootDeficit||b.parentGoalCoverageA-a.parentGoalCoverageA||b.parentGoalCoverageB-a.parentGoalCoverageB||b.shared-a.shared||b.goalFit-a.goalFit||b.parentFactorDonorPotential-a.parentFactorDonorPotential||b.parentAptitudeDonorFit-a.parentAptitudeDonorFit||b.defaultFit-a.defaultFit||b.lineFairytalePriority-a.lineFairytalePriority);
  const results=[];
  for(const pp of pairList.slice(0,Math.min(300,pairList.length))){
   plannedFactorMap=new Map();currentInventoryNodeMap=new Map();

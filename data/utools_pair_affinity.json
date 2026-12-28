@@ -1,0 +1,10 @@
+{
+  "source": "U-tools character succession affinity rankings",
+  "verifiedAt": "2026-12-28",
+  "pairScores": {
+    "1008:1009": 39,
+    "1083:1084": 21
+  },
+  "coverage": "partial_verified_pairs_only",
+  "notes": "Only pairs explicitly checked against U-tools rankings are included. Unlisted pairs continue to use the existing relation-group calculation until the full matrix is imported."
+}

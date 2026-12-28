@@ -396,10 +396,10 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
 <div class="card span12" id="recommendCard">
 <h2>자동 가계도 추천</h2>
 <p class="muted">등록한 보유 캐릭터만 대상으로 2명의 부모와 4명의 조부모를 조합합니다. 필수 적성(잔디·더트·마일·중거리·장거리 D 이상)을 만족하는 조합을 우선 탐색합니다.</p>
-<button class="btn primary" id="recommendButton" type="button" onclick="runAutoRecommendation()">보유 캐릭터로 자동 추천</button>
+<label class="check" style="margin:10px 0"><input id="useOwnedFactorsPedigree" type="checkbox" checked onchange="syncFactorCheckboxes()"> 보유 인자를 최적 세팅에 반영</label><button class="btn primary" id="recommendButton" type="button" onclick="runAutoRecommendation()">최적 가계도 추천</button>
 <div id="recommendResult" style="margin-top:12px"></div>
 </div>
-<div class="card span12"><h2>추천 엔진 상태</h2><div class="tree"><div class="node"><strong>조부모 A</strong><span class="muted">라인의 부모 후보</span></div><div class="node"><strong>조부모 B</strong><span class="muted">라인의 부모 후보</span></div><div class="node"><strong>조부모 C</strong><span class="muted">스골의 부모 후보</span></div><div class="node"><strong>조부모 D</strong><span class="muted">스골의 부모 후보</span></div></div><div class="notice">자동 추천은 보유 캐릭터 중 필수 적성을 만족하는 후보를 대상으로 관계 그룹 상성을 계산합니다. 부모 개별 상성과 조부모 개별 상성을 서로 다른 공식으로 산출하고, 전체 상성 → 목표 적성 적합도 → 더트 적성 순으로 추천합니다. 동일 G1 우승 보너스와 실제 보유 인자 별 등급은 아직 반영하지 않습니다.</div></div>
+<div class="card span12"><h2>추천 엔진 상태</h2><div class="tree"><div class="node"><strong>조부모 A</strong><span class="muted">라인의 부모 후보</span></div><div class="node"><strong>조부모 B</strong><span class="muted">라인의 부모 후보</span></div><div class="node"><strong>조부모 C</strong><span class="muted">스골의 부모 후보</span></div><div class="node"><strong>조부모 D</strong><span class="muted">스골의 부모 후보</span></div></div><div class="notice">추천 우선순위는 상성 → 목표 적성 적합도 → 보유 인자 활용도 → 더트 적성입니다. G1 우승 이력과 캐릭터별 필수 레이스 로테이션은 추가 계산 대상으로 관리합니다.</div></div>
 </div></section>
 <section id="owned" class="tab hidden"><div class="grid">
 <div class="card span12" id="ownedManager">
@@ -410,7 +410,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
 </div></div></section>
 <section id="inventory" class="tab hidden"><div class="grid">
 <div class="card span6"><h2>서포트 카드 메모</h2><label>카드명 / 돌파 단계</label><input id="cardInput" placeholder="예: 카드명 3돌"><button class="btn" style="margin-top:8px" onclick="addList('cards','cardInput','cardList')">추가</button><ul id="cardList"></ul></div>
-<div class="card span6"><h2>보유 인자 메모</h2><label>캐릭터 / 인자 정보</label><input id="factorInput" placeholder="예: 캐릭터명 - 더트 3성, 스피드 3성"><button class="btn" style="margin-top:8px" onclick="addList('factors','factorInput','factorList')">추가</button><ul id="factorList"></ul></div>
+<div class="card span12" id="factorManager"><h2>보유 인자 등록</h2><p class="muted">인자 보유 화면을 캡처해 올리면 OCR로 캐릭터·인자 종류·별수를 읽어 등록 후보를 만듭니다. 인식 결과는 저장 전에 확인·수정할 수 있습니다.</p><label for="factorScreenshot">인자 스크린샷</label><input id="factorScreenshot" type="file" accept="image/*" multiple><div class="row" style="margin-top:8px"><button class="btn primary" type="button" onclick="readFactorScreenshots()">이미지 읽고 인자 등록</button><label class="check"><input id="useOwnedFactors" type="checkbox" checked onchange="saveFactorSettings()"> 최적 세팅에서 보유 인자 활용</label></div><div id="factorOcrStatus" class="muted" style="margin-top:8px"></div><div id="factorOcrPreview" style="margin-top:10px"></div><h3 style="margin-top:18px">등록된 보유 인자</h3><p class="muted">활용 단계는 해당 인자를 어느 세대의 인자작에 사용할지 지정합니다. 사용 완료 체크 시 다른 단계에 중복 배정하지 않습니다.</p><div id="factorInventoryList"></div></div>
 </div></section>
 <section id="records" class="tab hidden"><div class="grid">
 <div class="card span6"><h2>시험 점수 기록 등록</h2><label>대상 캐릭터 / 기록 구분</label><input id="recordChar" placeholder="캐릭터 또는 기록 구분"><label>시험 점수</label><input id="recordScore" type="number" placeholder="점수"><label>메모</label><textarea id="recordMemo" rows="3" placeholder="이번 육성에서 잘된 점 / 부족한 점"></textarea><button class="btn primary" onclick="addRecord()">기록 저장</button></div>
@@ -419,6 +419,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
 </div></section>
 
 </main><footer>기능시험 준비실 · 점수 경쟁 준비 도구 · 데이터는 이 기기의 브라우저에 저장됩니다.</footer>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script>
 const $=id=>document.getElementById(id), APTS=['마일','중거리','장거리','잔디','더트'], GOAL_APTS=[['turf','잔디'],['dirt','더트'],['sprint','단거리'],['mile','마일'],['medium','중거리'],['long','장거리'],['front_runner','도주'],['pace_chaser','선행'],['late_surger','선입'],['end_closer','추입']];
 function showTab(id){if(!document.getElementById(id)||!document.getElementById(id).classList.contains('tab'))id='home';document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('hidden',x.id!==id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));try{localStorage.setItem('prep_activeTab',id);sessionStorage.setItem('prep_activeTab',id)}catch(e){}}
@@ -673,6 +674,8 @@ function runAutoRecommendation(){
  const owned=uniqueOwnedCharacters().filter(ch=>Number(ch.charId)!==Number(trainee.charId)&&meetsMinimum(ch));
  if(owned.length<6){out.innerHTML='<div class="notice">필수 적성(잔디·더트·마일·중거리·장거리 D 이상)을 만족하는 보유 캐릭터가 최소 6명 필요합니다. 현재 후보는 '+owned.length+'명입니다.</div>';return}
  const ids=owned.map(ch=>Number(ch.charId)),goals=get('pedigree',{}).goals||{};
+ const factorEnabled=get('useOwnedFactors',true), factorInventory=factorEnabled?get('factorInventory',[]).filter(f=>!f.used):[];
+ const factorScore=id=>factorInventory.filter(f=>Number(f.charId)===Number(id)&&f.stars>0&&goals[({잔디:'turf',더트:'dirt',단거리:'sprint',마일:'mile',중거리:'medium',장거리:'long',도주:'front_runner',선행:'pace_chaser',선입:'late_surger',추입:'end_closer'})[f.type]]).reduce((sum,f)=>sum+Number(f.stars),0);
  const scorePair=(a,b)=>{let sc=0;for(const row of RELATION_TYPES){const set=RELATION_MEMBERS.get(Number(row.relation_type));if(set?.has(a)&&set.has(b))sc+=Number(row.relation_point)}return sc};
  const triple=(a,b,c)=>{let sc=0;for(const row of RELATION_TYPES){const set=RELATION_MEMBERS.get(Number(row.relation_type));if(set?.has(a)&&set.has(b)&&set.has(c))sc+=Number(row.relation_point)}return sc};
  const aptMap=new Map(owned.map(ch=>[Number(ch.charId),ch]));
@@ -703,8 +706,9 @@ function runAutoRecommendation(){
    const affinity=traineeParentA+traineeParentB+parentPairScore+gpScores.reduce((sum,v)=>sum+v,0);
    const dirt=chosen.reduce((sum,id)=>sum+rankValue(aptMap.get(id).aptitude.dirt),0)+rankValue(aptMap.get(pp.a).aptitude.dirt)+rankValue(aptMap.get(pp.b).aptitude.dirt);
    const goalBonus=[pp.a,pp.b,...chosen].reduce((sum,id)=>sum+aptitudeFit(aptMap.get(id),goals),0);
-   const total=affinity*10000+goalBonus*100+dirt;
-   if(!best||total>best.total)best={tree:[Number(trainee.charId),pp.a,pa.a.id,pa.b.id,pp.b,pb.a.id,pb.b.id],affinity,parentAScore,parentBScore,parentPairScore,gpScores,goalBonus,dirt,total};
+   const ownedFactorBonus=[pp.a,pp.b,...chosen].reduce((sum,id)=>sum+factorScore(id),0);
+   const total=affinity*10000+goalBonus*100+ownedFactorBonus*20+dirt;
+   if(!best||total>best.total)best={tree:[Number(trainee.charId),pp.a,pa.a.id,pa.b.id,pp.b,pb.a.id,pb.b.id],affinity,parentAScore,parentBScore,parentPairScore,gpScores,goalBonus,ownedFactorBonus,dirt,total};
   }
   if(best)results.push(best);
  }
@@ -715,7 +719,7 @@ function runAutoRecommendation(){
  if(!top.length){out.innerHTML='<div class="notice">조건에 맞는 가계도를 찾지 못했습니다. 보유 캐릭터를 더 등록해 주세요.</div>';return}
  window._lastRecommendations=top;
  const affinityRank=v=>v>=151?'◎':v>=51?'○':'△';
- out.innerHTML='<p><strong>추천 조합 '+top.length+'개</strong> · 전체 상성 점수 우선, 목표 적성 적합도와 더트 적성은 보조 기준으로 반영</p>'+top.map((r,i)=>'<div class="node" style="text-align:left;margin:8px 0"><strong>'+(i+1)+'위 · 전체 상성 '+r.affinity+'점 ('+affinityRank(r.affinity)+')</strong><table class="recommend-table"><tr><th>부모 A</th><td>'+characterDisplay(aptMap.get(r.tree[1]))+'<br><small>개별 상성 '+r.parentAScore+'점 ('+affinityRank(r.parentAScore)+')</small></td><th>부모 B</th><td>'+characterDisplay(aptMap.get(r.tree[4]))+'<br><small>개별 상성 '+r.parentBScore+'점 ('+affinityRank(r.parentBScore)+')</small></td></tr><tr><th>조부모 A</th><td>'+characterDisplay(aptMap.get(r.tree[2]))+'<br><small>개별 상성 '+r.gpScores[0]+'점 ('+affinityRank(r.gpScores[0])+')</small></td><th>조부모 B</th><td>'+characterDisplay(aptMap.get(r.tree[3]))+'<br><small>개별 상성 '+r.gpScores[1]+'점 ('+affinityRank(r.gpScores[1])+')</small></td></tr><tr><th>조부모 C</th><td>'+characterDisplay(aptMap.get(r.tree[5]))+'<br><small>개별 상성 '+r.gpScores[2]+'점 ('+affinityRank(r.gpScores[2])+')</small></td><th>조부모 D</th><td>'+characterDisplay(aptMap.get(r.tree[6]))+'<br><small>개별 상성 '+r.gpScores[3]+'점 ('+affinityRank(r.gpScores[3])+')</small></td></tr></table><div class="recommend-actions"><button class="btn primary" type="button" onclick="applyRecommendation('+i+')">이 조합 적용</button></div></div>').join('')+'<div class="recommend-note">계산 방식: 부모 개별 상성은 육성마-부모, 부모끼리, 육성마·부모·해당 부모의 조부모(3자 공통 관계)를 합산합니다. 조부모 개별 상성은 육성마·부모·해당 조부모의 3자 공통 관계 점수만 계산합니다. 따라서 조부모에게 부모와 같은 2자 상성 점수를 더하지 않습니다.<br>관계 그룹·가중치 점수 기준이며, 동일 G1 우승 보너스(+3)는 각 캐릭터의 실제 우승 기록을 입력하는 기능이 아직 없어 제외했습니다. 목표 적성은 기본 적성 등급 참고 점수, 더트는 인자작 부담을 줄이는 보조 기준입니다. 실제 보유 인자 별 개수·별 등급에 따른 계승 확률은 아직 계산하지 않습니다.</div>';
+ out.innerHTML='<p><strong>추천 조합 '+top.length+'개</strong> · 전체 상성 → 목표 적성 → 선택한 보유 인자 → 더트 적성 순으로 반영</p>'+top.map((r,i)=>'<div class="node" style="text-align:left;margin:8px 0"><strong>'+(i+1)+'위 · 전체 상성 '+r.affinity+'점 ('+affinityRank(r.affinity)+')</strong><div class="muted">보유 인자 가산: '+(factorEnabled?r.ownedFactorBonus+'점':'미사용')+'</div><table class="recommend-table"><tr><th>부모 A</th><td>'+characterDisplay(aptMap.get(r.tree[1]))+'<br><small>개별 상성 '+r.parentAScore+'점 ('+affinityRank(r.parentAScore)+')</small></td><th>부모 B</th><td>'+characterDisplay(aptMap.get(r.tree[4]))+'<br><small>개별 상성 '+r.parentBScore+'점 ('+affinityRank(r.parentBScore)+')</small></td></tr><tr><th>조부모 A</th><td>'+characterDisplay(aptMap.get(r.tree[2]))+'<br><small>개별 상성 '+r.gpScores[0]+'점 ('+affinityRank(r.gpScores[0])+')</small></td><th>조부모 B</th><td>'+characterDisplay(aptMap.get(r.tree[3]))+'<br><small>개별 상성 '+r.gpScores[1]+'점 ('+affinityRank(r.gpScores[1])+')</small></td></tr><tr><th>조부모 C</th><td>'+characterDisplay(aptMap.get(r.tree[5]))+'<br><small>개별 상성 '+r.gpScores[2]+'점 ('+affinityRank(r.gpScores[2])+')</small></td><th>조부모 D</th><td>'+characterDisplay(aptMap.get(r.tree[6]))+'<br><small>개별 상성 '+r.gpScores[3]+'점 ('+affinityRank(r.gpScores[3])+')</small></td></tr></table><div class="recommend-actions"><button class="btn primary" type="button" onclick="applyRecommendation('+i+')">이 조합 적용</button></div></div>').join('')+'<div class="recommend-note">계산 방식: 부모 개별 상성은 육성마-부모, 부모끼리, 육성마·부모·해당 부모의 조부모(3자 공통 관계)를 합산합니다. 조부모 개별 상성은 육성마·부모·해당 조부모의 3자 공통 관계 점수만 계산합니다. 따라서 조부모에게 부모와 같은 2자 상성 점수를 더하지 않습니다.<br>관계 그룹·가중치 점수 기준이며, 동일 G1 우승 보너스(+3)는 각 캐릭터의 실제 우승 기록을 입력하는 기능이 아직 없어 제외했습니다. 목표 적성은 기본 적성 등급 참고 점수, 더트는 인자작 부담을 줄이는 보조 기준입니다. 실제 보유 인자 별 개수·별 등급에 따른 계승 확률은 아직 계산하지 않습니다.</div>';
 }
 function applyRecommendation(i){const r=window._lastRecommendations?.[i];if(!r)return;setRecommendedSlots(r.tree);$('savedMsg').textContent='추천 가계도를 적용했습니다. 설정 저장을 눌러 확정해 주세요.';document.getElementById('parentColumn').scrollIntoView({behavior:'smooth',block:'center'});}
 
@@ -750,6 +754,83 @@ async function loadCharacterData(){
  }
 }
 function renderGrand(){const groups=[{id:'grandparentA',indices:[0,1],names:['부모 A의 부모 A','부모 A의 부모 B']},{id:'grandparentB',indices:[2,3],names:['부모 B의 부모 A','부모 B의 부모 B']}];const p=get('pedigree',{});groups.forEach(g=>{$(g.id).innerHTML=g.indices.map((i,j)=>'<div class="grandparent-slot"><div class="grandparent-slot-title"><span>조부모 '+(i+1)+'</span><small>인자 선택</small></div><div class="autocomplete-wrap"><input class="gpname" data-i="'+i+'" autocomplete="off" placeholder="'+g.names[j]+' 검색"><div class="suggestions hidden gp-suggestions" data-i="'+i+'"></div></div><div class="muted gpapt" data-i="'+i+'" style="margin:6px 0">캐릭터 선택 시 적성 표시</div><textarea class="gpnote" data-i="'+i+'" rows="2" placeholder="상성·적성·인자 메모"></textarea></div>').join('')});document.querySelectorAll('.gpname').forEach((x,i)=>x.value=p.gp?.[i]?.name||'');document.querySelectorAll('.gpnote').forEach((x,i)=>x.value=p.gp?.[i]?.note||'')}function savePedigree(){let chosen=findCharacter($('trainee').value);let p={trainee:$('trainee').value,traineeId:chosen?.id||null,traineeAptitude:chosen?.aptitude||null,parents:[0,1].map(i=>{let n=document.querySelector('.parentname[data-i="'+i+'"]').value,ch=findCharacter(n);return {name:n,id:ch?.id||null,aptitude:ch?.aptitude||null}}),goals:get('pedigree',{}).goals||{},extra:[...document.querySelectorAll('.extraApt:checked')].map(x=>x.value),gp:[0,1,2,3].map(i=>{let n=document.querySelector(`.gpname[data-i="${i}"]`).value,ch=findCharacter(n);return {name:n,id:ch?.id||null,aptitude:ch?.aptitude||null,note:document.querySelector(`.gpnote[data-i="${i}"]`).value}})};put('pedigree',p);$('savedMsg').textContent='가계도 조건을 저장했습니다.'}
+
+function initFactorSettings(){
+ const enabled=get('useOwnedFactors',true);
+ if($('useOwnedFactors'))$('useOwnedFactors').checked=enabled;
+ if($('useOwnedFactorsPedigree'))$('useOwnedFactorsPedigree').checked=enabled;
+}
+function saveFactorSettings(){
+ const enabled=$('useOwnedFactors').checked;put('useOwnedFactors',enabled);
+ if($('useOwnedFactorsPedigree'))$('useOwnedFactorsPedigree').checked=enabled;
+}
+function syncFactorCheckboxes(){
+ const enabled=$('useOwnedFactorsPedigree').checked;put('useOwnedFactors',enabled);
+ if($('useOwnedFactors'))$('useOwnedFactors').checked=enabled;
+}
+function factorStageLabel(v){return ({parent:'부모 세대 육성',grandparent:'조부모 세대 육성',great:'증조부모 세대 육성',great2:'고조부모 세대 육성'})[v]||'미배정'}
+function renderFactorInventory(){
+ const host=$('factorInventoryList');if(!host)return;
+ const list=get('factorInventory',[]);
+ if(!list.length){host.innerHTML='<p class="muted">등록된 인자가 없습니다. 스크린샷을 올려 시작해 주세요.</p>';return;}
+ host.innerHTML=list.map((f,i)=>'<div class="node" style="text-align:left;margin:8px 0"><div class="row between"><strong>'+escapeHtml(f.character||'캐릭터 미확인')+' · '+escapeHtml(f.type||'인자 미확인')+' '+Number(f.stars||0)+'성</strong><button class="btn" type="button" onclick="removeFactor('+i+')">삭제</button></div><div class="row" style="margin-top:8px;gap:8px;align-items:center"><label class="muted">활용 단계</label><select onchange="updateFactor('+i+',\'stage\',this.value)"><option value="">미배정</option>'+[['parent','부모'],['grandparent','조부모'],['great','증조부모'],['great2','고조부모']].map(([v,t])=>'<option value="'+v+'" '+(f.stage===v?'selected':'')+'>'+t+' 인자작</option>').join('')+'</select><label class="check"><input type="checkbox" '+(f.used?'checked':'')+' onchange="updateFactor('+i+',\'used\',this.checked)"> 사용 완료</label></div></div>').join('');
+}
+function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function updateFactor(i,k,v){const a=get('factorInventory',[]);if(!a[i])return;a[i][k]=v;put('factorInventory',a);renderFactorInventory();}
+function removeFactor(i){const a=get('factorInventory',[]);a.splice(i,1);put('factorInventory',a);renderFactorInventory();}
+function factorTextRecords(text){
+ const lines=String(text||'').split(/\n+/).map(x=>x.trim()).filter(Boolean),found=[];
+ const chars=uniqueCharacterRoster();
+ const aptitudeTerms=[['더트','더트'],['잔디','잔디'],['마일','마일'],['중거리','중거리'],['장거리','장거리'],['단거리','단거리'],['스피드','스피드'],['스태미나','스태미나'],['파워','파워'],['근성','근성'],['지능','지능'],['도주','도주'],['선행','선행'],['선입','선입'],['추입','추입']];
+ for(const line of lines){
+  const norm=line.replace(/\s/g,'').toLowerCase();
+  const ch=chars.find(c=>norm.includes(String(c.name).replace(/\s/g,'')));
+  if(!ch)continue;
+  const terms=aptitudeTerms.filter(([key])=>norm.includes(key));
+  if(!terms.length)continue;
+  const starMatch=line.match(/([1-3])\s*성|([★☆]{1,3})|별\s*([1-3])/);
+  const stars=starMatch?Number(starMatch[1]||starMatch[3]||(starMatch[2]||'').length):0;
+  terms.forEach(([key,label])=>found.push({character:characterDisplay(ch),charId:ch.charId,type:label,stars,stage:'',used:false,sourceLine:line}));
+ }
+ return found;
+}
+async function readFactorScreenshots(){
+ const files=[...($('factorScreenshot')?.files||[])],status=$('factorOcrStatus'),preview=$('factorOcrPreview');
+ if(!files.length){status.textContent='먼저 스크린샷을 선택해 주세요.';return;}
+ if(!window.Tesseract){status.textContent='OCR 엔진을 불러오지 못했습니다. 네트워크 연결을 확인하고 다시 시도해 주세요.';return;}
+ status.textContent='이미지에서 글자를 읽고 있습니다. 이미지 수에 따라 시간이 걸릴 수 있습니다.';
+ preview.innerHTML='';
+ try{
+  const worker=await Tesseract.createWorker('kor+eng');
+  let all=[];
+  for(let i=0;i<files.length;i++){
+   status.textContent='스크린샷 '+(i+1)+'/'+files.length+' 읽는 중...';
+   const result=await worker.recognize(files[i]);
+   all.push(result.data.text||'');
+  }
+  await worker.terminate();
+  const raw=all.join('\n'),parsed=factorTextRecords(raw);
+  window._factorOcrRaw=raw;window._factorOcrParsed=parsed;
+  if(!parsed.length){
+   preview.innerHTML='<div class="notice">캐릭터명과 인자 종류를 한 줄에서 함께 인식하지 못했습니다. 아래 인식 원문을 확인해 주세요. 이미지가 흐리거나 여러 칸이 한꺼번에 잡혔으면 한 캐릭터 영역씩 잘라 올리면 정확도가 올라갑니다.</div><pre style="white-space:pre-wrap;max-height:220px;overflow:auto">'+escapeHtml(raw)+'</pre>';
+   status.textContent='글자 인식 완료 · 자동 등록 후보 0개';return;
+  }
+  preview.innerHTML='<p><strong>자동 인식 후보 '+parsed.length+'개</strong> · 별수가 0으로 표시된 항목은 직접 확인해 주세요.</p>'+parsed.map((f,i)=>'<div class="row" style="gap:6px;margin:6px 0;flex-wrap:wrap"><input id="ocrChar'+i+'" value="'+escapeHtml(f.character)+'" aria-label="캐릭터"><input id="ocrType'+i+'" value="'+escapeHtml(f.type)+'" aria-label="인자 종류"><select id="ocrStars'+i+'"><option value="0">별수 확인</option>'+[1,2,3].map(n=>'<option value="'+n+'" '+(f.stars===n?'selected':'')+'>'+n+'성</option>').join('')+'</select></div>').join('')+'<button class="btn primary" type="button" onclick="confirmFactorOcr()">인식 결과를 보유 인자에 등록</button><details style="margin-top:10px"><summary>인식 원문 보기</summary><pre style="white-space:pre-wrap">'+escapeHtml(raw)+'</pre></details>';
+  status.textContent='글자 인식 완료 · 후보를 확인한 뒤 등록해 주세요.';
+ }catch(e){status.textContent='이미지 인식 중 오류가 발생했습니다. 다른 크기의 이미지로 다시 시도해 주세요.';}
+}
+function confirmFactorOcr(){
+ const parsed=window._factorOcrParsed||[],list=get('factorInventory',[]);
+ parsed.forEach((f,i)=>{
+  const character=$('ocrChar'+i)?.value.trim(),type=$('ocrType'+i)?.value.trim(),stars=Number($('ocrStars'+i)?.value||0);
+  if(!character||!type||!stars)return;
+  list.push({...f,character,type,stars});
+ });
+ put('factorInventory',list);renderFactorInventory();
+ $('factorOcrStatus').textContent='확인한 인자를 저장했습니다. 별수를 확인하지 않은 항목은 등록하지 않았습니다.';
+ $('factorOcrPreview').innerHTML='';
+}
+
 function addList(key,input,list){let v=$(input).value.trim();if(!v)return;let a=get(key,[]);a.push(v);put(key,a);$(input).value='';renderLists()}
 function renderLists(){['cards','factors'].forEach((k,i)=>{let id=i?'factorList':'cardList';$(id).innerHTML=get(k,[]).map((x,n)=>`<li>${x} <button onclick="removeList('${k}',${n})">삭제</button></li>`).join('')})}
 function removeList(k,n){let a=get(k,[]);a.splice(n,1);put(k,a);renderLists()}
@@ -757,6 +838,6 @@ function addRecord(){let c=$('recordChar').value.trim(),s=$('recordScore').value
 function renderRecords(){let a=get('records',[]),h=get('archived_exams',[]);$('recordList').innerHTML=(a.length?'<table><tr><th>날짜</th><th>시험</th><th>대상</th><th>점수</th><th>메모</th></tr>'+a.map(x=>`<tr><td>${x.date}</td><td>${x.exam||''}</td><td>${x.c}</td><td>${x.s}</td><td>${x.m||''}</td></tr>`).join('')+'</table>':'아직 저장된 점수 기록이 없습니다.')+(h.length?'<h3 style="margin-top:18px">종료된 시험 보관함</h3>'+h.map(x=>`<div class="node" style="text-align:left;margin:8px 0"><strong>${x.name||'이름 없는 시험'}</strong><div class="muted">종료일: ${x.end||'미입력'} · 보관: ${x.archivedAt||''}</div><div class="muted">보관된 점수 기록: ${(x.records||[]).length}건</div></div>`).join(''):'')}
 function exportData(){let o={};Object.keys(localStorage).filter(k=>k.startsWith('prep_')).forEach(k=>o[k]=JSON.parse(localStorage[k]));let b=new Blob([JSON.stringify(o,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='uma-exam-prep-backup.json';a.click();URL.revokeObjectURL(a.href)}
 function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let o=JSON.parse(r.result);Object.entries(o).forEach(([k,v])=>localStorage.setItem(k,JSON.stringify(v)));location.reload()}catch{alert('올바른 백업 파일이 아닙니다.')}};r.readAsText(f)}
-renderChecks();renderGrand();loadCharacterData().then(()=>{renderOwnedCharacters();$('ownedSearch').addEventListener('input',renderOwnedCharacters)});renderLists();renderRecords();renderScenarioSchedule();
+renderChecks();renderGrand();loadCharacterData().then(()=>{renderOwnedCharacters();$('ownedSearch').addEventListener('input',renderOwnedCharacters)});renderLists();renderRecords();renderFactorInventory();initFactorSettings();renderScenarioSchedule();
 
 </script></body></html>

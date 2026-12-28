@@ -31,6 +31,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;p
 footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
 @media(max-width:700px){.span8,.span6,.span4{grid-column:span 12}.tree{gap:6px}.card{padding:14px}}
 .autocomplete-wrap{position:relative}.suggestions{position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:30;max-height:300px;overflow:auto;background:#fff;border:1px solid #c9d9e5;border-radius:12px;box-shadow:0 8px 24px #0f141926}.suggestions.hidden{display:none}.suggestion-item{display:block;width:100%;padding:10px 12px;border:0;border-bottom:1px solid var(--line);background:#fff;color:var(--ink);text-align:left;cursor:pointer}.suggestion-item:last-child{border-bottom:0}.suggestion-item:active,.suggestion-item:hover{background:#e8f5fd}.suggestion-item strong{display:block;font-size:14px}.suggestion-item small{display:block;margin-top:3px;color:var(--muted);font-size:11px;line-height:1.4}.suggestion-empty{padding:12px;color:var(--muted);font-size:13px}
+.aptitude-list{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}.aptitude-chip{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid #d7e0e8;border-radius:9px;padding:5px 7px;font-size:13px;line-height:1.2}.aptitude-label{color:#263746;font-weight:650}.aptitude-rank{display:inline-flex;align-items:center;justify-content:center;min-width:25px;height:25px;padding:0 5px;border:1.5px solid currentColor;border-radius:6px;font-size:14px;font-weight:850;line-height:1}.rank-S{color:#b77900;background:#fff4c2;border-color:#e0aa26}.rank-A{color:#c45b35;background:#fff0e8;border-color:#e58b65}.rank-B{color:#c74772;background:#fff0f5;border-color:#df7798}.rank-C{color:#398b52;background:#eff9f0;border-color:#79b989}.rank-D{color:#7653ad;background:#f4efff;border-color:#a78bd4}.rank-E{color:#3479b8;background:#edf6ff;border-color:#78aee0}.rank-F{color:#268b98;background:#eafafb;border-color:#70bdc5}.rank-G{color:#65717d;background:#f0f2f4;border-color:#a8b0b8}
 </style>
 </head>
 <body>
@@ -128,7 +129,7 @@ function findCharacter(value){
 }
 function aptitudeMarkup(ch){
  if(!ch)return '캐릭터를 선택하면 10개 적성이 자동으로 표시됩니다.';
- return '<strong>'+ch.name+' · '+(ch.outfitName||ch.outfit)+'</strong><div class="row" style="margin-top:8px;gap:6px">'+APTITUDE_LABELS.map(([k,l])=>'<span class="check">'+l+' '+ch.aptitude[k]+'</span>').join('')+'</div><div class="muted" style="margin-top:6px">카드 ID '+ch.id+'</div>';
+ return '<strong>'+ch.name+' · '+(ch.outfitName||ch.outfit)+'</strong><div class="aptitude-list">'+APTITUDE_LABELS.map(([k,l])=>{const rank=String(ch.aptitude[k]||'?').toUpperCase();return '<span class="aptitude-chip"><span class="aptitude-label">'+l+'</span><span class="aptitude-rank rank-'+rank+'">'+rank+'</span></span>'}).join('')+'</div><div class="muted" style="margin-top:6px">카드 ID '+ch.id+'</div>';
 }
 function showCharacterSuggestions(input,panel,aptPanel){
  const q=input.value.trim().toLocaleLowerCase();

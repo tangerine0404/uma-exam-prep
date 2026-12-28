@@ -99,7 +99,7 @@ function applyScenarioPreset(){
  const s=SCENARIO_SCHEDULE[Number($('scenarioPreset').value)]; if(!s)return;
  $('examName').value='트레이너 기능 시험 · '+s.name;
  $('examStart').value=s.start; $('examEnd').value=s.end;
- $('course').value=s.format; $('examNotes').value='일정 상태: '+s.status+'\\n우(優) 평가 기준: '+s.threshold+'\\n주요 스코어 조건: '+s.rules;
+ $('course').value=s.format; $('examNotes').value='일정 상태: '+s.status+'\n우(優) 평가 기준: '+s.threshold+'\n주요 스코어 조건: '+s.rules;
  saveExam();
 }
 function checkExamPeriod(){

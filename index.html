@@ -354,6 +354,8 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
 .owned-character-card strong{display:block;width:100%;max-width:100%;min-width:0;margin-top:6px;font-size:12px;line-height:1.3;white-space:normal;overflow-wrap:anywhere;word-break:normal}
 .owned-character-card small{display:block;width:100%;max-width:100%;min-width:0;margin-top:3px;color:#718394;font-size:10px;line-height:1.35;white-space:normal;overflow-wrap:anywhere;word-break:normal}
 .owned-character-card.owned small{color:#0877bd;font-weight:800}
+.owned-character-card .kr-unreleased-label{display:inline-block;align-self:center;width:auto;max-width:100%;margin-top:4px;padding:2px 5px;border-radius:5px;background:#f1f3f5;color:#7a8792;font-size:9px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+.owned-character-card.owned .kr-unreleased-label{background:#e8edf1;color:#687783}
 @media(max-width:700px){.owned-character-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.owned-character-card{padding:5px}.owned-character-card.owned{padding:4px}.owned-character-card strong{font-size:11px}}
 @media(max-width:380px){.owned-character-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
@@ -621,7 +623,7 @@ function renderOwnedCharacters(){
  const filtered=roster.filter(ch=>(!q||ch.name.toLocaleLowerCase().includes(q)||characterOutfitLabel(ch).toLocaleLowerCase().includes(q)));
  host.innerHTML=filtered.map(ch=>{
   const yes=owned.has(Number(ch.id));
-  return '<button type="button" class="owned-character-card '+(yes?'owned':'')+'" aria-pressed="'+yes+'" onclick="toggleOwnedCharacter('+Number(ch.id)+')">'+(ch.image?'<img src="'+ch.image+'" alt="" loading="lazy">':'<div class="owned-character-noimage">이미지 없음</div>')+'<strong>'+ch.name+'</strong><small>'+(characterOutfitLabel(ch)||'기본 승부복')+' · '+(yes?'보유':'미보유')+'</small></button>';
+  return '<button type="button" class="owned-character-card '+(yes?'owned':'')+'" aria-pressed="'+yes+'" onclick="toggleOwnedCharacter('+Number(ch.id)+')">'+(ch.image?'<img src="'+ch.image+'" alt="" loading="lazy">':'<div class="owned-character-noimage">이미지 없음</div>')+'<strong>'+ch.name+'</strong><small>'+(characterOutfitLabel(ch)||'기본 승부복')+' · '+(yes?'보유':'미보유')+'</small>'+(ch.krReleased===false?'<small class="kr-unreleased-label">한섭 미출시</small>':'')+'</button>';
  }).join('');
  $('ownedCount').textContent='보유 '+owned.size+' / 전체 '+roster.length+'종';
 }

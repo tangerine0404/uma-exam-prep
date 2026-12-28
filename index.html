@@ -644,7 +644,7 @@ function saveExam(){let e={name:$('examName').value, start:$('examStart').value,
 let CHARACTER_DATA=[];
 let G1_RACES=[],CAREER_OBJECTIVES={};
 const APTITUDE_LABELS=[['turf','잔디'],['dirt','더트'],['sprint','단거리'],['mile','마일'],['medium','중거리'],['long','장거리'],['front_runner','도주'],['pace_chaser','선행'],['late_surger','선입'],['end_closer','추입']];
-function characterOutfitLabel(ch){return String(ch.outfitName||ch.outfit||'').replace('[','').replace(']','').trim()}
+function characterOutfitLabel(ch){const name=String(ch.outfitName||ch.outfit||'').replace('[','').replace(']','').trim();return name==='초특급! 풀컬러 특수 PP'?'초특급 PP':name}
 function characterDisplay(ch){const outfit=characterOutfitLabel(ch);return outfit?ch.name+' ['+outfit+']':ch.name}
 function findCharacter(value){
  const v=(value||'').trim();

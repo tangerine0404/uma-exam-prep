@@ -836,7 +836,7 @@ function runAutoRecommendationCore(){
  const factorTypeKey=FACTOR_TYPE_ALIASES;
  const factorStars=(nodeOrId,key)=>{const records=typeof nodeOrId==='object'?inventoryForNode(nodeOrId):inventory.filter(f=>Number(f.charId)===Number(nodeOrId));return Math.min(3,records.filter(f=>normalizeFactorType(f.type)===key).reduce((n,f)=>n+Number(f.stars||0),0));};
  const aptitudeKeys=['turf','dirt','sprint','mile','medium','long','front_runner','pace_chaser','late_surger','end_closer'];
- const factorPriority=[...aptitudeKeys];
+ const factorPriority=['front_runner','pace_chaser','late_surger','end_closer','turf','dirt','sprint','mile','medium','long'];
  const mandatoryFactorKeys=['turf','dirt','sprint','mile','medium','long'];
  const traineeTargetRank=key=>traineeGoals[key]?Math.min(6,Math.max(3,rankValue(traineeGoals[key]))):rankValue(trainee.aptitude?.[key]);
  const starsForRaise=(from,to)=>{const steps=Math.max(0,to-from);return steps?1+(steps-1)*3:0;};
@@ -905,10 +905,20 @@ function runAutoRecommendationCore(){
       const canReceive=depth<=2&&inventory.every(f=>Number(f.charId)!==id)?keys.filter(k=>rankValue(ch.aptitude?.[k])>=6).length:0;
       const careerOpportunity=additionalG1TurnCount(ch);
       const careerG1Types=new Set(G1_RACES.filter(ev=>baseCanRaceEvent(ch,ev)===true).map(ev=>ev.name)).size;
-      const factorDonorPotential=depth===1?traineeFactorDonorValue(ch):0;
+      const factorDonorPotential=traineeFactorDonorValue(ch);
+      const parentNeedKeys=keys.filter(k=>rankValue(parentCh.aptitude?.[k])<3);
+      const parentFactorPotential=parentNeedKeys.reduce((sum,k)=>{
+       const records=inventory.filter(f=>Number(f.charId)===id);
+       const ownedStars=records.filter(f=>normalizeFactorType(f.type)===k).reduce((n,f)=>n+Math.min(3,Number(f.stars)||0),0);
+       if(ownedStars)return sum+ownedStars*100;
+       if(!records.length&&rankValue(ch.aptitude?.[k])>=6)return sum+300;
+       return sum;
+      },0);
+      const lineageOverlap=[...used].filter(other=>Number(other)!==id&&Number(other)!==Number(trainee.charId)).reduce((sum,other)=>sum+scorePair(other,id),0);
       const stageBonus=depth===1?18:depth===2?10:depth===3?4:1;
-      // 조상 후보도 본육성-부모-조부모 3자 상성을 먼저 보고, 그다음 G1 종류와 계보 기여도를 비교합니다.
-      return {id,ch,score:rel*1000000+careerG1Types*10000+sharedPotential*1000+factorDonorPotential*5000+careerOpportunity*100+canReceive*stageBonus*10+goalStars*stageBonus,goalStars,canReceive,careerOpportunity,careerG1Types,factorDonorPotential,apt:0,rel};
+      // 인자 기여도를 최우선으로 하고, 이미 선택한 혈통과의 공통 상성 그룹을 다음으로 평가합니다.
+      const factorScore=factorDonorPotential*1000+parentFactorPotential*100+goalStars*stageBonus*10+canReceive*stageBonus;
+      return {id,ch,score:factorScore*1000000+lineageOverlap*10000+careerG1Types*1000+sharedPotential*100+rel*10+careerOpportunity,goalStars,canReceive,careerOpportunity,careerG1Types,factorDonorPotential,parentFactorPotential,lineageOverlap,apt:0,rel};
     }).sort((a,b)=>b.score-a.score||a.id-b.id);
    // 후보는 이미 개별 점수순으로 정렬되어 있습니다.
    // 형제 후보끼리 모든 조합(O(n²))을 다시 비교하면 추천 계산이 브라우저를 멈추게 하므로
@@ -979,7 +989,7 @@ function runAutoRecommendationCore(){
   const rootDeficit=deficit(ca,targetKeys[0])+deficit(cb,targetKeys[1]);
   pairList.push({a,b,rootsScore,shared,goalFit,rootDeficit,defaultFit,lineFairytalePriority,parentGoalFit,parentGoalCoverageA,parentGoalCoverageB,parentAdditionalPotential,parentG1TypePotential,parentFactorDonorPotential,parentAptitudeDonorFit});
  }
- pairList.sort((a,b)=>b.parentG1TypePotential-a.parentG1TypePotential||b.parentGoalFit-a.parentGoalFit||b.parentAdditionalPotential-a.parentAdditionalPotential||b.parentFactorDonorPotential-a.parentFactorDonorPotential||b.parentAptitudeDonorFit-a.parentAptitudeDonorFit||b.rootsScore-a.rootsScore||b.parentGoalCoverageA-a.parentGoalCoverageA||b.parentGoalCoverageB-a.parentGoalCoverageB||b.parentAdditionalPotential-a.parentAdditionalPotential||b.goalFit-a.goalFit||b.shared-a.shared||b.defaultFit-a.defaultFit||a.rootDeficit-b.rootDeficit||b.lineFairytalePriority-a.lineFairytalePriority);
+ pairList.sort((a,b)=>b.parentFactorDonorPotential-a.parentFactorDonorPotential||b.parentAptitudeDonorFit-a.parentAptitudeDonorFit||a.rootDeficit-b.rootDeficit||b.parentG1TypePotential-a.parentG1TypePotential||b.parentGoalFit-a.parentGoalFit||b.parentAdditionalPotential-a.parentAdditionalPotential||b.rootsScore-a.rootsScore||b.parentGoalCoverageA-a.parentGoalCoverageA||b.parentGoalCoverageB-a.parentGoalCoverageB||b.goalFit-a.goalFit||b.shared-a.shared||b.defaultFit-a.defaultFit||b.lineFairytalePriority-a.lineFairytalePriority);
  const results=[];
  for(const pp of pairList.slice(0,Math.min(300,pairList.length))){
   plannedFactorMap=new Map();currentInventoryNodeMap=new Map();

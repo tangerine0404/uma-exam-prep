@@ -252,6 +252,70 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
  .game-aptitude-row{min-height:36px !important;padding:4px 6px !important}
  .game-aptitude-name{font-size:12px !important}
 }
+
+/* Keep every aptitude visible without horizontal scrolling */
+.parentapt .aptitude-group,
+.gpapt .aptitude-group{
+  grid-template-columns:34px minmax(0,1fr) !important;
+}
+.parentapt .aptitude-list,
+.gpapt .aptitude-list{
+  display:grid !important;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:4px !important;
+  overflow:visible !important;
+  min-width:0;
+}
+.parentapt .aptitude-chip,
+.gpapt .aptitude-chip{
+  width:100%;
+  min-width:0 !important;
+  justify-content:space-between;
+  padding:3px 4px !important;
+  gap:3px !important;
+}
+.parentapt .aptitude-label,
+.gpapt .aptitude-label{font-size:10px !important}
+.parentapt .aptitude-rank,
+.gpapt .aptitude-rank{min-width:18px !important;height:18px !important;font-size:10px !important}
+
+/* Trainee: compact two-column aptitude cells, all visible on one screen */
+.game-aptitude-board{gap:6px !important}
+.game-aptitude-group{padding:6px 7px !important}
+.game-aptitude-group>strong{margin-bottom:4px !important;font-size:11px !important}
+.game-aptitude-grid{
+  display:grid !important;
+  grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  gap:4px 7px !important;
+  overflow:visible !important;
+  padding:0 !important;
+}
+.game-aptitude-row{
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr) 27px 10px 43px !important;
+  min-width:0 !important;
+  flex:none !important;
+  gap:3px !important;
+  min-height:29px !important;
+  padding:2px 3px !important;
+  border:1px solid #dce7ef !important;
+  border-radius:7px;
+  background:#fff;
+}
+.game-aptitude-name{font-size:11px !important;white-space:nowrap}
+.game-aptitude-arrow{font-size:11px}
+.game-rank-button{min-width:27px !important;width:27px;height:25px !important;padding:2px !important;font-size:12px !important}
+.game-rank-select{width:43px !important;min-height:25px !important;font-size:11px !important;padding:2px !important}
+@media(max-width:520px){
+  .game-aptitude-grid{grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:3px 5px !important}
+  .game-aptitude-row{grid-template-columns:minmax(0,1fr) 24px 8px 39px !important;gap:2px !important;min-height:27px !important;padding:2px !important}
+  .game-aptitude-name{font-size:10px !important}
+  .game-rank-button{min-width:24px !important;width:24px;height:23px !important;font-size:11px !important}
+  .game-rank-select{width:39px !important;min-height:23px !important;font-size:10px !important}
+  .parentapt .aptitude-group,.gpapt .aptitude-group{grid-template-columns:30px minmax(0,1fr) !important;gap:3px !important;padding:4px !important}
+  .parentapt .aptitude-chip,.gpapt .aptitude-chip{padding:2px 3px !important}
+}
+
 </style>
 </head>
 <body>

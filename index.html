@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5fff7">
+<title>우마무스메 기능시험 준비실</title>
+<style>
+:root{--bg:#f5faf6;--panel:#fff;--ink:#20352a;--muted:#718077;--green:#4b9b6b;--line:#dce9df;--soft:#eaf5ed;--accent:#d8f0df}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Noto Sans KR",sans-serif}
+header{background:linear-gradient(120deg,#e8f7eb,#f8fff9);border-bottom:1px solid var(--line);padding:26px max(20px,calc((100vw - 1100px)/2))}
+header small{color:var(--green);font-weight:800;letter-spacing:.08em}h1{margin:5px 0;font-size:clamp(24px,4vw,34px)}header p{margin:0;color:var(--muted)}
+main{max-width:1100px;margin:22px auto;padding:0 16px 60px}
+nav{display:flex;gap:8px;overflow:auto;padding:5px 0 15px}
+nav button,.btn{border:1px solid var(--line);background:#fff;color:var(--ink);padding:10px 14px;border-radius:12px;cursor:pointer;white-space:nowrap;font-weight:650}
+nav button.active,.btn.primary{background:var(--green);border-color:var(--green);color:white}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 4px 18px #294d3510}
+.span12{grid-column:span 12}.span8{grid-column:span 8}.span6{grid-column:span 6}.span4{grid-column:span 4}
+h2{font-size:19px;margin:0 0 12px}h3{font-size:15px;margin:0 0 8px}
+.muted{color:var(--muted);font-size:13px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}
+label{display:block;font-weight:650;font-size:13px;margin:12px 0 5px}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;background:#fcfffd;color:var(--ink);font:inherit}
+input[type=checkbox]{width:auto;accent-color:var(--green)}.checks{display:flex;gap:9px;flex-wrap:wrap}.check{background:var(--soft);padding:7px 10px;border-radius:10px;font-size:13px}
+.pill{display:inline-block;background:var(--soft);color:#34734c;border-radius:99px;padding:3px 9px;font-size:12px;font-weight:750}
+.metric{font-size:26px;font-weight:800}.hidden{display:none!important}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:9px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:650}
+.tree{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;max-width:650px;margin:12px auto}
+.node{border:1px solid var(--line);background:#fbfffc;border-radius:12px;padding:12px;text-align:center}
+.node strong{display:block}.notice{background:#fff9e8;border:1px solid #f1dfae;border-radius:12px;padding:12px;color:#725a1d;font-size:13px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
+@media(max-width:700px){.span8,.span6,.span4{grid-column:span 12}.tree{gap:6px}.card{padding:14px}}
+</style>
+</head>
+<body>
+<header><small>UMAMUSUME · TRAINER SKILL EXAM</small><h1>기능시험 준비실</h1><p>시험 준비부터 인자 가계도 설계, 육성 기록까지 한곳에서.</p></header>
+<main>
+<nav id="nav">
+<button class="active" data-tab="home">대시보드</button><button data-tab="exam">시험 정보</button><button data-tab="pedigree">인자 연구소</button><button data-tab="inventory">보유 자산</button><button data-tab="records">육성 기록</button>
+</nav>
+<section id="home" class="tab">
+<div class="grid">
+<div class="card span8"><span class="pill">1차 프로토타입</span><h2 style="margin-top:10px">이번 시험, 준비부터 시작하세요.</h2><p class="muted">시험 조건을 입력하고, 목표 캐릭터의 적성 보완 계획과 가계도를 구성합니다.</p><div class="actions"><button class="btn primary" onclick="showTab('pedigree')">가계도 설계하기</button><button class="btn" onclick="showTab('exam')">시험 조건 입력</button></div></div>
+<div class="card span4"><h3>준비 항목</h3><div class="metric" id="progress">0%</div><div class="muted">직접 체크한 준비 항목 기준</div><div id="homeTasks" style="margin-top:10px"></div></div>
+<div class="card span6"><h2>준비 흐름</h2><ol><li>시험 코스·조건 입력</li><li>본육성 캐릭터와 올릴 적성 선택</li><li>라인·스골 필수 부모 고정</li><li>상성 및 적성 조건에 맞는 가계도 탐색</li><li>부족한 인자작 계획 저장</li></ol></div>
+<div class="card span6"><h2>계산 데이터 상태</h2><p class="muted">현재 버전은 입력·저장용 UI 프로토타입입니다. 실제 캐릭터별 상성표, 계승 판정 데이터가 연결되기 전에는 최적 가계도 점수를 확정하지 않습니다.</p><div class="notice">추천 결과를 임의의 점수로 꾸며내지 않습니다. 검증된 데이터가 연결되면 탐색 알고리즘을 활성화합니다.</div></div>
+</div></section>
+<section id="exam" class="tab hidden"><div class="grid">
+<div class="card span6"><h2>시험 조건</h2><label>시험 이름</label><input id="examName" placeholder="예: 제○회 기능시험"><label>코스 / 거리</label><input id="course" placeholder="예: 도쿄 잔디 2400m"><label>시험에서 요구하는 주요 조건</label><textarea id="examNotes" rows="4" placeholder="보너스 조건, 필수 스킬, 제한 사항 등을 기록"></textarea><button class="btn primary" onclick="saveExam()">시험 정보 저장</button></div>
+<div class="card span6"><h2>준비 체크리스트</h2><div id="tasks"></div><div class="actions"><button class="btn" onclick="addTask()">항목 추가</button></div></div>
+</div></section>
+<section id="pedigree" class="tab hidden"><div class="grid">
+<div class="card span6"><h2>본육성 목표</h2><label>육성 캐릭터</label><input id="trainee" placeholder="캐릭터 이름 입력"><label>이번 육성에서 올릴 적성</label><div class="checks" id="aptitudeChecks"></div><label>목표 적성 등급</label><select id="targetGrade"><option>D 이상</option><option>C 이상</option><option>B 이상</option><option>A 이상</option><option>S 이상</option><option>가능한 최고 등급</option></select><p class="muted">선택한 적성은 본육성 캐릭터의 초기 적성과 계승 보정량을 계산하는 목표로 사용합니다.</p></div>
+<div class="card span6"><h2>필수 부모</h2><div class="notice">라인과 스골은 부모 슬롯에 고정합니다. 실제 게임 내 캐릭터 식별명·적성·상성 데이터 확인 후 정확한 캐릭터 데이터에 연결합니다.</div><div class="row" style="margin-top:12px"><div style="flex:1"><label>부모 A</label><input value="라인" disabled></div><div style="flex:1"><label>부모 B</label><input value="스골" disabled></div></div><h3 style="margin-top:18px">가계도 구성원 필수 적성</h3><p class="muted">부모 2명과 조부모 4명 모두 각 항목 D 이상을 기본 조건으로 적용합니다.</p><div class="checks" id="minChecks"></div><label>추가로 높이고 싶은 구성원 적성</label><div class="checks" id="extraChecks"></div></div>
+<div class="card span12"><h2>조부모 후보 입력</h2><p class="muted">실제 보유 여부와 무관하게 이론상 최적 가계도를 탐색하는 것이 기본 방향입니다. 아래는 후보를 기록하기 위한 입력 UI이며, 자동 최적화는 검증된 상성·인자 데이터 연결 후 활성화됩니다.</p><div class="grid" id="grandparents"></div><div class="actions"><button class="btn primary" onclick="savePedigree()">설정 저장</button><button class="btn" onclick="exportData()">설정 백업(JSON)</button><button class="btn" onclick="document.getElementById('importFile').click()">백업 불러오기</button><input id="importFile" type="file" accept=".json" class="hidden" onchange="importData(event)"></div><div id="savedMsg" class="muted" style="margin-top:10px"></div></div>
+<div class="card span12"><h2>추천 엔진 상태</h2><div class="tree"><div class="node"><strong>조부모 A</strong><span class="muted">라인의 부모 후보</span></div><div class="node"><strong>조부모 B</strong><span class="muted">라인의 부모 후보</span></div><div class="node"><strong>조부모 C</strong><span class="muted">스골의 부모 후보</span></div><div class="node"><strong>조부모 D</strong><span class="muted">스골의 부모 후보</span></div></div><div class="notice">현재는 가계도 입력·조건 저장 단계입니다. 상성 → 목표 적성 계승 보정 → 더트 인자작 부담 순으로 후보를 평가하도록 설계했으며, 실제 추천값은 공식 게임 규칙과 검증 데이터가 확보된 뒤 계산합니다.</div></div>
+</div></section>
+<section id="inventory" class="tab hidden"><div class="grid">
+<div class="card span6"><h2>서포트 카드 메모</h2><label>카드명 / 돌파 단계</label><input id="cardInput" placeholder="예: 카드명 3돌"><button class="btn" style="margin-top:8px" onclick="addList('cards','cardInput','cardList')">추가</button><ul id="cardList"></ul></div>
+<div class="card span6"><h2>보유 인자 메모</h2><label>캐릭터 / 인자 정보</label><input id="factorInput" placeholder="예: 캐릭터명 - 더트 3성, 스피드 3성"><button class="btn" style="margin-top:8px" onclick="addList('factors','factorInput','factorList')">추가</button><ul id="factorList"></ul></div>
+</div></section>
+<section id="records" class="tab hidden"><div class="grid">
+<div class="card span6"><h2>육성 기록 등록</h2><label>캐릭터</label><input id="recordChar" placeholder="캐릭터명"><label>결과 점수</label><input id="recordScore" type="number" placeholder="점수"><label>메모</label><textarea id="recordMemo" rows="3" placeholder="이번 육성에서 잘된 점 / 부족한 점"></textarea><button class="btn primary" onclick="addRecord()">기록 저장</button></div>
+<div class="card span6"><h2>누적 기록</h2><div id="recordList" class="muted">아직 저장된 기록이 없습니다.</div></div>
+<div class="card span12"><div class="notice">스크린샷 자동 인식은 다음 개발 단계입니다. 이 프로토타입은 이미지를 서버로 전송하지 않으며, 현재 자동 OCR 기능은 포함하지 않습니다.</div></div>
+</div></section>
+</main><footer>기능시험 준비실 · 로컬 브라우저 저장 프로토타입 · 데이터는 이 기기의 브라우저에 저장됩니다.</footer>
+<script>
+const $=id=>document.getElementById(id), APTS=['마일','중거리','장거리','잔디','더트'];
+function showTab(id){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('hidden',x.id!==id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+function get(k,d){try{return JSON.parse(localStorage.getItem('prep_'+k))??d}catch{return d}}function put(k,v){localStorage.setItem('prep_'+k,JSON.stringify(v))}
+function renderChecks(){ $('aptitudeChecks').innerHTML=APTS.map(a=>`<label class="check"><input type="checkbox" value="${a}" class="goalApt"> ${a}</label>`).join('');$('minChecks').innerHTML=APTS.map(a=>`<span class="check">${a} D 이상</span>`).join('');$('extraChecks').innerHTML=APTS.map(a=>`<label class="check"><input type="checkbox" value="${a}" class="extraApt"> ${a} 추가 강화</label>`).join('');}
+function renderTasks(){let ts=get('tasks',['시험 조건 확인','목표 캐릭터 선정','필수 부모 확인','조부모 후보 검토','부족한 인자작 계획']);$('tasks').innerHTML=ts.map((t,i)=>`<label><input type="checkbox" class="task" data-i="${i}" ${get('done',[]).includes(i)?'checked':''}> ${t}</label>`).join('');$('homeTasks').innerHTML=$('tasks').innerHTML;document.querySelectorAll('.task').forEach(c=>c.onchange=()=>{let d=get('done',[]);d=c.checked?[...new Set([...d,+c.dataset.i])]:d.filter(x=>x!==+c.dataset.i);put('done',d);updateProgress()});updateProgress()}
+function updateProgress(){let n=get('tasks',[]).length,d=get('done',[]).length;$('progress').textContent=(n?Math.round(d/n*100):0)+'%'}
+function addTask(){let v=prompt('추가할 준비 항목');if(!v)return;let a=get('tasks',['시험 조건 확인']);a.push(v);put('tasks',a);renderTasks()}
+function saveExam(){put('exam',{name:$('examName').value,course:$('course').value,notes:$('examNotes').value});alert('시험 정보를 이 브라우저에 저장했습니다.')}
+function renderGrand(){let names=['라인의 부모 A','라인의 부모 B','스골의 부모 A','스골의 부모 B'];$('grandparents').innerHTML=names.map((n,i)=>`<div class="card span6"><h3>${n}</h3><label>후보 캐릭터</label><input class="gpname" data-i="${i}" placeholder="캐릭터명"><label>메모 (상성·적성·인자)</label><textarea class="gpnote" data-i="${i}" rows="2" placeholder="확인된 정보만 기록"></textarea></div>`).join('');let p=get('pedigree',{});document.querySelectorAll('.gpname').forEach((x,i)=>x.value=p.gp?.[i]?.name||'');document.querySelectorAll('.gpnote').forEach((x,i)=>x.value=p.gp?.[i]?.note||'')}
+function savePedigree(){let p={trainee:$('trainee').value,goals:[...document.querySelectorAll('.goalApt:checked')].map(x=>x.value),grade:$('targetGrade').value,extra:[...document.querySelectorAll('.extraApt:checked')].map(x=>x.value),gp:[0,1,2,3].map(i=>({name:document.querySelector(`.gpname[data-i="${i}"]`).value,note:document.querySelector(`.gpnote[data-i="${i}"]`).value}))};put('pedigree',p);$('savedMsg').textContent='가계도 조건을 저장했습니다.'}
+function addList(key,input,list){let v=$(input).value.trim();if(!v)return;let a=get(key,[]);a.push(v);put(key,a);$(input).value='';renderLists()}
+function renderLists(){['cards','factors'].forEach((k,i)=>{let id=i?'factorList':'cardList';$(id).innerHTML=get(k,[]).map((x,n)=>`<li>${x} <button onclick="removeList('${k}',${n})">삭제</button></li>`).join('')})}
+function removeList(k,n){let a=get(k,[]);a.splice(n,1);put(k,a);renderLists()}
+function addRecord(){let c=$('recordChar').value.trim(),s=$('recordScore').value;if(!c||!s){alert('캐릭터와 점수를 입력해주세요.');return}let a=get('records',[]);a.unshift({c,s,m:$('recordMemo').value,date:new Date().toLocaleString('ko-KR')});put('records',a);$('recordChar').value='';$('recordScore').value='';$('recordMemo').value='';renderRecords()}
+function renderRecords(){let a=get('records',[]);$('recordList').innerHTML=a.length?'<table><tr><th>날짜</th><th>캐릭터</th><th>점수</th><th>메모</th></tr>'+a.map(x=>`<tr><td>${x.date}</td><td>${x.c}</td><td>${x.s}</td><td>${x.m||''}</td></tr>`).join('')+'</table>':'아직 저장된 기록이 없습니다.'}
+function exportData(){let o={};Object.keys(localStorage).filter(k=>k.startsWith('prep_')).forEach(k=>o[k]=JSON.parse(localStorage[k]));let b=new Blob([JSON.stringify(o,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='uma-exam-prep-backup.json';a.click();URL.revokeObjectURL(a.href)}
+function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let o=JSON.parse(r.result);Object.entries(o).forEach(([k,v])=>localStorage.setItem(k,JSON.stringify(v)));location.reload()}catch{alert('올바른 백업 파일이 아닙니다.')}};r.readAsText(f)}
+renderChecks();renderTasks();renderGrand();renderLists();renderRecords();
+let ex=get('exam',{});$('examName').value=ex.name||'';$('course').value=ex.course||'';$('examNotes').value=ex.notes||'';
+</script></body></html>

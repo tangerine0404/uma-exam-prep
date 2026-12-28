@@ -820,9 +820,9 @@ function runAutoRecommendationCore(){
  const traineeTargetRank=key=>traineeGoals[key]?Math.min(6,Math.max(3,rankValue(traineeGoals[key]))):rankValue(trainee.aptitude?.[key]);
  const starsForRaise=(from,to)=>{const steps=Math.max(0,to-from);return steps?1+(steps-1)*3:0;};
  const targetKeys=[aptitudeKeys.filter(k=>!!traineeGoals[k]),aptitudeKeys.filter(k=>!!traineeGoals[k])];
- const targets=[{surfaces:['Turf','Dirt'],distances:['Sprint','Mile','Medium','Long']},{surfaces:['Turf','Dirt'],distances:['Sprint','Mile','Medium','Long']}];
- const allG1Names=[...new Set(G1_RACES.map(r=>r.name))];
- const targetNames=[allG1Names,allG1Names];
+ const parentTargets=get('parentG1Targets',defaultParentG1Targets());
+ const targets=[0,1].map(i=>parentTargets[i]||defaultParentG1Targets()[i]);
+ const targetNames=targets.map(t=>[...new Set(targetG1Races(t).map(r=>r.name))]);
  const pairScoreCache=new Map(),tripleScoreCache=new Map();
  const scorePair=(a,b)=>{const key=[Number(a),Number(b)].sort((x,y)=>x-y).join(':');if(pairScoreCache.has(key))return pairScoreCache.get(key);const n=affinityPairScore(a,b);pairScoreCache.set(key,n);return n};
  const triple=(a,b,c)=>{const key=[a,b,c].sort((x,y)=>x-y).join(':');if(tripleScoreCache.has(key))return tripleScoreCache.get(key);const n=affinityTripleScore(a,b,c);tripleScoreCache.set(key,n);return n};
@@ -896,6 +896,9 @@ function runAutoRecommendationCore(){
   if(!fixedLocks[0]&&lineFairytaleOwned&&Number(byId.get(a)?.id)!==110902)continue;
   const ca=byId.get(a),cb=byId.get(b);
   const rootsScore=scorePair(Number(trainee.charId),a)+scorePair(Number(trainee.charId),b)+scorePair(a,b);
+  const parentGoalCoverageA=targetNames[0].filter(name=>characterCanRunRaceName(ca,name)).length;
+  const parentGoalCoverageB=targetNames[1].filter(name=>characterCanRunRaceName(cb,name)).length;
+  const parentGoalFit=parentGoalCoverageA+parentGoalCoverageB;
   const shared=targetNames[0].filter(name=>targetNames[1].includes(name)&&characterCanRunRaceName(ca,name)&&characterCanRunRaceName(cb,name)).length;
   const goalFit=aptPotential(ca,targetKeys[0])+aptPotential(cb,targetKeys[1])+targetKeys[0].reduce((sum,k)=>sum+factorStars(a,k)+factorStars(b,k),0)*10;
   const traineeGoals=get('pedigree',{}).goals||{};
@@ -910,9 +913,9 @@ function runAutoRecommendationCore(){
   const lineFairytalePriority=Number(ca.id)===110902?1:0;
   const defaultFit=(defaultCandidateIds.has(Number(ca.charId))&&styleDefaultEligible(ca)?1:0)+(defaultCandidateIds.has(Number(cb.charId))&&styleDefaultEligible(cb)?1:0);
   const rootDeficit=deficit(ca,targetKeys[0])+deficit(cb,targetKeys[1]);
-  pairList.push({a,b,rootsScore,shared,goalFit,rootDeficit,defaultFit,lineFairytalePriority});
+  pairList.push({a,b,rootsScore,shared,goalFit,rootDeficit,defaultFit,lineFairytalePriority,parentGoalFit,parentGoalCoverageA,parentGoalCoverageB});
  }
- pairList.sort((a,b)=>b.rootsScore-a.rootsScore||b.goalFit-a.goalFit||b.shared-a.shared||b.defaultFit-a.defaultFit||a.rootDeficit-b.rootDeficit||b.lineFairytalePriority-a.lineFairytalePriority);
+ pairList.sort((a,b)=>b.parentGoalFit-a.parentGoalFit||b.parentGoalCoverageA-a.parentGoalCoverageA||b.parentGoalCoverageB-a.parentGoalCoverageB||b.rootsScore-a.rootsScore||b.goalFit-a.goalFit||b.shared-a.shared||b.defaultFit-a.defaultFit||a.rootDeficit-b.rootDeficit||b.lineFairytalePriority-a.lineFairytalePriority);
  const results=[];
  for(const pp of pairList.slice(0,Math.min(60,pairList.length))){
   const used=new Set([Number(trainee.charId),pp.a,pp.b]);
@@ -943,12 +946,12 @@ function runAutoRecommendationCore(){
   const branchAffinity=node=>familyAffinity(node)+(node?.children||[]).reduce((sum,kid)=>sum+branchAffinity(kid),0);
   const baseAffinity=affinityScore([Number(trainee.charId),pp.a,branchA.children[0]?.id||0,branchA.children[1]?.id||0,pp.b,branchB.children[0]?.id||0,branchB.children[1]?.id||0])+branchAffinity(branchA.node)+branchAffinity(branchB.node);
   const affinity=baseAffinity,missing=branchA.missing+branchB.missing;
-  const total=traineeFactorCovered*10000000-traineeFactorMissing*100000+dirtFactorCovered*10000-dirtFactorMissing*1000+sprintFactorCovered*10+lineageG1Count*10000+affinity*100+pp.goalFit*10-pp.rootDeficit;
+  const total=pp.parentGoalFit*1000000000000+pp.parentGoalCoverageA*1000000000+pp.parentGoalCoverageB*1000000+traineeFactorCovered*10000-traineeFactorMissing*1000+dirtFactorCovered*100-dirtFactorMissing*10+sprintFactorCovered+lineageG1Count*10000+affinity*100+pp.goalFit*10-pp.rootDeficit;
   const tree=[Number(trainee.charId),pp.a,branchA.children?.[0]?.id,branchA.children?.[1]?.id,pp.b,branchB.children?.[0]?.id,branchB.children?.[1]?.id];
   const variantIds=Object.fromEntries([[Number(trainee.charId),Number(trainee.id)],...owned.map(ch=>[Number(ch.charId),Number(ch.id)])]);
-  results.push({tree,variantIds,lineFairytalePriority:pp.lineFairytalePriority,evolutionPriority:pp.defaultFit,affinity,baseAffinity,traineeAptitudePlan,traineeFactorAssignments,traineeFactorCovered,traineeFactorMissing,dirtFactorCovered,dirtFactorMissing,sprintFactorCovered,lineageG1Count,g1Bonus:0,g1Pairs,rootShared,branchA,branchB,total});
+  results.push({tree,variantIds,lineFairytalePriority:pp.lineFairytalePriority,evolutionPriority:pp.defaultFit,parentGoalFit:pp.parentGoalFit,parentGoalCoverageA:pp.parentGoalCoverageA,parentGoalCoverageB:pp.parentGoalCoverageB,affinity,baseAffinity,traineeAptitudePlan,traineeFactorAssignments,traineeFactorCovered,traineeFactorMissing,dirtFactorCovered,dirtFactorMissing,sprintFactorCovered,lineageG1Count,g1Bonus:0,g1Pairs,rootShared,branchA,branchB,total});
  }
- results.sort((a,b)=>b.affinity-a.affinity||b.traineeFactorCovered-a.traineeFactorCovered||a.traineeFactorMissing-b.traineeFactorMissing||b.dirtFactorCovered-a.dirtFactorCovered||a.dirtFactorMissing-b.dirtFactorMissing||b.sprintFactorCovered-a.sprintFactorCovered||b.lineageG1Count-a.lineageG1Count||b.evolutionPriority-a.evolutionPriority||b.lineFairytalePriority-a.lineFairytalePriority||b.total-a.total);
+ results.sort((a,b)=>b.parentGoalFit-a.parentGoalFit||b.parentGoalCoverageA-a.parentGoalCoverageA||b.parentGoalCoverageB-a.parentGoalCoverageB||b.traineeFactorCovered-a.traineeFactorCovered||a.traineeFactorMissing-b.traineeFactorMissing||b.dirtFactorCovered-a.dirtFactorCovered||a.dirtFactorMissing-b.dirtFactorMissing||b.sprintFactorCovered-a.sprintFactorCovered||b.affinity-a.affinity||b.lineageG1Count-a.lineageG1Count||b.evolutionPriority-a.evolutionPriority||b.lineFairytalePriority-a.lineFairytalePriority||b.total-a.total);
  const top=results.slice(0,5);
  if(!top.length||!top[0].branchA.children?.length||!top[0].branchB.children?.length){out.innerHTML='<div class="notice">조건에 맞는 혈통을 구성하지 못했습니다. 보유 캐릭터를 더 등록해 주세요.</div>';return}
  window._lastRecommendations=top;

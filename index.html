@@ -362,7 +362,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
 .owned-character-card.owned .kr-unreleased-label{background:#e8edf1;color:#687783}
 @media(max-width:700px){.owned-character-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.owned-character-card{padding:5px}.owned-character-card.owned{padding:4px}.owned-character-card strong{font-size:11px}}
 @media(max-width:380px){.owned-character-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-</style>
+ .parent-goal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}.parent-goal-card{border:1px solid var(--line);border-radius:12px;padding:12px;background:#f8fcff}.parent-goal-card strong{display:block;margin-bottom:8px}.parent-goal-card .checks{display:flex;flex-wrap:wrap;gap:8px}.parent-goal-card .check{font-size:13px;background:white;border:1px solid var(--line);padding:5px 8px;border-radius:8px}.lineage-tree{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.lineage-branch{border:1px solid var(--line);border-radius:10px;padding:10px;background:#fbfdff}.lineage-level{margin:6px 0 0 12px;padding-left:10px;border-left:2px solid #cce7f8}.lineage-node{font-size:13px;margin:4px 0}.lineage-node small{color:var(--muted)}.apt-gap{color:#b45309;font-weight:700}.factor-plan{font-size:13px;background:#f2f8fc;border-radius:8px;padding:8px;margin-top:8px}@media(max-width:640px){.parent-goal-grid,.lineage-tree{grid-template-columns:1fr}}</style>
 </head>
 <body>
 <header><small>UMAMUSUME · TRAINER SKILL EXAM</small><h1>기능시험 준비실</h1><p>프리 과정 고점 갱신 · 스코어 보너스 관리 · 시나리오 자동 전환</p></header>
@@ -393,12 +393,12 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
   <div class="blueprint-grandparent-pair" id="grandparentB"></div>
 </div>
 </div>
-<h3 style="margin-top:18px">가계도 구성원 필수 적성</h3><p class="muted">부모 2명과 조부모 4명 모두 각 항목 D 이상을 기본 조건으로 적용합니다.</p><div class="checks" id="minChecks"></div><label>추가로 높이고 싶은 구성원 적성</label><div class="checks" id="extraChecks"></div>
+<h3 style="margin-top:18px">부모별 육성목표 적성</h3><p class="muted">부모 1·2의 목표를 독립적으로 설정합니다. 기본값은 잔디·마일·중거리·장거리이며, 체크한 적성은 해당 부모가 최소 D 이상으로 육성될 수 있도록 아래 혈통의 적인자 배치까지 계산합니다.</p><div class="parent-goal-grid"><div class="parent-goal-card"><strong>부모 1 목표</strong><div class="checks" id="parentGoalChecks0"></div></div><div class="parent-goal-card"><strong>부모 2 목표</strong><div class="checks" id="parentGoalChecks1"></div></div></div>
 <div class="actions"><button class="btn primary" onclick="savePedigree()">설정 저장</button><button class="btn" onclick="exportData()">설정 백업(JSON)</button><button class="btn" onclick="document.getElementById('importFile').click()">백업 불러오기</button><input id="importFile" type="file" accept=".json" class="hidden" onchange="importData(event)"></div><div id="savedMsg" class="muted" style="margin-top:10px"></div></div>
 <div class="card span12" id="recommendCard">
 <h2>자동 가계도 추천</h2>
-<p class="muted">등록한 보유 캐릭터만 대상으로 2명의 부모와 4명의 조부모를 조합합니다. 필수 적성(잔디·더트·마일·중거리·장거리 D 이상)을 만족하는 조합을 우선 탐색합니다.</p>
-<div class="row" style="gap:8px;margin:10px 0;flex-wrap:wrap"><button class="btn" type="button" onclick="togglePedigreeOptions()">옵션</button><button class="btn primary" id="recommendButton" type="button" onclick="runAutoRecommendation()">최적 가계도 추천</button></div><div id="pedigreeOptions" class="card hidden" style="margin:8px 0;background:#f7fbff"><h3>추천 옵션</h3><label class="check"><input id="allowDuplicateAncestors" type="checkbox" onchange="savePedigreeOptions()"> 동일 캐릭터의 조상 칸 중복 추천 허용</label><label class="check" style="margin-top:8px"><input id="useOwnedFactorsPedigree" type="checkbox" checked onchange="syncFactorCheckboxes()"> 보유 인자를 최적 세팅에 반영</label><p class="muted" style="margin:8px 0 0">중복 허용을 끄면 부모·조부모 6칸에 서로 다른 캐릭터만 배정합니다.</p></div>
+<p class="muted">등록한 보유 캐릭터로 부모 2명부터 고조부모 세대까지 31칸 혈통을 구성합니다. 부모별 육성목표를 우선 적용하고, 상성·적성 보정에 필요한 인자와 보유 인자를 함께 평가합니다.</p>
+<div class="row" style="gap:8px;margin:10px 0;flex-wrap:wrap"><button class="btn" type="button" onclick="togglePedigreeOptions()">옵션</button><button class="btn primary" id="recommendButton" type="button" onclick="runAutoRecommendation()">최적 가계도 추천</button></div><div id="pedigreeOptions" class="card hidden" style="margin:8px 0;background:#f7fbff"><h3>추천 옵션</h3><label class="check"><input id="allowDuplicateAncestors" type="checkbox" onchange="savePedigreeOptions()"> 동일 캐릭터의 조상 칸 중복 추천 허용</label><label class="check" style="margin-top:8px"><input id="useOwnedFactorsPedigree" type="checkbox" checked onchange="syncFactorCheckboxes()"> 보유 인자를 최적 세팅에 반영</label><p class="muted" style="margin:8px 0 0">중복 허용을 끄면 추천 혈통 31칸에서 같은 캐릭터를 중복 배정하지 않습니다.</p></div>
 <div id="recommendResult" style="margin-top:12px"></div>
 </div>
 <div class="card span12"><h2>추천 엔진 상태</h2><div class="tree"><div class="node"><strong>조부모 A</strong><span class="muted">라인의 부모 후보</span></div><div class="node"><strong>조부모 B</strong><span class="muted">라인의 부모 후보</span></div><div class="node"><strong>조부모 C</strong><span class="muted">스골의 부모 후보</span></div><div class="node"><strong>조부모 D</strong><span class="muted">스골의 부모 후보</span></div></div><div class="notice">추천 우선순위는 상성 → 목표 적성 적합도 → 보유 인자 활용도 → 더트 적성입니다. G1 우승 이력과 캐릭터별 필수 레이스 로테이션은 추가 계산 대상으로 관리합니다.</div></div>
@@ -434,7 +434,12 @@ let savedTab='home';try{savedTab=sessionStorage.getItem('prep_activeTab')||local
 showTab(savedTab);
 window.addEventListener('pagehide',()=>{const active=document.querySelector('nav button.active')?.dataset.tab||'home';try{localStorage.setItem('prep_activeTab',active);sessionStorage.setItem('prep_activeTab',active)}catch(e){}});
 window.addEventListener('pageshow',()=>window.scrollTo(0,0));
-function renderChecks(){ $('minChecks').innerHTML=APTS.map(a=>`<span class="check">${a} D 이상</span>`).join('');$('extraChecks').innerHTML=APTS.map(a=>`<label class="check"><input type="checkbox" value="${a}" class="extraApt"> ${a} 추가 강화</label>`).join('');}
+function renderChecks(){
+ const opts=[['turf','잔디'],['dirt','더트'],['sprint','단거리'],['mile','마일'],['medium','중거리'],['long','장거리']];
+ const saved=get('parentGoals',[['turf','mile','medium','long'],['turf','mile','medium','long']]);
+ [0,1].forEach(i=>{const host=$('parentGoalChecks'+i);if(!host)return;host.innerHTML=opts.map(([key,label])=>'<label class="check"><input type="checkbox" class="parent-goal-option" data-parent="'+i+'" value="'+key+'" '+(saved[i]?.includes(key)?'checked':'')+'> '+label+'</label>').join('');host.querySelectorAll('input').forEach(x=>x.addEventListener('change',saveParentGoals));});
+}
+function saveParentGoals(){const v=[0,1].map(i=>[...document.querySelectorAll('.parent-goal-option[data-parent="'+i+'"]:checked')].map(x=>x.value));put('parentGoals',v);}
 function renderGoalAptitudes(ch){
  const host=$('traineeAptitudes');
  if(!ch){host.innerHTML='캐릭터를 검색해 선택하면 적성별 목표 등급을 바로 설정할 수 있습니다.';return;}
@@ -676,57 +681,73 @@ function runAutoRecommendation(){
  const out=$('recommendResult'),trainee=findCharacter($('trainee').value)||CHARACTER_DATA.find(ch=>String(ch.id)===$('trainee').dataset.characterId);
  if(!trainee){out.innerHTML='<div class="notice">먼저 육성 캐릭터를 선택해 주세요.</div>';return}
  if(!RELATION_TYPES.length||!RELATION_GROUPS.length){out.innerHTML='<div class="notice">상성 데이터가 아직 로드되지 않았습니다. 새로고침 후 다시 시도해 주세요.</div>';return}
- const owned=uniqueOwnedCharacters().filter(ch=>Number(ch.charId)!==Number(trainee.charId)&&meetsMinimum(ch));
- if(owned.length<6){out.innerHTML='<div class="notice">필수 적성(잔디·더트·마일·중거리·장거리 D 이상)을 만족하는 보유 캐릭터가 최소 6명 필요합니다. 현재 후보는 '+owned.length+'명입니다.</div>';return}
- const ids=owned.map(ch=>Number(ch.charId)),goals=get('pedigree',{}).goals||{};
- const factorEnabled=get('useOwnedFactors',true), factorInventory=factorEnabled?get('factorInventory',[]).filter(f=>!f.used):[];
- const factorScore=id=>factorInventory.filter(f=>Number(f.charId)===Number(id)&&f.stars>0&&goals[({잔디:'turf',더트:'dirt',단거리:'sprint',마일:'mile',중거리:'medium',장거리:'long',도주:'front_runner',선행:'pace_chaser',선입:'late_surger',추입:'end_closer'})[f.type]]).reduce((sum,f)=>sum+Number(f.stars),0);
- const scorePair=(a,b)=>{let sc=0;for(const row of RELATION_TYPES){const set=RELATION_MEMBERS.get(Number(row.relation_type));if(set?.has(a)&&set.has(b))sc+=Number(row.relation_point)}return sc};
- const triple=(a,b,c)=>{let sc=0;for(const row of RELATION_TYPES){const set=RELATION_MEMBERS.get(Number(row.relation_type));if(set?.has(a)&&set.has(b)&&set.has(c))sc+=Number(row.relation_point)}return sc};
- const aptMap=new Map(owned.map(ch=>[Number(ch.charId),ch]));
- const candidates=ids.map(id=>({id,fit:aptitudeFit(aptMap.get(id),goals)}));
+ const owned=uniqueOwnedCharacters().filter(ch=>Number(ch.charId)!==Number(trainee.charId));
+ if(owned.length<30){out.innerHTML='<div class="notice">31칸 혈통을 중복 없이 구성하려면 육성 캐릭터를 제외하고 보유 캐릭터가 최소 30명 필요합니다. 현재 '+owned.length+'명입니다.</div>';return}
+ const ids=owned.map(ch=>Number(ch.charId)),byId=new Map(owned.map(ch=>[Number(ch.charId),ch]));
+ const goals=get('parentGoals',[['turf','mile','medium','long'],['turf','mile','medium','long']]);
+ const labels={turf:'잔디',dirt:'더트',sprint:'단거리',mile:'마일',medium:'중거리',long:'장거리'};
+ const factorEnabled=$('useOwnedFactorsPedigree')?.checked??get('useOwnedFactors',true);
+ const inventory=factorEnabled?get('factorInventory',[]).filter(f=>!f.used):[];
+ const factorTypeKey={'잔디':'turf','더트':'dirt','단거리':'sprint','마일':'mile','중거리':'medium','장거리':'long'};
+ const factorStars=(id,key)=>inventory.filter(f=>Number(f.charId)===Number(id)&&factorTypeKey[f.type]===key).reduce((n,f)=>n+Number(f.stars||0),0);
+ const scorePair=(a,b)=>{let n=0;for(const row of RELATION_TYPES){const set=RELATION_MEMBERS.get(Number(row.relation_type));if(set?.has(a)&&set.has(b))n+=Number(row.relation_point)}return n};
+ const triple=(a,b,c)=>{let n=0;for(const row of RELATION_TYPES){const set=RELATION_MEMBERS.get(Number(row.relation_type));if(set?.has(a)&&set.has(b)&&set.has(c))n+=Number(row.relation_point)}return n};
+ const deficit=(ch,keys)=>keys.reduce((sum,k)=>{const r=rankValue(ch.aptitude?.[k]);return sum+(r<3?(r===0?7:r===1?4:1):0)},0);
+ const aptPotential=(ch,keys)=>keys.reduce((sum,k)=>sum+Math.max(0,rankValue(ch.aptitude?.[k])-3),0);
+ const useDup=get('allowDuplicateAncestors',false);
+ const makeBranch=(rootId,rootGoals,globalUsed)=>{
+  const root=byId.get(rootId),used=new Set(globalUsed);
+  const build=(parentId,depth)=>{
+   if(depth>4)return null;
+   const candidates=owned.filter(ch=>Number(ch.charId)!==Number(trainee.charId)&&(!used.has(Number(ch.charId))||useDup)&&Number(ch.charId)!==parentId)
+    .map(ch=>{
+      const id=Number(ch.charId),rel=scorePair(parentId,id)+triple(Number(trainee.charId),rootId,id);
+      const goalStars=depth<=2?rootGoals.reduce((n,k)=>n+factorStars(id,k),0):0;
+      const apt=depth<=2?aptPotential(ch,rootGoals):0;
+      const stageBonus=depth===1?18:depth===2?10:depth===3?4:1;
+      return {id,ch,score:rel*1000+goalStars*stageBonus*100+apt*stageBonus*10+rankValue(ch.aptitude?.dirt),goalStars,apt,rel};
+    }).sort((a,b)=>b.score-a.score||a.id-b.id);
+   const chosen=[];
+   for(const c of candidates){if(chosen.length===2)break;if(!useDup&&used.has(c.id))continue;chosen.push(c);if(!useDup)used.add(c.id);}
+   return chosen.map(c=>({id:c.id,ch:c.ch,depth,rel:c.rel,stars:c.goalStars,apt:c.apt,children:build(c.id,depth+1)}));
+  };
+  const children=build(rootId,1),six=[];
+  const collect=(arr,d)=>{(arr||[]).forEach(n=>{if(d<=2)six.push(n);collect(n.children,d+1)})};collect(children,1);
+  const aptitudePlan=rootGoals.map(k=>{
+   const from=rankValue(root.aptitude?.[k]),need=from>=3?0:(from===0?7:from===1?4:1);
+   const have=six.reduce((sum,n)=>sum+factorStars(n.id,k),0);
+   return {key:k,need,have,missing:Math.max(0,need-have)};
+  });
+  return {rootId,root,children,aptitudePlan,covered:aptitudePlan.reduce((n,x)=>n+(x.missing===0?1:0),0),missing:aptitudePlan.reduce((n,x)=>n+x.missing,0)};
+ };
  const pairList=[];
  for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++){
-  const a=ids[i],b=ids[j];if(a===b)continue;
-  pairList.push({a,b,base:scorePair(a,b)+scorePair(Number(trainee.charId),a)+scorePair(Number(trainee.charId),b)});
+  const a=ids[i],b=ids[j],ca=byId.get(a),cb=byId.get(b);
+  const rootsScore=scorePair(Number(trainee.charId),a)+scorePair(Number(trainee.charId),b)+scorePair(a,b);
+  const goalFit=aptPotential(ca,goals[0]||[])+aptPotential(cb,goals[1]||[]);
+  const rootDeficit=deficit(ca,goals[0]||[])+deficit(cb,goals[1]||[]);
+  pairList.push({a,b,rootsScore,goalFit,rootDeficit});
  }
- pairList.sort((x,y)=>y.base-x.base);
- const topPairs=pairList;
+ pairList.sort((a,b)=>b.rootsScore-a.rootsScore||b.goalFit-a.goalFit||a.rootDeficit-b.rootDeficit);
  const results=[];
- for(const pp of topPairs){
-  const allowDup=get('allowDuplicateAncestors',false);
+ for(const pp of pairList.slice(0,Math.min(60,pairList.length))){
   const used=new Set([Number(trainee.charId),pp.a,pp.b]);
-  const ga=candidates.filter(c=>!used.has(c.id)).map(c=>({...c,rel:triple(Number(trainee.charId),pp.a,c.id)})).sort((a,b)=>b.rel-a.rel||b.fit-a.fit).slice(0,12);
-  const gb=candidates.filter(c=>!used.has(c.id)).map(c=>({...c,rel:triple(Number(trainee.charId),pp.b,c.id)})).sort((a,b)=>b.rel-a.rel||b.fit-a.fit).slice(0,12);
-  const pairsA=[];for(let i=0;i<ga.length;i++)for(let j=allowDup?i:i+1;j<ga.length;j++)pairsA.push({a:ga[i],b:ga[j],score:ga[i].rel+ga[j].rel,fit:ga[i].fit+ga[j].fit});
-  const pairsB=[];for(let i=0;i<gb.length;i++)for(let j=allowDup?i:i+1;j<gb.length;j++)pairsB.push({a:gb[i],b:gb[j],score:gb[i].rel+gb[j].rel,fit:gb[i].fit+gb[j].fit});
-  let best=null;
-  for(const pa of pairsA)for(const pb of pairsB){
-   const chosen=[pa.a.id,pa.b.id,pb.a.id,pb.b.id];
-   if(!allowDup&&new Set(chosen).size!==4)continue;
-   const parentPairScore=scorePair(pp.a,pp.b);
-   const traineeParentA=scorePair(Number(trainee.charId),pp.a),traineeParentB=scorePair(Number(trainee.charId),pp.b);
-   const gpScores=[pa.a.rel,pa.b.rel,pb.a.rel,pb.b.rel];
-   const parentAScore=traineeParentA+parentPairScore+pa.a.rel+pa.b.rel;
-   const parentBScore=traineeParentB+parentPairScore+pb.a.rel+pb.b.rel;
-   const affinity=traineeParentA+traineeParentB+parentPairScore+gpScores.reduce((sum,v)=>sum+v,0);
-   const dirt=chosen.reduce((sum,id)=>sum+rankValue(aptMap.get(id).aptitude.dirt),0)+rankValue(aptMap.get(pp.a).aptitude.dirt)+rankValue(aptMap.get(pp.b).aptitude.dirt);
-   const goalBonus=[pp.a,pp.b,...chosen].reduce((sum,id)=>sum+aptitudeFit(aptMap.get(id),goals),0);
-   const ownedFactorBonus=[pp.a,pp.b,...chosen].reduce((sum,id)=>sum+factorScore(id),0);
-   const total=affinity*10000+goalBonus*100+ownedFactorBonus*20+dirt;
-   if(!best||total>best.total)best={tree:[Number(trainee.charId),pp.a,pa.a.id,pa.b.id,pp.b,pb.a.id,pb.b.id],affinity,parentAScore,parentBScore,parentPairScore,gpScores,goalBonus,ownedFactorBonus,dirt,total};
-  }
-  if(best)results.push(best);
+  const branchA=makeBranch(pp.a,goals[0]||[],used);
+  const branchUsed=new Set(used);const addIds=arr=>(arr||[]).forEach(n=>{branchUsed.add(n.id);addIds(n.children)});addIds(branchA.children);
+  const branchB=makeBranch(pp.b,goals[1]||[],branchUsed);
+  const affinity=pp.rootsScore,missing=branchA.missing+branchB.missing;
+  const total=affinity*100000+branchA.covered*10000+branchB.covered*10000-missing*100+pp.goalFit*10-pp.rootDeficit;
+  results.push({tree:[Number(trainee.charId),pp.a,branchA.children?.[0]?.id,branchA.children?.[1]?.id,pp.b,branchB.children?.[0]?.id,branchB.children?.[1]?.id],affinity,branchA,branchB,total});
  }
  results.sort((a,b)=>b.total-a.total);
- const unique=[],seen=new Set();
- results.forEach(r=>{const key=[...r.tree.slice(1)].sort((a,b)=>a-b).join('-');if(!seen.has(key)){seen.add(key);unique.push(r)}});
- const top=unique.slice(0,5);
- if(!top.length){out.innerHTML='<div class="notice">조건에 맞는 가계도를 찾지 못했습니다. 보유 캐릭터를 더 등록해 주세요.</div>';return}
+ const top=results.slice(0,5);
+ if(!top.length||!top[0].branchA.children?.length||!top[0].branchB.children?.length){out.innerHTML='<div class="notice">조건에 맞는 혈통을 구성하지 못했습니다. 보유 캐릭터를 더 등록해 주세요.</div>';return}
  window._lastRecommendations=top;
- const affinityRank=v=>v>=151?'◎':v>=51?'○':'△';
- out.innerHTML='<p><strong>추천 조합 '+top.length+'개</strong> · 전체 상성 → 목표 적성 → 선택한 보유 인자 → 더트 적성 순으로 반영</p>'+top.map((r,i)=>'<div class="node" style="text-align:left;margin:8px 0"><strong>'+(i+1)+'위 · 전체 상성 '+r.affinity+'점 ('+affinityRank(r.affinity)+')</strong><div class="muted">보유 인자 가산: '+(factorEnabled?r.ownedFactorBonus+'점':'미사용')+'</div><table class="recommend-table"><tr><th>부모 A</th><td>'+characterDisplay(aptMap.get(r.tree[1]))+'<br><small>개별 상성 '+r.parentAScore+'점 ('+affinityRank(r.parentAScore)+')</small></td><th>부모 B</th><td>'+characterDisplay(aptMap.get(r.tree[4]))+'<br><small>개별 상성 '+r.parentBScore+'점 ('+affinityRank(r.parentBScore)+')</small></td></tr><tr><th>조부모 A</th><td>'+characterDisplay(aptMap.get(r.tree[2]))+'<br><small>개별 상성 '+r.gpScores[0]+'점 ('+affinityRank(r.gpScores[0])+')</small></td><th>조부모 B</th><td>'+characterDisplay(aptMap.get(r.tree[3]))+'<br><small>개별 상성 '+r.gpScores[1]+'점 ('+affinityRank(r.gpScores[1])+')</small></td></tr><tr><th>조부모 C</th><td>'+characterDisplay(aptMap.get(r.tree[5]))+'<br><small>개별 상성 '+r.gpScores[2]+'점 ('+affinityRank(r.gpScores[2])+')</small></td><th>조부모 D</th><td>'+characterDisplay(aptMap.get(r.tree[6]))+'<br><small>개별 상성 '+r.gpScores[3]+'점 ('+affinityRank(r.gpScores[3])+')</small></td></tr></table><div class="recommend-actions"><button class="btn primary" type="button" onclick="applyRecommendation('+i+')">이 조합 적용</button></div></div>').join('')+'<div class="recommend-note">계산 방식: 부모 개별 상성은 육성마-부모, 부모끼리, 육성마·부모·해당 부모의 조부모(3자 공통 관계)를 합산합니다. 조부모 개별 상성은 육성마·부모·해당 조부모의 3자 공통 관계 점수만 계산합니다. 따라서 조부모에게 부모와 같은 2자 상성 점수를 더하지 않습니다.<br>관계 그룹·가중치 점수 기준이며, 동일 G1 우승 보너스(+3)는 각 캐릭터의 실제 우승 기록을 입력하는 기능이 아직 없어 제외했습니다. 목표 적성은 기본 적성 등급 참고 점수, 더트는 인자작 부담을 줄이는 보조 기준입니다. 실제 보유 인자 별 개수·별 등급에 따른 계승 확률은 아직 계산하지 않습니다.</div>';
+ const renderNodes=arr=>(arr||[]).map(n=>'<div class="lineage-node">'+escapeHtml(characterDisplay(n.ch))+' <small>· 상성 '+n.rel+'점'+(n.stars?' · 보유 적인자 '+n.stars+'성':'')+'</small>'+(n.children?.length?'<div class="lineage-level">'+renderNodes(n.children)+'</div>':'')+'</div>').join('');
+ const renderPlan=b=>'<div class="factor-plan"><strong>'+escapeHtml(characterDisplay(b.root))+' 목표 적성 보정</strong><br>'+b.aptitudePlan.map(x=>labels[x.key]+': '+(x.need?x.need+'성 필요':'기본 D 이상')+' / 등록 인자 '+x.have+'성'+(x.missing?' · <span class="apt-gap">추가 '+x.missing+'성 필요</span>':' · 충족')).join('<br>')+'</div>';
+ out.innerHTML='<p><strong>추천 혈통 '+top.length+'개</strong> · 상성 우선, 부모별 육성목표와 적인자 보정 가능성을 함께 평가했습니다.</p>'+top.map((r,i)=>'<div class="node" style="text-align:left;margin:10px 0"><strong>'+(i+1)+'위 · 부모 상성 '+r.affinity+'점</strong><div class="lineage-tree"><div class="lineage-branch"><strong>부모 1 · '+escapeHtml(characterDisplay(byId.get(r.tree[1])))+'</strong>'+renderPlan(r.branchA)+'<div class="lineage-level">'+renderNodes(r.branchA.children)+'</div></div><div class="lineage-branch"><strong>부모 2 · '+escapeHtml(characterDisplay(byId.get(r.tree[4])))+'</strong>'+renderPlan(r.branchB)+'<div class="lineage-level">'+renderNodes(r.branchB.children)+'</div></div></div><div class="recommend-actions"><button class="btn primary" type="button" onclick="applyRecommendation('+i+')">부모·조부모 적용</button><button class="btn" type="button" onclick="saveFullLineage('+i+')">31칸 혈통 저장</button></div></div>').join('')+'<div class="recommend-note">각 부모 아래 4세대까지의 혈통 후보를 구성합니다. 부모 목표 적성의 필요 별수는 해당 부모의 부모 2명과 조부모 4명(총 6명)에 등록된 보유 인자를 합산해 표시합니다. 보유 인자 합계와 미충족 별수를 구분했습니다. 캐릭터별 필수 레이스 일정 및 실제 공통 G1 우승 이력 데이터는 아직 연결되지 않아 이번 점수에는 포함하지 않았습니다.</div>';
 }
+function saveFullLineage(i){const r=window._lastRecommendations?.[i];if(!r)return;put('fullLineage',{traineeId:r.tree[0],parent1:r.branchA,parent2:r.branchB,tree:r.tree,savedAt:Date.now()});$('savedMsg').textContent='31칸 혈통 구성을 이 기기에 저장했습니다.';}
 function applyRecommendation(i){const r=window._lastRecommendations?.[i];if(!r)return;setRecommendedSlots(r.tree);$('savedMsg').textContent='추천 가계도를 적용했습니다. 설정 저장을 눌러 확정해 주세요.';document.getElementById('parentColumn').scrollIntoView({behavior:'smooth',block:'center'});}
 
 async function loadCharacterData(){

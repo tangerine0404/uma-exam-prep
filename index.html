@@ -721,15 +721,14 @@ function runAutoRecommendation(){
  const deficit=(ch,keys)=>keys.reduce((sum,k)=>{const r=rankValue(ch.aptitude?.[k]);return sum+(r<3?(r===0?7:r===1?4:1):0)},0);
  const aptPotential=(ch,keys)=>keys.reduce((sum,k)=>sum+Math.max(0,rankValue(ch.aptitude?.[k])-3),0);
  const useDup=get('allowDuplicateAncestors',false);
- const scheduleKnown=ch=>!!CAREER_OBJECTIVES[ch?.baseName];
- const baseCanRaceName=(ch,raceName)=>{
-  const obj=CAREER_OBJECTIVES[ch?.baseName];if(!obj)return null;
-  const events=G1_RACES.filter(r=>r.name===raceName);
-  return events.some(r=>{
-   const required=(obj.mandatoryRaces||[]).filter(m=>Number(m.turn)===Number(r.turn));
-   return !required.length||required.some(m=>(m.options||[]).some(o=>o.name===raceName));
-  });
+ const scheduleKnown=ch=>Array.isArray(CAREER_OBJECTIVES[ch?.baseName]);
+ const baseCanRaceEvent=(ch,event)=>{
+  const objectives=CAREER_OBJECTIVES[ch?.baseName];if(!Array.isArray(objectives))return null;
+  const required=objectives.find(m=>Number(m.turn)===Number(event.turn));
+  if(!required)return true;
+  return (required.options||[]).some(o=>o.name===event.name&&(!o.grade||o.grade==='G1'));
  };
+ const baseCanRaceName=(ch,raceName)=>G1_RACES.some(event=>event.name===raceName&&baseCanRaceEvent(ch,event)===true);
  const nodeDescendants=node=>{
   const kids=node?.children||[],grand=kids.flatMap(n=>n.children||[]);
   return [...kids,...grand].slice(0,6);
@@ -740,17 +739,14 @@ function runAutoRecommendation(){
   const needed=rank>=3?0:rank===2?1:rank===1?4:7;
   return stars>=needed?Math.max(rank,3):rank;
  };
- const nodeCanRaceName=(node,raceName)=>{
-  const ch=node?.ch;if(!ch)return false;
-  const available=baseCanRaceName(ch,raceName);if(available!==true)return false;
-  const event=G1_RACES.find(r=>r.name===raceName);if(!event)return false;
+ const nodeCanRaceEvent=(node,event)=>{
+  const ch=node?.ch;if(!ch||baseCanRaceEvent(ch,event)!==true)return false;
   const surfaceKey=event.surface==='Dirt'?'dirt':'turf';
   const distanceKey=({Sprint:'sprint',Mile:'mile',Medium:'medium',Long:'long'})[event.distance];
   return nodeRank(node,surfaceKey)>=3&&nodeRank(node,distanceKey)>=3;
  };
  const sharedG1=(a,b,names)=>{
-  const shared=(names||[]).filter(name=>nodeCanRaceName(a,name)&&nodeCanRaceName(b,name));
-  return shared;
+  return [...new Set(names||[])].filter(name=>G1_RACES.some(event=>event.name===name&&nodeCanRaceEvent(a,event)&&nodeCanRaceEvent(b,event)));
  };
  const makeBranch=(rootId,rootTargets,globalUsed)=>{
   const root=byId.get(rootId),used=new Set(globalUsed),keys=targetKeys[rootTargets===targets[0]?0:1]||[];
@@ -761,7 +757,7 @@ function runAutoRecommendation(){
    const candidates=owned.filter(ch=>Number(ch.charId)!==Number(trainee.charId)&&(!used.has(Number(ch.charId))||useDup)&&Number(ch.charId)!==parentId)
     .map(ch=>{
       const id=Number(ch.charId),rel=scorePair(parentId,id)+triple(Number(trainee.charId),rootId,id);
-      const sharedPotential=branchNames.filter(name=>baseCanRaceName(parentCh,name)===true&&baseCanRaceName(ch,name)===true).length;
+      const sharedPotential=branchNames.filter(name=>G1_RACES.some(event=>event.name===name&&baseCanRaceEvent(parentCh,event)===true&&baseCanRaceEvent(ch,event)===true)).length;
       const goalStars=depth<=2?keys.reduce((n,k)=>n+factorStars(id,k),0):0;
       const apt=depth<=2?aptPotential(ch,keys):0;
       const stageBonus=depth===1?18:depth===2?10:depth===3?4:1;
@@ -786,12 +782,12 @@ function runAutoRecommendation(){
  for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++){
   const a=ids[i],b=ids[j],ca=byId.get(a),cb=byId.get(b);
   const rootsScore=scorePair(Number(trainee.charId),a)+scorePair(Number(trainee.charId),b)+scorePair(a,b);
-  const shared=targetNames[0].filter(name=>targetNames[1].includes(name)&&baseCanRaceName(ca,name)===true&&baseCanRaceName(cb,name)===true).length;
+  const shared=targetNames[0].filter(name=>targetNames[1].includes(name)&&G1_RACES.some(event=>event.name===name&&baseCanRaceEvent(ca,event)===true&&baseCanRaceEvent(cb,event)===true)).length;
   const goalFit=aptPotential(ca,targetKeys[0])+aptPotential(cb,targetKeys[1]);
   const rootDeficit=deficit(ca,targetKeys[0])+deficit(cb,targetKeys[1]);
   pairList.push({a,b,rootsScore,shared,goalFit,rootDeficit});
  }
- pairList.sort((a,b)=>(b.rootsScore+b.shared*3)-(a.rootsScore+a.shared*3)||a.rootDeficit-b.rootDeficit||b.goalFit-a.goalFit);
+ pairList.sort((a,b)=>b.shared-a.shared||b.rootsScore-a.rootsScore||a.rootDeficit-b.rootDeficit||b.goalFit-a.goalFit);
  const results=[];
  for(const pp of pairList.slice(0,Math.min(60,pairList.length))){
   const used=new Set([Number(trainee.charId),pp.a,pp.b]);
@@ -810,7 +806,7 @@ function runAutoRecommendation(){
   const g1Count=g1Pairs.reduce((n,p)=>n+p.names.length,0),g1Bonus=g1Count*3;
   const baseAffinity=pp.rootsScore+branchA.relation+branchB.relation;
   const affinity=baseAffinity+g1Bonus,missing=branchA.missing+branchB.missing;
-  const total=affinity*1000000+(branchA.covered+branchB.covered)*10000-missing*100+pp.goalFit*10-pp.rootDeficit;
+  const total=g1Count*1000000000+(branchA.covered+branchB.covered)*1000000-missing*10000+affinity*100+pp.goalFit*10-pp.rootDeficit;
   results.push({tree:[Number(trainee.charId),pp.a,branchA.children?.[0]?.id,branchA.children?.[1]?.id,pp.b,branchB.children?.[0]?.id,branchB.children?.[1]?.id],affinity,baseAffinity,g1Count,g1Bonus,g1Pairs,rootShared,branchA,branchB,total});
  }
  results.sort((a,b)=>b.total-a.total);
@@ -821,7 +817,7 @@ function runAutoRecommendation(){
  const renderPlan=(b,index)=>'<div class="factor-plan"><strong>목표 G1 '+b.targetNames.length+'종 · 적성 보정</strong><br>'+b.aptitudePlan.map(x=>({turf:'잔디',dirt:'더트',sprint:'단거리',mile:'마일',medium:'중거리',long:'장거리'}[x.key])+': '+(x.need?x.need+'성 필요':'기본 D 이상')+' / 등록 인자 '+x.have+'성'+(x.missing?' · <span class="apt-gap">추가 '+x.missing+'성 필요</span>':' · 충족')).join('<br>')+'</div>';
  const coverage=Object.keys(CAREER_OBJECTIVES).length;
  const known=owned.filter(scheduleKnown).length;
- out.innerHTML='<p><strong>추천 혈통 '+top.length+'개</strong> · 공통 목표 G1 출전 가능 후보와 기본 상성을 함께 평가합니다. 공통 G1 후보는 레이스당 +3점의 평가 가중치로 반영합니다.</p>'+top.map((r,i)=>'<div class="node" style="text-align:left;margin:10px 0"><strong>'+(i+1)+'위 · 기본 상성 '+r.baseAffinity+'점 + 공통 G1 후보점수 '+r.g1Bonus+'점 = 평가합계 '+r.affinity+'점</strong><div class="muted">부모 1·2 공통 목표 G1 '+r.rootShared.length+'종: '+names+'</div><div class="muted">31칸 혈통 전체의 부모 페어 공통 G1 합계 '+r.g1Count+'회</div><div class="lineage-tree"><div class="lineage-branch"><strong>부모 1 · '+escapeHtml(characterDisplay(byId.get(r.tree[1])))+'</strong>'+renderPlan(r.branchA,0)+'<div class="lineage-level">'+renderNodes(r.branchA.children)+'</div></div><div class="lineage-branch"><strong>부모 2 · '+escapeHtml(characterDisplay(byId.get(r.tree[4])))+'</strong>'+renderPlan(r.branchB,1)+'<div class="lineage-level">'+renderNodes(r.branchB.children)+'</div></div></div><div class="recommend-actions"><button class="btn primary" type="button" onclick="applyRecommendation('+i+')">부모·조부모 적용</button><button class="btn" type="button" onclick="saveFullLineage('+i+')">31칸 혈통 저장</button></div></div>').join('')+'<div class="recommend-note">선택한 마장·거리 조건에 해당하는 G1을 라인별 목표로 삼고, 캐릭터별 필수 육성 레이스가 같은 턴에 겹치는 경우 해당 G1 출전 가능성에서 제외합니다. 적성은 해당 캐릭터의 직계 6명에게 등록된 보유 적인자 별수로 D 이상 보정 가능한지 계산합니다. 필수 레이스 일정 데이터가 있는 캐릭터는 '+known+'/'+owned.length+'명이며, 데이터가 없는 캐릭터는 공통 G1 점수에 포함하지 않습니다. 실제 우승 이력은 입력되어 있지 않으므로, 이 점수는 실제 공통 G1 우승 보너스가 아니라 출전 가능성을 기준으로 한 후보 점수입니다.</div>';
+ out.innerHTML='<p><strong>추천 혈통 '+top.length+'개</strong> · 공통 목표 G1 출전 가능 후보와 기본 상성을 함께 평가합니다. 공통 목표 G1을 가장 먼저 평가하고, 적인자 보정 충족도와 기본 상성을 차례로 반영합니다.</p>'+top.map((r,i)=>'<div class="node" style="text-align:left;margin:10px 0"><strong>'+(i+1)+'위 · 기본 상성 '+r.baseAffinity+'점 + 공통 G1 후보점수 '+r.g1Bonus+'점 = 평가합계 '+r.affinity+'점</strong><div class="muted">부모 1·2 공통 목표 G1 '+r.rootShared.length+'종: '+escapeHtml(r.rootShared.join(', ')||'해당 없음')+'</div><div class="muted">31칸 혈통 전체의 부모 페어 공통 G1 합계 '+r.g1Count+'회</div><div class="lineage-tree"><div class="lineage-branch"><strong>부모 1 · '+escapeHtml(characterDisplay(byId.get(r.tree[1])))+'</strong>'+renderPlan(r.branchA,0)+'<div class="lineage-level">'+renderNodes(r.branchA.children)+'</div></div><div class="lineage-branch"><strong>부모 2 · '+escapeHtml(characterDisplay(byId.get(r.tree[4])))+'</strong>'+renderPlan(r.branchB,1)+'<div class="lineage-level">'+renderNodes(r.branchB.children)+'</div></div></div><div class="recommend-actions"><button class="btn primary" type="button" onclick="applyRecommendation('+i+')">부모·조부모 적용</button><button class="btn" type="button" onclick="saveFullLineage('+i+')">31칸 혈통 저장</button></div></div>').join('')+'<div class="recommend-note">선택한 마장·거리 조건에 해당하는 G1을 라인별 목표로 삼고, 캐릭터별 필수 육성 레이스의 선택지가 해당 G1을 허용하는지 턴 단위로 확인하고, 필수 일정이 없는 턴의 G1만 출전 가능 후보로 계산합니다. 적성은 해당 캐릭터의 직계 6명에게 등록된 보유 적인자 별수로 D 이상 보정 가능한지 계산합니다. 필수 레이스 일정 데이터가 있는 캐릭터는 '+known+'/'+owned.length+'명이며, 데이터가 없는 캐릭터는 공통 G1 점수에 포함하지 않습니다. 실제 우승 이력 데이터는 없으므로, 표시되는 공통 G1은 실제 우승 보너스가 아니라 일정·적성상 함께 출전할 수 있는 후보입니다.</div>';
 }
 function saveFullLineage(i){const r=window._lastRecommendations?.[i];if(!r)return;put('fullLineage',{traineeId:r.tree[0],parent1:r.branchA,parent2:r.branchB,tree:r.tree,g1Targets:get('parentG1Targets',defaultParentG1Targets()),g1Pairs:r.g1Pairs,sharedG1Count:r.g1Count,savedAt:Date.now()});$('savedMsg').textContent='31칸 혈통 구성을 이 기기에 저장했습니다.';}
 function applyRecommendation(i){const r=window._lastRecommendations?.[i];if(!r)return;setRecommendedSlots(r.tree);$('savedMsg').textContent='추천 가계도를 적용했습니다. 설정 저장을 눌러 확정해 주세요.';document.getElementById('parentColumn').scrollIntoView({behavior:'smooth',block:'center'});}

@@ -123,7 +123,7 @@ function aptitudeMarkup(ch){
   {title:'거리',items:[['sprint','단거리'],['mile','마일'],['medium','중거리'],['long','장거리']]},
   {title:'각질',items:[['front_runner','도주'],['pace_chaser','선행'],['late_surger','선입'],['end_closer','추입']]}
  ];
- const image=ch.image?'<img class="trainee-portrait" src="'+ch.image+'" alt="'+ch.name+'" loading="lazy" onerror="this.style.display=\'none\'">':'';
+ const image=ch.image?'<img class="trainee-portrait" src="'+ch.image+'" alt="'+ch.name+'" loading="lazy">':'';
  return '<div class="character-profile"><div class="character-profile-head">'+image+'<div><strong>'+ch.name+'</strong><div class="muted">'+(ch.outfitName||ch.outfit)+'</div><div class="muted">카드 ID '+ch.id+'</div></div></div>'+groups.map(g=>'<div class="aptitude-group"><span class="aptitude-group-title">'+g.title+'</span><div class="aptitude-list">'+g.items.map(([k,l])=>{const rank=String(ch.aptitude[k]||'?').toUpperCase();return '<span class="aptitude-chip"><span class="aptitude-label">'+l+'</span><span class="aptitude-rank rank-'+rank+'">'+rank+'</span></span>'}).join('')+'</div></div>').join('')+'</div>';
 }
 function showCharacterSuggestions(input,panel,aptPanel){

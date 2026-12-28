@@ -942,6 +942,12 @@ function runAutoRecommendationCore(){
   if(!ownedFactors.length&&rankValue(ch.aptitude?.[need.key])>=6)return sum+Math.min(need.need,3)*50;
   return sum;
  },0);
+ const parentAptitudeDonorPotential=ch=>keys.filter(key=>rankValue(ch.aptitude?.[key])<3).filter(key=>owned.some(donor=>{
+  if(Number(donor.charId)===Number(ch.charId))return false;
+  const records=inventory.filter(f=>Number(f.charId)===Number(donor.charId));
+  const same=records.some(f=>normalizeFactorType(f.type)===key);
+  return same||(!records.length&&rankValue(donor.aptitude?.[key])>=6);
+ })).length;
  const pairList=[];
  for(let i=0;i<ids.length;i++)for(let j=0;j<ids.length;j++){
   const a=ids[i],b=ids[j];if(a===b)continue;
@@ -956,6 +962,7 @@ function runAutoRecommendationCore(){
   const parentAdditionalPotential=additionalG1TurnCount(ca)+additionalG1TurnCount(cb);
   const parentG1TypePotential=new Set(G1_RACES.filter(ev=>baseCanRaceEvent(ca,ev)===true).map(ev=>ev.name)).size+new Set(G1_RACES.filter(ev=>baseCanRaceEvent(cb,ev)===true).map(ev=>ev.name)).size;
   const parentFactorDonorPotential=traineeFactorDonorValue(ca)+traineeFactorDonorValue(cb);
+  const parentAptitudeDonorFit=parentAptitudeDonorPotential(ca)+parentAptitudeDonorPotential(cb);
   const shared=targetNames[0].filter(name=>targetNames[1].includes(name)&&characterCanRunRaceName(ca,name)&&characterCanRunRaceName(cb,name)).length;
   const goalFit=aptPotential(ca,targetKeys[0])+aptPotential(cb,targetKeys[1])+targetKeys[0].reduce((sum,k)=>sum+factorStars(a,k)+factorStars(b,k),0)*10;
   const traineeGoals=get('pedigree',{}).goals||{};
@@ -970,9 +977,9 @@ function runAutoRecommendationCore(){
   const lineFairytalePriority=Number(ca.id)===110902?1:0;
   const defaultFit=(defaultCandidateIds.has(Number(ca.charId))&&styleDefaultEligible(ca)?1:0)+(defaultCandidateIds.has(Number(cb.charId))&&styleDefaultEligible(cb)?1:0);
   const rootDeficit=deficit(ca,targetKeys[0])+deficit(cb,targetKeys[1]);
-  pairList.push({a,b,rootsScore,shared,goalFit,rootDeficit,defaultFit,lineFairytalePriority,parentGoalFit,parentGoalCoverageA,parentGoalCoverageB,parentAdditionalPotential,parentG1TypePotential,parentFactorDonorPotential});
+  pairList.push({a,b,rootsScore,shared,goalFit,rootDeficit,defaultFit,lineFairytalePriority,parentGoalFit,parentGoalCoverageA,parentGoalCoverageB,parentAdditionalPotential,parentG1TypePotential,parentFactorDonorPotential,parentAptitudeDonorFit});
  }
- pairList.sort((a,b)=>b.rootsScore-a.rootsScore||b.parentG1TypePotential-a.parentG1TypePotential||b.parentGoalFit-a.parentGoalFit||b.parentFactorDonorPotential-a.parentFactorDonorPotential||b.parentGoalCoverageA-a.parentGoalCoverageA||b.parentGoalCoverageB-a.parentGoalCoverageB||b.parentAdditionalPotential-a.parentAdditionalPotential||b.goalFit-a.goalFit||b.shared-a.shared||b.defaultFit-a.defaultFit||a.rootDeficit-b.rootDeficit||b.lineFairytalePriority-a.lineFairytalePriority);
+ pairList.sort((a,b)=>b.rootsScore-a.rootsScore||b.parentGoalFit-a.parentGoalFit||b.parentAptitudeDonorFit-a.parentAptitudeDonorFit||b.parentFactorDonorPotential-a.parentFactorDonorPotential||b.parentG1TypePotential-a.parentG1TypePotential||b.parentGoalCoverageA-a.parentGoalCoverageA||b.parentGoalCoverageB-a.parentGoalCoverageB||b.parentAdditionalPotential-a.parentAdditionalPotential||b.goalFit-a.goalFit||b.shared-a.shared||b.defaultFit-a.defaultFit||a.rootDeficit-b.rootDeficit||b.lineFairytalePriority-a.lineFairytalePriority);
  const results=[];
  for(const pp of pairList.slice(0,Math.min(120,pairList.length))){
   plannedFactorMap=new Map();currentInventoryNodeMap=new Map();
@@ -989,11 +996,6 @@ function runAutoRecommendationCore(){
   for(const [id,nodes] of byCharacter){const records=inventory.filter(f=>Number(f.charId)===id);nodes.forEach((n,i)=>currentInventoryNodeMap.set(n.nodeKey,records[i]?[records[i]]:[]));}
   [...branchA.parentFactorAssignments,...branchB.parentFactorAssignments].forEach(slot=>{slot.existingFactors=inventoryForNode(slot.nodeRef).map(f=>({type:normalizeFactorType(f.type),label:factorTypeLabel(f.type),stars:Math.min(3,Number(f.stars)||0)}));});
   [branchA,branchB].forEach(branch=>branch.parentNeeds.forEach(need=>{need.have=branch.parentFactorAssignments.reduce((sum,slot)=>sum+factorStars(slot.nodeRef,need.key)+plannedStars(slot.nodeRef,need.key),0);need.missing=Math.max(0,need.need-need.have);}));
-  const parentStatsA=parentCareerStats(branchA.node),parentStatsB=parentCareerStats(branchB.node);
-  const parentMandatoryCovered=parentStatsA.covered+parentStatsB.covered,parentMandatoryTotal=parentStatsA.total+parentStatsB.total,parentAdditionalG1=parentStatsA.additional+parentStatsB.additional;
-  const collectCareerNodes=(node,out=[])=>{if(!node)return out;out.push(node);(node.children||[]).forEach(child=>collectCareerNodes(child,out));return out;};
-  const ancestorCareerStats=[...collectCareerNodes(branchA.node),...collectCareerNodes(branchB.node)].filter(node=>node.depth).map(parentCareerStats);
-  const ancestorMandatoryCovered=ancestorCareerStats.reduce((sum,x)=>sum+x.covered,0),ancestorMandatoryTotal=ancestorCareerStats.reduce((sum,x)=>sum+x.total,0),ancestorAdditionalG1=ancestorCareerStats.reduce((sum,x)=>sum+x.additional,0);
   const rootShared=sharedG1(branchA.node,branchB.node,targetNames[0]);
   const traineeLegacyNodes=[branchA.node,branchB.node,...branchA.children.slice(0,2),...branchB.children.slice(0,2)];
   const traineeFactorStars=key=>traineeLegacyNodes.reduce((sum,n)=>sum+factorStars(n,key)+plannedStars(n,key),0);
@@ -1046,6 +1048,12 @@ function runAutoRecommendationCore(){
    branch.missing=branch.aptitudePlan.reduce((n,x)=>n+x.missing,0);
   };
   finalizeParentBranch(branchA);finalizeParentBranch(branchB);
+  // 부모의 G1 가능 종수와 필수 목표 달성 여부는 조부모/증조부모 인자 배정이 끝난 뒤의 보정 적성으로 계산합니다.
+  const parentStatsA=parentCareerStats(branchA.node),parentStatsB=parentCareerStats(branchB.node);
+  const parentMandatoryCovered=parentStatsA.covered+parentStatsB.covered,parentMandatoryTotal=parentStatsA.total+parentStatsB.total,parentAdditionalG1=parentStatsA.additional+parentStatsB.additional;
+  const collectCareerNodes=(node,out=[])=>{if(!node)return out;out.push(node);(node.children||[]).forEach(child=>collectCareerNodes(child,out));return out;};
+  const ancestorCareerStats=[...collectCareerNodes(branchA.node),...collectCareerNodes(branchB.node)].filter(node=>node.depth).map(parentCareerStats);
+  const ancestorMandatoryCovered=ancestorCareerStats.reduce((sum,x)=>sum+x.covered,0),ancestorMandatoryTotal=ancestorCareerStats.reduce((sum,x)=>sum+x.total,0),ancestorAdditionalG1=ancestorCareerStats.reduce((sum,x)=>sum+x.additional,0);
   [...branchA.parentFactorAssignments,...branchB.parentFactorAssignments,...traineeFactorAssignments].forEach(slot=>{delete slot.nodeRef;});
   traineeAptitudePlan.forEach(x=>{x.farmAssigned=traineeFactorAssignments.reduce((sum,n)=>sum+n.assignedFactors.filter(f=>f.type===x.key).reduce((v,f)=>v+f.stars,0),0);x.remainingAfterPlan=Math.max(0,x.missing-x.farmAssigned)});
     const traineeFactorCovered=aptitudeKeys.filter(k=>{const x=traineeAptitudePlan.find(v=>v.key===k);return x?.selected&&x.target>x.from&&x.remainingAfterPlan===0}).length,traineeFactorMissing=traineeAptitudePlan.filter(x=>aptitudeKeys.includes(x.key)&&x.selected&&x.target>x.from).reduce((sum,x)=>sum+(x.remainingAfterPlan??x.missing),0),dirtFactorCovered=traineeAptitudePlan.some(x=>x.key==='dirt'&&x.selected&&x.target>x.from&&x.remainingAfterPlan===0)?1:0,dirtFactorMissing=traineeAptitudePlan.filter(x=>x.key==='dirt'&&x.selected&&x.target>x.from).reduce((sum,x)=>sum+(x.remainingAfterPlan??x.missing),0),sprintFactorCovered=traineeAptitudePlan.some(x=>x.key==='sprint'&&x.selected&&x.target>x.from&&x.remainingAfterPlan===0)?1:0;

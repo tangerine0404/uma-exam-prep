@@ -568,7 +568,7 @@ function renderCharacterOptions(){
  });
 }
 
-let RELATION_TYPES=[],RELATION_GROUPS=[];
+let RELATION_TYPES=[],RELATION_GROUPS=[],RELATION_MEMBERS=new Map();
 function uniqueOwnedCharacters(){
  const ids=new Set(get('ownedCharacters',[]).map(Number));
  const byChar=new Map();
@@ -606,10 +606,8 @@ function renderOwnedSuggestions(){
  panel.classList.remove('hidden');
 }
 function affinityScore(ids){
- const groups=new Map();
- RELATION_GROUPS.forEach(row=>{if(!groups.has(Number(row.relation_type)))groups.set(Number(row.relation_type),new Set());groups.get(Number(row.relation_type)).add(Number(row.chara_id))});
  const points=RELATION_TYPES.map(x=>[Number(x.relation_type),Number(x.relation_point)]);
- const has=(type,id)=>groups.get(type)?.has(Number(id))||false;
+ const has=(type,id)=>RELATION_MEMBERS.get(type)?.has(Number(id))||false;
  const pair=(a,b)=>{let total=0;for(const [t,p] of points)if(has(t,a)&&has(t,b))total+=p;return total};
  const triple=(a,b,c)=>{let total=0;for(const [t,p] of points)if(has(t,a)&&has(t,b)&&has(t,c))total+=p;return total};
  const [trainee,p1,g1,g2,p2,g3,g4]=ids;
@@ -642,8 +640,8 @@ function runAutoRecommendation(){
  const owned=uniqueOwnedCharacters().filter(ch=>Number(ch.charId)!==Number(trainee.charId)&&meetsMinimum(ch));
  if(owned.length<6){out.innerHTML='<div class="notice">필수 적성(잔디·더트·마일·중거리·장거리 D 이상)을 만족하는 보유 캐릭터가 최소 6명 필요합니다. 현재 후보는 '+owned.length+'명입니다.</div>';return}
  const ids=owned.map(ch=>Number(ch.charId)),goals=get('pedigree',{}).goals||{};
- const scorePair=(a,b)=>{let sc=0;for(const row of RELATION_TYPES){const t=Number(row.relation_type),p=Number(row.relation_point),set=RELATION_GROUPS.filter(x=>Number(x.relation_type)===t).map(x=>Number(x.chara_id));if(set.includes(a)&&set.includes(b))sc+=p}return sc};
- const triple=(a,b,c)=>{let sc=0;for(const row of RELATION_TYPES){const t=Number(row.relation_type),p=Number(row.relation_point);let n=0;for(const x of RELATION_GROUPS)if(Number(x.relation_type)===t){const id=Number(x.chara_id);if(id===a||id===b||id===c)n++}if(n===3)sc+=p}return sc};
+ const scorePair=(a,b)=>{let sc=0;for(const row of RELATION_TYPES){const set=RELATION_MEMBERS.get(Number(row.relation_type));if(set?.has(a)&&set.has(b))sc+=Number(row.relation_point)}return sc};
+ const triple=(a,b,c)=>{let sc=0;for(const row of RELATION_TYPES){const set=RELATION_MEMBERS.get(Number(row.relation_type));if(set?.has(a)&&set.has(b)&&set.has(c))sc+=Number(row.relation_point)}return sc};
  const aptMap=new Map(owned.map(ch=>[Number(ch.charId),ch]));
  const candidates=ids.map(id=>({id,fit:aptitudeFit(aptMap.get(id),goals)}));
  const pairList=[];
@@ -652,7 +650,7 @@ function runAutoRecommendation(){
   pairList.push({a,b,base:scorePair(a,b)+scorePair(Number(trainee.charId),a)+scorePair(Number(trainee.charId),b)});
  }
  pairList.sort((x,y)=>y.base-x.base);
- const topPairs=pairList.slice(0,Math.min(120,pairList.length));
+ const topPairs=pairList;
  const results=[];
  for(const pp of topPairs){
   const used=new Set([Number(trainee.charId),pp.a,pp.b]);
@@ -665,11 +663,9 @@ function runAutoRecommendation(){
    const chosen=[pa.a.id,pa.b.id,pb.a.id,pb.b.id];
    if(new Set(chosen).size!==4)continue;
    const affinity=pp.base+pa.score+pb.score;
-   const fit=aptMap.get(pp.a).aptitude.dirt?rankValue(aptMap.get(pp.a).aptitude.dirt):0;
-   const fitSum=pa.fit+pb.fit+aptMap.get(pp.a).aptitude.dirt*0+aptMap.get(pp.b).aptitude.dirt*0;
    const dirt=chosen.reduce((sum,id)=>sum+rankValue(aptMap.get(id).aptitude.dirt),0)+rankValue(aptMap.get(pp.a).aptitude.dirt)+rankValue(aptMap.get(pp.b).aptitude.dirt);
    const goalBonus=candidates.length?([pp.a,pp.b,...chosen].reduce((sum,id)=>sum+aptitudeFit(aptMap.get(id),goals),0)):0;
-   const total=affinity*100+goalBonus*2+dirt;
+   const total=affinity*10000+goalBonus*100+dirt;
    if(!best||total>best.total)best={tree:[Number(trainee.charId),pp.a,pa.a.id,pa.b.id,pp.b,pb.a.id,pb.b.id],affinity,goalBonus,dirt,total};
   }
   if(best)results.push(best);
@@ -689,6 +685,7 @@ async function loadCharacterData(){
   const [res,rt,rg]=await Promise.all([fetch('./data/characters.json'),fetch('./data/relationTypes.json'),fetch('./data/relationGroups.json')]);
   if(!res.ok||!rt.ok||!rg.ok)throw new Error('데이터 파일 로드 실패');
   [CHARACTER_DATA,RELATION_TYPES,RELATION_GROUPS]=await Promise.all([res.json(),rt.json(),rg.json()]);
+  RELATION_MEMBERS=new Map();RELATION_GROUPS.forEach(row=>{const key=Number(row.relation_type);if(!RELATION_MEMBERS.has(key))RELATION_MEMBERS.set(key,new Set());RELATION_MEMBERS.get(key).add(Number(row.chara_id))});
   CHARACTER_DATA.push(
    {id:990001,charId:1109,name:'라인 크라프트',baseName:'라인 크라프트',outfit:'[Eternal Fairytale]',outfitName:'Eternal Fairytale',searchName:'라인 크라프트 Eternal Fairytale',image:'https://gametora.com/images/umamusume/characters/thumb/chara_stand_1109_110902.png',aptitude:{turf:'A',dirt:'G',sprint:'B',mile:'A',medium:'A',long:'G',front_runner:'E',pace_chaser:'A',late_surger:'C',end_closer:'G'}},
    {id:990003,charId:1109,name:'라인 크라프트',baseName:'라인 크라프트',outfit:'[Dream Successor]',outfitName:'Dream Successor',searchName:'라인 크라프트 Dream Successor',image:'https://gametora.com/images/umamusume/characters/thumb/chara_stand_1109_110901.png',aptitude:{turf:'A',dirt:'G',sprint:'B',mile:'A',medium:'A',long:'G',front_runner:'E',pace_chaser:'A',late_surger:'C',end_closer:'G'}},

@@ -815,6 +815,8 @@ function runAutoRecommendationCore(){
  const factorTypeKey={'잔디':'turf','더트':'dirt','단거리':'sprint','마일':'mile','중거리':'medium','장거리':'long','도주':'front_runner','선행':'pace_chaser','선입':'late_surger','추입':'end_closer'};
  const factorStars=(id,key)=>Math.min(3,inventory.filter(f=>Number(f.charId)===Number(id)&&factorTypeKey[f.type]===key).reduce((n,f)=>n+Number(f.stars||0),0));
  const aptitudeKeys=['turf','dirt','sprint','mile','medium','long','front_runner','pace_chaser','late_surger','end_closer'];
+ const factorPriority=['turf','mile','medium','long','dirt','sprint','front_runner','pace_chaser','late_surger','end_closer'];
+ const mandatoryFactorKeys=['turf','mile','medium','long'];
  const traineeTargetRank=key=>traineeGoals[key]?Math.min(6,Math.max(3,rankValue(traineeGoals[key]))):rankValue(trainee.aptitude?.[key]);
  const starsForRaise=(from,to)=>{const steps=Math.max(0,to-from);return steps?1+(steps-1)*3:0;};
  const targetKeys=[aptitudeKeys.filter(k=>!!traineeGoals[k]),aptitudeKeys.filter(k=>!!traineeGoals[k])];
@@ -924,10 +926,10 @@ function runAutoRecommendationCore(){
   const traineeFactorNodes=[{id:pp.a,label:'부모 1'},{id:pp.b,label:'부모 2'},...branchA.children.slice(0,2).map((n,i)=>({id:n.id,label:'조부모 '+(i+1)})),...branchB.children.slice(0,2).map((n,i)=>({id:n.id,label:'조부모 '+(i+3)}))];
   const factorKeyNames={turf:'잔디',dirt:'더트',sprint:'단거리',mile:'마일',medium:'중거리',long:'장거리'};
   const traineeFactorAssignments=traineeFactorNodes.map(node=>{const existingFactors=inventory.filter(f=>Number(f.charId)===Number(node.id)).map(f=>({type:factorTypeKey[f.type]||null,label:f.type||'인자',stars:Math.min(3,Number(f.stars)||0)}));return {...node,ch:byId.get(Number(node.id)),existingFactors,assignedFactors:[]};});
-  const needs=traineeAptitudePlan.filter(x=>x.missing>0).sort((a,b)=>b.missing-a.missing||aptitudeKeys.indexOf(a.key)-aptitudeKeys.indexOf(b.key));
+  const needs=traineeAptitudePlan.filter(x=>x.missing>0).sort((a,b)=>factorPriority.indexOf(a.key)-factorPriority.indexOf(b.key)||b.missing-a.missing);
   const defaultStars=Math.min(3,Math.max(2,Number(get('defaultFactorStars',2))||2));for(const need of needs){let remain=need.missing;for(const node of traineeFactorAssignments){while(remain>0&&node.existingFactors.length+node.assignedFactors.length<3){const stars=Math.min(defaultStars,remain);node.assignedFactors.push({type:need.key,stars});remain-=stars;}if(remain<=0)break;}need.unassigned=remain;}
   traineeAptitudePlan.forEach(x=>{x.farmAssigned=traineeFactorAssignments.reduce((sum,n)=>sum+n.assignedFactors.filter(f=>f.type===x.key).reduce((v,f)=>v+f.stars,0),0);x.remainingAfterPlan=Math.max(0,x.missing-x.farmAssigned)});
-    const traineeFactorCovered=traineeAptitudePlan.filter(x=>x.selected&&x.target>x.from&&x.missing===0).length,traineeFactorMissing=traineeAptitudePlan.filter(x=>x.selected&&x.target>x.from).reduce((sum,x)=>sum+x.missing,0);
+    const traineeFactorCovered=mandatoryFactorKeys.filter(k=>{const x=traineeAptitudePlan.find(v=>v.key===k);return x?.selected&&x.target>x.from&&x.missing===0}).length,traineeFactorMissing=traineeAptitudePlan.filter(x=>mandatoryFactorKeys.includes(x.key)&&x.selected&&x.target>x.from).reduce((sum,x)=>sum+x.missing,0),dirtFactorCovered=traineeAptitudePlan.some(x=>x.key==='dirt'&&x.selected&&x.target>x.from&&x.missing===0)?1:0,dirtFactorMissing=traineeAptitudePlan.filter(x=>x.key==='dirt'&&x.selected&&x.target>x.from).reduce((sum,x)=>sum+x.missing,0),sprintFactorCovered=traineeAptitudePlan.some(x=>x.key==='sprint'&&x.selected&&x.target>x.from&&x.missing===0)?1:0;
   const g1Pairs=[{label:'부모 1 × 부모 2',names:rootShared}];
   const scoreInternal=(node,label,branchNames)=>{
    const kids=node?.children||[];
@@ -941,12 +943,12 @@ function runAutoRecommendationCore(){
   const branchAffinity=node=>familyAffinity(node)+(node?.children||[]).reduce((sum,kid)=>sum+branchAffinity(kid),0);
   const baseAffinity=affinityScore([Number(trainee.charId),pp.a,branchA.children[0]?.id||0,branchA.children[1]?.id||0,pp.b,branchB.children[0]?.id||0,branchB.children[1]?.id||0])+branchAffinity(branchA.node)+branchAffinity(branchB.node);
   const affinity=baseAffinity,missing=branchA.missing+branchB.missing;
-  const total=traineeFactorCovered*10000000-traineeFactorMissing*100000+lineageG1Count*10000+affinity*100+pp.goalFit*10-pp.rootDeficit;
+  const total=traineeFactorCovered*10000000-traineeFactorMissing*100000+dirtFactorCovered*10000-dirtFactorMissing*1000+sprintFactorCovered*10+lineageG1Count*10000+affinity*100+pp.goalFit*10-pp.rootDeficit;
   const tree=[Number(trainee.charId),pp.a,branchA.children?.[0]?.id,branchA.children?.[1]?.id,pp.b,branchB.children?.[0]?.id,branchB.children?.[1]?.id];
   const variantIds=Object.fromEntries([[Number(trainee.charId),Number(trainee.id)],...owned.map(ch=>[Number(ch.charId),Number(ch.id)])]);
-  results.push({tree,variantIds,lineFairytalePriority:pp.lineFairytalePriority,evolutionPriority:pp.defaultFit,affinity,baseAffinity,traineeAptitudePlan,traineeFactorAssignments,traineeFactorCovered,traineeFactorMissing,lineageG1Count,g1Bonus:0,g1Pairs,rootShared,branchA,branchB,total});
+  results.push({tree,variantIds,lineFairytalePriority:pp.lineFairytalePriority,evolutionPriority:pp.defaultFit,affinity,baseAffinity,traineeAptitudePlan,traineeFactorAssignments,traineeFactorCovered,traineeFactorMissing,dirtFactorCovered,dirtFactorMissing,sprintFactorCovered,lineageG1Count,g1Bonus:0,g1Pairs,rootShared,branchA,branchB,total});
  }
- results.sort((a,b)=>b.affinity-a.affinity||b.traineeFactorCovered-a.traineeFactorCovered||a.traineeFactorMissing-b.traineeFactorMissing||b.lineageG1Count-a.lineageG1Count||b.evolutionPriority-a.evolutionPriority||b.lineFairytalePriority-a.lineFairytalePriority||b.total-a.total);
+ results.sort((a,b)=>b.affinity-a.affinity||b.traineeFactorCovered-a.traineeFactorCovered||a.traineeFactorMissing-b.traineeFactorMissing||b.dirtFactorCovered-a.dirtFactorCovered||a.dirtFactorMissing-b.dirtFactorMissing||b.sprintFactorCovered-a.sprintFactorCovered||b.lineageG1Count-a.lineageG1Count||b.evolutionPriority-a.evolutionPriority||b.lineFairytalePriority-a.lineFairytalePriority||b.total-a.total);
  const top=results.slice(0,5);
  if(!top.length||!top[0].branchA.children?.length||!top[0].branchB.children?.length){out.innerHTML='<div class="notice">조건에 맞는 혈통을 구성하지 못했습니다. 보유 캐릭터를 더 등록해 주세요.</div>';return}
  window._lastRecommendations=top;

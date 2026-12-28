@@ -130,7 +130,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid #8ed0f3;outline-offset
 footer{color:#8195a6}
 @media(max-width:700px){header{padding-top:21px;padding-bottom:22px}nav{border-radius:11px}nav button{padding:9px 12px;font-size:13px}.card{border-radius:12px}}
 
-</style>
+\n/* In-game aptitude rank picker */\n.game-aptitude-list{display:flex;flex-direction:column;gap:8px;width:100%}.game-aptitude-item{display:block;flex:1 1 100%;padding:8px 9px}.game-aptitude-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}.game-aptitude-change{display:flex;align-items:center;gap:8px}.game-aptitude-arrow{font-weight:900;color:#8ba6b9}.game-goal-rank{min-width:25px}.rank-none{color:#91a0ad;background:#f4f6f8;border-color:#cbd4dc}.apt-rank-choices{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}.apt-rank-choice{min-width:0;padding:7px 2px;border:1px solid #d4e1eb;border-radius:7px;background:#fff;color:#557087;font:800 13px/1 system-ui;cursor:pointer}.apt-rank-choice:hover{border-color:#72bde8;background:#f0f9ff}.apt-rank-choice.selected{border:2px solid #238fd0;background:linear-gradient(180deg,#dff3ff,#cceaff);color:#126da5;box-shadow:0 0 0 2px #238fd01a;padding:6px 1px}@media(max-width:700px){.game-aptitude-item{padding:7px}.apt-rank-choice{padding:8px 1px;font-size:12px}}\n</style>
 </head>
 <body>
 <header><small>UMAMUSUME · TRAINER SKILL EXAM</small><h1>기능시험 준비실</h1><p>프리 과정 고점 갱신 · 스코어 보너스 관리 · 시나리오 자동 전환</p></header>
@@ -208,19 +208,29 @@ function renderGoalAptitudes(ch){
   {title:'거리',keys:['sprint','mile','medium','long']},
   {title:'각질',keys:['front_runner','pace_chaser','late_surger','end_closer']}
  ];
- const ranks=['','G','F','E','D','C','B','A','S'];
+ const ranks=['G','F','E','D','C','B','A','S'];
  const image=ch.image?'<img class="trainee-portrait" src="'+ch.image+'" alt="'+ch.name+'" loading="lazy">':'';
  const groupHtml=groups.map(g=>{
   const items=g.keys.map(k=>{
    const item=GOAL_APTS.find(x=>x[0]===k);
    const rank=String(ch.aptitude[k]||'?').toUpperCase();
    const goal=saved[k]||'';
-   const options=ranks.map(v=>'<option value="'+v+'" '+(goal===v?'selected':'')+'>'+(v?v+' 이상':'목표 선택 안 함')+'</option>').join('');
-   return '<div class="aptitude-edit-item"><span class="aptitude-chip"><span class="aptitude-label">'+item[1]+'</span><span class="aptitude-rank rank-'+rank+'">'+rank+'</span></span><select class="aptitude-goal-select" data-key="'+k+'" aria-label="'+item[1]+' 목표 적성 등급">'+options+'</select></div>';
+   const buttons=ranks.map(v=>'<button type="button" class="apt-rank-choice '+(goal===v?'selected':'')+'" data-rank="'+v+'" aria-pressed="'+(goal===v?'true':'false')+'">'+v+'</button>').join('');
+   return '<div class="aptitude-edit-item game-aptitude-item"><div class="game-aptitude-heading"><span class="aptitude-label">'+item[1]+'</span><span class="game-aptitude-change"><span class="aptitude-rank rank-'+rank+'">'+rank+'</span><span class="game-aptitude-arrow">→</span><strong class="aptitude-rank game-goal-rank '+(goal?'rank-'+goal:'rank-none')+'">'+(goal||'—')+'</strong></span></div><div class="apt-rank-choices" data-key="'+k+'">'+buttons+'</div></div>';
   }).join('');
-  return '<div class="aptitude-group"><span class="aptitude-group-title">'+g.title+'</span><div class="aptitude-edit-list">'+items+'</div></div>';
+  return '<div class="aptitude-group"><span class="aptitude-group-title">'+g.title+'</span><div class="aptitude-edit-list game-aptitude-list">'+items+'</div></div>';
  }).join('');
- host.innerHTML='<div class="character-profile"><div class="character-profile-head">'+image+'<div><strong>'+ch.name+'</strong><div class="muted">'+(ch.outfitName||ch.outfit)+'</div><div class="muted">현재 적성 옆에서 목표 등급을 선택하세요.</div></div></div>'+groupHtml+'</div>';
+ host.innerHTML='<div class="character-profile"><div class="character-profile-head">'+image+'<div><strong>'+ch.name+'</strong><div class="muted">'+(ch.outfitName||ch.outfit)+'</div><div class="muted">등급을 누르면 현재 적성에서 목표 적성으로 변경됩니다.</div></div></div>'+groupHtml+'</div>';
+ host.querySelectorAll('.apt-rank-choices').forEach(row=>{
+  row.addEventListener('click',event=>{
+   const button=event.target.closest('button[data-rank]');
+   if(!button)return;
+   row.querySelectorAll('.apt-rank-choice').forEach(b=>{b.classList.toggle('selected',b===button);b.setAttribute('aria-pressed',b===button?'true':'false')});
+   const goal=button.dataset.rank;
+   const heading=row.parentElement.querySelector('.game-goal-rank');
+   heading.textContent=goal;heading.className='aptitude-rank game-goal-rank rank-'+goal;
+  });
+ });
  $('blueprintTraineeName').textContent=ch.name+' · '+(ch.outfitName||ch.outfit);
 }
 function renderTasks(){let ts=get('tasks',['시험 조건 확인','목표 캐릭터 선정','필수 부모 확인','조부모 후보 검토','부족한 인자작 계획']);$('tasks').innerHTML=ts.map((t,i)=>`<label><input type="checkbox" class="task" data-i="${i}" ${get('done',[]).includes(i)?'checked':''}> ${t}</label>`).join('');if($('homeTasks'))$('homeTasks').innerHTML=$('tasks').innerHTML;document.querySelectorAll('.task').forEach(c=>c.onchange=()=>{let d=get('done',[]);d=c.checked?[...new Set([...d,+c.dataset.i])]:d.filter(x=>x!==+c.dataset.i);put('done',d);updateProgress()});updateProgress()}

@@ -694,8 +694,8 @@ function runAutoRecommendation(){
   const used=new Set([Number(trainee.charId),pp.a,pp.b]);
   const ga=candidates.filter(c=>!used.has(c.id)).map(c=>({...c,rel:triple(Number(trainee.charId),pp.a,c.id)})).sort((a,b)=>b.rel-a.rel||b.fit-a.fit).slice(0,12);
   const gb=candidates.filter(c=>!used.has(c.id)).map(c=>({...c,rel:triple(Number(trainee.charId),pp.b,c.id)})).sort((a,b)=>b.rel-a.rel||b.fit-a.fit).slice(0,12);
-  const pairsA=[];for(let i=0;i<ga.length;i++)for(let j=allowDup?i:j=i+1;j<ga.length;j++)pairsA.push({a:ga[i],b:ga[j],score:ga[i].rel+ga[j].rel,fit:ga[i].fit+ga[j].fit});
-  const pairsB=[];for(let i=0;i<gb.length;i++)for(let j=allowDup?i:j=i+1;j<gb.length;j++)pairsB.push({a:gb[i],b:gb[j],score:gb[i].rel+gb[j].rel,fit:gb[i].fit+gb[j].fit});
+  const pairsA=[];for(let i=0;i<ga.length;i++)for(let j=allowDup?i:i+1;j<ga.length;j++)pairsA.push({a:ga[i],b:ga[j],score:ga[i].rel+ga[j].rel,fit:ga[i].fit+ga[j].fit});
+  const pairsB=[];for(let i=0;i<gb.length;i++)for(let j=allowDup?i:i+1;j<gb.length;j++)pairsB.push({a:gb[i],b:gb[j],score:gb[i].rel+gb[j].rel,fit:gb[i].fit+gb[j].fit});
   let best=null;
   for(const pa of pairsA)for(const pb of pairsB){
    const chosen=[pa.a.id,pa.b.id,pb.a.id,pb.b.id];

@@ -46,7 +46,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
 <div class="card span6"><h2>계산 데이터 상태</h2><p class="muted">현재 버전은 입력·저장용 UI 프로토타입입니다. 실제 캐릭터별 상성표, 계승 판정 데이터가 연결되기 전에는 최적 가계도 점수를 확정하지 않습니다.</p><div class="notice">추천 결과를 임의의 점수로 꾸며내지 않습니다. 검증된 데이터가 연결되면 탐색 알고리즘을 활성화합니다.</div></div>
 </div></section>
 <section id="exam" class="tab hidden"><div class="grid">
-<div class="card span6"><h2>시험 조건</h2><div id="periodNotice" class="notice hidden"></div><label>시나리오 / 시험 이름</label><input id="examName" placeholder="예: 기능시험 · 신규 시나리오"><label>시험 시작일</label><input id="examStart" type="date"><label>시험 종료일</label><input id="examEnd" type="date"><label>코스 / 주요 조건 (선택)</label><input id="course" placeholder="점수에 영향을 주는 조건 메모"><label>이번 시험의 순위 목표</label><select id="rankGoal"><option value="1위 방어">1위 방어</option><option value="1위 추격 / 역전">1위 추격 / 역전</option><option value="2위와 격차 유지">2위와 격차 유지</option><option value="개인 최고점 갱신">개인 최고점 갱신</option></select><div class="row"><div style="flex:1"><label>내 현재 점수</label><input id="myScore" type="number" placeholder="점수"></div><div style="flex:1"><label>1위 점수</label><input id="firstScore" type="number" placeholder="확인한 점수"></div><div style="flex:1"><label>2위 점수</label><input id="secondScore" type="number" placeholder="확인한 점수"></div></div><label>시험에서 요구하는 주요 조건</label><textarea id="examNotes" rows="4" placeholder="보너스 조건, 필수 스킬, 제한 사항 등을 기록"></textarea><button class="btn primary" onclick="saveExam()">시험 정보 저장</button><p class="muted">종료일이 지나면 현재 시험을 보관하고 다음 시나리오 준비 상태로 자동 전환합니다. 이 기능은 사이트를 다시 열었을 때 날짜를 확인해 처리합니다.</p></div>
+<div class="card span12"><h2>시나리오 일정 자동 설정</h2><p class="muted">한국 서버 기능시험 이력을 바탕으로 현재 시점의 시나리오를 자동 선택합니다. 과거 개최일은 확인된 기록, 미래 일정은 공략 문서의 예상 일정이며 공식 공지 전까지 변동될 수 있습니다.</p><div class="row"><div style="flex:1;min-width:220px"><label>시나리오 선택</label><select id="scenarioPreset"></select></div><div style="align-self:end"><button class="btn primary" onclick="applyScenarioPreset()">선택한 일정 적용</button></div></div><div id="scenarioSummary" class="notice" style="margin-top:12px"></div><p class="muted" style="margin-top:10px">일정 출처: <a href="https://m.namu.moe/w/우마무스메_프리티_더비/이벤트/트레이너_기능_시험" target="_blank" rel="noopener">트레이너 기능 시험 문서</a> · <a href="https://pf.kakao.com/_DzxjIb/posts" target="_blank" rel="noopener">한국 서버 공식 공지</a></p></div><div class="card span6"><h2>시험 조건</h2><div id="periodNotice" class="notice hidden"></div><label>시나리오 / 시험 이름</label><input id="examName" placeholder="예: 기능시험 · 신규 시나리오"><label>시험 시작일</label><input id="examStart" type="date"><label>시험 종료일</label><input id="examEnd" type="date"><label>코스 / 주요 조건 (선택)</label><input id="course" placeholder="점수에 영향을 주는 조건 메모"><label>이번 시험의 순위 목표</label><select id="rankGoal"><option value="1위 방어">1위 방어</option><option value="1위 추격 / 역전">1위 추격 / 역전</option><option value="2위와 격차 유지">2위와 격차 유지</option><option value="개인 최고점 갱신">개인 최고점 갱신</option></select><div class="row"><div style="flex:1"><label>내 현재 점수</label><input id="myScore" type="number" placeholder="점수"></div><div style="flex:1"><label>1위 점수</label><input id="firstScore" type="number" placeholder="확인한 점수"></div><div style="flex:1"><label>2위 점수</label><input id="secondScore" type="number" placeholder="확인한 점수"></div></div><label>시험에서 요구하는 주요 조건</label><textarea id="examNotes" rows="4" placeholder="보너스 조건, 필수 스킬, 제한 사항 등을 기록"></textarea><button class="btn primary" onclick="saveExam()">시험 정보 저장</button><p class="muted">종료일이 지나면 현재 시험을 보관하고 다음 시나리오 준비 상태로 자동 전환합니다. 이 기능은 사이트를 다시 열었을 때 날짜를 확인해 처리합니다.</p></div>
 <div class="card span6"><h2>준비 체크리스트</h2><div id="tasks"></div><div class="actions"><button class="btn" onclick="addTask()">항목 추가</button></div></div>
 </div></section>
 <section id="pedigree" class="tab hidden"><div class="grid">
@@ -75,6 +75,33 @@ function renderTasks(){let ts=get('tasks',['시험 조건 확인','목표 캐릭
 function updateProgress(){let n=get('tasks',[]).length,d=get('done',[]).length;$('progress').textContent=(n?Math.round(d/n*100):0)+'%'}
 function addTask(){let v=prompt('추가할 준비 항목');if(!v)return;let a=get('tasks',['시험 조건 확인']);a.push(v);put('tasks',a);renderTasks()}
 
+const SCENARIO_SCHEDULE = [
+ {name:'메카 우마무스메',start:'2026-02-17',end:'2026-02-27',status:'확인된 개최 기록',format:'각질별 시험 · 도주/선행/선입/추입',threshold:'1~4단계 우 35,000점 · 5~6단계 우 40,000점',rules:'기초 능력치 1000 이상 각 1,500점 / 1201 이상 각 1,000점 · 오버드라이브 20회 2,000점 · UGE A 평가 이상 4회 2,000점 · 총 연구 Lv 2000 2,000점'},
+ {name:'Legends',start:'2026-06-15',end:'2026-06-24',status:'확인된 개최 기록',format:'5개 종목 시험 · 단거리/마일/중거리/장거리/더트',threshold:'1~5단계 우 40,000점 · 6~7단계 우 45,000점',rules:'기초 능력치 1000 이상 각 1,500점 / 1201 이상 각 1,000점 · 레전드 우마무스메에게 인도받기 2,000점 · Dream Fest 우승 2회 2,000점 · 소양 별 합계 20개 2,000점'},
+ {name:'트레센켄',start:'2026-06-29',end:'2026-07-10',status:'확인된 개최 기록',format:'5개 종목 시험',threshold:'1~5단계 우 60,000점 · 6~7단계 우 65,000점',rules:'기초 능력치 1000 이상 각 3,000점 / 1201 이상 각 2,000점 / 스피드 2001 이상 추가 1,000점'},
+ {name:'무인도에 어서 오세요',start:'2026-10-16',end:'2026-10-26',status:'한국 서버 공식 공지로 확인',format:'각질별 시험 · 도주/선행/선입/추입',threshold:'1~4단계 우 40,000점 · 5~6단계 우 45,000점',rules:'시험별 평가 기준은 직전 기능시험과 동일 · 각질별 스코어 보너스 및 스코어 보너스 추가 적용'},
+ {name:'온천향',start:'2027-02-17',end:'2027-02-26',status:'예상 일정 · 공식 확정 전',format:'5개 종목 시험 · 단거리/마일/중거리/장거리/더트',threshold:'1~5단계 우 50,000점 · 6~7단계 우 55,000점',rules:'기초 능력치 1000 이상 각 3,000점 / 1201 이상 각 2,000점 · 종목별 보너스 스킬 적용'}
+];
+function dateISO(d){return d.toISOString().slice(0,10)}
+function renderScenarioSchedule(){
+ const sel=$('scenarioPreset'); if(!sel)return;
+ sel.innerHTML=SCENARIO_SCHEDULE.map((s,i)=>'<option value="'+i+'">'+s.name+' · '+s.start+' ~ '+s.end+(s.status.includes('예상')?' (예상)':'')+'</option>').join('');
+ const today=dateISO(new Date()); let idx=SCENARIO_SCHEDULE.findIndex(s=>s.start<=today&&s.end>=today);
+ if(idx<0)idx=SCENARIO_SCHEDULE.findIndex(s=>s.start>today);
+ if(idx<0)idx=SCENARIO_SCHEDULE.length-1;
+ sel.value=String(idx); showScenarioSummary(idx);
+}
+function showScenarioSummary(i){
+ const s=SCENARIO_SCHEDULE[Number(i)]; if(!s)return;
+ $('scenarioSummary').innerHTML='<strong>'+s.name+'</strong> · '+s.status+'<br>기간: '+s.start+' ~ '+s.end+'<br>시험 구성: '+s.format+'<br>우(優) 기준: '+s.threshold+'<br>주요 점수 조건: '+s.rules;
+}
+function applyScenarioPreset(){
+ const s=SCENARIO_SCHEDULE[Number($('scenarioPreset').value)]; if(!s)return;
+ $('examName').value='트레이너 기능 시험 · '+s.name;
+ $('examStart').value=s.start; $('examEnd').value=s.end;
+ $('course').value=s.format; $('examNotes').value='일정 상태: '+s.status+'\\n우(優) 평가 기준: '+s.threshold+'\\n주요 스코어 조건: '+s.rules;
+ saveExam();
+}
 function checkExamPeriod(){
  let e=get('exam',{}); if(!e.end)return;
  let today=new Date(); today.setHours(0,0,0,0);
@@ -101,6 +128,6 @@ function addRecord(){let c=$('recordChar').value.trim(),s=$('recordScore').value
 function renderRecords(){let a=get('records',[]),h=get('archived_exams',[]);$('recordList').innerHTML=(a.length?'<table><tr><th>날짜</th><th>시험</th><th>대상</th><th>점수</th><th>메모</th></tr>'+a.map(x=>`<tr><td>${x.date}</td><td>${x.exam||''}</td><td>${x.c}</td><td>${x.s}</td><td>${x.m||''}</td></tr>`).join('')+'</table>':'아직 저장된 점수 기록이 없습니다.')+(h.length?'<h3 style="margin-top:18px">종료된 시험 보관함</h3>'+h.map(x=>`<div class="node" style="text-align:left;margin:8px 0"><strong>${x.name||'이름 없는 시험'}</strong><div class="muted">종료일: ${x.end||'미입력'} · 보관: ${x.archivedAt||''}</div><div class="muted">보관된 점수 기록: ${(x.records||[]).length}건</div></div>`).join(''):'')}
 function exportData(){let o={};Object.keys(localStorage).filter(k=>k.startsWith('prep_')).forEach(k=>o[k]=JSON.parse(localStorage[k]));let b=new Blob([JSON.stringify(o,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='uma-exam-prep-backup.json';a.click();URL.revokeObjectURL(a.href)}
 function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let o=JSON.parse(r.result);Object.entries(o).forEach(([k,v])=>localStorage.setItem(k,JSON.stringify(v)));location.reload()}catch{alert('올바른 백업 파일이 아닙니다.')}};r.readAsText(f)}
-renderChecks();renderTasks();renderGrand();renderLists();renderRecords();checkExamPeriod();
+renderChecks();renderTasks();renderGrand();renderLists();renderRecords();renderScenarioSchedule();$('scenarioPreset').onchange=()=>showScenarioSummary($('scenarioPreset').value);checkExamPeriod();
 let ex=get('exam',{});$('examName').value=ex.name||'';$('examStart').value=ex.start||'';$('examEnd').value=ex.end||'';$('course').value=ex.course||'';$('examNotes').value=ex.notes||'';$('rankGoal').value=ex.rankGoal||'1위 방어';$('myScore').value=ex.myScore||'';$('firstScore').value=ex.firstScore||'';$('secondScore').value=ex.secondScore||'';
 </script></body></html>

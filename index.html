@@ -728,7 +728,7 @@ function runAutoRecommendation(){
   const rootDeficit=deficit(ca,goals[0]||[])+deficit(cb,goals[1]||[]);
   pairList.push({a,b,rootsScore,goalFit,rootDeficit});
  }
- pairList.sort((a,b)=>b.rootsScore-a.rootsScore||b.goalFit-a.goalFit||a.rootDeficit-b.rootDeficit);
+ pairList.sort((a,b)=>a.rootDeficit-b.rootDeficit||b.goalFit-a.goalFit||b.rootsScore-a.rootsScore);
  const results=[];
  for(const pp of pairList.slice(0,Math.min(60,pairList.length))){
   const used=new Set([Number(trainee.charId),pp.a,pp.b]);
@@ -736,7 +736,7 @@ function runAutoRecommendation(){
   const branchUsed=new Set(used);const addIds=arr=>(arr||[]).forEach(n=>{branchUsed.add(n.id);addIds(n.children)});addIds(branchA.children);
   const branchB=makeBranch(pp.b,goals[1]||[],branchUsed);
   const affinity=pp.rootsScore,missing=branchA.missing+branchB.missing;
-  const total=affinity*100000+branchA.covered*10000+branchB.covered*10000-missing*100+pp.goalFit*10-pp.rootDeficit;
+  const total=(branchA.covered+branchB.covered)*100000000-missing*1000000+affinity*1000+pp.goalFit*10-pp.rootDeficit;
   results.push({tree:[Number(trainee.charId),pp.a,branchA.children?.[0]?.id,branchA.children?.[1]?.id,pp.b,branchB.children?.[0]?.id,branchB.children?.[1]?.id],affinity,branchA,branchB,total});
  }
  results.sort((a,b)=>b.total-a.total);

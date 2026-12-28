@@ -822,11 +822,10 @@ function runAutoRecommendationCore(){
  if(!G1_RACES.length){out.innerHTML='<div class="notice">G1 레이스 데이터를 불러오지 못했습니다. 새로고침 후 다시 시도해 주세요.</div>';return}
  const traineeGoals=get('pedigree',{}).goals||{};
  const targetAptitudeKeys=['turf','dirt','sprint','mile','medium','long'];
- const isHaruUrara=ch=>/ハルウララ|하루\s*우라라|haru\s*urara/i.test(String(ch?.baseName||'')+' '+String(ch?.name||''));
- const owned=uniqueOwnedCharacters(targetAptitudeKeys).filter(ch=>Number(ch.charId)!==Number(trainee.charId)&&!isHaruUrara(ch));
+ const owned=uniqueOwnedCharacters(targetAptitudeKeys).filter(ch=>Number(ch.charId)!==Number(trainee.charId));
  const fixedLocks=get('fixedParents',[false,false]),fixedParentIds=[0,1].map(i=>fixedLocks[i]?Number(parentCharacterAt(i)?.charId||0):0);
  if(fixedLocks.some((v,i)=>v&&!fixedParentIds[i])){out.innerHTML='<div class="notice">부모를 고정하려면 먼저 해당 칸에 캐릭터를 선택해 주세요.</div>';return;}
- if(fixedLocks.some((v,i)=>v&&isHaruUrara(parentCharacterAt(i)))){out.innerHTML='<div class="notice">하루 우라라는 추천 혈통에서 제외했습니다. 부모 고정을 해제하거나 다른 캐릭터를 선택해 주세요.</div>';return;}
+
  const lineFairytaleOwned=owned.some(ch=>Number(ch.id)===110902);
  const defaultCandidates=defaultParentCandidates().filter(ch=>ch&&(Number(ch.id)===110902?migrateOwnedCharacterIds().has(110902):owned.some(o=>Number(o.charId)===Number(ch.charId))));
  const defaultCandidateIds=new Set(defaultCandidates.map(ch=>Number(ch.charId)));

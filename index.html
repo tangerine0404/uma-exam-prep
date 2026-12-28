@@ -366,7 +366,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
 <header><small>UMAMUSUME · TRAINER SKILL EXAM</small><h1>기능시험 준비실</h1><p>프리 과정 고점 갱신 · 스코어 보너스 관리 · 시나리오 자동 전환</p></header>
 <main>
 <nav id="nav">
-<button data-tab="home" class="active">홈</button><button data-tab="pedigree">인자작</button><button data-tab="owned">보유 캐릭터</button><button data-tab="inventory">보유 자산</button><button data-tab="records">점수 기록</button>
+<button data-tab="home" class="active">홈</button><button data-tab="pedigree">인자작</button><button data-tab="owned">보유 캐릭터</button><button data-tab="factors">보유 인자</button><button data-tab="inventory">보유 자산</button><button data-tab="records">점수 기록</button>
 </nav>
 <section id="home" class="tab">
 <div class="grid">
@@ -396,7 +396,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
 <div class="card span12" id="recommendCard">
 <h2>자동 가계도 추천</h2>
 <p class="muted">등록한 보유 캐릭터만 대상으로 2명의 부모와 4명의 조부모를 조합합니다. 필수 적성(잔디·더트·마일·중거리·장거리 D 이상)을 만족하는 조합을 우선 탐색합니다.</p>
-<label class="check" style="margin:10px 0"><input id="useOwnedFactorsPedigree" type="checkbox" checked onchange="syncFactorCheckboxes()"> 보유 인자를 최적 세팅에 반영</label><button class="btn primary" id="recommendButton" type="button" onclick="runAutoRecommendation()">최적 가계도 추천</button>
+<div class="row" style="gap:8px;margin:10px 0;flex-wrap:wrap"><button class="btn" type="button" onclick="togglePedigreeOptions()">옵션</button><button class="btn primary" id="recommendButton" type="button" onclick="runAutoRecommendation()">최적 가계도 추천</button></div><div id="pedigreeOptions" class="card hidden" style="margin:8px 0;background:#f7fbff"><h3>추천 옵션</h3><label class="check"><input id="allowDuplicateAncestors" type="checkbox" onchange="savePedigreeOptions()"> 동일 캐릭터의 조상 칸 중복 추천 허용</label><label class="check" style="margin-top:8px"><input id="useOwnedFactorsPedigree" type="checkbox" checked onchange="syncFactorCheckboxes()"> 보유 인자를 최적 세팅에 반영</label><p class="muted" style="margin:8px 0 0">중복 허용을 끄면 부모·조부모 6칸에 서로 다른 캐릭터만 배정합니다.</p></div>
 <div id="recommendResult" style="margin-top:12px"></div>
 </div>
 <div class="card span12"><h2>추천 엔진 상태</h2><div class="tree"><div class="node"><strong>조부모 A</strong><span class="muted">라인의 부모 후보</span></div><div class="node"><strong>조부모 B</strong><span class="muted">라인의 부모 후보</span></div><div class="node"><strong>조부모 C</strong><span class="muted">스골의 부모 후보</span></div><div class="node"><strong>조부모 D</strong><span class="muted">스골의 부모 후보</span></div></div><div class="notice">추천 우선순위는 상성 → 목표 적성 적합도 → 보유 인자 활용도 → 더트 적성입니다. G1 우승 이력과 캐릭터별 필수 레이스 로테이션은 추가 계산 대상으로 관리합니다.</div></div>
@@ -408,9 +408,10 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
 <input id="ownedSearch" autocomplete="off" placeholder="캐릭터 이름 검색" aria-label="캐릭터 이름 검색">
 <div id="ownedGrid" class="owned-character-grid" style="margin-top:12px"></div>
 </div></div></section>
+<section id="factors" class="tab hidden"><div class="grid"><div class="card span12" id="factorManager"><h2>보유 인자 등록</h2><p class="muted">인자 보유 화면을 캡처해 올리면 OCR로 캐릭터·인자 종류·별수를 읽어 등록 후보를 만듭니다. 인식 결과는 저장 전에 확인·수정할 수 있습니다.</p><label for="factorScreenshot">인자 스크린샷</label><input id="factorScreenshot" type="file" accept="image/*" multiple><div class="row" style="margin-top:8px"><button class="btn primary" type="button" onclick="readFactorScreenshots()">이미지 읽고 인자 등록</button><label class="check"><input id="useOwnedFactors" type="checkbox" checked onchange="saveFactorSettings()"> 최적 세팅에서 보유 인자 활용</label></div><div id="factorOcrStatus" class="muted" style="margin-top:8px"></div><div id="factorOcrPreview" style="margin-top:10px"></div><h3 style="margin-top:18px">등록된 보유 인자</h3><p class="muted">활용 단계는 해당 인자를 어느 세대의 인자작에 사용할지 지정합니다. 사용 완료 체크 시 다른 단계에 중복 배정하지 않습니다.</p><div id="factorInventoryList"></div></div></div></section>
 <section id="inventory" class="tab hidden"><div class="grid">
 <div class="card span6"><h2>서포트 카드 메모</h2><label>카드명 / 돌파 단계</label><input id="cardInput" placeholder="예: 카드명 3돌"><button class="btn" style="margin-top:8px" onclick="addList('cards','cardInput','cardList')">추가</button><ul id="cardList"></ul></div>
-<div class="card span12" id="factorManager"><h2>보유 인자 등록</h2><p class="muted">인자 보유 화면을 캡처해 올리면 OCR로 캐릭터·인자 종류·별수를 읽어 등록 후보를 만듭니다. 인식 결과는 저장 전에 확인·수정할 수 있습니다.</p><label for="factorScreenshot">인자 스크린샷</label><input id="factorScreenshot" type="file" accept="image/*" multiple><div class="row" style="margin-top:8px"><button class="btn primary" type="button" onclick="readFactorScreenshots()">이미지 읽고 인자 등록</button><label class="check"><input id="useOwnedFactors" type="checkbox" checked onchange="saveFactorSettings()"> 최적 세팅에서 보유 인자 활용</label></div><div id="factorOcrStatus" class="muted" style="margin-top:8px"></div><div id="factorOcrPreview" style="margin-top:10px"></div><h3 style="margin-top:18px">등록된 보유 인자</h3><p class="muted">활용 단계는 해당 인자를 어느 세대의 인자작에 사용할지 지정합니다. 사용 완료 체크 시 다른 단계에 중복 배정하지 않습니다.</p><div id="factorInventoryList"></div></div>
+
 </div></section>
 <section id="records" class="tab hidden"><div class="grid">
 <div class="card span6"><h2>시험 점수 기록 등록</h2><label>대상 캐릭터 / 기록 구분</label><input id="recordChar" placeholder="캐릭터 또는 기록 구분"><label>시험 점수</label><input id="recordScore" type="number" placeholder="점수"><label>메모</label><textarea id="recordMemo" rows="3" placeholder="이번 육성에서 잘된 점 / 부족한 점"></textarea><button class="btn primary" onclick="addRecord()">기록 저장</button></div>
@@ -689,15 +690,16 @@ function runAutoRecommendation(){
  const topPairs=pairList;
  const results=[];
  for(const pp of topPairs){
+  const allowDup=get('allowDuplicateAncestors',false);
   const used=new Set([Number(trainee.charId),pp.a,pp.b]);
   const ga=candidates.filter(c=>!used.has(c.id)).map(c=>({...c,rel:triple(Number(trainee.charId),pp.a,c.id)})).sort((a,b)=>b.rel-a.rel||b.fit-a.fit).slice(0,12);
   const gb=candidates.filter(c=>!used.has(c.id)).map(c=>({...c,rel:triple(Number(trainee.charId),pp.b,c.id)})).sort((a,b)=>b.rel-a.rel||b.fit-a.fit).slice(0,12);
-  const pairsA=[];for(let i=0;i<ga.length;i++)for(let j=i+1;j<ga.length;j++)pairsA.push({a:ga[i],b:ga[j],score:ga[i].rel+ga[j].rel,fit:ga[i].fit+ga[j].fit});
-  const pairsB=[];for(let i=0;i<gb.length;i++)for(let j=i+1;j<gb.length;j++)pairsB.push({a:gb[i],b:gb[j],score:gb[i].rel+gb[j].rel,fit:gb[i].fit+gb[j].fit});
+  const pairsA=[];for(let i=0;i<ga.length;i++)for(let j=allowDup?i:j=i+1;j<ga.length;j++)pairsA.push({a:ga[i],b:ga[j],score:ga[i].rel+ga[j].rel,fit:ga[i].fit+ga[j].fit});
+  const pairsB=[];for(let i=0;i<gb.length;i++)for(let j=allowDup?i:j=i+1;j<gb.length;j++)pairsB.push({a:gb[i],b:gb[j],score:gb[i].rel+gb[j].rel,fit:gb[i].fit+gb[j].fit});
   let best=null;
   for(const pa of pairsA)for(const pb of pairsB){
    const chosen=[pa.a.id,pa.b.id,pb.a.id,pb.b.id];
-   if(new Set(chosen).size!==4)continue;
+   if(!allowDup&&new Set(chosen).size!==4)continue;
    const parentPairScore=scorePair(pp.a,pp.b);
    const traineeParentA=scorePair(Number(trainee.charId),pp.a),traineeParentB=scorePair(Number(trainee.charId),pp.b);
    const gpScores=[pa.a.rel,pa.b.rel,pb.a.rel,pb.b.rel];
@@ -714,7 +716,7 @@ function runAutoRecommendation(){
  }
  results.sort((a,b)=>b.total-a.total);
  const unique=[],seen=new Set();
- results.forEach(r=>{const key=r.tree.slice(1).join('-');if(!seen.has(key)){seen.add(key);unique.push(r)}});
+ results.forEach(r=>{const key=[...r.tree.slice(1)].sort((a,b)=>a-b).join('-');if(!seen.has(key)){seen.add(key);unique.push(r)}});
  const top=unique.slice(0,5);
  if(!top.length){out.innerHTML='<div class="notice">조건에 맞는 가계도를 찾지 못했습니다. 보유 캐릭터를 더 등록해 주세요.</div>';return}
  window._lastRecommendations=top;
@@ -755,8 +757,11 @@ async function loadCharacterData(){
 }
 function renderGrand(){const groups=[{id:'grandparentA',indices:[0,1],names:['부모 A의 부모 A','부모 A의 부모 B']},{id:'grandparentB',indices:[2,3],names:['부모 B의 부모 A','부모 B의 부모 B']}];const p=get('pedigree',{});groups.forEach(g=>{$(g.id).innerHTML=g.indices.map((i,j)=>'<div class="grandparent-slot"><div class="grandparent-slot-title"><span>조부모 '+(i+1)+'</span><small>인자 선택</small></div><div class="autocomplete-wrap"><input class="gpname" data-i="'+i+'" autocomplete="off" placeholder="'+g.names[j]+' 검색"><div class="suggestions hidden gp-suggestions" data-i="'+i+'"></div></div><div class="muted gpapt" data-i="'+i+'" style="margin:6px 0">캐릭터 선택 시 적성 표시</div><textarea class="gpnote" data-i="'+i+'" rows="2" placeholder="상성·적성·인자 메모"></textarea></div>').join('')});document.querySelectorAll('.gpname').forEach((x,i)=>x.value=p.gp?.[i]?.name||'');document.querySelectorAll('.gpnote').forEach((x,i)=>x.value=p.gp?.[i]?.note||'')}function savePedigree(){let chosen=findCharacter($('trainee').value);let p={trainee:$('trainee').value,traineeId:chosen?.id||null,traineeAptitude:chosen?.aptitude||null,parents:[0,1].map(i=>{let n=document.querySelector('.parentname[data-i="'+i+'"]').value,ch=findCharacter(n);return {name:n,id:ch?.id||null,aptitude:ch?.aptitude||null}}),goals:get('pedigree',{}).goals||{},extra:[...document.querySelectorAll('.extraApt:checked')].map(x=>x.value),gp:[0,1,2,3].map(i=>{let n=document.querySelector(`.gpname[data-i="${i}"]`).value,ch=findCharacter(n);return {name:n,id:ch?.id||null,aptitude:ch?.aptitude||null,note:document.querySelector(`.gpnote[data-i="${i}"]`).value}})};put('pedigree',p);$('savedMsg').textContent='가계도 조건을 저장했습니다.'}
 
+function togglePedigreeOptions(){const el=$('pedigreeOptions');el.classList.toggle('hidden');}
+function savePedigreeOptions(){put('allowDuplicateAncestors',!!$('allowDuplicateAncestors')?.checked);}
 function initFactorSettings(){
  const enabled=get('useOwnedFactors',true);
+ if($('allowDuplicateAncestors'))$('allowDuplicateAncestors').checked=get('allowDuplicateAncestors',false);
  if($('useOwnedFactors'))$('useOwnedFactors').checked=enabled;
  if($('useOwnedFactorsPedigree'))$('useOwnedFactorsPedigree').checked=enabled;
 }

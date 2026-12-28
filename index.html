@@ -860,15 +860,13 @@ function runAutoRecommendationCore(){
   const kids=node?.children||[],grand=kids.flatMap(n=>n.children||[]);
   return [...kids,...grand].slice(0,6);
  };
- const plannedFactorMap=new Map();
+ let plannedFactorMap=new Map();
  const plannedStars=(id,key)=>plannedFactorMap.get(Number(id))?.filter(f=>f.type===key).reduce((sum,f)=>sum+Number(f.stars||0),0)||0;
  const nodeRank=(node,key)=>{
-  let rank=rankValue(node?.ch?.aptitude?.[key]);
+  const rank=rankValue(node?.ch?.aptitude?.[key]);
   const stars=nodeDescendants(node).reduce((sum,n)=>sum+factorStars(n.id,key)+plannedStars(n.id,key),0);
-  while(rank<7&&stars>=starsForRaise(rank,rank+1)){
-   const cost=starsForRaise(rank,rank+1);rank++;if(stars<cost)break;
-  }
-  return rank;
+  const steps=stars>=1?1+Math.floor((stars-1)/3):0;
+  return Math.min(7,rank+steps);
  };
  const nodeCanRaceEvent=(node,event)=>{
   const ch=node?.ch;if(!ch||baseCanRaceEvent(ch,event)!==true)return false;
@@ -946,6 +944,7 @@ function runAutoRecommendationCore(){
  pairList.sort((a,b)=>b.parentGoalFit-a.parentGoalFit||b.parentGoalCoverageA-a.parentGoalCoverageA||b.parentGoalCoverageB-a.parentGoalCoverageB||b.rootsScore-a.rootsScore||b.goalFit-a.goalFit||b.shared-a.shared||b.defaultFit-a.defaultFit||a.rootDeficit-b.rootDeficit||b.lineFairytalePriority-a.lineFairytalePriority);
  const results=[];
  for(const pp of pairList.slice(0,Math.min(60,pairList.length))){
+  plannedFactorMap=new Map();
   const used=new Set([Number(trainee.charId),pp.a,pp.b]);
   const selectedParentIds=new Set([Number(pp.a),Number(pp.b)]);const branchA=makeBranch(pp.a,targets[0],used,selectedParentIds);
   const branchUsed=new Set(used);const addIds=arr=>(arr||[]).forEach(n=>{branchUsed.add(n.id);addIds(n.children)});addIds(branchA.children);

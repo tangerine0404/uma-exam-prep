@@ -102,7 +102,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
 <header><small>UMAMUSUME · TRAINER SKILL EXAM</small><h1>기능시험 준비실</h1><p>프리 과정 고점 갱신 · 스코어 보너스 관리 · 시나리오 자동 전환</p></header>
 <main>
 <nav id="nav">
-<button data-tab="home" class="active">홈</button><button data-tab="pedigree">인자 연구소</button><button data-tab="inventory">보유 자산</button><button data-tab="records">점수 기록</button>
+<button data-tab="home" class="active">홈</button><button data-tab="pedigree">인자작</button><button data-tab="inventory">보유 자산</button><button data-tab="records">점수 기록</button>
 </nav>
 <section id="home" class="tab">
 <div class="grid">
@@ -161,9 +161,9 @@ document.addEventListener('DOMContentLoaded',function(){
 </main><footer>기능시험 준비실 · 점수 경쟁 준비 도구 · 데이터는 이 기기의 브라우저에 저장됩니다.</footer>
 <script>
 const $=id=>document.getElementById(id), APTS=['마일','중거리','장거리','잔디','더트'], GOAL_APTS=[['turf','잔디'],['dirt','더트'],['sprint','단거리'],['mile','마일'],['medium','중거리'],['long','장거리'],['front_runner','도주'],['pace_chaser','선행'],['late_surger','선입'],['end_closer','추입']];
-function showTab(id){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('hidden',x.id!==id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));}
+function showTab(id){if(!document.getElementById(id)||!document.getElementById(id).classList.contains('tab'))id='home';document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('hidden',x.id!==id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));try{localStorage.setItem('prep_activeTab',id)}catch(e){}}
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
-function get(k,d){try{return JSON.parse(localStorage.getItem('prep_'+k))??d}catch{return d}}function put(k,v){localStorage.setItem('prep_'+k,JSON.stringify(v))}
+function get(k,d){try{return JSON.parse(localStorage.getItem('prep_'+k))??d}catch{return d}}function put(k,v){localStorage.setItem('prep_'+k,JSON.stringify(v))}\n// 마지막으로 열어 둔 탭을 복원합니다.\nshowTab(get('activeTab','home'));
 function renderChecks(){ $('minChecks').innerHTML=APTS.map(a=>`<span class="check">${a} D 이상</span>`).join('');$('extraChecks').innerHTML=APTS.map(a=>`<label class="check"><input type="checkbox" value="${a}" class="extraApt"> ${a} 추가 강화</label>`).join('');}
 function renderGoalAptitudes(ch){
  const host=$('traineeAptitudes');

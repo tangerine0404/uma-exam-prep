@@ -292,7 +292,7 @@ function showCharacterSuggestions(input,panel,aptPanel){
  panel.innerHTML='';
  if(!matches.length){panel.innerHTML='<div class="suggestion-empty">일치하는 캐릭터가 없습니다.</div>';panel.classList.remove('hidden');return}
  matches.forEach(ch=>{
-  const btn=document.createElement('button');btn.type='button';btn.className='suggestion-item';
+  const btn=document.createElement('button');btn.type='button';btn.className='suggestion-item';btn.addEventListener('pointerdown',e=>e.preventDefault());
   const main=document.createElement('strong');main.textContent=ch.name+' ('+(ch.outfitName||ch.outfit)+')';
   const sub=document.createElement('small');sub.textContent='잔디 '+ch.aptitude.turf+' · 더트 '+ch.aptitude.dirt+' · 단거리 '+ch.aptitude.sprint+' · 마일 '+ch.aptitude.mile+' · 중거리 '+ch.aptitude.medium+' · 장거리 '+ch.aptitude.long;
   btn.append(main,sub);
@@ -309,13 +309,14 @@ function showCharacterSuggestions(input,panel,aptPanel){
 }
 function renderCharacterOptions(){
  const trainee=$('trainee'),tp=$('traineeSuggestions'),ta=$('traineeAptitudes');
- trainee.addEventListener('input',()=>{const ch=findCharacter(trainee.value);ta.innerHTML=aptitudeMarkup(ch);renderGoalAptitudes(ch);showCharacterSuggestions(trainee,tp,ta)});
- trainee.addEventListener('focus',()=>showCharacterSuggestions(trainee,tp,ta));
+ trainee.addEventListener('input',()=>{trainee.dataset.characterId='';const ch=findCharacter(trainee.value);ta.innerHTML=aptitudeMarkup(ch);renderGoalAptitudes(ch);showCharacterSuggestions(trainee,tp,ta)});
+ trainee.addEventListener('focus',()=>{const selected=CHARACTER_DATA.find(ch=>String(ch.id)===String(trainee.dataset.characterId))||findCharacter(trainee.value);if(selected){trainee.dataset.characterId=selected.id;trainee.value=selected.baseName;trainee.select()}showCharacterSuggestions(trainee,tp,ta)});
+ trainee.addEventListener('blur',()=>setTimeout(()=>{const selected=CHARACTER_DATA.find(ch=>String(ch.id)===String(trainee.dataset.characterId));if(selected)trainee.value=characterDisplay(selected)},180));
  document.querySelectorAll('.parentname').forEach(x=>{
   const panel=document.querySelector('.parent-suggestions[data-i="'+x.dataset.i+'"]');
   const apt=document.querySelector('.parentapt[data-i="'+x.dataset.i+'"]');
   x.addEventListener('input',()=>{x.dataset.characterId='';apt.innerHTML=parentCardMarkup(findCharacter(x.value));showCharacterSuggestions(x,panel,apt)});
-  x.addEventListener('focus',()=>{const selected=CHARACTER_DATA.find(ch=>String(ch.id)===String(x.dataset.characterId));if(selected){x.value=selected.baseName;x.select()}showCharacterSuggestions(x,panel,apt)});
+  x.addEventListener('focus',()=>{const selected=CHARACTER_DATA.find(ch=>String(ch.id)===String(x.dataset.characterId))||findCharacter(x.value);if(selected){x.dataset.characterId=selected.id;x.value=selected.baseName;x.select()}showCharacterSuggestions(x,panel,apt)});
   x.addEventListener('blur',()=>setTimeout(()=>{if(x.dataset.characterId){const selected=CHARACTER_DATA.find(ch=>String(ch.id)===String(x.dataset.characterId));if(selected)x.value=characterDisplay(selected)}},180));
  });
  document.querySelectorAll('.gpname').forEach(x=>{
@@ -337,7 +338,7 @@ async function loadCharacterData(){
    {id:990002,charId:1135,name:'스테이 골드',baseName:'스테이 골드',outfit:'[Sunlit Outsider]',outfitName:'Sunlit Outsider',searchName:'스테이 골드 Sunlit Outsider',image:'https://gametora.com/images/umamusume/characters/thumb/chara_stand_1135_113501.png',aptitude:{turf:'A',dirt:'G',sprint:'G',mile:'G',medium:'A',long:'A',front_runner:'G',pace_chaser:'B',late_surger:'A',end_closer:'C'}}
   );
   const savedPedigree=get('pedigree',{});
-  if(savedPedigree.trainee)$('trainee').value=savedPedigree.trainee;
+  if(savedPedigree.trainee){$('trainee').value=savedPedigree.trainee;const savedTrainee=findCharacter(savedPedigree.trainee)||CHARACTER_DATA.find(ch=>String(ch.id)===String(savedPedigree.traineeId));if(savedTrainee)$('trainee').dataset.characterId=savedTrainee.id;}
   renderCharacterOptions();
   const selected=findCharacter($('trainee').value);$('traineeAptitudes').innerHTML=aptitudeMarkup(selected);renderGoalAptitudes(selected);
   document.querySelectorAll('.parentname').forEach((x,i)=>{

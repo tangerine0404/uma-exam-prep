@@ -88,7 +88,15 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
  .blueprint-root{padding:13px 10px}
 }
 
-\n/* Compact aptitude rows inspired by the game's inheritance screen */\n.game-aptitude-board{display:flex;flex-direction:column;gap:8px}.game-aptitude-group{padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff}.game-aptitude-group>strong{display:block;margin-bottom:6px;color:var(--muted);font-size:12px}.game-aptitude-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px}.game-aptitude-row{display:grid;grid-template-columns:minmax(0,1fr) 27px 12px 48px;align-items:center;gap:6px;min-height:32px}.game-aptitude-name{font-size:13px;font-weight:650}.game-aptitude-arrow{color:var(--muted);text-align:center;font-weight:800}.game-goal-button{width:100%;min-height:27px;padding:3px;border:1px solid #d4e1eb;border-radius:6px;background:#fff;font-weight:850;cursor:pointer}.game-goal-select{width:100%;min-height:29px;padding:3px;border:1px solid var(--green);border-radius:6px;background:#fff;font-weight:750}.rank-none{color:#71869a;background:#f4f6f8;border-color:#cbd4dc}@media(max-width:520px){.game-aptitude-grid{grid-template-columns:1fr}.game-aptitude-row{grid-template-columns:minmax(0,1fr) 27px 12px 54px}}\n</style>
+\n/* Compact aptitude rows inspired by the game's inheritance screen */\n.game-aptitude-board{display:flex;flex-direction:column;gap:8px}.game-aptitude-group{padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff}.game-aptitude-group>strong{display:block;margin-bottom:6px;color:var(--muted);font-size:12px}.game-aptitude-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px}.game-aptitude-row{display:grid;grid-template-columns:minmax(0,1fr) 27px 12px 48px;align-items:center;gap:6px;min-height:32px}.game-aptitude-name{font-size:13px;font-weight:650}.game-aptitude-arrow{color:var(--muted);text-align:center;font-weight:800}.game-goal-button{width:100%;min-height:27px;padding:3px;border:1px solid #d4e1eb;border-radius:6px;background:#fff;font-weight:850;cursor:pointer}.game-goal-select{width:100%;min-height:29px;padding:3px;border:1px solid var(--green);border-radius:6px;background:#fff;font-weight:750}.rank-none{color:#71869a;background:#f4f6f8;border-color:#cbd4dc}@media(max-width:520px){.game-aptitude-grid{grid-template-columns:1fr}.game-aptitude-row{grid-template-columns:minmax(0,1fr) 27px 12px 54px}}\n
+/* Horizontal, one-touch aptitude grade controls */
+.game-aptitude-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 16px}
+.game-aptitude-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:36px;padding:3px 2px;border-bottom:1px solid #edf1f4}
+.game-rank-button{min-width:34px;height:30px;padding:2px 8px;border:1.5px solid currentColor;border-radius:7px;background:#fff;font:800 14px/1 system-ui;cursor:pointer}
+.game-rank-button:disabled{opacity:.55;cursor:default}
+.game-rank-select{width:64px;min-height:30px;padding:3px 5px;border:1px solid var(--green);border-radius:7px;background:#fff;font-weight:800}
+@media(max-width:520px){.game-aptitude-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 12px}.game-aptitude-row{gap:6px}.game-aptitude-name{font-size:12px}}
+</style>
 </head>
 <body>
 <header><small>UMAMUSUME · TRAINER SKILL EXAM</small><h1>기능시험 준비실</h1><p>프리 과정 고점 갱신 · 스코어 보너스 관리 · 시나리오 자동 전환</p></header>
@@ -172,30 +180,37 @@ function renderGoalAptitudes(ch){
   const items=g.keys.map(k=>{
    const item=GOAL_APTS.find(x=>x[0]===k);
    const rank=String(ch.aptitude[k]||'?').toUpperCase();
+   const currentIndex=ranks.indexOf(rank);
    const goal=saved[k]||'';
-   return '<div class="game-aptitude-row"><span class="game-aptitude-name">'+item[1]+'</span><span class="aptitude-rank rank-'+rank+'">'+rank+'</span><span class="game-aptitude-arrow">›</span><span class="game-goal-wrap"><button type="button" class="game-goal-button '+(goal?'rank-'+goal:'rank-none')+'" data-key="'+k+'">'+(goal||'선택')+'</button></span></div>';
+   const shown=goal||rank;
+   const canRaise=currentIndex>=0&&currentIndex<ranks.length-1;
+   return '<div class="game-aptitude-row"><span class="game-aptitude-name">'+item[1]+'</span><button type="button" class="game-rank-button rank-'+shown+'" data-key="'+k+'" '+(!canRaise?'disabled':'')+' aria-label="'+item[1]+' 적성 '+shown+' 등급, 눌러서 상향"> '+shown+' </button></div>';
   }).join('');
   return '<div class="game-aptitude-group"><strong>'+g.title+'</strong><div class="game-aptitude-grid">'+items+'</div></div>';
  }).join('');
- host.innerHTML='<div class="character-profile"><div class="character-profile-head">'+image+'<div><strong>'+ch.name+'</strong><div class="muted">'+(ch.outfitName||ch.outfit)+'</div><div class="muted">적성 등급을 누르고 목표 등급을 선택하세요.</div></div></div><div class="game-aptitude-board">'+groupHtml+'</div></div>';
- host.querySelectorAll('.game-goal-button').forEach(button=>{
+ host.innerHTML='<div class="character-profile"><div class="character-profile-head">'+image+'<div><strong>'+ch.name+'</strong><div class="muted">'+(ch.outfitName||ch.outfit)+'</div><div class="muted">등급 알파벳을 누르면 현재 적성보다 높은 등급만 선택할 수 있습니다.</div></div></div><div class="game-aptitude-board">'+groupHtml+'</div></div>';
+ host.querySelectorAll('.game-rank-button:not(:disabled)').forEach(button=>{
   button.addEventListener('click',()=>{
    const key=button.dataset.key;
-   const current=button.textContent==='선택'?'':button.textContent;
+   const baseRank=String(ch.aptitude[key]||'?').toUpperCase();
+   const baseIndex=ranks.indexOf(baseRank);
+   const previousGoal=(get('pedigree',{}).goals||{})[key]||'';
+   const previousIndex=previousGoal?ranks.indexOf(previousGoal):baseIndex;
    const select=document.createElement('select');
-   select.className='game-goal-select';
-   select.setAttribute('aria-label','목표 적성 등급 선택');
-   select.innerHTML='<option value="">목표 없음</option>'+ranks.map(r=>'<option value="'+r+'">'+r+'</option>').join('');
-   select.value=current;
+   select.className='game-rank-select';
+   select.setAttribute('aria-label','상향할 적성 등급 선택');
+   select.innerHTML='<option value="">등급 선택</option>'+ranks.slice(Math.max(baseIndex,previousIndex)+1).map(r=>'<option value="'+r+'">'+r+'</option>').join('');
    button.replaceWith(select);
    select.focus();
    const apply=()=>{
+    if(!select.isConnected)return;
     const value=select.value;
-    const replacement=document.createElement('button');
-    replacement.type='button';replacement.className='game-goal-button '+(value?'rank-'+value:'rank-none');
-    replacement.dataset.key=key;replacement.textContent=value||'선택';
-    select.replaceWith(replacement);
-    replacement.addEventListener('click',()=>{const next=host.querySelector('.game-goal-button[data-key="'+key+'"]');if(next)next.click()});
+    const pedigree=get('pedigree',{});
+    pedigree.goals=pedigree.goals||{};
+    if(value)pedigree.goals[key]=value;
+    else delete pedigree.goals[key];
+    put('pedigree',pedigree);
+    renderGoalAptitudes(ch);
    };
    select.addEventListener('change',apply);
    select.addEventListener('blur',apply,{once:true});
@@ -314,7 +329,7 @@ async function loadCharacterData(){
   $('traineeAptitudes').textContent='캐릭터 데이터 로드 실패: 페이지를 새로고침하거나 잠시 후 다시 시도해 주세요.';
  }
 }
-function renderGrand(){const groups=[{id:'grandparentA',indices:[0,1],names:['부모 A의 부모 A','부모 A의 부모 B']},{id:'grandparentB',indices:[2,3],names:['부모 B의 부모 A','부모 B의 부모 B']}];const p=get('pedigree',{});groups.forEach(g=>{$(g.id).innerHTML=g.indices.map((i,j)=>'<div class="grandparent-slot"><div class="grandparent-slot-title"><span>조부모 '+(i+1)+'</span><small>인자 선택</small></div><div class="autocomplete-wrap"><input class="gpname" data-i="'+i+'" autocomplete="off" placeholder="'+g.names[j]+' 검색"><div class="suggestions hidden gp-suggestions" data-i="'+i+'"></div></div><div class="muted gpapt" data-i="'+i+'" style="margin:6px 0">캐릭터 선택 시 적성 표시</div><textarea class="gpnote" data-i="'+i+'" rows="2" placeholder="상성·적성·인자 메모"></textarea></div>').join('')});document.querySelectorAll('.gpname').forEach((x,i)=>x.value=p.gp?.[i]?.name||'');document.querySelectorAll('.gpnote').forEach((x,i)=>x.value=p.gp?.[i]?.note||'')}function savePedigree(){let chosen=findCharacter($('trainee').value);let p={trainee:$('trainee').value,traineeId:chosen?.id||null,traineeAptitude:chosen?.aptitude||null,parents:[0,1].map(i=>{let n=document.querySelector('.parentname[data-i="'+i+'"]').value,ch=findCharacter(n);return {name:n,id:ch?.id||null,aptitude:ch?.aptitude||null}}),goals:[...document.querySelectorAll('.aptitude-goal-select')].reduce((o,x)=>{if(x.value)o[x.dataset.key]=x.value;return o},{}),extra:[...document.querySelectorAll('.extraApt:checked')].map(x=>x.value),gp:[0,1,2,3].map(i=>{let n=document.querySelector(`.gpname[data-i="${i}"]`).value,ch=findCharacter(n);return {name:n,id:ch?.id||null,aptitude:ch?.aptitude||null,note:document.querySelector(`.gpnote[data-i="${i}"]`).value}})};put('pedigree',p);$('savedMsg').textContent='가계도 조건을 저장했습니다.'}
+function renderGrand(){const groups=[{id:'grandparentA',indices:[0,1],names:['부모 A의 부모 A','부모 A의 부모 B']},{id:'grandparentB',indices:[2,3],names:['부모 B의 부모 A','부모 B의 부모 B']}];const p=get('pedigree',{});groups.forEach(g=>{$(g.id).innerHTML=g.indices.map((i,j)=>'<div class="grandparent-slot"><div class="grandparent-slot-title"><span>조부모 '+(i+1)+'</span><small>인자 선택</small></div><div class="autocomplete-wrap"><input class="gpname" data-i="'+i+'" autocomplete="off" placeholder="'+g.names[j]+' 검색"><div class="suggestions hidden gp-suggestions" data-i="'+i+'"></div></div><div class="muted gpapt" data-i="'+i+'" style="margin:6px 0">캐릭터 선택 시 적성 표시</div><textarea class="gpnote" data-i="'+i+'" rows="2" placeholder="상성·적성·인자 메모"></textarea></div>').join('')});document.querySelectorAll('.gpname').forEach((x,i)=>x.value=p.gp?.[i]?.name||'');document.querySelectorAll('.gpnote').forEach((x,i)=>x.value=p.gp?.[i]?.note||'')}function savePedigree(){let chosen=findCharacter($('trainee').value);let p={trainee:$('trainee').value,traineeId:chosen?.id||null,traineeAptitude:chosen?.aptitude||null,parents:[0,1].map(i=>{let n=document.querySelector('.parentname[data-i="'+i+'"]').value,ch=findCharacter(n);return {name:n,id:ch?.id||null,aptitude:ch?.aptitude||null}}),goals:get('pedigree',{}).goals||{},extra:[...document.querySelectorAll('.extraApt:checked')].map(x=>x.value),gp:[0,1,2,3].map(i=>{let n=document.querySelector(`.gpname[data-i="${i}"]`).value,ch=findCharacter(n);return {name:n,id:ch?.id||null,aptitude:ch?.aptitude||null,note:document.querySelector(`.gpnote[data-i="${i}"]`).value}})};put('pedigree',p);$('savedMsg').textContent='가계도 조건을 저장했습니다.'}
 function addList(key,input,list){let v=$(input).value.trim();if(!v)return;let a=get(key,[]);a.push(v);put(key,a);$(input).value='';renderLists()}
 function renderLists(){['cards','factors'].forEach((k,i)=>{let id=i?'factorList':'cardList';$(id).innerHTML=get(k,[]).map((x,n)=>`<li>${x} <button onclick="removeList('${k}',${n})">삭제</button></li>`).join('')})}
 function removeList(k,n){let a=get(k,[]);a.splice(n,1);put(k,a);renderLists()}

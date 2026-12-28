@@ -1148,26 +1148,27 @@ const renderPyramid=(r)=>{const branches=[r.branchA,r.branchB];const traineeCh=C
    const grandGroups=[],greatGroups=[],highGroups=[];
    branches.forEach((branch,bi)=>{
     const pc=bi===0?'A':'B';
-    (branch.children||[]).forEach((gp,gi)=>{
+    const grandparents=branch.children||[];
+    grandGroups.push({title:'부모 '+pc+'의 부모',items:grandparents.map((gp,gi)=>({node:gp,label:'조부 '+pc+'-'+(gi===0?'A':'B')}))});
+    grandparents.forEach((gp,gi)=>{
      const gc=pc+'-'+(gi===0?'A':'B');
-     const gpChildren=gp.children||[];
-     grandGroups.push({title:'부모 '+pc+'의 부모',items:[{node:gp,label:'조부 '+gc}]});
-     (gpChildren).forEach((great,gri)=>{
+     const greatGrandparents=gp.children||[];
+     greatGroups.push({title:'조부 '+gc+'의 부모',items:greatGrandparents.map((great,gri)=>({node:great,label:'증조 '+gc+'-'+(gri===0?'A':'B')}))});
+     greatGrandparents.forEach((great,gri)=>{
       const ggc=gc+'-'+(gri===0?'A':'B');
-      greatGroups.push({title:'조부 '+gc+'의 부모',items:[{node:great,label:'증조 '+ggc}]});
       const highItems=(great.children||[]).map((high,hi)=>({node:high,label:'고조 '+ggc+'-'+(hi===0?'A':'B')}));
       if(highItems.length) highGroups.push({title:'증조 '+ggc+'의 부모',items:highItems});
      });
     });
    });
-   const renderGroups=(groups,level)=>groups.map(group=>'<div class="lineage-down-branch-group"><div class="lineage-down-group-title">'+group.title+'</div><div class="lineage-down-pair">'+group.items.map(it=>'<div class="lineage-down-cell">'+renderTreeTile(it.node,it.label,r,false,level)+'</div>').join('')+'</div></div>').join('');
+   const renderGroups=(groups,level)=>groups.filter(group=>group.items.length).map(group=>'<div class="lineage-down-branch-group"><div class="lineage-down-group-title">'+group.title+'</div><div class="lineage-down-pair">'+group.items.map(it=>'<div class="lineage-down-cell">'+renderTreeTile(it.node,it.label,r,false,level)+'</div>').join('')+'</div></div>').join('');
    return '<div class="lineage-pyramid lineage-down-pyramid">'+
     '<section class="lineage-down-generation lineage-down-generation-1"><div class="lineage-down-heading">부모 · 2명</div><div class="lineage-down-grid lineage-down-parent-grid">'+parentHtml+'</div></section>'+
     '<section class="lineage-down-generation lineage-down-generation-2"><div class="lineage-down-heading">조부모 · 4명</div><div class="lineage-down-groups lineage-down-grand-groups">'+renderGroups(grandGroups,2)+'</div></section>'+
     '<section class="lineage-down-generation lineage-down-generation-3"><div class="lineage-down-heading">증조부모 · 8명</div><div class="lineage-down-groups">'+renderGroups(greatGroups,3)+'</div></section>'+
     '<section class="lineage-down-generation lineage-down-generation-4"><div class="lineage-down-heading">고조부모 · 16명</div><div class="lineage-down-groups">'+renderGroups(highGroups,4)+'</div></section>'+
     '<div class="lineage-tree-legend">각 묶음의 제목은 바로 윗세대 캐릭터를 가리킵니다. 예를 들어 ‘조부 A-A의 부모’ 아래 두 캐릭터가 증조부모 A-A-A와 A-A-B입니다. 카드를 누르면 상세 정보를 확인할 수 있습니다.</div></div>';
-  }
+  };
  const renderRootFactors=(branch)=>renderFactor({id:branch.rootId});
  const renderPlan=(b,index)=>'<div class="factor-plan"><strong>부모 라인 적성 보정 · '+b.targetNames.length+'종 G1 검토</strong><br>'+b.aptitudePlan.filter(x=>x.need>0||x.missing>0).map(x=>({turf:'잔디',dirt:'더트',sprint:'단거리',mile:'마일',medium:'중거리',long:'장거리',front_runner:'도주',pace_chaser:'선행',late_surger:'선입',end_closer:'추입'}[x.key])+': '+x.need+'성 필요 / 등록 인자 '+x.have+'성'+(x.missing?' · <span class="apt-gap">추가 '+x.missing+'성 필요</span>':' · 충족')).join('<br>')+'</div>';
  const renderTraineeFactorPlan=r=>'<div class="factor-plan trainee-factor-plan"><strong>본육성 목표 적성 인자 배정</strong><br>'+r.traineeAptitudePlan.filter(x=>x.selected&&x.target>x.from).map(x=>{const label={turf:'잔디',dirt:'더트',sprint:'단거리',mile:'마일',medium:'중거리',long:'장거리',front_runner:'도주',pace_chaser:'선행',late_surger:'선입',end_closer:'추입'}[x.key]||x.key;const assigned=Number(x.farmAssigned||0),remaining=Number(x.remainingAfterPlan||0);return label+' '+rankNames[x.from]+'→'+rankNames[x.target]+': 필요 '+x.need+'성 / 계보 보유 '+x.have+'성 / 추천 배정 '+assigned+'성'+(remaining?' · <span class="apt-gap">부족 '+remaining+'성</span>':' · <span class="apt-ok">충족</span>');}).join('<br>')+'</div>';

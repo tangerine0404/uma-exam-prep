@@ -785,7 +785,7 @@ function runAutoRecommendationCore(){
  if(!trainee){out.innerHTML='<div class="notice">먼저 육성 캐릭터를 선택해 주세요.</div>';return}
  if(!RELATION_TYPES.length||!RELATION_GROUPS.length){out.innerHTML='<div class="notice">상성 데이터가 아직 로드되지 않았습니다. 새로고침 후 다시 시도해 주세요.</div>';return}
  if(!G1_RACES.length){out.innerHTML='<div class="notice">G1 레이스 데이터를 불러오지 못했습니다. 새로고침 후 다시 시도해 주세요.</div>';return}
- const defaultCandidates=defaultParentCandidates().filter(ch=>ch&&owned.some(o=>Number(o.charId)===Number(ch.charId)));
+ const defaultCandidates=defaultParentCandidates().filter(ch=>ch&&(Number(ch.id)===110902?owned.some(o=>Number(o.id)===110902):owned.some(o=>Number(o.charId)===Number(ch.charId))));
  const defaultCandidateIds=new Set(defaultCandidates.map(ch=>Number(ch.charId)));
  const owned=uniqueOwnedCharacters().filter(ch=>Number(ch.charId)!==Number(trainee.charId));
  if(owned.length<30){out.innerHTML='<div class="notice">31칸 혈통을 중복 없이 구성하려면 육성 캐릭터를 제외하고 보유 캐릭터가 최소 30명 필요합니다. 현재 '+owned.length+'명입니다.</div>';return}

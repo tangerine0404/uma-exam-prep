@@ -817,7 +817,7 @@ function runAutoRecommendationCore(){
  const aptitudeKeys=['turf','dirt','sprint','mile','medium','long'];
  const traineeTargetRank=key=>Math.min(6,Math.max(3,traineeGoals[key]?rankValue(traineeGoals[key]):3));
  const starsForRaise=(from,to)=>{const steps=Math.max(0,to-from);return steps?1+(steps-1)*3:0;};
- const targetKeys=[aptitudeKeys.filter(k=>rankValue(trainee.aptitude?.[k])<3||!!traineeGoals[k]),aptitudeKeys.filter(k=>rankValue(trainee.aptitude?.[k])<3||!!traineeGoals[k])];
+ const targetKeysByParent=[aptitudeKeys.filter(k=>rankValue(trainee.aptitude?.[k])<3||!!traineeGoals[k]),aptitudeKeys.filter(k=>rankValue(trainee.aptitude?.[k])<3||!!traineeGoals[k])];
  const targets=[{surfaces:['Turf','Dirt'],distances:['Sprint','Mile','Medium','Long']},{surfaces:['Turf','Dirt'],distances:['Sprint','Mile','Medium','Long']}];
  const allG1Names=[...new Set(G1_RACES.map(r=>r.name))];
  const targetNames=[allG1Names,allG1Names];

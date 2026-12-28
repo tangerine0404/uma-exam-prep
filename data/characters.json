@@ -20,7 +20,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1001_100101.png",
     "releaseDate": "2021-02-24",
     "outfitName": "스페셜 드리머",
-    "searchName": "스페셜 위크 스페셜 드리머 Special Dreamer スペシャルドリーマー Special Week"
+    "searchName": "스페셜 위크 스페셜 드리머 Special Dreamer スペシャルドリーマー Special Week",
+    "krReleased": true
   },
   {
     "id": 100102,
@@ -43,7 +44,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1001_100102.png",
     "releaseDate": "2021-07-29",
     "outfitName": "호핑♪비타민 하트",
-    "searchName": "스페셜 위크 호핑♪비타민 하트 Hopp'n♪Happy Heart ほっぴん♪ビタミンハート Special Week"
+    "searchName": "스페셜 위크 호핑♪비타민 하트 Hopp'n♪Happy Heart ほっぴん♪ビタミンハート Special Week",
+    "krReleased": true
   },
   {
     "id": 100103,
@@ -66,7 +68,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1001_100103.png",
     "releaseDate": "2022-07-20",
     "outfitName": "일본 최고의 총대장",
-    "searchName": "스페셜 위크 일본 최고의 총대장 Ruler of Japan 日之本一の総大将 Special Week"
+    "searchName": "스페셜 위크 일본 최고의 총대장 Ruler of Japan 日之本一の総大将 Special Week",
+    "krReleased": true
   },
   {
     "id": 100201,
@@ -89,7 +92,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1002_100201.png",
     "releaseDate": "2021-02-24",
     "outfitName": "사일런트 이노센스",
-    "searchName": "사일런스 스즈카 사일런트 이노센스 Innocent Silence サイレントイノセンス Silence Suzuka"
+    "searchName": "사일런스 스즈카 사일런트 이노센스 Innocent Silence サイレントイノセンス Silence Suzuka",
+    "krReleased": true
   },
   {
     "id": 100202,
@@ -112,7 +116,8 @@
     "image": "https://umamusumedb.com/img/characters/100202.webp",
     "releaseDate": "2023-07-31",
     "outfitName": "물결 사이의 에메랄드",
-    "searchName": "사일런스 스즈카 물결 사이의 에메랄드 Emerald Tidings 波間のエメラルド Silence Suzuka"
+    "searchName": "사일런스 스즈카 물결 사이의 에메랄드 Emerald Tidings 波間のエメラルド Silence Suzuka",
+    "krReleased": true
   },
   {
     "id": 100301,
@@ -135,7 +140,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1003_100301.png",
     "releaseDate": "2021-02-24",
     "outfitName": "톱・오브・조이풀",
-    "searchName": "토카이 테이오 톱・오브・조이풀 Peak Joy トップ・オブ・ジョイフル Tokai Teio"
+    "searchName": "토카이 테이오 톱・오브・조이풀 Peak Joy トップ・オブ・ジョイフル Tokai Teio",
+    "krReleased": true
   },
   {
     "id": 100302,
@@ -158,7 +164,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1003_100302.png",
     "releaseDate": "2021-03-30",
     "outfitName": "비욘드 더 호라이즌",
-    "searchName": "토카이 테이오 비욘드 더 호라이즌 Beyond the Horizon ビヨンド・ザ・ホライズン Tokai Teio"
+    "searchName": "토카이 테이오 비욘드 더 호라이즌 Beyond the Horizon ビヨンド・ザ・ホライズン Tokai Teio",
+    "krReleased": true
   },
   {
     "id": 100303,
@@ -181,7 +188,8 @@
     "image": "https://umamusumedb.com/img/characters/100303.webp",
     "releaseDate": "2023-10-30",
     "outfitName": "자색 구름의 나비",
-    "searchName": "토카이 테이오 자색 구름의 나비 紫雲の夢見取り Tokai Teio"
+    "searchName": "토카이 테이오 자색 구름의 나비 紫雲の夢見取り Tokai Teio",
+    "krReleased": true
   },
   {
     "id": 100401,
@@ -204,7 +212,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1004_100401.png",
     "releaseDate": "2021-02-24",
     "outfitName": "포뮬러 오브 루주",
-    "searchName": "마루젠스키 포뮬러 오브 루주 Formula R フォーミュラオブルージュ Maruzensky"
+    "searchName": "마루젠스키 포뮬러 오브 루주 Formula R フォーミュラオブルージュ Maruzensky",
+    "krReleased": true
   },
   {
     "id": 100402,
@@ -227,7 +236,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1004_100402.png",
     "releaseDate": "2021-07-29",
     "outfitName": "날아라☆서머 나이트",
-    "searchName": "마루젠스키 날아라☆서머 나이트 Hot☆Summer Night ぶっとび☆さまーナイト Maruzensky"
+    "searchName": "마루젠스키 날아라☆서머 나이트 Hot☆Summer Night ぶっとび☆さまーナイト Maruzensky",
+    "krReleased": true
   },
   {
     "id": 100403,
@@ -250,7 +260,8 @@
     "image": "https://umamusumedb.com/img/characters/100403.webp",
     "releaseDate": "2025-01-10",
     "outfitName": "축복을 전하는 신속 선녀",
-    "searchName": "마루젠스키 축복을 전하는 신속 선녀 祝ひ寿ぐ神速天女 Maruzensky"
+    "searchName": "마루젠스키 축복을 전하는 신속 선녀 祝ひ寿ぐ神速天女 Maruzensky",
+    "krReleased": true
   },
   {
     "id": 100501,
@@ -273,7 +284,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1005_100501.png",
     "releaseDate": "2021-07-12",
     "outfitName": "슈팅 스타・레뷔",
-    "searchName": "후지 키세키 슈팅 스타・레뷔 Shooting Star Revue シューティンスタァ・ルヴュ Fuji Kiseki"
+    "searchName": "후지 키세키 슈팅 스타・레뷔 Shooting Star Revue シューティンスタァ・ルヴュ Fuji Kiseki",
+    "krReleased": true
   },
   {
     "id": 100502,
@@ -296,7 +308,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1005_100502.png",
     "releaseDate": "2022-03-29",
     "outfitName": "쉭세・에투알",
-    "searchName": "후지 키세키 쉭세・에투알 Succès Étoilé シュクセ・エトワーレ Fuji Kiseki"
+    "searchName": "후지 키세키 쉭세・에투알 Succès Étoilé シュクセ・エトワーレ Fuji Kiseki",
+    "krReleased": true
   },
   {
     "id": 100601,
@@ -319,7 +332,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1006_100601.png",
     "releaseDate": "2021-02-24",
     "outfitName": "스타라이트 비트",
-    "searchName": "오구리 캡 스타라이트 비트 Starlight Beat スターライトビート Oguri Cap"
+    "searchName": "오구리 캡 스타라이트 비트 Starlight Beat スターライトビート Oguri Cap",
+    "krReleased": true
   },
   {
     "id": 100602,
@@ -342,7 +356,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1006_100602.png",
     "releaseDate": "2021-11-29",
     "outfitName": "기적의 하얀 별",
-    "searchName": "오구리 캡 기적의 하얀 별 Ashen Miracle キセキの白星 Oguri Cap"
+    "searchName": "오구리 캡 기적의 하얀 별 Ashen Miracle キセキの白星 Oguri Cap",
+    "krReleased": true
   },
   {
     "id": 100603,
@@ -365,7 +380,8 @@
     "image": "https://umamusumedb.com/img/characters/100603.webp",
     "releaseDate": "2025-12-11",
     "outfitName": "신데렐라 그레이",
-    "searchName": "오구리 캡 신데렐라 그레이 シンデレラグレイ Oguri Cap"
+    "searchName": "오구리 캡 신데렐라 그레이 シンデレラグレイ Oguri Cap",
+    "krReleased": false
   },
   {
     "id": 100701,
@@ -388,7 +404,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1007_100701.png",
     "releaseDate": "2021-02-24",
     "outfitName": "레드 스트라이프",
-    "searchName": "골드 쉽 레드 스트라이프 Red Strife レッドストライフ Gold Ship"
+    "searchName": "골드 쉽 레드 스트라이프 Red Strife レッドストライフ Gold Ship",
+    "krReleased": true
   },
   {
     "id": 100702,
@@ -411,7 +428,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1007_100702.png",
     "releaseDate": "2022-07-29",
     "outfitName": "RUN! 럼블! 런처!!",
-    "searchName": "골드 쉽 RUN! 럼블! 런처!! RUN! RUIN! LAUNCHER! RUN！乱！ランチャー！！ Gold Ship"
+    "searchName": "골드 쉽 RUN! 럼블! 런처!! RUN! RUIN! LAUNCHER! RUN！乱！ランチャー！！ Gold Ship",
+    "krReleased": true
   },
   {
     "id": 100703,
@@ -434,7 +452,8 @@
     "image": "https://umamusumedb.com/img/characters/100703.webp",
     "releaseDate": "2023-08-31",
     "outfitName": "La mode 564",
-    "searchName": "골드 쉽 La mode 564 La mode 564 Gold Ship"
+    "searchName": "골드 쉽 La mode 564 La mode 564 Gold Ship",
+    "krReleased": true
   },
   {
     "id": 100801,
@@ -457,7 +476,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1008_100801.png",
     "releaseDate": "2021-02-24",
     "outfitName": "와일드 톱기어",
-    "searchName": "보드카 와일드 톱기어 Wild Top Gear ワイルドトップギア Vodka"
+    "searchName": "보드카 와일드 톱기어 Wild Top Gear ワイルドトップギア Vodka",
+    "krReleased": true
   },
   {
     "id": 100802,
@@ -480,7 +500,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1008_100802.png",
     "releaseDate": "2022-11-28",
     "outfitName": "얼지 않는 아쿠아・비타이",
-    "searchName": "보드카 얼지 않는 아쿠아・비타이 Fiery Aqua Vitae 不凍のアクア・ウィタエ Vodka"
+    "searchName": "보드카 얼지 않는 아쿠아・비타이 Fiery Aqua Vitae 不凍のアクア・ウィタエ Vodka",
+    "krReleased": true
   },
   {
     "id": 100901,
@@ -503,7 +524,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1009_100901.png",
     "releaseDate": "2021-02-24",
     "outfitName": "톱・오브・블루",
-    "searchName": "다이와 스칼렛 톱・오브・블루 Peak Blue トップ・オブ・ブルー Daiwa Scarlet"
+    "searchName": "다이와 스칼렛 톱・오브・블루 Peak Blue トップ・オブ・ブルー Daiwa Scarlet",
+    "krReleased": true
   },
   {
     "id": 100902,
@@ -526,7 +548,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1009_100902.png",
     "releaseDate": "2022-11-28",
     "outfitName": "다홍색 뉘・에투알레",
-    "searchName": "다이와 스칼렛 다홍색 뉘・에투알레 Nuit Étoilée de Scarlet 緋色のニュイ・エトワレ Daiwa Scarlet"
+    "searchName": "다이와 스칼렛 다홍색 뉘・에투알레 Nuit Étoilée de Scarlet 緋色のニュイ・エトワレ Daiwa Scarlet",
+    "krReleased": true
   },
   {
     "id": 101001,
@@ -549,7 +572,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1010_101001.png",
     "releaseDate": "2021-02-24",
     "outfitName": "와일드・프론티어",
-    "searchName": "타이키 셔틀 와일드・프론티어 Wild Frontier ワイルド・フロンティア Taiki Shuttle"
+    "searchName": "타이키 셔틀 와일드・프론티어 Wild Frontier ワイルド・フロンティア Taiki Shuttle",
+    "krReleased": true
   },
   {
     "id": 101002,
@@ -572,7 +596,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1010_101002.png",
     "releaseDate": "2022-06-30",
     "outfitName": "Bubblegum☆Memories",
-    "searchName": "타이키 셔틀 Bubblegum☆Memories Bubblegum☆Memories Bubblegum☆Memories Taiki Shuttle"
+    "searchName": "타이키 셔틀 Bubblegum☆Memories Bubblegum☆Memories Bubblegum☆Memories Taiki Shuttle",
+    "krReleased": true
   },
   {
     "id": 101101,
@@ -595,7 +620,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1011_101101.png",
     "releaseDate": "2021-02-24",
     "outfitName": "바위 뚫는 파랑",
-    "searchName": "그래스 원더 바위 뚫는 파랑 Stone-Piercing Blue 岩穿つ青 Grass Wonder"
+    "searchName": "그래스 원더 바위 뚫는 파랑 Stone-Piercing Blue 岩穿つ青 Grass Wonder",
+    "krReleased": true
   },
   {
     "id": 101102,
@@ -618,7 +644,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1011_101102.png",
     "releaseDate": "2021-06-29",
     "outfitName": "세인트 제이드・힐러",
-    "searchName": "그래스 원더 세인트 제이드・힐러 Saintly Jade Cleric セイントジェード・ヒーラー Grass Wonder"
+    "searchName": "그래스 원더 세인트 제이드・힐러 Saintly Jade Cleric セイントジェード・ヒーラー Grass Wonder",
+    "krReleased": true
   },
   {
     "id": 101103,
@@ -641,7 +668,8 @@
     "image": "https://umamusumedb.com/img/characters/101103.webp",
     "releaseDate": "2024-12-19",
     "outfitName": "푸른 불꽃의 명예",
-    "searchName": "그래스 원더 푸른 불꽃의 명예 蒼炎の誉 Grass Wonder"
+    "searchName": "그래스 원더 푸른 불꽃의 명예 蒼炎の誉 Grass Wonder",
+    "krReleased": true
   },
   {
     "id": 101201,
@@ -664,7 +692,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1012_101201.png",
     "releaseDate": "2021-06-21",
     "outfitName": "아마조네스・라피스",
-    "searchName": "히시 아마존 아마조네스・라피스 Azure Amazon アマゾネス・ラピス Hishi Amazon"
+    "searchName": "히시 아마존 아마조네스・라피스 Azure Amazon アマゾネス・ラピス Hishi Amazon",
+    "krReleased": true
   },
   {
     "id": 101202,
@@ -687,7 +716,8 @@
     "image": "https://umamusumedb.com/img/characters/101202.webp",
     "releaseDate": "2023-05-29",
     "outfitName": "Hungry Veil",
-    "searchName": "히시 아마존 Hungry Veil Hungry Veil Hungry Veil Hishi Amazon"
+    "searchName": "히시 아마존 Hungry Veil Hungry Veil Hungry Veil Hishi Amazon",
+    "krReleased": true
   },
   {
     "id": 101301,
@@ -710,7 +740,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1013_101301.png",
     "releaseDate": "2021-02-24",
     "outfitName": "엘레강스・라인",
-    "searchName": "메지로 맥퀸 엘레강스・라인 Frontline Elegance エレガンス・ライン Mejiro McQueen"
+    "searchName": "메지로 맥퀸 엘레강스・라인 Frontline Elegance エレガンス・ライン Mejiro McQueen",
+    "krReleased": true
   },
   {
     "id": 101302,
@@ -733,7 +764,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1013_101302.png",
     "releaseDate": "2021-03-30",
     "outfitName": "엔드・오브・스카이",
-    "searchName": "메지로 맥퀸 엔드・오브・스카이 End of the Skies エンド・オブ・スカイ Mejiro McQueen"
+    "searchName": "메지로 맥퀸 엔드・오브・스카이 End of the Skies エンド・オブ・スカイ Mejiro McQueen",
+    "krReleased": true
   },
   {
     "id": 101303,
@@ -756,7 +788,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1013_101303.png",
     "releaseDate": "2022-07-29",
     "outfitName": "잔물결 페어 레이디",
-    "searchName": "메지로 맥퀸 잔물결 페어 레이디 Fair Lady of the Waves さざ波フェアレディ Mejiro McQueen"
+    "searchName": "메지로 맥퀸 잔물결 페어 레이디 Fair Lady of the Waves さざ波フェアレディ Mejiro McQueen",
+    "krReleased": true
   },
   {
     "id": 101401,
@@ -779,7 +812,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1014_101401.png",
     "releaseDate": "2021-02-24",
     "outfitName": "엘☆Número 1",
-    "searchName": "엘 콘도르 파사 엘☆Número 1 El☆Número 1 エル☆Número 1 El Condor Pasa"
+    "searchName": "엘 콘도르 파사 엘☆Número 1 El☆Número 1 エル☆Número 1 El Condor Pasa",
+    "krReleased": true
   },
   {
     "id": 101402,
@@ -802,7 +836,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1014_101402.png",
     "releaseDate": "2021-06-29",
     "outfitName": "쿠쿨칸・몽크",
-    "searchName": "엘 콘도르 파사 쿠쿨칸・몽크 Kukulkan Warrior ククルカン・モンク El Condor Pasa"
+    "searchName": "엘 콘도르 파사 쿠쿨칸・몽크 Kukulkan Warrior ククルカン・モンク El Condor Pasa",
+    "krReleased": true
   },
   {
     "id": 101501,
@@ -825,7 +860,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1015_101501.png",
     "releaseDate": "2021-03-02",
     "outfitName": "오・솔레・수오!",
-    "searchName": "티엠 오페라 오 오・솔레・수오! O Sole Suo! オー・ソレ・スーオ！ TM Opera O"
+    "searchName": "티엠 오페라 오 오・솔레・수오! O Sole Suo! オー・ソレ・スーオ！ TM Opera O",
+    "krReleased": true
   },
   {
     "id": 101502,
@@ -848,7 +884,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1015_101502.png",
     "releaseDate": "2021-12-31",
     "outfitName": "새해 창천・푸르른 현란",
-    "searchName": "티엠 오페라 오 새해 창천・푸르른 현란 New Year, Same Radiance! 初晴・青き絢爛 TM Opera O"
+    "searchName": "티엠 오페라 오 새해 창천・푸르른 현란 New Year, Same Radiance! 初晴・青き絢爛 TM Opera O",
+    "krReleased": true
   },
   {
     "id": 101601,
@@ -871,7 +908,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1016_101601.png",
     "releaseDate": "2021-05-17",
     "outfitName": "Maverick",
-    "searchName": "나리타 브라이언 Maverick Maverick Maverick Narita Brian"
+    "searchName": "나리타 브라이언 Maverick Maverick Maverick Narita Brian",
+    "krReleased": true
   },
   {
     "id": 101602,
@@ -894,7 +932,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1016_101602.png",
     "releaseDate": "2022-12-20",
     "outfitName": "굶주린 늑대",
-    "searchName": "나리타 브라이언 굶주린 늑대 Ravenous Wolf 餓狼 Narita Brian"
+    "searchName": "나리타 브라이언 굶주린 늑대 Ravenous Wolf 餓狼 Narita Brian",
+    "krReleased": true
   },
   {
     "id": 101701,
@@ -917,7 +956,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1017_101701.png",
     "releaseDate": "2021-02-24",
     "outfitName": "로드・오브・엠퍼러",
-    "searchName": "심볼리 루돌프 로드・오브・엠퍼러 Emperor's Path ロード・オブ・エンペラー Symboli Rudolf"
+    "searchName": "심볼리 루돌프 로드・오브・엠퍼러 Emperor's Path ロード・オブ・エンペラー Symboli Rudolf",
+    "krReleased": true
   },
   {
     "id": 101702,
@@ -940,7 +980,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1017_101702.png",
     "releaseDate": "2021-10-28",
     "outfitName": "밝은 달의 활잡이",
-    "searchName": "심볼리 루돌프 밝은 달의 활잡이 Archer by Moonlight 皓月の弓取り Symboli Rudolf"
+    "searchName": "심볼리 루돌프 밝은 달의 활잡이 Archer by Moonlight 皓月の弓取り Symboli Rudolf",
+    "krReleased": true
   },
   {
     "id": 101801,
@@ -963,7 +1004,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1018_101801.png",
     "releaseDate": "2021-02-24",
     "outfitName": "엠프리스 로드",
-    "searchName": "에어 그루브 엠프리스 로드 Empress Road エンプレスロード Air Groove"
+    "searchName": "에어 그루브 엠프리스 로드 Empress Road エンプレスロード Air Groove",
+    "krReleased": true
   },
   {
     "id": 101802,
@@ -986,7 +1028,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1018_101802.png",
     "releaseDate": "2021-05-28",
     "outfitName": "퀘르쿠스・키윌리스",
-    "searchName": "에어 그루브 퀘르쿠스・키윌리스 Quercus Civilis クエルクス・キウィーリス Air Groove"
+    "searchName": "에어 그루브 퀘르쿠스・키윌리스 Quercus Civilis クエルクス・キウィーリス Air Groove",
+    "krReleased": true
   },
   {
     "id": 101901,
@@ -1009,7 +1052,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1019_101901.png",
     "releaseDate": "2021-09-20",
     "outfitName": "초특급! 풀컬러 특수 PP",
-    "searchName": "아그네스 디지털 초특급! 풀컬러 특수 PP Full-Color Fangirling 超特急！フルカラー特殊PP Agnes Digital"
+    "searchName": "아그네스 디지털 초특급! 풀컬러 특수 PP Full-Color Fangirling 超特急！フルカラー特殊PP Agnes Digital",
+    "krReleased": true
   },
   {
     "id": 101902,
@@ -1032,7 +1076,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1019_101902.png",
     "releaseDate": "2022-09-29",
     "outfitName": "아이리♡강시",
-    "searchName": "아그네스 디지털 아이리♡강시 Fanatic♡Jiangshi 愛麗♡キョンシー Agnes Digital"
+    "searchName": "아그네스 디지털 아이리♡강시 Fanatic♡Jiangshi 愛麗♡キョンシー Agnes Digital",
+    "krReleased": true
   },
   {
     "id": 102001,
@@ -1055,7 +1100,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1020_102001.png",
     "releaseDate": "2021-06-10",
     "outfitName": "푸른 구름 서밍",
-    "searchName": "세이운 스카이 푸른 구름 서밍 Reeling in the Big One あおぐもサミング Seiun Sky"
+    "searchName": "세이운 스카이 푸른 구름 서밍 Reeling in the Big One あおぐもサミング Seiun Sky",
+    "krReleased": true
   },
   {
     "id": 102002,
@@ -1078,7 +1124,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1020_102002.png",
     "releaseDate": "2022-03-29",
     "outfitName": "수아레・드・샤통",
-    "searchName": "세이운 스카이 수아레・드・샤통 Soirée des Chatons ソワレ・ド・シャトン Seiun Sky"
+    "searchName": "세이운 스카이 수아레・드・샤통 Soirée des Chatons ソワレ・ド・シャトン Seiun Sky",
+    "krReleased": true
   },
   {
     "id": 102101,
@@ -1101,7 +1148,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1021_102101.png",
     "releaseDate": "2021-12-22",
     "outfitName": "질풍신뢰",
-    "searchName": "타마모 크로스 질풍신뢰 Fast as Lightning 疾風迅雷 Tamamo Cross"
+    "searchName": "타마모 크로스 질풍신뢰 Fast as Lightning 疾風迅雷 Tamamo Cross",
+    "krReleased": true
   },
   {
     "id": 102102,
@@ -1124,7 +1172,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1021_102102.png",
     "releaseDate": "2022-10-28",
     "outfitName": "날뛰는 나루카미",
-    "searchName": "타마모 크로스 날뛰는 나루카미 Raging Thunder 猛ル鳴神 Tamamo Cross"
+    "searchName": "타마모 크로스 날뛰는 나루카미 Raging Thunder 猛ル鳴神 Tamamo Cross",
+    "krReleased": true
   },
   {
     "id": 102201,
@@ -1147,7 +1196,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1022_102201.png",
     "releaseDate": "2021-12-14",
     "outfitName": "Noble Seamair",
-    "searchName": "파인 모션 Noble Seamair Noble Seamair Noble Seamair Fine Motion"
+    "searchName": "파인 모션 Noble Seamair Noble Seamair Noble Seamair Fine Motion",
+    "krReleased": true
   },
   {
     "id": 102202,
@@ -1170,7 +1220,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1022_102202.png",
     "releaseDate": "2022-05-30",
     "outfitName": "Titania",
-    "searchName": "파인 모션 Titania Titania Titania Fine Motion"
+    "searchName": "파인 모션 Titania Titania Titania Fine Motion",
+    "krReleased": true
   },
   {
     "id": 102301,
@@ -1193,7 +1244,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1023_102301.png",
     "releaseDate": "2021-03-18",
     "outfitName": "pf.Victory formula...",
-    "searchName": "비와 하야히데 pf.Victory formula... pf. Winning Equation... pf.Victory formula... Biwa Hayahide"
+    "searchName": "비와 하야히데 pf.Victory formula... pf. Winning Equation... pf.Victory formula... Biwa Hayahide",
+    "krReleased": true
   },
   {
     "id": 102302,
@@ -1216,7 +1268,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1023_102302.png",
     "releaseDate": "2021-11-29",
     "outfitName": "노엘 루주・캐럴",
-    "searchName": "비와 하야히데 노엘 루주・캐럴 Rouge Caroler ノエルージュ・キャロル Biwa Hayahide"
+    "searchName": "비와 하야히데 노엘 루주・캐럴 Rouge Caroler ノエルージュ・キャロル Biwa Hayahide",
+    "krReleased": true
   },
   {
     "id": 102303,
@@ -1239,7 +1292,8 @@
     "image": "https://umamusumedb.com/img/characters/102303.webp",
     "releaseDate": "2024-10-29",
     "outfitName": "Engineered Victory",
-    "searchName": "비와 하야히데 Engineered Victory Engineered Victory Biwa Hayahide"
+    "searchName": "비와 하야히데 Engineered Victory Engineered Victory Biwa Hayahide",
+    "krReleased": true
   },
   {
     "id": 102401,
@@ -1262,7 +1316,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1024_102401.png",
     "releaseDate": "2021-02-24",
     "outfitName": "스크램블☆존",
-    "searchName": "마야노 탑건 스크램블☆존 Scramble☆Zone すくらんぶる☆ゾーン Mayano Top Gun"
+    "searchName": "마야노 탑건 스크램블☆존 Scramble☆Zone すくらんぶる☆ゾーン Mayano Top Gun",
+    "krReleased": true
   },
   {
     "id": 102402,
@@ -1285,7 +1340,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1024_102402.png",
     "releaseDate": "2021-05-28",
     "outfitName": "선라이트・부케",
-    "searchName": "마야노 탑건 선라이트・부케 Sunlight Bouquet サンライト・ブーケ Mayano Top Gun"
+    "searchName": "마야노 탑건 선라이트・부케 Sunlight Bouquet サンライト・ブーケ Mayano Top Gun",
+    "krReleased": true
   },
   {
     "id": 102403,
@@ -1308,7 +1364,8 @@
     "image": "https://umamusumedb.com/img/characters/102403.webp",
     "releaseDate": "2024-09-30",
     "outfitName": "록 인☆MewMeow",
-    "searchName": "마야노 탑건 록 인☆MewMeow ろっきん☆MewMeow Mayano Top Gun"
+    "searchName": "마야노 탑건 록 인☆MewMeow ろっきん☆MewMeow Mayano Top Gun",
+    "krReleased": true
   },
   {
     "id": 102501,
@@ -1331,7 +1388,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1025_102501.png",
     "releaseDate": "2021-10-20",
     "outfitName": "Creeping Black",
-    "searchName": "맨하탄 카페 Creeping Black Creeping Shadow Creeping Black Manhattan Cafe"
+    "searchName": "맨하탄 카페 Creeping Black Creeping Shadow Creeping Black Manhattan Cafe",
+    "krReleased": true
   },
   {
     "id": 102502,
@@ -1354,7 +1412,8 @@
     "image": "https://umamusumedb.com/img/characters/102502.webp",
     "releaseDate": "2024-01-31",
     "outfitName": "버들빛 밤",
-    "searchName": "맨하탄 카페 버들빛 밤 柳緑小夜 Manhattan Cafe"
+    "searchName": "맨하탄 카페 버들빛 밤 柳緑小夜 Manhattan Cafe",
+    "krReleased": true
   },
   {
     "id": 102601,
@@ -1377,7 +1436,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1026_102601.png",
     "releaseDate": "2021-03-09",
     "outfitName": "MB-19890425",
-    "searchName": "미호노 부르봉 MB-19890425 MB-19890425 MB-19890425 Mihono Bourbon"
+    "searchName": "미호노 부르봉 MB-19890425 MB-19890425 MB-19890425 Mihono Bourbon",
+    "krReleased": true
   },
   {
     "id": 102602,
@@ -1400,7 +1460,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1026_102602.png",
     "releaseDate": "2022-01-28",
     "outfitName": "CODE: 글라사주",
-    "searchName": "미호노 부르봉 CODE: 글라사주 CODE: ICING CODE：グラサージュ Mihono Bourbon"
+    "searchName": "미호노 부르봉 CODE: 글라사주 CODE: ICING CODE：グラサージュ Mihono Bourbon",
+    "krReleased": true
   },
   {
     "id": 102701,
@@ -1423,7 +1484,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1027_102701.png",
     "releaseDate": "2021-02-24",
     "outfitName": "스트레이트・라인",
-    "searchName": "메지로 라이언 스트레이트・라인 Down the Line ストレート・ライン Mejiro Ryan"
+    "searchName": "메지로 라이언 스트레이트・라인 Down the Line ストレート・ライン Mejiro Ryan",
+    "krReleased": true
   },
   {
     "id": 102702,
@@ -1446,7 +1508,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1027_102702.png",
     "releaseDate": "2023-01-30",
     "outfitName": "마가렛・라떼",
-    "searchName": "메지로 라이언 마가렛・라떼 Marguerite Latte マーガレット・ラッテ Mejiro Ryan"
+    "searchName": "메지로 라이언 마가렛・라떼 Marguerite Latte マーガレット・ラッテ Mejiro Ryan",
+    "krReleased": true
   },
   {
     "id": 102801,
@@ -1469,7 +1532,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1028_102801.png",
     "releaseDate": "2021-09-10",
     "outfitName": "보노☆알라모다",
-    "searchName": "히시 아케보노 보노☆알라모다 Buono ☆ Alla Moda ボーノ☆アラモーダ Hishi Akebono"
+    "searchName": "히시 아케보노 보노☆알라모다 Buono ☆ Alla Moda ボーノ☆アラモーダ Hishi Akebono",
+    "krReleased": true
   },
   {
     "id": 102802,
@@ -1492,7 +1556,8 @@
     "image": "https://umamusumedb.com/img/characters/102802.webp",
     "releaseDate": "2025-09-29",
     "outfitName": "매직 나이트 갈런드",
-    "searchName": "히시 아케보노 매직 나이트 갈런드 マジックナイトガーランド Hishi Akebono"
+    "searchName": "히시 아케보노 매직 나이트 갈런드 マジックナイトガーランド Hishi Akebono",
+    "krReleased": false
   },
   {
     "id": 102901,
@@ -1515,7 +1580,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1029_102901.png",
     "releaseDate": "2022-09-12",
     "outfitName": "귀엽고 귀여운 눈꽃",
-    "searchName": "유키노 비진 귀엽고 귀여운 눈꽃 Darl'n Snowflake めんこいめんこいむつのはな Yukino Bijin"
+    "searchName": "유키노 비진 귀엽고 귀여운 눈꽃 Darl'n Snowflake めんこいめんこいむつのはな Yukino Bijin",
+    "krReleased": true
   },
   {
     "id": 102902,
@@ -1538,7 +1604,8 @@
     "image": "https://umamusumedb.com/img/characters/102902.webp",
     "releaseDate": "2024-01-31",
     "outfitName": "차 과자와 눈의 요정",
-    "searchName": "유키노 비진 차 과자와 눈의 요정 茶の子雪ん子 Yukino Bijin"
+    "searchName": "유키노 비진 차 과자와 눈의 요정 茶の子雪ん子 Yukino Bijin",
+    "krReleased": true
   },
   {
     "id": 103001,
@@ -1561,7 +1628,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1030_103001.png",
     "releaseDate": "2021-02-24",
     "outfitName": "로제스 드림",
-    "searchName": "라이스 샤워 로제스 드림 Rosy Dreams ローゼスドリーム Rice Shower"
+    "searchName": "라이스 샤워 로제스 드림 Rosy Dreams ローゼスドリーム Rice Shower",
+    "krReleased": true
   },
   {
     "id": 103002,
@@ -1584,7 +1652,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1030_103002.png",
     "releaseDate": "2021-09-29",
     "outfitName": "Make up Vampire!",
-    "searchName": "라이스 샤워 Make up Vampire! Vampire Makeover! Make up Vampire! Rice Shower"
+    "searchName": "라이스 샤워 Make up Vampire! Vampire Makeover! Make up Vampire! Rice Shower",
+    "krReleased": true
   },
   {
     "id": 103003,
@@ -1607,7 +1676,8 @@
     "image": "https://umamusumedb.com/img/characters/103003.webp",
     "releaseDate": "2024-07-09",
     "outfitName": "Yummy Dreamy Fairy",
-    "searchName": "라이스 샤워 Yummy Dreamy Fairy Yummy Dreamy Fairy Rice Shower"
+    "searchName": "라이스 샤워 Yummy Dreamy Fairy Yummy Dreamy Fairy Rice Shower",
+    "krReleased": true
   },
   {
     "id": 103101,
@@ -1630,7 +1700,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1031_103101.png",
     "releaseDate": "2022-05-10",
     "outfitName": "올 타임・피버",
-    "searchName": "아이네스 후진 올 타임・피버 Always Electrifying オールタイム・フィーバー Ines Fujin"
+    "searchName": "아이네스 후진 올 타임・피버 Always Electrifying オールタイム・フィーバー Ines Fujin",
+    "krReleased": true
   },
   {
     "id": 103102,
@@ -1653,7 +1724,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1031_103102.png",
     "releaseDate": "2023-01-30",
     "outfitName": "MELTY GIFT",
-    "searchName": "아이네스 후진 MELTY GIFT Melt Your Heart MELTY GIFT Ines Fujin"
+    "searchName": "아이네스 후진 MELTY GIFT Melt Your Heart MELTY GIFT Ines Fujin",
+    "krReleased": true
   },
   {
     "id": 103103,
@@ -1676,7 +1748,8 @@
     "image": "https://umamusumedb.com/img/characters/103103.webp",
     "releaseDate": "2025-07-11",
     "outfitName": "Hello Hello Island",
-    "searchName": "아이네스 후진 Hello Hello Island Hello Hello Island Ines Fujin"
+    "searchName": "아이네스 후진 Hello Hello Island Hello Hello Island Ines Fujin",
+    "krReleased": true
   },
   {
     "id": 103201,
@@ -1699,7 +1772,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1032_103201.png",
     "releaseDate": "2021-02-24",
     "outfitName": "tach-nology",
-    "searchName": "아그네스 타키온 tach-nology tach-nology tach-nology Agnes Tachyon"
+    "searchName": "아그네스 타키온 tach-nology tach-nology tach-nology Agnes Tachyon",
+    "krReleased": true
   },
   {
     "id": 103202,
@@ -1722,7 +1796,8 @@
     "image": "https://umamusumedb.com/img/characters/103202.webp",
     "releaseDate": "2023-07-31",
     "outfitName": "Lunatic Lab",
-    "searchName": "아그네스 타키온 Lunatic Lab Lunatic Lab Lunatic Lab Agnes Tachyon"
+    "searchName": "아그네스 타키온 Lunatic Lab Lunatic Lab Lunatic Lab Agnes Tachyon",
+    "krReleased": true
   },
   {
     "id": 103203,
@@ -1745,7 +1820,8 @@
     "image": "https://umamusumedb.com/img/characters/103203.webp",
     "releaseDate": "2024-05-10",
     "outfitName": "Σ Experiment",
-    "searchName": "아그네스 타키온 Σ Experiment Σ Experiment Agnes Tachyon"
+    "searchName": "아그네스 타키온 Σ Experiment Σ Experiment Agnes Tachyon",
+    "krReleased": true
   },
   {
     "id": 103301,
@@ -1768,7 +1844,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1033_103301.png",
     "releaseDate": "2022-02-16",
     "outfitName": "Starry Nocturne",
-    "searchName": "어드마이어 베가 Starry Nocturne Starry Nocturne Starry Nocturne Admire Vega"
+    "searchName": "어드마이어 베가 Starry Nocturne Starry Nocturne Starry Nocturne Admire Vega",
+    "krReleased": true
   },
   {
     "id": 103302,
@@ -1791,7 +1868,8 @@
     "image": "https://umamusumedb.com/img/characters/103302.webp",
     "releaseDate": "2024-11-28",
     "outfitName": "Glacialis Vega",
-    "searchName": "어드마이어 베가 Glacialis Vega Glacialis Vega Admire Vega"
+    "searchName": "어드마이어 베가 Glacialis Vega Glacialis Vega Admire Vega",
+    "krReleased": true
   },
   {
     "id": 103401,
@@ -1814,7 +1892,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1034_103401.png",
     "releaseDate": "2022-06-10",
     "outfitName": "여우와 연이 있는 보랏빛",
-    "searchName": "이나리 원 여우와 연이 있는 보랏빛 Edomurasaki 稲荷所縁江戸紫 Inari One"
+    "searchName": "이나리 원 여우와 연이 있는 보랏빛 Edomurasaki 稲荷所縁江戸紫 Inari One",
+    "krReleased": true
   },
   {
     "id": 103402,
@@ -1837,7 +1916,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1034_103402.png",
     "releaseDate": "2022-10-28",
     "outfitName": "꿈의 카나하라",
-    "searchName": "이나리 원 꿈의 카나하라 Golden Dream 夢ノ金原 Inari One"
+    "searchName": "이나리 원 꿈의 카나하라 Golden Dream 夢ノ金原 Inari One",
+    "krReleased": true
   },
   {
     "id": 103501,
@@ -1860,7 +1940,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1035_103501.png",
     "releaseDate": "2021-02-24",
     "outfitName": "Go To Winning!",
-    "searchName": "위닝 티켓 Go To Winning! Get to Winning! Go To Winning! Winning Ticket"
+    "searchName": "위닝 티켓 Go To Winning! Get to Winning! Go To Winning! Winning Ticket",
+    "krReleased": true
   },
   {
     "id": 103502,
@@ -1883,7 +1964,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1035_103502.png",
     "releaseDate": "2022-08-29",
     "outfitName": "Dream Deliverer",
-    "searchName": "위닝 티켓 Dream Deliverer Dream Deliverer Dream Deliverer Winning Ticket"
+    "searchName": "위닝 티켓 Dream Deliverer Dream Deliverer Dream Deliverer Winning Ticket",
+    "krReleased": true
   },
   {
     "id": 103503,
@@ -1906,7 +1988,8 @@
     "image": "https://umamusumedb.com/img/characters/103503.webp",
     "releaseDate": "2024-04-09",
     "outfitName": "Glorious Coat",
-    "searchName": "위닝 티켓 Glorious Coat Glorious Coat Winning Ticket"
+    "searchName": "위닝 티켓 Glorious Coat Glorious Coat Winning Ticket",
+    "krReleased": true
   },
   {
     "id": 103601,
@@ -1929,7 +2012,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1036_103601.png",
     "releaseDate": "2022-07-11",
     "outfitName": "unsigned",
-    "searchName": "에어 샤커 unsigned unsigned unsigned Air Shakur"
+    "searchName": "에어 샤커 unsigned unsigned unsigned Air Shakur",
+    "krReleased": true
   },
   {
     "id": 103602,
@@ -1952,7 +2036,8 @@
     "image": "https://umamusumedb.com/img/characters/103602.webp",
     "releaseDate": "2023-09-29",
     "outfitName": "Belphegor's Prime",
-    "searchName": "에어 샤커 Belphegor's Prime Belphegor's Prime Air Shakur"
+    "searchName": "에어 샤커 Belphegor's Prime Belphegor's Prime Air Shakur",
+    "krReleased": true
   },
   {
     "id": 103701,
@@ -1975,7 +2060,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1037_103701.png",
     "releaseDate": "2021-08-20",
     "outfitName": "Meisterschaft",
-    "searchName": "에이신 플래시 Meisterschaft Meisterschaft Meisterschaft Eishin Flash"
+    "searchName": "에이신 플래시 Meisterschaft Meisterschaft Meisterschaft Eishin Flash",
+    "krReleased": true
   },
   {
     "id": 103702,
@@ -1998,7 +2084,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1037_103702.png",
     "releaseDate": "2022-01-28",
     "outfitName": "컬렉트・쇼콜라티에",
-    "searchName": "에이신 플래시 컬렉트・쇼콜라티에 Precise Chocolatier コレクト・ショコラティエ Eishin Flash"
+    "searchName": "에이신 플래시 컬렉트・쇼콜라티에 Precise Chocolatier コレクト・ショコラティエ Eishin Flash",
+    "krReleased": true
   },
   {
     "id": 103703,
@@ -2021,7 +2108,8 @@
     "image": "https://umamusumedb.com/img/characters/103703.webp",
     "releaseDate": "2024-07-29",
     "outfitName": "Reines Plätschern",
-    "searchName": "에이신 플래시 Reines Plätschern Reines Plätschern Eishin Flash"
+    "searchName": "에이신 플래시 Reines Plätschern Reines Plätschern Eishin Flash",
+    "krReleased": true
   },
   {
     "id": 103801,
@@ -2044,7 +2132,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1038_103801.png",
     "releaseDate": "2021-04-15",
     "outfitName": "피유・에클레르",
-    "searchName": "카렌짱 피유・에클레르 Fille Éclair フィーユ・エクレール Curren Chan"
+    "searchName": "카렌짱 피유・에클레르 Fille Éclair フィーユ・エクレール Curren Chan",
+    "krReleased": true
   },
   {
     "id": 103802,
@@ -2067,7 +2156,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1038_103802.png",
     "releaseDate": "2022-05-30",
     "outfitName": "삭월의 마・셰리",
-    "searchName": "카렌짱 삭월의 마・셰리 Ma Chérie of the New Moon 朔月のマ・シェリ Curren Chan"
+    "searchName": "카렌짱 삭월의 마・셰리 Ma Chérie of the New Moon 朔月のマ・シェリ Curren Chan",
+    "krReleased": true
   },
   {
     "id": 103901,
@@ -2090,7 +2180,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1039_103901.png",
     "releaseDate": "2021-10-11",
     "outfitName": "프린세스・오브・핑크",
-    "searchName": "카와카미 프린세스 프린세스・오브・핑크 Princess of Pink プリンセス・オブ・ピンク Kawakami Princess"
+    "searchName": "카와카미 프린세스 프린세스・오브・핑크 Princess of Pink プリンセス・オブ・ピンク Kawakami Princess",
+    "krReleased": true
   },
   {
     "id": 103902,
@@ -2113,7 +2204,8 @@
     "image": "https://umamusumedb.com/img/characters/103902.webp",
     "releaseDate": "2023-10-30",
     "outfitName": "무사 요조숙녀",
-    "searchName": "카와카미 프린세스 무사 요조숙녀 水干撫子 Kawakami Princess"
+    "searchName": "카와카미 프린세스 무사 요조숙녀 水干撫子 Kawakami Princess",
+    "krReleased": true
   },
   {
     "id": 104001,
@@ -2136,7 +2228,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1040_104001.png",
     "releaseDate": "2021-07-20",
     "outfitName": "오센틱/1928",
-    "searchName": "골드 시티 오센틱/1928 Authentic / 1928 オーセンティック/1928 Gold City"
+    "searchName": "골드 시티 오센틱/1928 Authentic / 1928 オーセンティック/1928 Gold City",
+    "krReleased": true
   },
   {
     "id": 104002,
@@ -2159,7 +2252,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1040_104002.png",
     "releaseDate": "2021-10-28",
     "outfitName": "코스모스 단차트리체",
-    "searchName": "골드 시티 코스모스 단차트리체 Autumn Cosmos 秋桜ダンツァトリーチェ Gold City"
+    "searchName": "골드 시티 코스모스 단차트리체 Autumn Cosmos 秋桜ダンツァトリーチェ Gold City",
+    "krReleased": true
   },
   {
     "id": 104003,
@@ -2182,7 +2276,8 @@
     "image": "https://umamusumedb.com/img/characters/104003.webp",
     "releaseDate": "2025-06-27",
     "outfitName": "Boho Flare",
-    "searchName": "골드 시티 Boho Flare Boho Flare Gold City"
+    "searchName": "골드 시티 Boho Flare Boho Flare Gold City",
+    "krReleased": true
   },
   {
     "id": 104101,
@@ -2205,7 +2300,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1041_104101.png",
     "releaseDate": "2021-02-24",
     "outfitName": "사쿠라, 나아가라!",
-    "searchName": "사쿠라 바쿠신 오 사쿠라, 나아가라! Blossom in Learning サクラ、すすめ！ Sakura Bakushin O"
+    "searchName": "사쿠라 바쿠신 오 사쿠라, 나아가라! Blossom in Learning サクラ、すすめ！ Sakura Bakushin O",
+    "krReleased": true
   },
   {
     "id": 104102,
@@ -2228,7 +2324,8 @@
     "image": "https://umamusumedb.com/img/characters/104102.webp",
     "releaseDate": "2023-04-28",
     "outfitName": "레드 핫☆리더",
-    "searchName": "사쿠라 바쿠신 오 레드 핫☆리더 Red Hot☆Leader レッドホット☆リーダー Sakura Bakushin O"
+    "searchName": "사쿠라 바쿠신 오 레드 핫☆리더 Red Hot☆Leader レッドホット☆リーダー Sakura Bakushin O",
+    "krReleased": true
   },
   {
     "id": 104201,
@@ -2251,7 +2348,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1042_104201.png",
     "releaseDate": "2022-09-20",
     "outfitName": "Rocket☆Star",
-    "searchName": "시킹 더 펄 Rocket☆Star Rocket☆Star Rocket☆Star Seeking the Pearl"
+    "searchName": "시킹 더 펄 Rocket☆Star Rocket☆Star Rocket☆Star Seeking the Pearl",
+    "krReleased": true
   },
   {
     "id": 104202,
@@ -2274,7 +2372,8 @@
     "image": "https://umamusumedb.com/img/characters/104202.webp",
     "releaseDate": "2024-09-30",
     "outfitName": "Be♪Witched",
-    "searchName": "시킹 더 펄 Be♪Witched Be♪Witched Seeking the Pearl"
+    "searchName": "시킹 더 펄 Be♪Witched Be♪Witched Seeking the Pearl",
+    "krReleased": true
   },
   {
     "id": 104301,
@@ -2297,7 +2396,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1043_104301.png",
     "releaseDate": "2023-02-13",
     "outfitName": "Wicked Punk",
-    "searchName": "신코 윈디 Wicked Punk Wicked Punk Wicked Punk Shinko Windy"
+    "searchName": "신코 윈디 Wicked Punk Wicked Punk Wicked Punk Shinko Windy",
+    "krReleased": true
   },
   {
     "id": 104401,
@@ -2320,7 +2420,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1044_104401.png",
     "releaseDate": "2022-06-20",
     "outfitName": "플라타너스・위치",
-    "searchName": "스윕 토쇼 플라타너스・위치 Platanus Witch プラタナス・ウィッチ Sweep Tosho"
+    "searchName": "스윕 토쇼 플라타너스・위치 Platanus Witch プラタナス・ウィッチ Sweep Tosho",
+    "krReleased": true
   },
   {
     "id": 104402,
@@ -2343,7 +2444,8 @@
     "image": "https://umamusumedb.com/img/characters/104402.webp",
     "releaseDate": "2024-05-30",
     "outfitName": "리얼라이즈・룬",
-    "searchName": "스윕 토쇼 리얼라이즈・룬 リアライズ・ルーン Sweep Tosho"
+    "searchName": "스윕 토쇼 리얼라이즈・룬 リアライズ・ルーン Sweep Tosho",
+    "krReleased": true
   },
   {
     "id": 104501,
@@ -2366,7 +2468,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1045_104501.png",
     "releaseDate": "2021-02-24",
     "outfitName": "머머링 스트림",
-    "searchName": "슈퍼 크릭 머머링 스트림 Murmuring Stream マーマリングストリーム Super Creek"
+    "searchName": "슈퍼 크릭 머머링 스트림 Murmuring Stream マーマリングストリーム Super Creek",
+    "krReleased": true
   },
   {
     "id": 104502,
@@ -2389,7 +2492,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1045_104502.png",
     "releaseDate": "2021-09-29",
     "outfitName": "쉬폰 리본 머미",
-    "searchName": "슈퍼 크릭 쉬폰 리본 머미 Chiffon-Wrapped Mummy シフォンリボンマミー Super Creek"
+    "searchName": "슈퍼 크릭 쉬폰 리본 머미 Chiffon-Wrapped Mummy シフォンリボンマミー Super Creek",
+    "krReleased": true
   },
   {
     "id": 104503,
@@ -2412,7 +2516,8 @@
     "image": "https://umamusumedb.com/img/characters/104503.webp",
     "releaseDate": "2024-04-30",
     "outfitName": "자우화영",
-    "searchName": "슈퍼 크릭 자우화영 慈雨華影 Super Creek"
+    "searchName": "슈퍼 크릭 자우화영 慈雨華影 Super Creek",
+    "krReleased": true
   },
   {
     "id": 104601,
@@ -2435,7 +2540,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1046_104601.png",
     "releaseDate": "2021-05-06",
     "outfitName": "앱설루트☆LOVE",
-    "searchName": "스마트 팔콘 앱설루트☆LOVE LOVE☆4EVER あぶそりゅーと☆LOVE Smart Falcon"
+    "searchName": "스마트 팔콘 앱설루트☆LOVE LOVE☆4EVER あぶそりゅーと☆LOVE Smart Falcon",
+    "krReleased": true
   },
   {
     "id": 104602,
@@ -2458,7 +2564,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1046_104602.png",
     "releaseDate": "2022-08-24",
     "outfitName": "황혼 트라이엄프",
-    "searchName": "스마트 팔콘 황혼 트라이엄프 Twilight Triumph 黄昏トライアンフ Smart Falcon"
+    "searchName": "스마트 팔콘 황혼 트라이엄프 Twilight Triumph 黄昏トライアンフ Smart Falcon",
+    "krReleased": true
   },
   {
     "id": 104603,
@@ -2481,7 +2588,8 @@
     "image": "https://umamusumedb.com/img/characters/104603.webp",
     "releaseDate": "2025-04-30",
     "outfitName": "루미너스☆트월러",
-    "searchName": "스마트 팔콘 루미너스☆트월러 ルミナス☆トワラー Smart Falcon"
+    "searchName": "스마트 팔콘 루미너스☆트월러 ルミナス☆トワラー Smart Falcon",
+    "krReleased": true
   },
   {
     "id": 104701,
@@ -2504,7 +2612,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1047_104701.png",
     "releaseDate": "2022-12-12",
     "outfitName": "Heroic Author",
-    "searchName": "젠노 롭 로이 Heroic Author Heroic Author Heroic Author Zenno Rob Roy"
+    "searchName": "젠노 롭 로이 Heroic Author Heroic Author Heroic Author Zenno Rob Roy",
+    "krReleased": true
   },
   {
     "id": 104702,
@@ -2527,7 +2636,8 @@
     "image": "https://umamusumedb.com/img/characters/104702.webp",
     "releaseDate": "2024-08-30",
     "outfitName": "Inlaid Stories",
-    "searchName": "젠노 롭 로이 Inlaid Stories Inlaid Stories Zenno Rob Roy"
+    "searchName": "젠노 롭 로이 Inlaid Stories Inlaid Stories Zenno Rob Roy",
+    "krReleased": true
   },
   {
     "id": 104801,
@@ -2550,7 +2660,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1048_104801.png",
     "releaseDate": "2021-11-08",
     "outfitName": "팝스☆조커",
-    "searchName": "토센 조던 팝스☆조커 Jokester ☆ Vibes ポップス☆ジョーカー Tosen Jordan"
+    "searchName": "토센 조던 팝스☆조커 Jokester ☆ Vibes ポップス☆ジョーカー Tosen Jordan",
+    "krReleased": true
   },
   {
     "id": 104802,
@@ -2573,7 +2684,8 @@
     "image": "https://umamusumedb.com/img/characters/104802.webp",
     "releaseDate": "2023-06-29",
     "outfitName": "Aurore☆Vacances",
-    "searchName": "토센 조던 Aurore☆Vacances Aurore☆Vacances Aurore☆Vacances Tosen Jordan"
+    "searchName": "토센 조던 Aurore☆Vacances Aurore☆Vacances Aurore☆Vacances Tosen Jordan",
+    "krReleased": true
   },
   {
     "id": 104803,
@@ -2596,7 +2708,8 @@
     "image": "https://umamusumedb.com/img/characters/104803.webp",
     "releaseDate": "2025-10-10",
     "outfitName": "Highkey☆Hallowed",
-    "searchName": "토센 조던 Highkey☆Hallowed Highkey☆Hallowed Tosen Jordan"
+    "searchName": "토센 조던 Highkey☆Hallowed Highkey☆Hallowed Tosen Jordan",
+    "krReleased": false
   },
   {
     "id": 104901,
@@ -2619,7 +2732,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1049_104901.png",
     "releaseDate": "2022-11-09",
     "outfitName": "사중구활",
-    "searchName": "나카야마 페스타 사중구활 Desperate Measures 死中求活 Nakayama Festa"
+    "searchName": "나카야마 페스타 사중구활 Desperate Measures 死中求活 Nakayama Festa",
+    "krReleased": true
   },
   {
     "id": 104902,
@@ -2642,7 +2756,8 @@
     "image": "https://umamusumedb.com/img/characters/104902.webp",
     "releaseDate": "2025-11-28",
     "outfitName": "축제유희",
-    "searchName": "나카야마 페스타 축제유희 祝祭遊戯 Nakayama Festa"
+    "searchName": "나카야마 페스타 축제유희 祝祭遊戯 Nakayama Festa",
+    "krReleased": false
   },
   {
     "id": 105001,
@@ -2665,7 +2780,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1050_105001.png",
     "releaseDate": "2021-04-26",
     "outfitName": "Nevertheless",
-    "searchName": "나리타 타이신 Nevertheless Nevertheless Nevertheless Narita Taishin"
+    "searchName": "나리타 타이신 Nevertheless Nevertheless Nevertheless Narita Taishin",
+    "krReleased": true
   },
   {
     "id": 105002,
@@ -2688,7 +2804,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1050_105002.png",
     "releaseDate": "2022-08-29",
     "outfitName": "디퍼런스・엔지니어",
-    "searchName": "나리타 타이신 디퍼런스・엔지니어 Difference Engineer ディファレンス・エンジニア Narita Taishin"
+    "searchName": "나리타 타이신 디퍼런스・엔지니어 Difference Engineer ディファレンス・エンジニア Narita Taishin",
+    "krReleased": true
   },
   {
     "id": 105003,
@@ -2711,7 +2828,8 @@
     "image": "https://umamusumedb.com/img/characters/105003.webp",
     "releaseDate": "2024-11-08",
     "outfitName": "미광 오버라이드",
-    "searchName": "나리타 타이신 미광 오버라이드 迷光オーヴァライド Narita Taishin"
+    "searchName": "나리타 타이신 미광 오버라이드 迷光オーヴァライド Narita Taishin",
+    "krReleased": true
   },
   {
     "id": 105101,
@@ -2734,7 +2852,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1051_105101.png",
     "releaseDate": "2022-04-11",
     "outfitName": "티어드・페탈",
-    "searchName": "니시노 플라워 티어드・페탈 Layered Petals ティアード・ペタル Nishino Flower"
+    "searchName": "니시노 플라워 티어드・페탈 Layered Petals ティアード・ペタル Nishino Flower",
+    "krReleased": true
   },
   {
     "id": 105102,
@@ -2757,7 +2876,8 @@
     "image": "https://umamusumedb.com/img/characters/105102.webp",
     "releaseDate": "2023-05-29",
     "outfitName": "Sweet Juneberry",
-    "searchName": "니시노 플라워 Sweet Juneberry Sweet Juneberry Sweet Juneberry Nishino Flower"
+    "searchName": "니시노 플라워 Sweet Juneberry Sweet Juneberry Sweet Juneberry Nishino Flower",
+    "krReleased": true
   },
   {
     "id": 105201,
@@ -2780,7 +2900,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1052_105201.png",
     "releaseDate": "2021-02-24",
     "outfitName": "화창한 1등상♪",
-    "searchName": "하루 우라라 화창한 1등상♪ Bestest Prize ♪ うららん一等賞♪ Haru Urara"
+    "searchName": "하루 우라라 화창한 1등상♪ Bestest Prize ♪ うららん一等賞♪ Haru Urara",
+    "krReleased": true
   },
   {
     "id": 105202,
@@ -2803,7 +2924,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1052_105202.png",
     "releaseDate": "2021-12-31",
     "outfitName": "새해의 화창함♪ 활짝 핀 벚꽃",
-    "searchName": "하루 우라라 새해의 화창함♪ 활짝 핀 벚꽃 New Year ♪ New Urara! 初うらら♪さくさくら Haru Urara"
+    "searchName": "하루 우라라 새해의 화창함♪ 활짝 핀 벚꽃 New Year ♪ New Urara! 初うらら♪さくさくら Haru Urara",
+    "krReleased": true
   },
   {
     "id": 105301,
@@ -2826,7 +2948,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1053_105301.png",
     "releaseDate": "2022-08-10",
     "outfitName": "흑철의 큰 뜻",
-    "searchName": "뱀부 메모리 흑철의 큰 뜻 Iron Ambition 黒鉄の大志 Bamboo Memory"
+    "searchName": "뱀부 메모리 흑철의 큰 뜻 Iron Ambition 黒鉄の大志 Bamboo Memory",
+    "krReleased": true
   },
   {
     "id": 105302,
@@ -2849,7 +2972,8 @@
     "image": "https://umamusumedb.com/img/characters/105302.webp",
     "releaseDate": "2023-06-29",
     "outfitName": "Ultra☆Marine",
-    "searchName": "뱀부 메모리 Ultra☆Marine Ultra☆Marine Ultra☆Marine Bamboo Memory"
+    "searchName": "뱀부 메모리 Ultra☆Marine Ultra☆Marine Ultra☆Marine Bamboo Memory",
+    "krReleased": true
   },
   {
     "id": 105401,
@@ -2872,7 +2996,8 @@
     "image": "https://umamusumedb.com/img/characters/105401.webp",
     "releaseDate": "2024-02-14",
     "outfitName": "질풍 페가수스・영식",
-    "searchName": "비코 페가수스 질풍 페가수스・영식 疾風ペガサス・零式 Biko Pegasus"
+    "searchName": "비코 페가수스 질풍 페가수스・영식 疾風ペガサス・零式 Biko Pegasus",
+    "krReleased": true
   },
   {
     "id": 105501,
@@ -2895,7 +3020,8 @@
     "image": "https://umamusumedb.com/img/characters/105501.webp",
     "releaseDate": "2023-06-19",
     "outfitName": "☆반짝★두근☆콩닥∞마블∞",
-    "searchName": "마블러스 선데이 ☆반짝★두근☆콩닥∞마블∞ ★Super∞Marvel∞Tastic☆ ☆キラ★ドキ☆ワク∞マベ∞ Marvelous Sunday"
+    "searchName": "마블러스 선데이 ☆반짝★두근☆콩닥∞마블∞ ★Super∞Marvel∞Tastic☆ ☆キラ★ドキ☆ワク∞マベ∞ Marvelous Sunday",
+    "krReleased": true
   },
   {
     "id": 105502,
@@ -2918,7 +3044,8 @@
     "image": "https://umamusumedb.com/img/characters/105502.webp",
     "releaseDate": "2025-09-29",
     "outfitName": "트릭☆리보네타",
-    "searchName": "마블러스 선데이 트릭☆리보네타 トリック☆リボネッタ Marvelous Sunday"
+    "searchName": "마블러스 선데이 트릭☆리보네타 トリック☆リボネッタ Marvelous Sunday",
+    "krReleased": false
   },
   {
     "id": 105601,
@@ -2941,7 +3068,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1056_105601.png",
     "releaseDate": "2021-02-24",
     "outfitName": "운기상승☆행복만래",
-    "searchName": "마치카네 후쿠키타루 운기상승☆행복만래 Rising☆Fortune 運気上昇☆幸福万来 Matikanefukukitaru"
+    "searchName": "마치카네 후쿠키타루 운기상승☆행복만래 Rising☆Fortune 運気上昇☆幸福万来 Matikanefukukitaru",
+    "krReleased": true
   },
   {
     "id": 105602,
@@ -2964,7 +3092,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1056_105602.png",
     "releaseDate": "2021-08-30",
     "outfitName": "길조・초가을 바람",
-    "searchName": "마치카네 후쿠키타루 길조・초가을 바람 Lucky Tidings 吉兆・初あらし Matikanefukukitaru"
+    "searchName": "마치카네 후쿠키타루 길조・초가을 바람 Lucky Tidings 吉兆・初あらし Matikanefukukitaru",
+    "krReleased": true
   },
   {
     "id": 105701,
@@ -2987,7 +3116,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1057_105701.png",
     "releaseDate": "2023-02-24",
     "outfitName": "Clear Bliss",
-    "searchName": "미스터 시비 Clear Bliss Clear Bliss Clear Bliss Mr. C.B."
+    "searchName": "미스터 시비 Clear Bliss Clear Bliss Clear Bliss Mr. C.B.",
+    "krReleased": true
   },
   {
     "id": 105702,
@@ -3010,7 +3140,8 @@
     "image": "https://umamusumedb.com/img/characters/105702.webp",
     "releaseDate": "2024-12-27",
     "outfitName": "현란한 꽃길, 가무하는 그대",
-    "searchName": "미스터 시비 현란한 꽃길, 가무하는 그대 絢爛花道歌舞く君 Mr. C.B."
+    "searchName": "미스터 시비 현란한 꽃길, 가무하는 그대 絢爛花道歌舞く君 Mr. C.B.",
+    "krReleased": true
   },
   {
     "id": 105801,
@@ -3033,7 +3164,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1058_105801.png",
     "releaseDate": "2021-08-11",
     "outfitName": "블루/레이징",
-    "searchName": "메이쇼 도토 블루/레이징 Turbulent Blue ブルー/レイジング Meisho Doto"
+    "searchName": "메이쇼 도토 블루/레이징 Turbulent Blue ブルー/レイジング Meisho Doto",
+    "krReleased": true
   },
   {
     "id": 105802,
@@ -3056,7 +3188,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1058_105802.png",
     "releaseDate": "2022-09-29",
     "outfitName": "Dot-o'-Lantern",
-    "searchName": "메이쇼 도토 Dot-o'-Lantern Dot-o'-Lantern Dot-o'-Lantern Meisho Doto"
+    "searchName": "메이쇼 도토 Dot-o'-Lantern Dot-o'-Lantern Dot-o'-Lantern Meisho Doto",
+    "krReleased": true
   },
   {
     "id": 105901,
@@ -3079,7 +3212,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1059_105901.png",
     "releaseDate": "2021-11-19",
     "outfitName": "트위스티드・라인",
-    "searchName": "메지로 도베르 트위스티드・라인 Off the Line ツイステッド・ライン Mejiro Dober"
+    "searchName": "메지로 도베르 트위스티드・라인 Off the Line ツイステッド・ライン Mejiro Dober",
+    "krReleased": true
   },
   {
     "id": 105902,
@@ -3102,7 +3236,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1059_105902.png",
     "releaseDate": "2022-06-30",
     "outfitName": "바캉스・사피르",
-    "searchName": "메지로 도베르 바캉스・사피르 Sapphire Sojourn バカンス・サフィール Mejiro Dober"
+    "searchName": "메지로 도베르 바캉스・사피르 Sapphire Sojourn バカンス・サフィール Mejiro Dober",
+    "krReleased": true
   },
   {
     "id": 106001,
@@ -3125,7 +3260,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1060_106001.png",
     "releaseDate": "2021-02-24",
     "outfitName": "포인세티아・리본",
-    "searchName": "나이스 네이처 포인세티아・리본 Poinsettia Ribbon ポインセチア・リボン Nice Nature"
+    "searchName": "나이스 네이처 포인세티아・리본 Poinsettia Ribbon ポインセチア・リボン Nice Nature",
+    "krReleased": true
   },
   {
     "id": 106002,
@@ -3148,7 +3284,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1060_106002.png",
     "releaseDate": "2022-04-28",
     "outfitName": "RUN&WIN",
-    "searchName": "나이스 네이처 RUN&WIN Run & Win RUN＆WIN Nice Nature"
+    "searchName": "나이스 네이처 RUN&WIN Run & Win RUN＆WIN Nice Nature",
+    "krReleased": true
   },
   {
     "id": 106003,
@@ -3171,7 +3308,8 @@
     "image": "https://umamusumedb.com/img/characters/106003.webp",
     "releaseDate": "2024-01-09",
     "outfitName": "소원의 겹옷",
-    "searchName": "나이스 네이처 소원의 겹옷 ネガイノカサネ Nice Nature"
+    "searchName": "나이스 네이처 소원의 겹옷 ネガイノカサネ Nice Nature",
+    "krReleased": true
   },
   {
     "id": 106101,
@@ -3194,7 +3332,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1061_106101.png",
     "releaseDate": "2021-02-24",
     "outfitName": "킹・오브・에메랄드",
-    "searchName": "킹 헤일로 킹・오브・에메랄드 King of Emeralds キング・オブ・エメラルド King Halo"
+    "searchName": "킹 헤일로 킹・오브・에메랄드 King of Emeralds キング・オブ・エメラルド King Halo",
+    "krReleased": true
   },
   {
     "id": 106102,
@@ -3217,7 +3356,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1061_106102.png",
     "releaseDate": "2022-04-28",
     "outfitName": "하얗고 고결한 격려의 복장",
-    "searchName": "킹 헤일로 하얗고 고결한 격려의 복장 Cheerleader in Noble White 白く気高き激励の装 King Halo"
+    "searchName": "킹 헤일로 하얗고 고결한 격려의 복장 Cheerleader in Noble White 白く気高き激励の装 King Halo",
+    "krReleased": true
   },
   {
     "id": 106103,
@@ -3240,7 +3380,8 @@
     "image": "https://umamusumedb.com/img/characters/106103.webp",
     "releaseDate": "2024-05-30",
     "outfitName": "Evergreen Identity",
-    "searchName": "킹 헤일로 Evergreen Identity Evergreen Identity King Halo"
+    "searchName": "킹 헤일로 Evergreen Identity Evergreen Identity King Halo",
+    "krReleased": true
   },
   {
     "id": 106201,
@@ -3263,7 +3404,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1062_106201.png",
     "releaseDate": "2022-02-24",
     "outfitName": "팡파카 틸토트",
-    "searchName": "마치카네 탄호이저 팡파카 틸토트 Clippety-Tippety-Clop ぱんぱかティルトット Matikanetannhauser"
+    "searchName": "마치카네 탄호이저 팡파카 틸토트 Clippety-Tippety-Clop ぱんぱかティルトット Matikanetannhauser",
+    "krReleased": true
   },
   {
     "id": 106202,
@@ -3286,7 +3428,8 @@
     "image": "https://umamusumedb.com/img/characters/106202.webp",
     "releaseDate": "2023-04-28",
     "outfitName": "블루・터뷸런스",
-    "searchName": "마치카네 탄호이저 블루・터뷸런스 Blue Turbulence ブルー・タービュランス Matikanetannhauser"
+    "searchName": "마치카네 탄호이저 블루・터뷸런스 Blue Turbulence ブルー・タービュランス Matikanetannhauser",
+    "krReleased": true
   },
   {
     "id": 106301,
@@ -3309,7 +3452,8 @@
     "image": "https://umamusumedb.com/img/characters/106301.webp",
     "releaseDate": "2024-02-24",
     "outfitName": "Mantle of Steel",
-    "searchName": "이쿠노 딕터스 Mantle of Steel Mantle of Steel Ikuno Dictus"
+    "searchName": "이쿠노 딕터스 Mantle of Steel Mantle of Steel Ikuno Dictus",
+    "krReleased": true
   },
   {
     "id": 106401,
@@ -3332,7 +3476,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1064_106401.png",
     "releaseDate": "2022-05-20",
     "outfitName": "Line Breakthrough",
-    "searchName": "메지로 파머 Line Breakthrough Line Breakthrough Line Breakthrough Mejiro Palmer"
+    "searchName": "메지로 파머 Line Breakthrough Line Breakthrough Line Breakthrough Mejiro Palmer",
+    "krReleased": true
   },
   {
     "id": 106402,
@@ -3355,7 +3500,8 @@
     "image": "https://umamusumedb.com/img/characters/106402.webp",
     "releaseDate": "2023-11-30",
     "outfitName": "진심인 순록 씨",
-    "searchName": "메지로 파머 진심인 순록 씨 赤心のトナカイさん Mejiro Palmer"
+    "searchName": "메지로 파머 진심인 순록 씨 赤心のトナカイさん Mejiro Palmer",
+    "krReleased": true
   },
   {
     "id": 106501,
@@ -3378,7 +3524,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1065_106501.png",
     "releaseDate": "2023-01-20",
     "outfitName": "Fun☆Fun☆파뤼나잇",
-    "searchName": "다이타쿠 헬리오스 Fun☆Fun☆파뤼나잇 Fun☆Fun☆Party Night Fun☆Fun☆ぱりない Daitaku Helios"
+    "searchName": "다이타쿠 헬리오스 Fun☆Fun☆파뤼나잇 Fun☆Fun☆Party Night Fun☆Fun☆ぱりない Daitaku Helios",
+    "krReleased": true
   },
   {
     "id": 106502,
@@ -3401,7 +3548,8 @@
     "image": "https://umamusumedb.com/img/characters/106502.webp",
     "releaseDate": "2024-03-29",
     "outfitName": "Joyful Jamboree!",
-    "searchName": "다이타쿠 헬리오스 Joyful Jamboree! Joyful Jamboree! Daitaku Helios"
+    "searchName": "다이타쿠 헬리오스 Joyful Jamboree! Joyful Jamboree! Daitaku Helios",
+    "krReleased": true
   },
   {
     "id": 106601,
@@ -3424,7 +3572,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1066_106601.png",
     "releaseDate": "2023-02-24",
     "outfitName": "폭주! 터보 엔진!",
-    "searchName": "트윈 터보 폭주! 터보 엔진! Turbo Engine! Full Throttle! 爆走！ターボエンジン Twin Turbo"
+    "searchName": "트윈 터보 폭주! 터보 엔진! Turbo Engine! Full Throttle! 爆走！ターボエンジン Twin Turbo",
+    "krReleased": true
   },
   {
     "id": 106701,
@@ -3447,7 +3596,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1067_106701.png",
     "releaseDate": "2022-03-07",
     "outfitName": "Natural Brilliance",
-    "searchName": "사토노 다이아몬드 Natural Brilliance Natural Brilliance Natural Brilliance Satono Diamond"
+    "searchName": "사토노 다이아몬드 Natural Brilliance Natural Brilliance Natural Brilliance Satono Diamond",
+    "krReleased": true
   },
   {
     "id": 106702,
@@ -3470,7 +3620,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1067_106702.png",
     "releaseDate": "2022-12-29",
     "outfitName": "각광・번영을 부르는 녹빛",
-    "searchName": "사토노 다이아몬드 각광・번영을 부르는 녹빛 Jade's Prosperity 花形・弥栄之翠 Satono Diamond"
+    "searchName": "사토노 다이아몬드 각광・번영을 부르는 녹빛 Jade's Prosperity 花形・弥栄之翠 Satono Diamond",
+    "krReleased": true
   },
   {
     "id": 106703,
@@ -3493,7 +3644,8 @@
     "image": "https://umamusumedb.com/img/characters/106703.webp",
     "releaseDate": "2023-09-11",
     "outfitName": "슈발리에・블뢰",
-    "searchName": "사토노 다이아몬드 슈발리에・블뢰 シュヴァリエ・ブル Satono Diamond"
+    "searchName": "사토노 다이아몬드 슈발리에・블뢰 シュヴァリエ・ブル Satono Diamond",
+    "krReleased": true
   },
   {
     "id": 106801,
@@ -3516,7 +3668,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1068_106801.png",
     "releaseDate": "2022-02-24",
     "outfitName": "금상・금화가마",
-    "searchName": "키타산 블랙 금상・금화가마 Gilded Shrine to Glory 錦上・大判御輿 Kitasan Black"
+    "searchName": "키타산 블랙 금상・금화가마 Gilded Shrine to Glory 錦上・大判御輿 Kitasan Black",
+    "krReleased": true
   },
   {
     "id": 106802,
@@ -3539,7 +3692,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1068_106802.png",
     "releaseDate": "2022-12-29",
     "outfitName": "주역・경사스러운 학의 뜻",
-    "searchName": "키타산 블랙 주역・경사스러운 학의 뜻 Crane's Ambition 真打・慶鶴之志 Kitasan Black"
+    "searchName": "키타산 블랙 주역・경사스러운 학의 뜻 Crane's Ambition 真打・慶鶴之志 Kitasan Black",
+    "krReleased": true
   },
   {
     "id": 106803,
@@ -3562,7 +3716,8 @@
     "image": "https://umamusumedb.com/img/characters/106803.webp",
     "releaseDate": "2023-12-28",
     "outfitName": "결원의 마지막 꽃",
-    "searchName": "키타산 블랙 결원의 마지막 꽃 結願のしまい華 Kitasan Black"
+    "searchName": "키타산 블랙 결원의 마지막 꽃 結願のしまい華 Kitasan Black",
+    "krReleased": true
   },
   {
     "id": 106901,
@@ -3585,7 +3740,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1069_106901.png",
     "releaseDate": "2022-01-20",
     "outfitName": "천하무쌍・만개한 벚꽃의 빛",
-    "searchName": "사쿠라 치요노 오 천하무쌍・만개한 벚꽃의 빛 Strength in Full Bloom 日下開山・花あかり Sakura Chiyono O"
+    "searchName": "사쿠라 치요노 오 천하무쌍・만개한 벚꽃의 빛 Strength in Full Bloom 日下開山・花あかり Sakura Chiyono O",
+    "krReleased": true
   },
   {
     "id": 106902,
@@ -3608,7 +3764,8 @@
     "image": "https://umamusumedb.com/img/characters/106902.webp",
     "releaseDate": "2023-03-29",
     "outfitName": "Fleur Enneigée",
-    "searchName": "사쿠라 치요노 오 Fleur Enneigée Fleur Enneigée Fleur Enneigée Sakura Chiyono O"
+    "searchName": "사쿠라 치요노 오 Fleur Enneigée Fleur Enneigée Fleur Enneigée Sakura Chiyono O",
+    "krReleased": true
   },
   {
     "id": 107001,
@@ -3631,7 +3788,8 @@
     "image": "https://umamusumedb.com/img/characters/107001.webp",
     "releaseDate": "2023-07-21",
     "outfitName": "Féroce",
-    "searchName": "시리우스 심볼리 Féroce Féroce Féroce Sirius Symboli"
+    "searchName": "시리우스 심볼리 Féroce Féroce Féroce Sirius Symboli",
+    "krReleased": true
   },
   {
     "id": 107002,
@@ -3654,7 +3812,8 @@
     "image": "https://umamusumedb.com/img/characters/107002.webp",
     "releaseDate": "2025-04-10",
     "outfitName": "Louve stellaire",
-    "searchName": "시리우스 심볼리 Louve stellaire Louve stellaire Sirius Symboli"
+    "searchName": "시리우스 심볼리 Louve stellaire Louve stellaire Sirius Symboli",
+    "krReleased": true
   },
   {
     "id": 107101,
@@ -3677,7 +3836,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1071_107101.png",
     "releaseDate": "2022-02-08",
     "outfitName": "클리노클로어・라인",
-    "searchName": "메지로 아르당 클리노클로어・라인 Crystalline クリノクロア・ライン Mejiro Ardan"
+    "searchName": "메지로 아르당 클리노클로어・라인 Crystalline クリノクロア・ライン Mejiro Ardan",
+    "krReleased": true
   },
   {
     "id": 107102,
@@ -3700,7 +3860,8 @@
     "image": "https://umamusumedb.com/img/characters/107102.webp",
     "releaseDate": "2023-03-29",
     "outfitName": "Neige Émeraude",
-    "searchName": "메지로 아르당 Neige Émeraude Neige Émeraude Neige Émeraude Mejiro Ardan"
+    "searchName": "메지로 아르당 Neige Émeraude Neige Émeraude Neige Émeraude Mejiro Ardan",
+    "krReleased": true
   },
   {
     "id": 107201,
@@ -3723,7 +3884,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1072_107201.png",
     "releaseDate": "2022-04-19",
     "outfitName": "사백유성의 습격",
-    "searchName": "야에노 무테키 사백유성의 습격 Blazed Head, Covered Fists 四白流星の襲 Yaeno Muteki"
+    "searchName": "야에노 무테키 사백유성의 습격 Blazed Head, Covered Fists 四白流星の襲 Yaeno Muteki",
+    "krReleased": true
   },
   {
     "id": 107202,
@@ -3746,7 +3908,8 @@
     "image": "https://umamusumedb.com/img/characters/107202.webp",
     "releaseDate": "2024-04-30",
     "outfitName": "흑장 Zen",
-    "searchName": "야에노 무테키 흑장 Zen 黒将Zen Yaeno Muteki"
+    "searchName": "야에노 무테키 흑장 Zen 黒将Zen Yaeno Muteki",
+    "krReleased": true
   },
   {
     "id": 107301,
@@ -3769,7 +3932,8 @@
     "image": "https://umamusumedb.com/img/characters/107301.webp",
     "releaseDate": "2025-02-14",
     "outfitName": "뜻, 높고, 강하게!",
-    "searchName": "츠루마루 츠요시 뜻, 높고, 강하게! 志、高し、強し！ Tsurumaru Tsuyoshi"
+    "searchName": "츠루마루 츠요시 뜻, 높고, 강하게! 志、高し、強し！ Tsurumaru Tsuyoshi",
+    "krReleased": true
   },
   {
     "id": 107401,
@@ -3792,7 +3956,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1074_107401.png",
     "releaseDate": "2022-03-18",
     "outfitName": "브뤼니사주・라인",
-    "searchName": "메지로 브라이트 브뤼니사주・라인 Brunissage Line ブリュニサージュ・ライン Mejiro Bright"
+    "searchName": "메지로 브라이트 브뤼니사주・라인 Brunissage Line ブリュニサージュ・ライン Mejiro Bright",
+    "krReleased": true
   },
   {
     "id": 107402,
@@ -3815,7 +3980,8 @@
     "image": "https://umamusumedb.com/img/characters/107402.webp",
     "releaseDate": "2023-11-30",
     "outfitName": "거룩한 밤 경사로운 스노우 롤리타",
-    "searchName": "메지로 브라이트 거룩한 밤 경사로운 스노우 롤리타 清らに星澄むスノーロリィタ Mejiro Bright"
+    "searchName": "메지로 브라이트 거룩한 밤 경사로운 스노우 롤리타 清らに星澄むスノーロリィタ Mejiro Bright",
+    "krReleased": true
   },
   {
     "id": 107601,
@@ -3838,7 +4004,8 @@
     "image": "https://umamusumedb.com/img/characters/107601.webp",
     "releaseDate": "2023-04-10",
     "outfitName": "Saisir le rêve",
-    "searchName": "사쿠라 로렐 Saisir le rêve Saisir le rêve Saisir le rêve Sakura Laurel"
+    "searchName": "사쿠라 로렐 Saisir le rêve Saisir le rêve Saisir le rêve Sakura Laurel",
+    "krReleased": true
   },
   {
     "id": 107701,
@@ -3861,7 +4028,8 @@
     "image": "https://umamusumedb.com/img/characters/107701.webp",
     "releaseDate": "2023-08-24",
     "outfitName": "The Proud Road",
-    "searchName": "나리타 탑 로드 The Proud Road The Proud Road Narita Top Road"
+    "searchName": "나리타 탑 로드 The Proud Road The Proud Road Narita Top Road",
+    "krReleased": true
   },
   {
     "id": 107702,
@@ -3884,7 +4052,8 @@
     "image": "https://umamusumedb.com/img/characters/107702.webp",
     "releaseDate": "2024-11-28",
     "outfitName": "Celestial Road",
-    "searchName": "나리타 탑 로드 Celestial Road Celestial Road Narita Top Road"
+    "searchName": "나리타 탑 로드 Celestial Road Celestial Road Narita Top Road",
+    "krReleased": true
   },
   {
     "id": 107801,
@@ -3907,7 +4076,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1078_107801.png",
     "releaseDate": "2022-10-19",
     "outfitName": "Fluttertail Spirit",
-    "searchName": "야마닌 제퍼 Fluttertail Spirit Fluttertail Spirit Fluttertail Spirit Yamanin Zephyr"
+    "searchName": "야마닌 제퍼 Fluttertail Spirit Fluttertail Spirit Fluttertail Spirit Yamanin Zephyr",
+    "krReleased": true
   },
   {
     "id": 107802,
@@ -3930,7 +4100,8 @@
     "image": "https://umamusumedb.com/img/characters/107802.webp",
     "releaseDate": "2025-01-31",
     "outfitName": "Sugary Wind",
-    "searchName": "야마닌 제퍼 Sugary Wind Sugary Wind Yamanin Zephyr"
+    "searchName": "야마닌 제퍼 Sugary Wind Sugary Wind Yamanin Zephyr",
+    "krReleased": true
   },
   {
     "id": 107901,
@@ -3953,7 +4124,8 @@
     "image": "https://umamusumedb.com/img/characters/107901.webp",
     "releaseDate": "2025-01-20",
     "outfitName": "금의환향의 상서로운 별",
-    "searchName": "푸리오소 금의환향의 상서로운 별 衣錦還郷の瑞星 Furioso"
+    "searchName": "푸리오소 금의환향의 상서로운 별 衣錦還郷の瑞星 Furioso",
+    "krReleased": true
   },
   {
     "id": 108001,
@@ -3976,7 +4148,8 @@
     "image": "https://umamusumedb.com/img/characters/108001.webp",
     "releaseDate": "2024-03-12",
     "outfitName": "JJARIT-JJARIT GIZMO",
-    "searchName": "트랜센드 JJARIT-JJARIT GIZMO ZOKU-ZOKU GIZMO Transcend"
+    "searchName": "트랜센드 JJARIT-JJARIT GIZMO ZOKU-ZOKU GIZMO Transcend",
+    "krReleased": true
   },
   {
     "id": 108002,
@@ -3999,7 +4172,8 @@
     "image": "https://umamusumedb.com/img/characters/108002.webp",
     "releaseDate": "2025-10-29",
     "outfitName": "어스름의 네오 카구라",
-    "searchName": "트랜센드 어스름의 네오 카구라 宵闇ネオカグラ Transcend"
+    "searchName": "트랜센드 어스름의 네오 카구라 宵闇ネオカグラ Transcend",
+    "krReleased": false
   },
   {
     "id": 108101,
@@ -4022,7 +4196,8 @@
     "image": "https://umamusumedb.com/img/characters/108101.webp",
     "releaseDate": "2025-09-09",
     "outfitName": "Red Devil Gear",
-    "searchName": "에스푸아르 시티 Red Devil Gear Red Devil Gear Espoir City"
+    "searchName": "에스푸아르 시티 Red Devil Gear Red Devil Gear Espoir City",
+    "krReleased": false
   },
   {
     "id": 108201,
@@ -4045,7 +4220,8 @@
     "image": "https://umamusumedb.com/img/characters/108201.webp",
     "releaseDate": "2024-05-20",
     "outfitName": "Looking Fly!",
-    "searchName": "노스 플라이트 Looking Fly! Looking Fly! North Flight"
+    "searchName": "노스 플라이트 Looking Fly! Looking Fly! North Flight",
+    "krReleased": true
   },
   {
     "id": 108301,
@@ -4068,7 +4244,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1083_108301.png",
     "releaseDate": "2023-03-20",
     "outfitName": "Onyx Soldier",
-    "searchName": "심볼리 크리스 에스 Onyx Soldier Onyx Soldier Onyx Soldier Symboli Kris S"
+    "searchName": "심볼리 크리스 에스 Onyx Soldier Onyx Soldier Onyx Soldier Symboli Kris S",
+    "krReleased": true
   },
   {
     "id": 108302,
@@ -4091,7 +4268,8 @@
     "image": "https://umamusumedb.com/img/characters/108302.webp",
     "releaseDate": "2023-09-29",
     "outfitName": "Jetblack Automaton",
-    "searchName": "심볼리 크리스 에스 Jetblack Automaton Jetblack Automaton Symboli Kris S"
+    "searchName": "심볼리 크리스 에스 Jetblack Automaton Jetblack Automaton Symboli Kris S",
+    "krReleased": true
   },
   {
     "id": 108401,
@@ -4114,7 +4292,8 @@
     "image": "https://umamusumedb.com/img/characters/108401.webp",
     "releaseDate": "2023-05-19",
     "outfitName": "몸을 휘감는 케라브노스",
-    "searchName": "타니노 김렛 몸을 휘감는 케라브노스 Mantle of Keravnos 身に纏うケラヴノス Tanino Gimlet"
+    "searchName": "타니노 김렛 몸을 휘감는 케라브노스 Mantle of Keravnos 身に纏うケラヴノス Tanino Gimlet",
+    "krReleased": true
   },
   {
     "id": 108402,
@@ -4137,7 +4316,8 @@
     "image": "https://umamusumedb.com/img/characters/108402.webp",
     "releaseDate": "2025-03-31",
     "outfitName": "With a Twist",
-    "searchName": "타니노 김렛 With a Twist With a Twist Tanino Gimlet"
+    "searchName": "타니노 김렛 With a Twist With a Twist Tanino Gimlet",
+    "krReleased": true
   },
   {
     "id": 108501,
@@ -4160,7 +4340,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1085_108501.png",
     "releaseDate": "2023-03-10",
     "outfitName": "화려한 홍옥",
-    "searchName": "다이이치 루비 화려한 홍옥 Opulent Gem 華麗なる紅玉 Daiichi Ruby"
+    "searchName": "다이이치 루비 화려한 홍옥 Opulent Gem 華麗なる紅玉 Daiichi Ruby",
+    "krReleased": true
   },
   {
     "id": 108502,
@@ -4183,7 +4364,8 @@
     "image": "https://umamusumedb.com/img/characters/108502.webp",
     "releaseDate": "2024-03-29",
     "outfitName": "Flowing Blue",
-    "searchName": "다이이치 루비 Flowing Blue Flowing Blue Daiichi Ruby"
+    "searchName": "다이이치 루비 Flowing Blue Flowing Blue Daiichi Ruby",
+    "krReleased": true
   },
   {
     "id": 108601,
@@ -4206,7 +4388,8 @@
     "image": "https://umamusumedb.com/img/characters/108601.webp",
     "releaseDate": "2023-10-19",
     "outfitName": "오닉스・라인",
-    "searchName": "메지로 라모누 오닉스・라인 オニキス・ライン Mejiro Ramonu"
+    "searchName": "메지로 라모누 오닉스・라인 オニキス・ライン Mejiro Ramonu",
+    "krReleased": true
   },
   {
     "id": 108602,
@@ -4229,7 +4412,8 @@
     "image": "https://umamusumedb.com/img/characters/108602.webp",
     "releaseDate": "2025-05-30",
     "outfitName": "Untouchable Eden",
-    "searchName": "메지로 라모누 Untouchable Eden Untouchable Eden Mejiro Ramonu"
+    "searchName": "메지로 라모누 Untouchable Eden Untouchable Eden Mejiro Ramonu",
+    "krReleased": true
   },
   {
     "id": 108701,
@@ -4252,7 +4436,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1087_108701.png",
     "releaseDate": "2022-10-11",
     "outfitName": "Flare",
-    "searchName": "애스턴 마짱 Flare Flare Flare Aston Machan"
+    "searchName": "애스턴 마짱 Flare Flare Flare Aston Machan",
+    "krReleased": true
   },
   {
     "id": 108702,
@@ -4275,7 +4460,8 @@
     "image": "https://umamusumedb.com/img/characters/108702.webp",
     "releaseDate": "2025-01-31",
     "outfitName": "녹지 않는 설탕 과자",
-    "searchName": "애스턴 마짱 녹지 않는 설탕 과자 溶けない砂糖菓子 Aston Machan"
+    "searchName": "애스턴 마짱 녹지 않는 설탕 과자 溶けない砂糖菓子 Aston Machan",
+    "krReleased": true
   },
   {
     "id": 108801,
@@ -4298,7 +4484,8 @@
     "image": "https://umamusumedb.com/img/characters/108801.webp",
     "releaseDate": "2023-12-11",
     "outfitName": "검은 옥이 천 리를 간다",
-    "searchName": "사토노 크라운 검은 옥이 천 리를 간다 黒翠千里行 Satono Crown"
+    "searchName": "사토노 크라운 검은 옥이 천 리를 간다 黒翠千里行 Satono Crown",
+    "krReleased": true
   },
   {
     "id": 108802,
@@ -4321,7 +4508,8 @@
     "image": "https://umamusumedb.com/img/characters/108802.webp",
     "releaseDate": "2025-07-31",
     "outfitName": "맑은 섬에 핀 아름다운 꽃",
-    "searchName": "사토노 크라운 맑은 섬에 핀 아름다운 꽃 晴島花麗 Satono Crown"
+    "searchName": "사토노 크라운 맑은 섬에 핀 아름다운 꽃 晴島花麗 Satono Crown",
+    "krReleased": true
   },
   {
     "id": 108901,
@@ -4344,7 +4532,8 @@
     "image": "https://umamusumedb.com/img/characters/108901.webp",
     "releaseDate": "2023-12-20",
     "outfitName": "Grand itinéraire",
-    "searchName": "슈발 그랑 Grand itinéraire Grand itinéraire Cheval Grand"
+    "searchName": "슈발 그랑 Grand itinéraire Grand itinéraire Cheval Grand",
+    "krReleased": true
   },
   {
     "id": 108902,
@@ -4367,7 +4556,8 @@
     "image": "https://umamusumedb.com/img/characters/108902.webp",
     "releaseDate": "2025-07-31",
     "outfitName": "잔잔한 여름의 네이비 드롭",
-    "searchName": "슈발 그랑 잔잔한 여름의 네이비 드롭 夏凪ネイビードロップ Cheval Grand"
+    "searchName": "슈발 그랑 잔잔한 여름의 네이비 드롭 夏凪ネイビードロップ Cheval Grand",
+    "krReleased": true
   },
   {
     "id": 109001,
@@ -4390,7 +4580,8 @@
     "image": "https://umamusumedb.com/img/characters/109001.webp",
     "releaseDate": "2025-05-12",
     "outfitName": "Le beau sommet",
-    "searchName": "베르시나 Le beau sommet Le beau sommet Verxina"
+    "searchName": "베르시나 Le beau sommet Le beau sommet Verxina",
+    "krReleased": true
   },
   {
     "id": 109101,
@@ -4413,7 +4604,8 @@
     "image": "https://umamusumedb.com/img/characters/109101.webp",
     "releaseDate": "2024-01-19",
     "outfitName": "Voyage étincelant",
-    "searchName": "비블로스 Voyage étincelant Voyage étincelant Vivlos"
+    "searchName": "비블로스 Voyage étincelant Voyage étincelant Vivlos",
+    "krReleased": true
   },
   {
     "id": 109102,
@@ -4436,7 +4628,8 @@
     "image": "https://umamusumedb.com/img/characters/109102.webp",
     "releaseDate": "2025-08-14",
     "outfitName": "Éclat d'été",
-    "searchName": "비블로스 Éclat d'été Éclat d'été Vivlos"
+    "searchName": "비블로스 Éclat d'été Éclat d'été Vivlos",
+    "krReleased": true
   },
   {
     "id": 109201,
@@ -4459,7 +4652,8 @@
     "image": "https://umamusumedb.com/img/characters/109201.webp",
     "releaseDate": "2025-10-18",
     "outfitName": "한가운데◎스포트라이트",
-    "searchName": "단츠 플레임 한가운데◎스포트라이트 まんなか◎スポットライト Dantsu Flame"
+    "searchName": "단츠 플레임 한가운데◎스포트라이트 まんなか◎スポットライト Dantsu Flame",
+    "krReleased": false
   },
   {
     "id": 109301,
@@ -4482,7 +4676,8 @@
     "image": "https://umamusumedb.com/img/characters/109301.webp",
     "releaseDate": "2023-09-20",
     "outfitName": "Prism",
-    "searchName": "케이에스 미라클 Prism Prism K.S.Miracle"
+    "searchName": "케이에스 미라클 Prism Prism K.S.Miracle",
+    "krReleased": true
   },
   {
     "id": 109302,
@@ -4505,7 +4700,8 @@
     "image": "https://umamusumedb.com/img/characters/109302.webp",
     "releaseDate": "2025-08-29",
     "outfitName": "가을빛 안단테",
-    "searchName": "케이에스 미라클 가을빛 안단테 秋日色アンダンテ K.S.Miracle"
+    "searchName": "케이에스 미라클 가을빛 안단테 秋日色アンダンテ K.S.Miracle",
+    "krReleased": true
   },
   {
     "id": 109401,
@@ -4528,7 +4724,8 @@
     "image": "https://umamusumedb.com/img/characters/109401.webp",
     "releaseDate": "2024-06-13",
     "outfitName": "왕의 함성",
-    "searchName": "정글 포켓 왕의 함성 王者の喊声 Jungle Pocket"
+    "searchName": "정글 포켓 왕의 함성 王者の喊声 Jungle Pocket",
+    "krReleased": true
   },
   {
     "id": 109501,
@@ -4551,7 +4748,8 @@
     "image": "https://umamusumedb.com/img/characters/109501.webp",
     "releaseDate": "2025-09-19",
     "outfitName": "정수",
-    "searchName": "빌리브 정수 精粋 Believe"
+    "searchName": "빌리브 정수 精粋 Believe",
+    "krReleased": false
   },
   {
     "id": 109601,
@@ -4574,7 +4772,8 @@
     "image": "https://umamusumedb.com/img/characters/109601.webp",
     "releaseDate": "2025-03-21",
     "outfitName": "질주하는 붉은 갑주",
-    "searchName": "노 리즌 질주하는 붉은 갑주 紅色塗早駆具足 No Reason"
+    "searchName": "노 리즌 질주하는 붉은 갑주 紅色塗早駆具足 No Reason",
+    "krReleased": true
   },
   {
     "id": 109701,
@@ -4597,7 +4796,8 @@
     "image": "https://umamusumedb.com/img/characters/109701.webp",
     "releaseDate": "2025-08-24",
     "outfitName": "진홍빛 염원의 서의",
-    "searchName": "스틸 인 러브 진홍빛 염원의 서의 緋想の誓衣 Still in Love"
+    "searchName": "스틸 인 러브 진홍빛 염원의 서의 緋想の誓衣 Still in Love",
+    "krReleased": true
   },
   {
     "id": 109801,
@@ -4620,7 +4820,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1098_109801.png",
     "releaseDate": "2022-08-19",
     "outfitName": "음양팔괘☆운이 트이는 옷",
-    "searchName": "코파노 리키 음양팔괘☆운이 트이는 옷 Eightfold☆Fortune 陰陽八卦☆開運衣 Copano Rickey"
+    "searchName": "코파노 리키 음양팔괘☆운이 트이는 옷 Eightfold☆Fortune 陰陽八卦☆開運衣 Copano Rickey",
+    "krReleased": true
   },
   {
     "id": 109802,
@@ -4643,7 +4844,8 @@
     "image": "https://umamusumedb.com/img/characters/109802.webp",
     "releaseDate": "2025-04-30",
     "outfitName": "광채육리☆복을 부르는 옷",
-    "searchName": "코파노 리키 광채육리☆복을 부르는 옷 光彩陸離☆招福衣 Copano Rickey"
+    "searchName": "코파노 리키 광채육리☆복을 부르는 옷 光彩陸離☆招福衣 Copano Rickey",
+    "krReleased": true
   },
   {
     "id": 109901,
@@ -4666,7 +4868,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1099_109901.png",
     "releaseDate": "2023-01-10",
     "outfitName": "스타・라이트・십",
-    "searchName": "홋코 타루마에 스타・라이트・십 Starry Lightship スター・ライト・シップ Hokko Tarumae"
+    "searchName": "홋코 타루마에 스타・라이트・십 Starry Lightship スター・ライト・シップ Hokko Tarumae",
+    "krReleased": true
   },
   {
     "id": 109902,
@@ -4689,7 +4892,8 @@
     "image": "https://umamusumedb.com/img/characters/109902.webp",
     "releaseDate": "2024-07-29",
     "outfitName": "파스텔 마린・지역 아이돌",
-    "searchName": "홋코 타루마에 파스텔 마린・지역 아이돌 パステルマリン・ロコドル Hokko Tarumae"
+    "searchName": "홋코 타루마에 파스텔 마린・지역 아이돌 パステルマリン・ロコドル Hokko Tarumae",
+    "krReleased": true
   },
   {
     "id": 110001,
@@ -4712,7 +4916,8 @@
     "image": "https://gametora.com/images/umamusume/characters/thumb/chara_stand_1100_110001.png",
     "releaseDate": "2022-11-17",
     "outfitName": "Butterfly Sting",
-    "searchName": "원더 어큐트 Butterfly Sting Butterfly Sting Butterfly Sting Wonder Acute"
+    "searchName": "원더 어큐트 Butterfly Sting Butterfly Sting Butterfly Sting Wonder Acute",
+    "krReleased": true
   },
   {
     "id": 110002,
@@ -4735,7 +4940,8 @@
     "image": "https://umamusumedb.com/img/characters/110002.webp",
     "releaseDate": "2025-11-10",
     "outfitName": "은은한 등불・온천 향기를 두르고",
-    "searchName": "원더 어큐트 은은한 등불・온천 향기를 두르고 柔灯・湯の香の装い Wonder Acute"
+    "searchName": "원더 어큐트 은은한 등불・온천 향기를 두르고 柔灯・湯の香の装い Wonder Acute",
+    "krReleased": false
   },
   {
     "id": 110201,
@@ -4758,7 +4964,8 @@
     "image": "https://umamusumedb.com/img/characters/110201.webp",
     "releaseDate": "2024-04-19",
     "outfitName": "Ritmo della Terra",
-    "searchName": "사운즈 오브 어스 Ritmo della Terra リトモ・デッラ・テッラ Sounds of Earth"
+    "searchName": "사운즈 오브 어스 Ritmo della Terra リトモ・デッラ・テッラ Sounds of Earth",
+    "krReleased": true
   },
   {
     "id": 110401,
@@ -4781,7 +4988,8 @@
     "image": "https://umamusumedb.com/img/characters/110401.webp",
     "releaseDate": "2023-07-10",
     "outfitName": "등용지정",
-    "searchName": "카츠라기 에이스 등용지정 Dragon Rising 登竜之頂 Katsuragi Ace"
+    "searchName": "카츠라기 에이스 등용지정 Dragon Rising 登竜之頂 Katsuragi Ace",
+    "krReleased": true
   },
   {
     "id": 110402,
@@ -4804,7 +5012,8 @@
     "image": "https://umamusumedb.com/img/characters/110402.webp",
     "releaseDate": "2024-12-27",
     "outfitName": "아호・묵룡",
-    "searchName": "카츠라기 에이스 아호・묵룡 雅号・墨龍 Katsuragi Ace"
+    "searchName": "카츠라기 에이스 아호・묵룡 雅号・墨龍 Katsuragi Ace",
+    "krReleased": true
   },
   {
     "id": 110501,
@@ -4827,7 +5036,8 @@
     "image": "https://umamusumedb.com/img/characters/110501.webp",
     "releaseDate": "2023-04-19",
     "outfitName": "Universe-Naut",
-    "searchName": "네오 유니버스 Universe-Naut Universe-Naut Universe-Naut Neo Universe"
+    "searchName": "네오 유니버스 Universe-Naut Universe-Naut Universe-Naut Neo Universe",
+    "krReleased": true
   },
   {
     "id": 110502,
@@ -4850,7 +5060,8 @@
     "image": "https://umamusumedb.com/img/characters/110502.webp",
     "releaseDate": "2024-08-30",
     "outfitName": "Like “ZEER”",
-    "searchName": "네오 유니버스 Like “ZEER” Like “ZEER” Neo Universe"
+    "searchName": "네오 유니버스 Like “ZEER” Like “ZEER” Neo Universe",
+    "krReleased": true
   },
   {
     "id": 110601,
@@ -4873,7 +5084,8 @@
     "image": "https://umamusumedb.com/img/characters/110601.webp",
     "releaseDate": "2023-05-10",
     "outfitName": "미라클 메이크업!",
-    "searchName": "히시 미라클 미라클 메이크업! Miracle Maker みらくるめーくあっぷ！ Hishi Miracle"
+    "searchName": "히시 미라클 미라클 메이크업! Miracle Maker みらくるめーくあっぷ！ Hishi Miracle",
+    "krReleased": true
   },
   {
     "id": 110602,
@@ -4896,7 +5108,8 @@
     "image": "https://umamusumedb.com/img/characters/110602.webp",
     "releaseDate": "2025-08-29",
     "outfitName": "해피・리틀・노츠",
-    "searchName": "히시 미라클 해피・리틀・노츠 ハッピー・リトル・ノーツ Hishi Miracle"
+    "searchName": "히시 미라클 해피・리틀・노츠 ハッピー・リトル・ノーツ Hishi Miracle",
+    "krReleased": true
   },
   {
     "id": 110701,
@@ -4919,7 +5132,8 @@
     "image": "https://umamusumedb.com/img/characters/110701.webp",
     "releaseDate": "2023-11-20",
     "outfitName": "GLITTER!",
-    "searchName": "탭 댄스 시티 GLITTER! GLITTER! Tap Dance City"
+    "searchName": "탭 댄스 시티 GLITTER! GLITTER! Tap Dance City",
+    "krReleased": true
   },
   {
     "id": 110702,
@@ -4942,7 +5156,8 @@
     "image": "https://umamusumedb.com/img/characters/110702.webp",
     "releaseDate": "2025-03-31",
     "outfitName": "Tap! Tap! Tap!",
-    "searchName": "탭 댄스 시티 Tap! Tap! Tap! Tap! Tap! Tap! Tap Dance City"
+    "searchName": "탭 댄스 시티 Tap! Tap! Tap! Tap! Tap! Tap! Tap Dance City",
+    "krReleased": true
   },
   {
     "id": 110801,
@@ -4965,7 +5180,8 @@
     "image": "https://umamusumedb.com/img/characters/110801.webp",
     "releaseDate": "2024-02-24",
     "outfitName": "Red in Black",
-    "searchName": "두라멘테 Red in Black Red in Black Duramente"
+    "searchName": "두라멘테 Red in Black Red in Black Duramente",
+    "krReleased": true
   },
   {
     "id": 110901,
@@ -4988,7 +5204,8 @@
     "image": "https://umamusumedb.com/img/characters/110901.webp",
     "releaseDate": "2024-03-21",
     "outfitName": "Dream Successor",
-    "searchName": "라인 크라프트 Dream Successor Dream Successor Rhein Kraft"
+    "searchName": "라인 크라프트 Dream Successor Dream Successor Rhein Kraft",
+    "krReleased": true
   },
   {
     "id": 110902,
@@ -5011,7 +5228,8 @@
     "image": "https://umamusumedb.com/img/characters/110902.webp",
     "releaseDate": "2025-07-22",
     "outfitName": "Eternal Fairytale",
-    "searchName": "라인 크라프트 Eternal Fairytale Eternal Fairytale Rhein Kraft"
+    "searchName": "라인 크라프트 Eternal Fairytale Eternal Fairytale Rhein Kraft",
+    "krReleased": true
   },
   {
     "id": 111001,
@@ -5034,7 +5252,8 @@
     "image": "https://umamusumedb.com/img/characters/111001.webp",
     "releaseDate": "2024-09-10",
     "outfitName": "Future Weaver",
-    "searchName": "세자리오 Future Weaver Future Weaver Cesario"
+    "searchName": "세자리오 Future Weaver Future Weaver Cesario",
+    "krReleased": true
   },
   {
     "id": 111002,
@@ -5057,7 +5276,8 @@
     "image": "https://umamusumedb.com/img/characters/111002.webp",
     "releaseDate": "2025-05-30",
     "outfitName": "Twinbell Queen",
-    "searchName": "세자리오 Twinbell Queen Twinbell Queen Cesario"
+    "searchName": "세자리오 Twinbell Queen Twinbell Queen Cesario",
+    "krReleased": true
   },
   {
     "id": 111101,
@@ -5080,7 +5300,8 @@
     "image": "https://umamusumedb.com/img/characters/111101.webp",
     "releaseDate": "2024-11-18",
     "outfitName": "Inherited Hope",
-    "searchName": "에어 메사이어 Inherited Hope Inherited Hope Air Messiah"
+    "searchName": "에어 메사이어 Inherited Hope Inherited Hope Air Messiah",
+    "krReleased": true
   },
   {
     "id": 111301,
@@ -5103,7 +5324,8 @@
     "image": "https://umamusumedb.com/img/characters/111301.webp",
     "releaseDate": "2025-07-22",
     "outfitName": "Assorted Cuteness♡",
-    "searchName": "후사이치 판도라 Assorted Cuteness♡ Assorted Cuteness♡ Fusaichi Pandora"
+    "searchName": "후사이치 판도라 Assorted Cuteness♡ Assorted Cuteness♡ Fusaichi Pandora",
+    "krReleased": true
   },
   {
     "id": 111401,
@@ -5126,7 +5348,8 @@
     "image": "https://umamusumedb.com/img/characters/111401.webp",
     "releaseDate": "2025-11-19",
     "outfitName": "Heroína Inocente",
-    "searchName": "부에나 비스타 Heroína Inocente Heroína Inocente Buena Vista"
+    "searchName": "부에나 비스타 Heroína Inocente Heroína Inocente Buena Vista",
+    "krReleased": false
   },
   {
     "id": 111501,
@@ -5149,7 +5372,8 @@
     "image": "https://umamusumedb.com/img/characters/111501.webp",
     "releaseDate": "2025-02-24",
     "outfitName": "총람",
-    "searchName": "오르페브르 총람 総攬 Orfevre"
+    "searchName": "오르페브르 총람 総攬 Orfevre",
+    "krReleased": true
   },
   {
     "id": 111601,
@@ -5172,7 +5396,8 @@
     "image": "https://umamusumedb.com/img/characters/111601.webp",
     "releaseDate": "2024-08-24",
     "outfitName": "Regina dei fiori",
-    "searchName": "젠틸돈나 Regina dei fiori Regina dei fiori Gentildonna"
+    "searchName": "젠틸돈나 Regina dei fiori Regina dei fiori Gentildonna",
+    "krReleased": true
   },
   {
     "id": 111701,
@@ -5195,7 +5420,8 @@
     "image": "https://umamusumedb.com/img/characters/111701.webp",
     "releaseDate": "2024-12-10",
     "outfitName": "드라마틱・튀튀",
-    "searchName": "윈 바리아시옹 드라마틱・튀튀 ドラマティック・チュチュ Win Variation"
+    "searchName": "윈 바리아시옹 드라마틱・튀튀 ドラマティック・チュチュ Win Variation",
+    "krReleased": true
   },
   {
     "id": 111901,
@@ -5218,7 +5444,8 @@
     "image": "https://umamusumedb.com/img/characters/111901.webp",
     "releaseDate": "2024-06-26",
     "outfitName": "꿈길의 인연",
-    "searchName": "드림 저니 꿈길의 인연 夢路のよすが Dream Journey"
+    "searchName": "드림 저니 꿈길의 인연 夢路のよすが Dream Journey",
+    "krReleased": true
   },
   {
     "id": 111902,
@@ -5241,7 +5468,8 @@
     "image": "https://umamusumedb.com/img/characters/111902.webp",
     "releaseDate": "2025-11-28",
     "outfitName": "설백의 꿈길",
-    "searchName": "드림 저니 설백의 꿈길 雪白の夢路 Dream Journey"
+    "searchName": "드림 저니 설백의 꿈길 雪白の夢路 Dream Journey",
+    "krReleased": false
   },
   {
     "id": 112001,
@@ -5264,7 +5492,8 @@
     "image": "https://umamusumedb.com/img/characters/112001.webp",
     "releaseDate": "2024-07-19",
     "outfitName": "진실일로",
-    "searchName": "칼스톤 라이트 오 진실일로 真実一路 Calstone Light O"
+    "searchName": "칼스톤 라이트 오 진실일로 真実一路 Calstone Light O",
+    "krReleased": true
   },
   {
     "id": 112101,
@@ -5287,7 +5516,8 @@
     "image": "https://umamusumedb.com/img/characters/112101.webp",
     "releaseDate": "2024-09-20",
     "outfitName": "Chevalier fidèle",
-    "searchName": "뒤랑달 Chevalier fidèle Chevalier fidèle Durandal"
+    "searchName": "뒤랑달 Chevalier fidèle Chevalier fidèle Durandal",
+    "krReleased": true
   },
   {
     "id": 112401,
@@ -5310,7 +5540,8 @@
     "image": "https://umamusumedb.com/img/characters/112401.webp",
     "releaseDate": "2024-10-11",
     "outfitName": "POPPING!",
-    "searchName": "버블검 펠로 POPPING! POPPING! Bubble Gum Fellow"
+    "searchName": "버블검 펠로 POPPING! POPPING! Bubble Gum Fellow",
+    "krReleased": true
   },
   {
     "id": 112701,
@@ -5333,7 +5564,8 @@
     "image": "https://umamusumedb.com/img/characters/112701.webp",
     "releaseDate": "2025-04-21",
     "outfitName": "정의심의 검은 불꽃",
-    "searchName": "페노메노 정의심의 검은 불꽃 義心の黒焔 Fenomeno"
+    "searchName": "페노메노 정의심의 검은 불꽃 義心の黒焔 Fenomeno",
+    "krReleased": true
   },
   {
     "id": 113101,
@@ -5356,7 +5588,8 @@
     "image": "https://umamusumedb.com/img/characters/113101.webp",
     "releaseDate": "2025-03-11",
     "outfitName": "스마일・마이・웨이!",
-    "searchName": "그란 알레그리아 스마일・마이・웨이! すまいる・まい・うぇい！ Gran Alegria"
+    "searchName": "그란 알레그리아 스마일・마이・웨이! すまいる・まい・うぇい！ Gran Alegria",
+    "krReleased": true
   },
   {
     "id": 113201,
@@ -5379,7 +5612,8 @@
     "image": "https://umamusumedb.com/img/characters/113201.webp",
     "releaseDate": "2025-05-21",
     "outfitName": "9927 Wishes",
-    "searchName": "러브즈 온리 유 9927 Wishes 9927 Wishes Loves Only You"
+    "searchName": "러브즈 온리 유 9927 Wishes 9927 Wishes Loves Only You",
+    "krReleased": true
   },
   {
     "id": 113301,
@@ -5402,7 +5636,8 @@
     "image": "https://umamusumedb.com/img/characters/113301.webp",
     "releaseDate": "2025-06-13",
     "outfitName": "찬란한 편찬자",
-    "searchName": "크로노 제네시스 찬란한 편찬자 陸離の編纂者 Chrono Genesis"
+    "searchName": "크로노 제네시스 찬란한 편찬자 陸離の編纂者 Chrono Genesis",
+    "krReleased": true
   },
   {
     "id": 113501,
@@ -5425,6 +5660,7 @@
     "image": "https://umamusumedb.com/img/characters/113501.webp",
     "releaseDate": "2025-12-21",
     "outfitName": "Sunlit Outsider",
-    "searchName": "스테이 골드 Sunlit Outsider Sunlit Outsider Stay Gold"
+    "searchName": "스테이 골드 Sunlit Outsider Sunlit Outsider Stay Gold",
+    "krReleased": false
   }
 ]

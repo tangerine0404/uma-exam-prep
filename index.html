@@ -1139,7 +1139,7 @@ function runAutoRecommendationCore(){
  const compactFactorText=(node,recommendation)=>{const plan=(recommendation?.allFactorAssignments||recommendation?.traineeFactorAssignments||[]).find(x=>x.nodeKey===node.nodeKey);const existing=[...(plan?.existingFactors||[])].filter((f,i,a)=>a.findIndex(x=>normalizeFactorType(x.type||x.label)===normalizeFactorType(f.type||f.label)&&Number(x.stars)===Number(f.stars))===i);const assigned=plan?.assignedFactors||[];const names={turf:'잔디',dirt:'더트',sprint:'단',mile:'마',medium:'중',long:'장',front_runner:'도',pace_chaser:'행',late_surger:'입',end_closer:'추'};const items=[...existing.map(f=>({label:names[normalizeFactorType(f.type||f.label)]||factorTypeLabel(f.type||f.label)||'인자',stars:f.stars})),...assigned.map(f=>({label:names[normalizeFactorType(f.type)]||factorTypeLabel(f.type),stars:f.stars}))];return items.length?items.map(f=>escapeHtml(f.label)+' '+('★'.repeat(Math.max(1,Math.min(3,Number(f.stars)||1))))).join(' / '):'적인자 없음';};
  const renderCompactAncestorPair=(pair,r,index,label)=>'<div class="lineage-compact-pair"><div class="lineage-compact-label">'+label+'</div><button class="lineage-compact-toggle" type="button" onclick="this.nextElementSibling.classList.toggle(&quot;hidden&quot;);this.querySelector(&quot;.lineage-compact-chevron&quot;).textContent=this.nextElementSibling.classList.contains(&quot;hidden&quot;)?&quot;＋&quot;:&quot;－&quot;"><span>A · '+compactFactorText(pair[0],r)+'</span><span>B · '+compactFactorText(pair[1],r)+'</span><span class="lineage-compact-chevron">＋</span></button><div class="lineage-compact-detail hidden"><div class="lineage-compact-detail-grid">'+pair.map(n=>renderAncestorCard(n,true,r)).join('')+'</div></div></div>';
  const pairNodes=nodes=>Array.from({length:Math.ceil(nodes.length/2)},(_,i)=>nodes.slice(i*2,i*2+2));
-  const renderTreeTile=(node,label,r,isTrainee=false,compactLevel=0)=>{const ch=node?.ch||byId.get(Number(node?.id))||CHARACTER_DATA.find(c=>Number(c.id)===Number(node?.id))||CHARACTER_DATA.find(c=>Number(c.charId)===Number(node?.id));const name=ch?characterDisplay(ch):'미확인';const factor=isTrainee?'육성 대상':compactFactorText(node,r);const image=renderCharacterImage(ch,node?.id||ch?.id);const summary=compactLevel>=3?'<div class="lineage-tree-person">'+image+'<div><strong>'+escapeHtml(name)+'</strong></div></div>':'<div class="lineage-tree-person">'+image+'<div><strong>'+escapeHtml(name)+'</strong><small>'+factor+'</small></div></div>';if(compactLevel===0)return '<div class="lineage-tree-node is-trainee"><span class="lineage-tree-slot">'+label+'</span>'+summary+'</div>';if(compactLevel===1)return '<div class="lineage-tree-node"><span class="lineage-tree-slot">'+label+'</span>'+summary+renderAptitudeMini(node,r)+'</div>';const detailId='lineage-detail-'+String(node?.nodeKey||label).replace(/[^a-zA-Z0-9_-]/g,'-');return '<div class="lineage-tree-node-wrap"><button class="lineage-tree-node is-clickable" type="button" aria-expanded="false" onclick="const d=document.getElementById(\''+detailId+'\');const open=d.classList.toggle(\'hidden\')===false;this.setAttribute(\'aria-expanded\',String(open));this.querySelector(\'.lineage-tree-expand\').textContent=open?\'접기 −\':\'상세 +\'"><span class="lineage-tree-slot">'+label+'</span>'+summary+'<small class="lineage-tree-expand">상세 +</small></button><div id="'+detailId+'" class="lineage-tree-detail hidden">'+renderAncestorCard(node,true,r)+'</div></div>';};
+  const renderTreeTile=(node,label,r,isTrainee=false,compactLevel=0)=>{const ch=node?.ch||byId.get(Number(node?.id))||CHARACTER_DATA.find(c=>Number(c.id)===Number(node?.id))||CHARACTER_DATA.find(c=>Number(c.charId)===Number(node?.id));const name=ch?characterDisplay(ch):'미확인';const factor=isTrainee?'육성 대상':compactFactorText(node,r);const image=renderCharacterImage(ch,node?.id||ch?.id);const summary=compactLevel>=3?'<div class="lineage-tree-person">'+image+'<div><strong>'+escapeHtml(name)+'</strong></div></div>':'<div class="lineage-tree-person">'+image+'<div><strong>'+escapeHtml(name)+'</strong><small>'+factor+'</small></div></div>';const labelMatch=String(label).match(/^(부모|조부|증조|고조)\\s+(.+)$/);const labelHtml=labelMatch?'<span class="lineage-tree-slot"><span class="lineage-slot-generation">'+labelMatch[1]+'</span><span class="lineage-slot-path">'+labelMatch[2]+'</span></span>':'<span class="lineage-tree-slot">'+label+'</span>';if(compactLevel===0)return '<div class="lineage-tree-node is-trainee">'+labelHtml+summary+'</div>';if(compactLevel===1)return '<div class="lineage-tree-node">'+labelHtml+summary+renderAptitudeMini(node,r)+'</div>';const detailId='lineage-detail-'+String(node?.nodeKey||label).replace(/[^a-zA-Z0-9_-]/g,'-');return '<div class="lineage-tree-node-wrap"><button class="lineage-tree-node is-clickable" type="button" aria-expanded="false" onclick="const d=document.getElementById(\''+detailId+'\');const open=d.classList.toggle(\'hidden\')===false;this.setAttribute(\'aria-expanded\',String(open));this.querySelector(\'.lineage-tree-expand\').textContent=open?\'접기 −\':\'상세 +\'"><span class="lineage-tree-slot">'+label+'</span>'+summary+'<small class="lineage-tree-expand">상세 +</small></button><div id="'+detailId+'" class="lineage-tree-detail hidden">'+renderAncestorCard(node,true,r)+'</div></div>';};
 const renderPyramid=(r)=>{const branches=[r.branchA,r.branchB];const traineeCh=CHARACTER_DATA.find(c=>Number(c.id)===Number(r.tree?.[0]))||CHARACTER_DATA.find(c=>Number(c.charId)===Number(r.tree?.[0]));const traineeNode={id:traineeCh?.id||r.tree?.[0],ch:traineeCh};const gens=[[],[],[],[],[]];const add=(level,node,label)=>gens[level].push({node,label});add(0,traineeNode,'본육성');branches.forEach((branch,bi)=>{const pCode=bi===0?'A':'B';add(1,branch.node,'부모 '+pCode);(branch.children||[]).forEach((gp,gi)=>{const gCode=pCode+'-'+(gi===0?'A':'B');add(2,gp,'조부 '+gCode);(gp.children||[]).forEach((great,gri)=>{const ggCode=gCode+'-'+(gri===0?'A':'B');add(3,great,'증조 '+ggCode);(great.children||[]).forEach((high,hri)=>{add(4,high,'고조 '+ggCode+'-'+(hri===0?'A':'B'));});});});});const labels=['본육성','부모 · 2명','조부모 · 4명','증조부모 · 8명','고조부모 · 16명'];const html=gens.map((items,level)=>'<section class="lineage-tree-generation lineage-tree-generation-'+level+'"><div class="lineage-tree-heading">'+labels[level]+'</div><div class="lineage-tree-grid">'+items.map(it=>renderTreeTile(it.node,it.label,r,level===0,level)).join('')+'</div></section>').join('');return '<div class="lineage-pyramid"><div class="lineage-tree-scroll"><div class="lineage-tree">'+html+'</div></div><div class="lineage-tree-legend">세대가 내려갈수록 간략하게 표시됩니다. 증조부모·고조부모 칸의 ‘상세’를 누르면 이미지, 적성, 인자 및 육성 목표를 펼쳐볼 수 있습니다. A/B 표기는 부모부터 이어지는 혈통 경로입니다.</div></div>';};
   const renderHorizontalPyramid=(r)=>{
    const branches=[r.branchA,r.branchB];
@@ -1149,19 +1149,19 @@ const renderPyramid=(r)=>{const branches=[r.branchA,r.branchB];const traineeCh=C
    branches.forEach((branch,bi)=>{
     const pc=bi===0?'A':'B';
     const grandparents=branch.children||[];
-    grandGroups.push({title:'부모 '+pc+'의 부모',items:grandparents.map((gp,gi)=>({node:gp,label:'조부 '+pc+'-'+(gi===0?'A':'B')}))});
+    grandGroups.push({branch:pc,title:'부모 '+pc+' → 조부모',items:grandparents.map((gp,gi)=>({node:gp,label:'조부 '+pc+'-'+(gi===0?'A':'B')}))});
     grandparents.forEach((gp,gi)=>{
      const gc=pc+'-'+(gi===0?'A':'B');
      const greatGrandparents=gp.children||[];
-     greatGroups.push({title:'조부 '+gc+'의 부모',items:greatGrandparents.map((great,gri)=>({node:great,label:'증조 '+gc+'-'+(gri===0?'A':'B')}))});
+     greatGroups.push({branch:pc,title:'조부 '+gc+' → 증조부모',items:greatGrandparents.map((great,gri)=>({node:great,label:'증조 '+gc+'-'+(gri===0?'A':'B')}))});
      greatGrandparents.forEach((great,gri)=>{
       const ggc=gc+'-'+(gri===0?'A':'B');
       const highItems=(great.children||[]).map((high,hi)=>({node:high,label:'고조 '+ggc+'-'+(hi===0?'A':'B')}));
-      if(highItems.length) highGroups.push({title:'증조 '+ggc+'의 부모',items:highItems});
+      if(highItems.length) highGroups.push({branch:pc,title:'증조 '+ggc+' → 고조부모',items:highItems});
      });
     });
    });
-   const renderGroups=(groups,level)=>groups.filter(group=>group.items.length).map(group=>'<div class="lineage-down-branch-group"><div class="lineage-down-group-title">'+group.title+'</div><div class="lineage-down-pair">'+group.items.map(it=>'<div class="lineage-down-cell">'+renderTreeTile(it.node,it.label,r,false,level)+'</div>').join('')+'</div></div>').join('');
+   const renderGroups=(groups,level)=>groups.filter(group=>group.items.length).map(group=>'<div class="lineage-down-branch-group lineage-branch-'+group.branch.toLowerCase()+'"><div class="lineage-down-group-title">'+group.title+'</div><div class="lineage-down-pair">'+group.items.map(it=>'<div class="lineage-down-cell">'+renderTreeTile(it.node,it.label,r,false,level)+'</div>').join('')+'</div></div>').join('');
    return '<div class="lineage-pyramid lineage-down-pyramid">'+
     '<section class="lineage-down-generation lineage-down-generation-1"><div class="lineage-down-heading">부모 · 2명</div><div class="lineage-down-grid lineage-down-parent-grid">'+parentHtml+'</div></section>'+
     '<section class="lineage-down-generation lineage-down-generation-2"><div class="lineage-down-heading">조부모 · 4명</div><div class="lineage-down-groups lineage-down-grand-groups">'+renderGroups(grandGroups,2)+'</div></section>'+
@@ -1372,5 +1372,35 @@ renderChecks();renderGrand();loadCharacterData().then(()=>{renderChecks();render
  .lineage-down-groups{grid-template-columns:minmax(0,1fr)}
  .lineage-down-branch-group{padding:8px}
  .lineage-down-pair .lineage-tree-node{min-height:86px}
+}
+</style>
+<style>
+/* Clear generation labels and visually track each parent's lineage. */
+.lineage-down-branch-group{border-width:1.5px;min-width:0;overflow:hidden}
+.lineage-branch-a{background:#eff8ff;border-color:#83bce5}
+.lineage-branch-b{background:#fff4ef;border-color:#e9ad91}
+.lineage-branch-a .lineage-down-group-title{color:#236b9e}
+.lineage-branch-b .lineage-down-group-title{color:#a65336}
+.lineage-branch-a .lineage-tree-node{border-color:#a8cfe9!important}
+.lineage-branch-b .lineage-tree-node{border-color:#e7b9a6!important}
+.lineage-branch-a .lineage-tree-slot{color:#236b9e}
+.lineage-branch-b .lineage-tree-slot{color:#a65336}
+.lineage-tree-slot{display:flex!important;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;white-space:normal!important;line-height:1.2!important;min-width:0;margin:0 0 5px!important}
+.lineage-slot-generation{display:inline-block;padding:2px 5px;border-radius:5px;background:#e8edf2;color:#435565;font-size:9px;font-weight:850;white-space:nowrap}
+.lineage-slot-path{display:inline-block;font-size:10px;font-weight:850;letter-spacing:.02em;overflow-wrap:anywhere}
+.lineage-down-generation-3 .lineage-tree-slot,.lineage-down-generation-4 .lineage-tree-slot{font-size:10px!important}
+.lineage-down-generation-3 .lineage-tree-person strong,.lineage-down-generation-4 .lineage-tree-person strong{max-width:100%;text-align:center}
+.lineage-down-group-title{padding:3px 2px 6px;border-bottom:1px solid currentColor;white-space:normal;overflow-wrap:break-word}
+@media(max-width:650px){
+ .lineage-down-pair{grid-template-columns:minmax(0,1fr)}
+ .lineage-down-pair .lineage-down-cell .lineage-tree-node{min-height:74px;padding:7px 5px}
+ .lineage-down-generation-3 .lineage-tree-person .lineage-image-wrap,.lineage-down-generation-3 .lineage-tree-person .lineage-image-missing{width:40px;height:44px}
+ .lineage-down-generation-4 .lineage-tree-person .lineage-image-wrap,.lineage-down-generation-4 .lineage-tree-person .lineage-image-missing{width:36px;height:40px}
+}
+@media(max-width:390px){
+ .lineage-down-groups{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .lineage-down-group-title{font-size:10px}
+ .lineage-slot-generation{font-size:8px}
+ .lineage-slot-path{font-size:9px}
 }
 </style>

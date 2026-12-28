@@ -88,49 +88,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
  .blueprint-root{padding:13px 10px}
 }
 
-/* In-game inspired visual refresh */
-:root{--bg:#edf4fa;--panel:#fff;--ink:#263b52;--muted:#71869a;--green:#238fd0;--line:#d5e3ef;--soft:#eaf5fc;--accent:#b9e0f7}
-body{background:radial-gradient(ellipse at 12% 0%,#f8fcff 0,#edf4fa 52%,#e8f1f8 100%);color:var(--ink)}
-header{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(112deg,#dff3ff 0%,#f5fbff 48%,#e7f4fc 100%);border-bottom:1px solid #c7ddeb;padding-top:25px;padding-bottom:27px}
-header:before{content:"";position:absolute;z-index:-1;right:-38px;top:-92px;width:280px;height:280px;border:1px solid #b9dff4;border-radius:50%;box-shadow:0 0 0 18px #ffffff30,0 0 0 38px #ffffff20}
-header:after{content:"";position:absolute;z-index:-1;right:8%;bottom:0;width:190px;height:5px;background:linear-gradient(90deg,transparent,#77c4ed,transparent);transform:skewX(-35deg)}
-header small{display:inline-flex;align-items:center;gap:8px;padding:5px 11px;border:1px solid #b7dced;border-radius:5px;background:#ffffffa8;color:#1684c4;font-size:10px;letter-spacing:.13em}
-header small:before{content:"";width:7px;height:7px;border-radius:50%;background:#35a8e5;box-shadow:0 0 0 3px #35a8e522}
-h1{color:#244b6b;letter-spacing:-.045em;text-shadow:0 1px #fff}
-header p{color:#668198;font-size:13px}
-main{margin-top:17px}
-nav{gap:6px;padding:7px;margin-bottom:13px;border:1px solid #d5e4ef;border-radius:13px;background:#e5eff7;box-shadow:inset 0 1px 2px #23445a0b}
-nav button,.btn{border:1px solid transparent;border-radius:9px;background:transparent;color:#607b91;padding:9px 15px;transition:background .16s,border-color .16s,transform .16s}
-nav button:hover,.btn:hover{background:#fff;border-color:#d2e4f1}
-nav button.active,.btn.primary{background:linear-gradient(180deg,#45a9e2,#218bcf);border-color:#258ac7;color:#fff;box-shadow:0 3px 8px #2089c833,inset 0 1px #ffffff55}
-nav button.active{position:relative}
-nav button.active:after{content:"";position:absolute;left:18px;right:18px;bottom:3px;height:2px;border-radius:2px;background:#dff5ff}
-.card{position:relative;border:1px solid #d5e3ee;border-radius:15px;background:linear-gradient(155deg,#fff 0%,#fcfeff 100%);box-shadow:0 5px 16px #42627a0b,0 1px 2px #42627a08}
-.card>h2{position:relative;padding:0 0 10px;margin-bottom:13px;border-bottom:1px solid #e4edf4;color:#315773;font-size:17px;letter-spacing:-.025em}
-.card>h2:before{content:"";display:inline-block;width:4px;height:15px;margin:0 9px -2px 0;border-radius:3px;background:linear-gradient(#69c4ef,#238fd0)}
-.card>h3{color:#3d607a}
-.pill{border:1px solid #c7e5f6;background:#e9f6fd;color:#1685c4;border-radius:5px;letter-spacing:.02em}
-.notice{border:1px solid #c8e2f2;border-left:4px solid #58b6e8;border-radius:9px;background:linear-gradient(100deg,#eef9ff,#f7fcff);color:#456b86}
-.score-rule{border:1px solid #dbe8f1;border-radius:11px;background:linear-gradient(145deg,#f9fcff,#f0f7fc)}
-.score-line{border-color:#e3edf4}
-.score-value{color:#1689ca}
-input,select,textarea{border:1px solid #d4e1eb;border-radius:8px;background:#fbfdff;color:#29465e}
-input:focus,select:focus,textarea:focus{outline:2px solid #8ed0f3;outline-offset:1px;border-color:#58b4e6}
-.check{border:1px solid #d8e8f2;border-radius:8px;background:#f0f8fd;color:#45647b}
-.node{border:1px solid #d5e4ef;border-radius:10px;background:linear-gradient(150deg,#fff,#f3f9fd)}
-.blueprint-root{border:2px solid #8bc9ec;border-radius:12px;background:linear-gradient(145deg,#f1faff,#e3f4fd);box-shadow:0 4px 12px #258dcc12}
-.fixed-parent{border-color:#d4e4ef;border-radius:12px;background:linear-gradient(145deg,#fff,#f7fbfe)}
-.grandparent-slot{border-color:#bfd5e4;border-radius:9px;background:#fafdff}
-.aptitude-chip{border-color:#d8e5ee;border-radius:7px}
-.aptitude-edit-item{border-color:#e0eaf1;border-radius:8px;background:#f7fbfe}
-.target-aptitude{border-radius:8px}
-.target-aptitude.selected{border-color:#2699d9;background:#eaf7ff;box-shadow:0 0 0 2px #2699d91c}
-.suggestions{border-color:#c7dce9;border-radius:10px}
-.suggestion-item:hover,.suggestion-item:active{background:#eef8fe}
-footer{color:#8195a6}
-@media(max-width:700px){header{padding-top:21px;padding-bottom:22px}nav{border-radius:11px}nav button{padding:9px 12px;font-size:13px}.card{border-radius:12px}}
-
-\n/* In-game aptitude rank picker */\n.game-aptitude-list{display:flex;flex-direction:column;gap:8px;width:100%}.game-aptitude-item{display:block;flex:1 1 100%;padding:8px 9px}.game-aptitude-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}.game-aptitude-change{display:flex;align-items:center;gap:8px}.game-aptitude-arrow{font-weight:900;color:#8ba6b9}.game-goal-rank{min-width:25px}.rank-none{color:#91a0ad;background:#f4f6f8;border-color:#cbd4dc}.apt-rank-choices{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}.apt-rank-choice{min-width:0;padding:7px 2px;border:1px solid #d4e1eb;border-radius:7px;background:#fff;color:#557087;font:800 13px/1 system-ui;cursor:pointer}.apt-rank-choice:hover{border-color:#72bde8;background:#f0f9ff}.apt-rank-choice.selected{border:2px solid #238fd0;background:linear-gradient(180deg,#dff3ff,#cceaff);color:#126da5;box-shadow:0 0 0 2px #238fd01a;padding:6px 1px}@media(max-width:700px){.game-aptitude-item{padding:7px}.apt-rank-choice{padding:8px 1px;font-size:12px}}\n</style>
+\n/* Compact aptitude rows inspired by the game's inheritance screen */\n.game-aptitude-board{display:flex;flex-direction:column;gap:8px}.game-aptitude-group{padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff}.game-aptitude-group>strong{display:block;margin-bottom:6px;color:var(--muted);font-size:12px}.game-aptitude-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px}.game-aptitude-row{display:grid;grid-template-columns:minmax(0,1fr) 27px 12px 48px;align-items:center;gap:6px;min-height:32px}.game-aptitude-name{font-size:13px;font-weight:650}.game-aptitude-arrow{color:var(--muted);text-align:center;font-weight:800}.game-goal-button{width:100%;min-height:27px;padding:3px;border:1px solid #d4e1eb;border-radius:6px;background:#fff;font-weight:850;cursor:pointer}.game-goal-select{width:100%;min-height:29px;padding:3px;border:1px solid var(--green);border-radius:6px;background:#fff;font-weight:750}.rank-none{color:#71869a;background:#f4f6f8;border-color:#cbd4dc}@media(max-width:520px){.game-aptitude-grid{grid-template-columns:1fr}.game-aptitude-row{grid-template-columns:minmax(0,1fr) 27px 12px 54px}}\n</style>
 </head>
 <body>
 <header><small>UMAMUSUME · TRAINER SKILL EXAM</small><h1>기능시험 준비실</h1><p>프리 과정 고점 갱신 · 스코어 보너스 관리 · 시나리오 자동 전환</p></header>
@@ -204,9 +162,9 @@ function renderGoalAptitudes(ch){
  if(!ch){host.innerHTML='캐릭터를 검색해 선택하면 적성별 목표 등급을 바로 설정할 수 있습니다.';return;}
  const saved=get('pedigree',{}).goals||{};
  const groups=[
-  {title:'마장',keys:['turf','dirt']},
-  {title:'거리',keys:['sprint','mile','medium','long']},
-  {title:'각질',keys:['front_runner','pace_chaser','late_surger','end_closer']}
+  {title:'마장 적성',keys:['turf','dirt']},
+  {title:'거리 적성',keys:['sprint','mile','medium','long']},
+  {title:'각질 적성',keys:['front_runner','pace_chaser','late_surger','end_closer']}
  ];
  const ranks=['G','F','E','D','C','B','A','S'];
  const image=ch.image?'<img class="trainee-portrait" src="'+ch.image+'" alt="'+ch.name+'" loading="lazy">':'';
@@ -215,20 +173,32 @@ function renderGoalAptitudes(ch){
    const item=GOAL_APTS.find(x=>x[0]===k);
    const rank=String(ch.aptitude[k]||'?').toUpperCase();
    const goal=saved[k]||'';
-   const buttons=ranks.map(v=>'<button type="button" class="apt-rank-choice '+(goal===v?'selected':'')+'" data-rank="'+v+'" aria-pressed="'+(goal===v?'true':'false')+'">'+v+'</button>').join('');
-   return '<div class="aptitude-edit-item game-aptitude-item"><div class="game-aptitude-heading"><span class="aptitude-label">'+item[1]+'</span><span class="game-aptitude-change"><span class="aptitude-rank rank-'+rank+'">'+rank+'</span><span class="game-aptitude-arrow">→</span><strong class="aptitude-rank game-goal-rank '+(goal?'rank-'+goal:'rank-none')+'">'+(goal||'—')+'</strong></span></div><div class="apt-rank-choices" data-key="'+k+'">'+buttons+'</div></div>';
+   return '<div class="game-aptitude-row"><span class="game-aptitude-name">'+item[1]+'</span><span class="aptitude-rank rank-'+rank+'">'+rank+'</span><span class="game-aptitude-arrow">›</span><span class="game-goal-wrap"><button type="button" class="game-goal-button '+(goal?'rank-'+goal:'rank-none')+'" data-key="'+k+'">'+(goal||'선택')+'</button></span></div>';
   }).join('');
-  return '<div class="aptitude-group"><span class="aptitude-group-title">'+g.title+'</span><div class="aptitude-edit-list game-aptitude-list">'+items+'</div></div>';
+  return '<div class="game-aptitude-group"><strong>'+g.title+'</strong><div class="game-aptitude-grid">'+items+'</div></div>';
  }).join('');
- host.innerHTML='<div class="character-profile"><div class="character-profile-head">'+image+'<div><strong>'+ch.name+'</strong><div class="muted">'+(ch.outfitName||ch.outfit)+'</div><div class="muted">등급을 누르면 현재 적성에서 목표 적성으로 변경됩니다.</div></div></div>'+groupHtml+'</div>';
- host.querySelectorAll('.apt-rank-choices').forEach(row=>{
-  row.addEventListener('click',event=>{
-   const button=event.target.closest('button[data-rank]');
-   if(!button)return;
-   row.querySelectorAll('.apt-rank-choice').forEach(b=>{b.classList.toggle('selected',b===button);b.setAttribute('aria-pressed',b===button?'true':'false')});
-   const goal=button.dataset.rank;
-   const heading=row.parentElement.querySelector('.game-goal-rank');
-   heading.textContent=goal;heading.className='aptitude-rank game-goal-rank rank-'+goal;
+ host.innerHTML='<div class="character-profile"><div class="character-profile-head">'+image+'<div><strong>'+ch.name+'</strong><div class="muted">'+(ch.outfitName||ch.outfit)+'</div><div class="muted">적성 등급을 누르고 목표 등급을 선택하세요.</div></div></div><div class="game-aptitude-board">'+groupHtml+'</div></div>';
+ host.querySelectorAll('.game-goal-button').forEach(button=>{
+  button.addEventListener('click',()=>{
+   const key=button.dataset.key;
+   const current=button.textContent==='선택'?'':button.textContent;
+   const select=document.createElement('select');
+   select.className='game-goal-select';
+   select.setAttribute('aria-label','목표 적성 등급 선택');
+   select.innerHTML='<option value="">목표 없음</option>'+ranks.map(r=>'<option value="'+r+'">'+r+'</option>').join('');
+   select.value=current;
+   button.replaceWith(select);
+   select.focus();
+   const apply=()=>{
+    const value=select.value;
+    const replacement=document.createElement('button');
+    replacement.type='button';replacement.className='game-goal-button '+(value?'rank-'+value:'rank-none');
+    replacement.dataset.key=key;replacement.textContent=value||'선택';
+    select.replaceWith(replacement);
+    replacement.addEventListener('click',()=>{const next=host.querySelector('.game-goal-button[data-key="'+key+'"]');if(next)next.click()});
+   };
+   select.addEventListener('change',apply);
+   select.addEventListener('blur',apply,{once:true});
   });
  });
  $('blueprintTraineeName').textContent=ch.name+' · '+(ch.outfitName||ch.outfit);

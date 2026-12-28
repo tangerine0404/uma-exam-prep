@@ -861,13 +861,13 @@ function runAutoRecommendationCore(){
  const sharedG1=(a,b,names)=>{
   return [...new Set(names||[])].filter(name=>nodeCanRunRaceName(a,name)&&nodeCanRunRaceName(b,name));
  };
- const makeBranch=(rootId,rootTargets,globalUsed)=>{
+ const makeBranch=(rootId,rootTargets,globalUsed,selectedParentIds)=>{
   const root=byId.get(rootId),used=new Set(globalUsed),parentRaceKeys=[...new Set(G1_RACES.filter(ev=>baseCanRaceEvent(root,ev)===true).flatMap(ev=>[ev.surface==='Dirt'?'dirt':'turf',({Sprint:'sprint',Mile:'mile',Medium:'medium',Long:'long'})[ev.distance]]))],keys=parentRaceKeys.filter(k=>rankValue(root.aptitude?.[k])<3).sort((a,b)=>factorPriority.indexOf(a)-factorPriority.indexOf(b));
   const branchNames=targetNames[rootTargets===targets[0]?0:1]||[];
   const build=(parentId,depth)=>{
    if(depth>3)return [];
    const parentCh=byId.get(parentId);
-   const candidates=owned.filter(ch=>Number(ch.charId)!==Number(trainee.charId)&&(!used.has(Number(ch.charId))||useDup)&&Number(ch.charId)!==parentId)
+   const candidates=owned.filter(ch=>Number(ch.charId)!==Number(trainee.charId)&&!selectedParentIds.has(Number(ch.charId))&&(!used.has(Number(ch.charId))||useDup)&&Number(ch.charId)!==parentId)
     .map(ch=>{
       const id=Number(ch.charId),rel=scorePair(parentId,id)+(depth===1?triple(Number(trainee.charId),rootId,id):0);
       const sharedPotential=branchNames.filter(name=>characterCanRunRaceName(parentCh,name)&&characterCanRunRaceName(ch,name)).length;
@@ -928,9 +928,9 @@ function runAutoRecommendationCore(){
  const results=[];
  for(const pp of pairList.slice(0,Math.min(60,pairList.length))){
   const used=new Set([Number(trainee.charId),pp.a,pp.b]);
-  const branchA=makeBranch(pp.a,targets[0],used);
+  const selectedParentIds=new Set([Number(pp.a),Number(pp.b)]);const branchA=makeBranch(pp.a,targets[0],used,selectedParentIds);
   const branchUsed=new Set(used);const addIds=arr=>(arr||[]).forEach(n=>{branchUsed.add(n.id);addIds(n.children)});addIds(branchA.children);
-  const branchB=makeBranch(pp.b,targets[1],branchUsed);
+  const branchB=makeBranch(pp.b,targets[1],branchUsed,selectedParentIds);
   const parentStatsA=parentCareerStats(branchA.node),parentStatsB=parentCareerStats(branchB.node);
   const parentMandatoryCovered=parentStatsA.covered+parentStatsB.covered,parentMandatoryTotal=parentStatsA.total+parentStatsB.total,parentAdditionalG1=parentStatsA.additional+parentStatsB.additional;
   const rootShared=sharedG1(branchA.node,branchB.node,targetNames[0]);

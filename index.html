@@ -1008,8 +1008,13 @@ function runAutoRecommendationCore(){
   const needs=traineeAptitudePlan.filter(x=>x.missing>0).sort((a,b)=>factorPriority.indexOf(a.key)-factorPriority.indexOf(b.key)||b.missing-a.missing);
   for(const need of needs){
    let remain=need.missing;
+   const styleFactor=['front_runner','pace_chaser','late_surger','end_closer'].includes(need.key);
    const eligible=traineeFactorAssignments.filter(node=>!factorSlotOccupied(node)&&naturalReceiverRank(node.nodeRef,need.key)>=6)
-    .sort((a,b)=>naturalReceiverRank(b.nodeRef,need.key)-naturalReceiverRank(a.nodeRef,need.key)||Number(a.id)-Number(b.id));
+    .sort((a,b)=>{
+     const parentPriority=node=>String(node.label||'').startsWith('부모')?1:0;
+     const slotOrder=styleFactor?parentPriority(b)-parentPriority(a):parentPriority(a)-parentPriority(b);
+     return slotOrder||naturalReceiverRank(b.nodeRef,need.key)-naturalReceiverRank(a.nodeRef,need.key)||Number(a.id)-Number(b.id);
+    });
    // 필요한 별 수를 최소 개수의 개체에 배정합니다. 양쪽 혈통에 불필요하게 나누지 않습니다.
    for(const node of eligible){
     if(remain<=0)break;

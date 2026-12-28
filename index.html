@@ -265,7 +265,8 @@ function checkExamPeriod(){
 function saveExam(){let e={name:$('examName').value, start:$('examStart').value, end:$('examEnd').value, course:$('course').value, notes:$('examNotes').value};put('exam',e);checkExamPeriod();alert('시험 정보를 이 브라우저에 저장했습니다.')}
 let CHARACTER_DATA=[];
 const APTITUDE_LABELS=[['turf','잔디'],['dirt','더트'],['sprint','단거리'],['mile','마일'],['medium','중거리'],['long','장거리'],['front_runner','도주'],['pace_chaser','선행'],['late_surger','선입'],['end_closer','추입']];
-function characterDisplay(ch){return ch.name+' ('+(ch.outfitName||ch.outfit.slice(1,-1).trim())+')'}
+function characterOutfitLabel(ch){return ch.id===990001?'[Eternal Fairytale]':(ch.outfitName||ch.outfit.slice(1,-1).trim())}
+function characterDisplay(ch){return ch.id===990001?'[Eternal Fairytale] '+ch.name:ch.name+' ('+characterOutfitLabel(ch)+')'}
 function findCharacter(value){
  const v=(value||'').trim();
  return CHARACTER_DATA.find(ch=>characterDisplay(ch)===v || (ch.name+' '+ch.outfit.slice(1,-1).trim())===v || ch.id===Number(v))||null;
@@ -283,7 +284,7 @@ function aptitudeMarkup(ch){
   {title:'각질',items:[['front_runner','도주'],['pace_chaser','선행'],['late_surger','선입'],['end_closer','추입']]}
  ];
  const image=ch.image?'<img class="trainee-portrait" src="'+ch.image+'" alt="'+ch.name+'" loading="lazy">':'';
- return '<div class="character-profile"><div class="character-profile-head">'+image+'<div><strong>'+ch.name+'</strong><div class="muted">'+(ch.outfitName||ch.outfit)+'</div><div class="muted">카드 ID '+ch.id+'</div></div></div>'+groups.map(g=>'<div class="aptitude-group"><span class="aptitude-group-title">'+g.title+'</span><div class="aptitude-list">'+g.items.map(([k,l])=>{const rank=String(ch.aptitude[k]||'?').toUpperCase();return '<span class="aptitude-chip"><span class="aptitude-label">'+l+'</span><span class="aptitude-rank rank-'+rank+'">'+rank+'</span></span>'}).join('')+'</div></div>').join('')+'</div>';
+ return '<div class="character-profile"><div class="character-profile-head">'+image+'<div><strong>'+ch.name+'</strong><div class="muted">'+characterOutfitLabel(ch)+'</div><div class="muted">카드 ID '+ch.id+'</div></div></div>'+groups.map(g=>'<div class="aptitude-group"><span class="aptitude-group-title">'+g.title+'</span><div class="aptitude-list">'+g.items.map(([k,l])=>{const rank=String(ch.aptitude[k]||'?').toUpperCase();return '<span class="aptitude-chip"><span class="aptitude-label">'+l+'</span><span class="aptitude-rank rank-'+rank+'">'+rank+'</span></span>'}).join('')+'</div></div>').join('')+'</div>';
 }
 function showCharacterSuggestions(input,panel,aptPanel){
  const q=input.value.trim().toLocaleLowerCase();
@@ -293,7 +294,7 @@ function showCharacterSuggestions(input,panel,aptPanel){
  if(!matches.length){panel.innerHTML='<div class="suggestion-empty">일치하는 캐릭터가 없습니다.</div>';panel.classList.remove('hidden');return}
  matches.forEach(ch=>{
   const btn=document.createElement('button');btn.type='button';btn.className='suggestion-item';btn.addEventListener('pointerdown',e=>e.preventDefault());
-  const main=document.createElement('strong');main.textContent=ch.name+' ('+(ch.outfitName||ch.outfit)+')';
+  const main=document.createElement('strong');main.textContent=characterDisplay(ch);
   const sub=document.createElement('small');sub.textContent='잔디 '+ch.aptitude.turf+' · 더트 '+ch.aptitude.dirt+' · 단거리 '+ch.aptitude.sprint+' · 마일 '+ch.aptitude.mile+' · 중거리 '+ch.aptitude.medium+' · 장거리 '+ch.aptitude.long;
   btn.append(main,sub);
   btn.addEventListener('click',()=>{

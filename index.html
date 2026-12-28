@@ -348,6 +348,8 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
 /* Owned character collection */
 .owned-character-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
 .owned-character-card{display:flex;flex-direction:column;align-items:stretch;width:100%;max-width:100%;min-width:0;padding:7px;border:1px solid #d7e3ec;border-radius:12px;background:#fff;color:var(--ink);cursor:pointer;text-align:center;white-space:normal;transition:border-color .15s,background .15s}
+ .owned-character-card:not(.owned){background:#f2f4f6;border-color:#e1e5e9;color:#78838d}
+ .owned-character-card:not(.owned) img{background:#e9edf0}
 .owned-character-card.owned{border:2px solid #1d9bf0;background:#eff8ff;padding:6px}
 .owned-character-card img{display:block;width:100%;aspect-ratio:1/1;object-fit:contain;border-radius:8px;background:#f1f6fa;filter:brightness(.32) grayscale(.35);transition:filter .15s}
 .owned-character-card.owned img{filter:none}

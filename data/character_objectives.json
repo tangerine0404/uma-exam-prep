@@ -1054,12 +1054,6 @@
             "grade": "G1",
             "surface": "Turf",
             "distance": "Medium"
-          },
-          {
-            "name": "Tokyo Yushun (Japanese Derby)",
-            "grade": "G1",
-            "surface": "Turf",
-            "distance": "Medium"
           }
         ]
       },
@@ -1457,17 +1451,6 @@
         ]
       },
       {
-        "turn": 33,
-        "options": [
-          {
-            "name": "NHK Mile Cup",
-            "grade": "G1",
-            "surface": "Turf",
-            "distance": "Mile"
-          }
-        ]
-      },
-      {
         "turn": 34,
         "options": [
           {
@@ -1486,17 +1469,6 @@
             "grade": "G1",
             "surface": "Turf",
             "distance": "Long"
-          }
-        ]
-      },
-      {
-        "turn": 46,
-        "options": [
-          {
-            "name": "Mile Championship",
-            "grade": "G1",
-            "surface": "Turf",
-            "distance": "Mile"
           }
         ]
       },
@@ -3164,12 +3136,6 @@
             "grade": "G1",
             "surface": "Turf",
             "distance": "Long"
-          },
-          {
-            "name": "Tenno Sho (Autumn)",
-            "grade": "G1",
-            "surface": "Turf",
-            "distance": "Medium"
           }
         ]
       },
@@ -3203,17 +3169,6 @@
             "grade": "G2",
             "surface": "Turf",
             "distance": "Mile"
-          }
-        ]
-      },
-      {
-        "turn": 68,
-        "options": [
-          {
-            "name": "Tenno Sho (Autumn)",
-            "grade": "G1",
-            "surface": "Turf",
-            "distance": "Medium"
           }
         ]
       }
@@ -10747,10 +10702,6 @@
     ],
     "Loves Only You": [
       {
-        "turn": 24,
-        "options": []
-      },
-      {
         "turn": 31,
         "options": [
           {
@@ -10758,12 +10709,6 @@
             "grade": "G1",
             "surface": "Turf",
             "distance": "Mile"
-          },
-          {
-            "name": "Wasurenagusa Sho",
-            "grade": "OP",
-            "surface": "Turf",
-            "distance": "Medium"
           }
         ]
       },

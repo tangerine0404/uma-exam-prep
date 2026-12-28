@@ -274,7 +274,7 @@ function findCharacter(value){
 function parentCardMarkup(ch){
  if(!ch)return '캐릭터를 선택하면 적성이 표시됩니다.';
  const img=ch.image?'<img class="parent-portrait" src="'+ch.image+'" alt="'+ch.name+'" loading="lazy">':'';
- return '<div class="parent-card-head">'+img+'<div><strong>'+ch.name+'</strong><div class="muted">'+(ch.outfitName||ch.outfit)+'</div></div></div>'+aptitudeMarkup(ch);
+ return '<div class="parent-card-head">'+img+'<div><strong>'+ch.name+'</strong><div class="muted">'+characterOutfitLabel(ch)+'</div></div></div>'+aptitudeMarkup(ch);
 }
 function aptitudeMarkup(ch){
  if(!ch)return '캐릭터를 선택하면 마장·거리·각질 적성이 표시됩니다.';

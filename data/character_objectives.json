@@ -3171,6 +3171,17 @@
             "distance": "Mile"
           }
         ]
+      },
+      {
+        "turn": 68,
+        "options": [
+          {
+            "name": "Tenno Sho (Autumn)",
+            "grade": "G1",
+            "surface": "Turf",
+            "distance": "Medium"
+          }
+        ]
       }
     ],
     "Mejiro Bright": [

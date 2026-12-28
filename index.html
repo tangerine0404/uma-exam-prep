@@ -763,7 +763,7 @@ function setRecommendedSlots(tree){
  $('trainee').value=characterDisplay(trainee);$('trainee').dataset.characterId=trainee.id;
  $('traineeAptitudes').innerHTML=aptitudeMarkup(trainee);renderGoalAptitudes(trainee);
  const parentIds=[tree[1],tree[4]];
- parentIds.forEach((id,i)=>{const ch=CHARACTER_DATA.find(x=>Number(x.charId)===Number(id));const el=document.querySelector('.parentname[data-i="'+i+'"]');el.value=characterDisplay(ch);el.dataset.characterId=ch.id;document.querySelector('.parentapt[data-i="'+i+'"]').innerHTML=parentCardMarkup(ch)});
+ parentIds.forEach((id,i)=>{const ch=uniqueOwnedCharacters().find(x=>Number(x.charId)===Number(id))||CHARACTER_DATA.find(x=>Number(x.charId)===Number(id));const el=document.querySelector('.parentname[data-i="'+i+'"]');el.value=characterDisplay(ch);el.dataset.characterId=ch.id;document.querySelector('.parentapt[data-i="'+i+'"]').innerHTML=parentCardMarkup(ch)});
  applyParentAptitudeDefaults();renderChecks();document.querySelectorAll('.parent-lock').forEach(x=>x.checked=!!get('fixedParents',[false,false])[Number(x.dataset.i)]);
  [tree[2],tree[3],tree[5],tree[6]].forEach((id,i)=>{const ch=CHARACTER_DATA.find(x=>Number(x.charId)===Number(id));const el=document.querySelector('.gpname[data-i="'+i+'"]');el.value=characterDisplay(ch);el.dataset.characterId=ch.id;document.querySelector('.gpapt[data-i="'+i+'"]').innerHTML=aptitudeMarkup(ch)});
  const p=get('pedigree',{});p.trainee=characterDisplay(trainee);p.traineeId=trainee.id;p.traineeAptitude=trainee.aptitude;
@@ -872,8 +872,8 @@ function runAutoRecommendationCore(){
   return {rootId,root,children,node,aptitudePlan,covered:aptitudePlan.reduce((n,x)=>n+(x.missing===0?1:0),0),missing:aptitudePlan.reduce((n,x)=>n+x.missing,0),relation,targetNames:branchNames};
  };
  const pairList=[];
- for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++){
-  const a=ids[i],b=ids[j];
+ for(let i=0;i<ids.length;i++)for(let j=0;j<ids.length;j++){
+  const a=ids[i],b=ids[j];if(a===b)continue;
   if(fixedLocks[0]&&a!==fixedParentIds[0])continue;
   if(fixedLocks[1]&&b!==fixedParentIds[1])continue;
   if(!fixedLocks[0]&&lineFairytaleOwned&&Number(byId.get(a)?.id)!==110902)continue;

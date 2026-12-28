@@ -392,6 +392,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
 .lineage-pyramid-row-1 .lineage-pyramid-grid,.lineage-pyramid-row-2 .lineage-pyramid-grid,.lineage-pyramid-row-3 .lineage-pyramid-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 .lineage-pyramid .lineage-ancestor-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:5px 2px;min-width:0}
 .lineage-pyramid .lineage-ancestor-image{width:48px;height:50px;object-fit:contain;display:block;margin:0 auto}
+.lineage-pyramid .lineage-ancestor-image{visibility:visible!important;opacity:1!important;max-width:100%;flex:none}.lineage-image-missing{width:48px;height:50px;display:flex;align-items:center;justify-content:center;border:1px dashed #c4d5e0;border-radius:7px;color:#91a2ae;font-size:9px;text-align:center}
 .lineage-pyramid .lineage-grandparent-name{font-size:10px;text-align:center;overflow-wrap:anywhere}
 .lineage-pyramid .lineage-factor-slot{width:100%;box-sizing:border-box;min-height:28px;padding:3px 1px}
 .lineage-pyramid .lineage-factor-slot b{font-size:9px}
@@ -583,7 +584,7 @@ function dateISO(d){return d.toISOString().slice(0,10)}
 function stayGoldIsLocked(){return dateISO(new Date())>SCENARIO_SCHEDULE[0].end;}
 const EPIPHANEIA_DEFAULT_DATE='2027-12-20';
 function getStayGoldCharacter(){return CHARACTER_DATA.find(ch=>/^stay gold$/i.test(ch.baseName||'')||/스테이\s*골드|ステイゴールド/i.test(ch.name||''))||null;}
-function getLineCraftCharacter(){return CHARACTER_DATA.find(ch=>/라인\s*크라프트/i.test(ch.name||'')||/line craft/i.test(ch.baseName||''))||null;}
+function getLineCraftCharacter(){return CHARACTER_DATA.find(ch=>Number(ch.id)===110902)||null;}
 function getEpiphaneiaCharacter(){return CHARACTER_DATA.find(ch=>/에피파네이아|エピファネイア/i.test(ch.name||'')||/epiphaneia/i.test(ch.baseName||''))||null;}
 function defaultParentCandidates(){
  const today=dateISO(new Date()),line=getLineCraftCharacter(),sg=stayGoldIsLocked()?getStayGoldCharacter():null,epi=today>=EPIPHANEIA_DEFAULT_DATE?getEpiphaneiaCharacter():null;
@@ -713,11 +714,11 @@ function migrateOwnedCharacterIds(){
  return new Set(unique);
 }
 function uniqueOwnedCharacters(){
- const owned=migrateOwnedCharacterIds(),byChar=new Map();
+ const owned=migrateOwnedCharacterIds(),byChar=new Map(),lineAltOwned=owned.has(110902);
  CHARACTER_DATA.forEach(ch=>{
   if(!owned.has(Number(ch.id)))return;
-  const key=Number(ch.charId);
-  if(!byChar.has(key)||Number(ch.id)%100===1)byChar.set(key,ch);
+  const key=Number(ch.charId),current=byChar.get(key);
+  if(!current||(lineAltOwned&&Number(ch.id)===110902)||(Number(ch.id)%100===1&&Number(current.id)!==110902))byChar.set(key,ch);
  });
  return [...byChar.values()];
 }
@@ -784,7 +785,7 @@ function runAutoRecommendationCore(){
  if(!trainee){out.innerHTML='<div class="notice">먼저 육성 캐릭터를 선택해 주세요.</div>';return}
  if(!RELATION_TYPES.length||!RELATION_GROUPS.length){out.innerHTML='<div class="notice">상성 데이터가 아직 로드되지 않았습니다. 새로고침 후 다시 시도해 주세요.</div>';return}
  if(!G1_RACES.length){out.innerHTML='<div class="notice">G1 레이스 데이터를 불러오지 못했습니다. 새로고침 후 다시 시도해 주세요.</div>';return}
- const defaultCandidates=defaultParentCandidates();
+ const defaultCandidates=defaultParentCandidates().filter(ch=>ch&&owned.some(o=>Number(o.charId)===Number(ch.charId)));
  const defaultCandidateIds=new Set(defaultCandidates.map(ch=>Number(ch.charId)));
  const owned=uniqueOwnedCharacters().filter(ch=>Number(ch.charId)!==Number(trainee.charId));
  if(owned.length<30){out.innerHTML='<div class="notice">31칸 혈통을 중복 없이 구성하려면 육성 캐릭터를 제외하고 보유 캐릭터가 최소 30명 필요합니다. 현재 '+owned.length+'명입니다.</div>';return}
@@ -908,9 +909,9 @@ function runAutoRecommendationCore(){
  const top=results.slice(0,5);
  if(!top.length||!top[0].branchA.children?.length||!top[0].branchB.children?.length){out.innerHTML='<div class="notice">조건에 맞는 혈통을 구성하지 못했습니다. 보유 캐릭터를 더 등록해 주세요.</div>';return}
  window._lastRecommendations=top;
- const renderCharacterImage=(ch)=>ch?.image?'<img class="lineage-ancestor-image" src="'+escapeHtml(ch.image)+'" alt="'+escapeHtml(characterDisplay(ch))+'" title="'+escapeHtml(characterDisplay(ch))+'" loading="lazy">':'';
+ const renderCharacterImage=(ch,nodeId)=>{const resolved=ch||byId.get(Number(nodeId))||CHARACTER_DATA.find(c=>Number(c.charId)===Number(nodeId));const src=resolved?.image;return src?'<img class="lineage-ancestor-image" src="'+escapeHtml(src)+'" alt="'+escapeHtml(characterDisplay(resolved))+'" title="'+escapeHtml(characterDisplay(resolved))+'" loading="eager">':'<div class="lineage-image-missing">이미지 없음</div>';};
  const renderFactor=(node)=>{const found=inventory.filter(f=>Number(f.charId)===Number(node.id)).sort((a,b)=>Number(b.stars||0)-Number(a.stars||0))[0];return '<div class="lineage-factor-slot">'+(found?'<b>'+escapeHtml(found.type)+'</b><strong>'+'★'.repeat(Math.max(1,Math.min(3,Number(found.stars)||1)))+'</strong>':'<span>적인자 미등록</span>')+'</div>';};
- const renderAncestorCard=(node,showName=false)=>'<div class="lineage-ancestor-card">'+renderCharacterImage(node.ch)+(showName?'<strong class="lineage-grandparent-name">'+escapeHtml(characterDisplay(node.ch))+'</strong>':'')+renderFactor({id:node.id})+'</div>';
+ const renderAncestorCard=(node,showName=false)=>{const ch=node.ch||byId.get(Number(node.id))||CHARACTER_DATA.find(c=>Number(c.charId)===Number(node.id));return '<div class="lineage-ancestor-card">'+renderCharacterImage(ch,node.id)+(showName?'<strong class="lineage-grandparent-name">'+escapeHtml(characterDisplay(ch))+'</strong>':'')+renderFactor({id:node.id})+'</div>';};
  const flattenGeneration=(nodes,depth)=>{const result=[];(nodes||[]).forEach(n=>{if(n.depth===depth)result.push(n);flattenGeneration(n.children||[],depth)});return result;};
  const renderPyramid=(r)=>{const roots=[{id:r.branchA.rootId,ch:byId.get(r.branchA.rootId)},{id:r.branchB.rootId,ch:byId.get(r.branchB.rootId)}];const generations=[{label:'부모',nodes:roots},{label:'조부모',nodes:[...flattenGeneration(r.branchA.children,1),...flattenGeneration(r.branchB.children,1)]},{label:'증조부모',nodes:[...flattenGeneration(r.branchA.children,2),...flattenGeneration(r.branchB.children,2)]},{label:'고조부모',nodes:[...flattenGeneration(r.branchA.children,3),...flattenGeneration(r.branchB.children,3)]}];return '<div class="lineage-pyramid">'+generations.map((g,i)=>'<section class="lineage-pyramid-row lineage-pyramid-row-'+i+'"><div class="lineage-generation-title">'+g.label+' · '+g.nodes.length+'명</div><div class="lineage-pyramid-grid">'+g.nodes.map(n=>renderAncestorCard(n,i===0||i===1)).join('')+'</div></section>').join('')+'</div>';};
  const renderRootFactors=(branch)=>renderFactor({id:branch.rootId});

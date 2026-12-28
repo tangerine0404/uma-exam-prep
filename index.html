@@ -399,7 +399,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
 <button class="btn primary" id="recommendButton" type="button" onclick="runAutoRecommendation()">보유 캐릭터로 자동 추천</button>
 <div id="recommendResult" style="margin-top:12px"></div>
 </div>
-<div class="card span12"><h2>추천 엔진 상태</h2><div class="tree"><div class="node"><strong>조부모 A</strong><span class="muted">라인의 부모 후보</span></div><div class="node"><strong>조부모 B</strong><span class="muted">라인의 부모 후보</span></div><div class="node"><strong>조부모 C</strong><span class="muted">스골의 부모 후보</span></div><div class="node"><strong>조부모 D</strong><span class="muted">스골의 부모 후보</span></div></div><div class="notice">현재는 가계도 입력·조건 저장 단계입니다. 상성 → 목표 적성 계승 보정 → 더트 인자작 부담 순으로 후보를 평가하도록 설계했으며, 실제 추천값은 공식 게임 규칙과 검증 데이터가 확보된 뒤 계산합니다.</div></div>
+<div class="card span12"><h2>추천 엔진 상태</h2><div class="tree"><div class="node"><strong>조부모 A</strong><span class="muted">라인의 부모 후보</span></div><div class="node"><strong>조부모 B</strong><span class="muted">라인의 부모 후보</span></div><div class="node"><strong>조부모 C</strong><span class="muted">스골의 부모 후보</span></div><div class="node"><strong>조부모 D</strong><span class="muted">스골의 부모 후보</span></div></div><div class="notice">자동 추천은 보유 캐릭터 중 필수 적성을 만족하는 후보를 대상으로 관계 그룹 상성을 계산합니다. 부모 개별 상성과 조부모 개별 상성을 서로 다른 공식으로 산출하고, 전체 상성 → 목표 적성 적합도 → 더트 적성 순으로 추천합니다. 동일 G1 우승 보너스와 실제 보유 인자 별 등급은 아직 반영하지 않습니다.</div></div>
 </div></section>
 <section id="owned" class="tab hidden"><div class="grid">
 <div class="card span12" id="ownedManager">
@@ -695,11 +695,16 @@ function runAutoRecommendation(){
   for(const pa of pairsA)for(const pb of pairsB){
    const chosen=[pa.a.id,pa.b.id,pb.a.id,pb.b.id];
    if(new Set(chosen).size!==4)continue;
-   const affinity=pp.base+pa.score+pb.score;
+   const parentPairScore=scorePair(pp.a,pp.b);
+   const traineeParentA=scorePair(Number(trainee.charId),pp.a),traineeParentB=scorePair(Number(trainee.charId),pp.b);
+   const gpScores=[pa.a.rel,pa.b.rel,pb.a.rel,pb.b.rel];
+   const parentAScore=traineeParentA+parentPairScore+pa.a.rel+pa.b.rel;
+   const parentBScore=traineeParentB+parentPairScore+pb.a.rel+pb.b.rel;
+   const affinity=traineeParentA+traineeParentB+parentPairScore+gpScores.reduce((sum,v)=>sum+v,0);
    const dirt=chosen.reduce((sum,id)=>sum+rankValue(aptMap.get(id).aptitude.dirt),0)+rankValue(aptMap.get(pp.a).aptitude.dirt)+rankValue(aptMap.get(pp.b).aptitude.dirt);
-   const goalBonus=candidates.length?([pp.a,pp.b,...chosen].reduce((sum,id)=>sum+aptitudeFit(aptMap.get(id),goals),0)):0;
+   const goalBonus=[pp.a,pp.b,...chosen].reduce((sum,id)=>sum+aptitudeFit(aptMap.get(id),goals),0);
    const total=affinity*10000+goalBonus*100+dirt;
-   if(!best||total>best.total)best={tree:[Number(trainee.charId),pp.a,pa.a.id,pa.b.id,pp.b,pb.a.id,pb.b.id],affinity,goalBonus,dirt,total};
+   if(!best||total>best.total)best={tree:[Number(trainee.charId),pp.a,pa.a.id,pa.b.id,pp.b,pb.a.id,pb.b.id],affinity,parentAScore,parentBScore,parentPairScore,gpScores,goalBonus,dirt,total};
   }
   if(best)results.push(best);
  }
@@ -709,7 +714,8 @@ function runAutoRecommendation(){
  const top=unique.slice(0,5);
  if(!top.length){out.innerHTML='<div class="notice">조건에 맞는 가계도를 찾지 못했습니다. 보유 캐릭터를 더 등록해 주세요.</div>';return}
  window._lastRecommendations=top;
- out.innerHTML='<p><strong>추천 조합 '+top.length+'개</strong> · 상성 점수 우선, 목표 적성 적합도와 더트 적성은 보조 기준으로 반영</p>'+top.map((r,i)=>'<div class="node" style="text-align:left;margin:8px 0"><strong>'+(i+1)+'위 · 상성 '+r.affinity+'점 ('+(r.affinity>=151?'◎':r.affinity>=51?'○':'△')+')</strong><table class="recommend-table"><tr><th>부모 A</th><td>'+characterDisplay(aptMap.get(r.tree[1]))+'</td><th>부모 B</th><td>'+characterDisplay(aptMap.get(r.tree[4]))+'</td></tr><tr><th>조부모 A</th><td>'+characterDisplay(aptMap.get(r.tree[2]))+'</td><th>조부모 B</th><td>'+characterDisplay(aptMap.get(r.tree[3]))+'</td></tr><tr><th>조부모 C</th><td>'+characterDisplay(aptMap.get(r.tree[5]))+'</td><th>조부모 D</th><td>'+characterDisplay(aptMap.get(r.tree[6]))+'</td></tr></table><div class="recommend-actions"><button class="btn primary" type="button" onclick="applyRecommendation('+i+')">이 조합 적용</button></div></div>').join('')+'<div class="recommend-note">상성 점수는 GameTora 공개 관계 그룹·가중치 자료를 사용합니다. 목표 적성은 보유 캐릭터의 기본 적성 등급을 이용한 참고 점수이며, 실제 보유 인자 별 개수/별 등급과 계승 확률을 직접 계산한 값은 아닙니다. 더트 적성은 인자작 부담을 줄이는 보조 기준입니다.</div>';
+ const affinityRank=v=>v>=151?'◎':v>=51?'○':'△';
+ out.innerHTML='<p><strong>추천 조합 '+top.length+'개</strong> · 전체 상성 점수 우선, 목표 적성 적합도와 더트 적성은 보조 기준으로 반영</p>'+top.map((r,i)=>'<div class="node" style="text-align:left;margin:8px 0"><strong>'+(i+1)+'위 · 전체 상성 '+r.affinity+'점 ('+affinityRank(r.affinity)+')</strong><table class="recommend-table"><tr><th>부모 A</th><td>'+characterDisplay(aptMap.get(r.tree[1]))+'<br><small>개별 상성 '+r.parentAScore+'점 ('+affinityRank(r.parentAScore)+')</small></td><th>부모 B</th><td>'+characterDisplay(aptMap.get(r.tree[4]))+'<br><small>개별 상성 '+r.parentBScore+'점 ('+affinityRank(r.parentBScore)+')</small></td></tr><tr><th>조부모 A</th><td>'+characterDisplay(aptMap.get(r.tree[2]))+'<br><small>개별 상성 '+r.gpScores[0]+'점 ('+affinityRank(r.gpScores[0])+')</small></td><th>조부모 B</th><td>'+characterDisplay(aptMap.get(r.tree[3]))+'<br><small>개별 상성 '+r.gpScores[1]+'점 ('+affinityRank(r.gpScores[1])+')</small></td></tr><tr><th>조부모 C</th><td>'+characterDisplay(aptMap.get(r.tree[5]))+'<br><small>개별 상성 '+r.gpScores[2]+'점 ('+affinityRank(r.gpScores[2])+')</small></td><th>조부모 D</th><td>'+characterDisplay(aptMap.get(r.tree[6]))+'<br><small>개별 상성 '+r.gpScores[3]+'점 ('+affinityRank(r.gpScores[3])+')</small></td></tr></table><div class="recommend-actions"><button class="btn primary" type="button" onclick="applyRecommendation('+i+')">이 조합 적용</button></div></div>').join('')+'<div class="recommend-note">계산 방식: 부모 개별 상성은 육성마-부모, 부모끼리, 육성마·부모·해당 부모의 조부모(3자 공통 관계)를 합산합니다. 조부모 개별 상성은 육성마·부모·해당 조부모의 3자 공통 관계 점수만 계산합니다. 따라서 조부모에게 부모와 같은 2자 상성 점수를 더하지 않습니다.<br>관계 그룹·가중치 점수 기준이며, 동일 G1 우승 보너스(+3)는 각 캐릭터의 실제 우승 기록을 입력하는 기능이 아직 없어 제외했습니다. 목표 적성은 기본 적성 등급 참고 점수, 더트는 인자작 부담을 줄이는 보조 기준입니다. 실제 보유 인자 별 개수·별 등급에 따른 계승 확률은 아직 계산하지 않습니다.</div>';
 }
 function applyRecommendation(i){const r=window._lastRecommendations?.[i];if(!r)return;setRecommendedSlots(r.tree);$('savedMsg').textContent='추천 가계도를 적용했습니다. 설정 저장을 눌러 확정해 주세요.';document.getElementById('parentColumn').scrollIntoView({behavior:'smooth',block:'center'});}
 

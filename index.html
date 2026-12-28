@@ -57,7 +57,8 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
 .blueprint-parent-column{display:grid;grid-template-columns:1fr 1fr;gap:18px;position:relative}
 .blueprint-parent-card{position:relative;min-width:0;padding:13px;border:1px solid #bdd7e8;border-radius:12px;background:linear-gradient(145deg,#fff,#edf7fd);box-shadow:0 3px 10px #42627a0c}
 .blueprint-parent-card:before{content:"";position:absolute;left:50%;top:-1px;width:34px;height:3px;transform:translateX(-50%);border-radius:0 0 4px 4px;background:#61b8e8}
-.fixed-parent-head{min-height:78px}\n.parentname{margin:9px 0 6px;font-weight:700}.parentapt{margin-top:6px;font-size:11px}.parentapt .character-profile-head{display:none}.parentapt .aptitude-group{padding-top:5px}.parentapt .aptitude-chip{padding:3px 5px;font-size:10px}.parentapt .aptitude-rank{min-width:20px;height:20px;font-size:11px}
+.fixed-parent-head{min-height:78px}
+.parentname{margin:9px 0 6px;font-weight:700}.parentapt{margin-top:6px;font-size:11px}.parentapt .character-profile-head{display:none}.parentapt .aptitude-group{padding-top:5px}.parentapt .aptitude-chip{padding:3px 5px;font-size:10px}.parentapt .aptitude-rank{min-width:20px;height:20px;font-size:11px}
 .fixed-parent-image{width:68px;height:86px;background:linear-gradient(160deg,#f2f9fe,#e6f2fa);border-color:#d3e5f0}
 .pedigree-generation-tag{display:inline-block;margin-top:5px;padding:2px 8px;border-radius:4px;background:#e5f4fc;color:#2587bd;font-size:10px;font-weight:850}
 .pedigree-to-trainee{height:36px;display:block}
@@ -88,7 +89,10 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
  .blueprint-root{padding:13px 10px}
 }
 
-\n/* Compact aptitude rows inspired by the game's inheritance screen */\n.game-aptitude-board{display:flex;flex-direction:column;gap:8px}.game-aptitude-group{padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff}.game-aptitude-group>strong{display:block;margin-bottom:6px;color:var(--muted);font-size:12px}.game-aptitude-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px}.game-aptitude-row{display:grid;grid-template-columns:minmax(0,1fr) 27px 12px 48px;align-items:center;gap:6px;min-height:32px}.game-aptitude-name{font-size:13px;font-weight:650}.game-aptitude-arrow{color:var(--muted);text-align:center;font-weight:800}.game-goal-button{width:100%;min-height:27px;padding:3px;border:1px solid #d4e1eb;border-radius:6px;background:#fff;font-weight:850;cursor:pointer}.game-goal-select{width:100%;min-height:29px;padding:3px;border:1px solid var(--green);border-radius:6px;background:#fff;font-weight:750}.rank-none{color:#71869a;background:#f4f6f8;border-color:#cbd4dc}@media(max-width:520px){.game-aptitude-grid{grid-template-columns:1fr}.game-aptitude-row{grid-template-columns:minmax(0,1fr) 27px 12px 54px}}\n
+
+/* Compact aptitude rows inspired by the game's inheritance screen */
+.game-aptitude-board{display:flex;flex-direction:column;gap:8px}.game-aptitude-group{padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff}.game-aptitude-group>strong{display:block;margin-bottom:6px;color:var(--muted);font-size:12px}.game-aptitude-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px}.game-aptitude-row{display:grid;grid-template-columns:minmax(0,1fr) 27px 12px 48px;align-items:center;gap:6px;min-height:32px}.game-aptitude-name{font-size:13px;font-weight:650}.game-aptitude-arrow{color:var(--muted);text-align:center;font-weight:800}.game-goal-button{width:100%;min-height:27px;padding:3px;border:1px solid #d4e1eb;border-radius:6px;background:#fff;font-weight:850;cursor:pointer}.game-goal-select{width:100%;min-height:29px;padding:3px;border:1px solid var(--green);border-radius:6px;background:#fff;font-weight:750}.rank-none{color:#71869a;background:#f4f6f8;border-color:#cbd4dc}@media(max-width:520px){.game-aptitude-grid{grid-template-columns:1fr}.game-aptitude-row{grid-template-columns:minmax(0,1fr) 27px 12px 54px}}
+
 /* Horizontal, one-touch aptitude grade controls */
 .game-aptitude-grid{display:flex;flex-wrap:nowrap;gap:7px;overflow-x:auto;padding-bottom:3px}.game-aptitude-row{flex:1 0 auto;min-width:92px}
 .game-aptitude-row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:36px;padding:3px 2px;border-bottom:1px solid #edf1f4}
@@ -109,6 +113,15 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
 .parentapt .aptitude-rank{min-width:19px;height:19px;font-size:11px}
 .trainee-portrait,.parent-portrait{object-fit:contain;object-position:center;background:#f4f9fd}
 @media(max-width:700px){.aptitude-group{grid-template-columns:46px minmax(0,1fr);gap:5px}.parentapt .aptitude-group{grid-template-columns:31px minmax(0,1fr);gap:4px}.aptitude-chip{padding:3px 5px;gap:4px;font-size:11px}.aptitude-rank{min-width:21px;height:21px;font-size:12px}}
+/* Correct one-line-per-category aptitude layout for parent and grandparent cards */
+.parentapt .aptitude-group{display:grid !important;grid-template-columns:34px minmax(0,1fr) !important;align-items:center;gap:5px;padding-top:5px}
+.parentapt .aptitude-group-title{white-space:nowrap;font-size:10px}
+.parentapt .aptitude-list{display:flex;flex-wrap:nowrap;min-width:0;gap:4px;overflow-x:auto;overscroll-behavior-x:contain;padding:2px 1px 4px}
+.parentapt .aptitude-chip{display:inline-flex;flex:none;white-space:nowrap;gap:4px;padding:3px 5px;font-size:10px}
+.parentapt .aptitude-rank{min-width:19px;height:19px;font-size:11px}
+.trainee-portrait,.parent-portrait{object-fit:contain !important;object-position:center;background:#f4f9fd}
+@media(max-width:700px){.parentapt .aptitude-group{grid-template-columns:31px minmax(0,1fr) !important;gap:4px}.parentapt .aptitude-chip{padding:3px 5px;font-size:10px}}
+
 </style>
 </head>
 <body>
@@ -153,40 +166,15 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
 <div class="card span6"><h2>점수 변화 기록</h2><div id="recordList" class="muted">아직 저장된 점수 기록이 없습니다.</div></div>
 <div class="card span12"><div class="notice">스크린샷 자동 인식은 다음 개발 단계입니다. 이 프로토타입은 이미지를 서버로 전송하지 않으며, 현재 자동 OCR 기능은 포함하지 않습니다.</div></div>
 </div></section>
-<script>
-/* 독립 탭 내비게이션: 메인 앱 스크립트 오류와 분리 */
-document.addEventListener('DOMContentLoaded',function(){
-  var nav=document.getElementById('nav');
-  if(!nav)return;
-  function activateTab(target){
-    var section=document.getElementById(target);
-    if(!section||!section.classList.contains('tab'))target='home';
-    document.querySelectorAll('.tab').forEach(function(item){
-      item.classList.toggle('hidden',item.id!==target);
-    });
-    nav.querySelectorAll('button[data-tab]').forEach(function(item){
-      item.classList.toggle('active',item.getAttribute('data-tab')===target);
-    });
-  }
-  /* 저장된 탭을 DOM 준비 후에도 한 번 더 복원해 초기 표시 상태가 덮이지 않게 합니다. */
-  try{activateTab(localStorage.getItem('prep_activeTab')||'home');}catch(error){activateTab('home');}
-  nav.addEventListener('click',function(event){
-    var button=event.target.closest('button[data-tab]');
-    if(!button)return;
-    var target=button.getAttribute('data-tab');
-    activateTab(target);
-    try{localStorage.setItem('prep_activeTab',target);}catch(error){}
-  });
-});
-</script>
+
 </main><footer>기능시험 준비실 · 점수 경쟁 준비 도구 · 데이터는 이 기기의 브라우저에 저장됩니다.</footer>
 <script>
 const $=id=>document.getElementById(id), APTS=['마일','중거리','장거리','잔디','더트'], GOAL_APTS=[['turf','잔디'],['dirt','더트'],['sprint','단거리'],['mile','마일'],['medium','중거리'],['long','장거리'],['front_runner','도주'],['pace_chaser','선행'],['late_surger','선입'],['end_closer','추입']];
-function showTab(id){if(!document.getElementById(id)||!document.getElementById(id).classList.contains('tab'))id='home';document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('hidden',x.id!==id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));try{localStorage.setItem('prep_activeTab',id)}catch(e){}}
+function showTab(id){if(!document.getElementById(id)||!document.getElementById(id).classList.contains('tab'))id='home';document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('hidden',x.id!==id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));try{localStorage.setItem('prep_activeTab',id);if(location.hash!=='#'+id)history.replaceState(null,'','#'+id)}catch(e){}}
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
 function get(k,d){try{return JSON.parse(localStorage.getItem('prep_'+k))??d}catch{return d}}function put(k,v){localStorage.setItem('prep_'+k,JSON.stringify(v))}
 // 마지막으로 열어 둔 탭을 복원합니다.
-showTab(get('activeTab','home'));
+showTab((location.hash||'').slice(1)||get('activeTab','home'));
 function renderChecks(){ $('minChecks').innerHTML=APTS.map(a=>`<span class="check">${a} D 이상</span>`).join('');$('extraChecks').innerHTML=APTS.map(a=>`<label class="check"><input type="checkbox" value="${a}" class="extraApt"> ${a} 추가 강화</label>`).join('');}
 function renderGoalAptitudes(ch){
  const host=$('traineeAptitudes');
@@ -342,7 +330,7 @@ async function loadCharacterData(){
   if(!res.ok)throw new Error('HTTP '+res.status);
   CHARACTER_DATA=await res.json();
   CHARACTER_DATA.push(
-   {id:990001,charId:1109,name:'라인 크라프트',baseName:'라인 크라프트',outfit:'[Eternal Fairytale]',outfitName:'Eternal Fairytale',searchName:'라인 크라프트 Eternal Fairytale',image:'https://namu.wiki/jump/9rxfP7iuYInDIyfIsrQWqAAZsIKuAb31nbjPbBLTIOTtKm6x7f8JJaMYPDQfWFiSuah4zP%2BkqkCxQXtoyheh5w%3D%3D',aptitude:{turf:'A',dirt:'G',sprint:'B',mile:'A',medium:'A',long:'G',front_runner:'E',pace_chaser:'A',late_surger:'C',end_closer:'G'}},
+   {id:990001,charId:1109,name:'라인 크라프트',baseName:'라인 크라프트',outfit:'[Eternal Fairytale]',outfitName:'Eternal Fairytale',searchName:'라인 크라프트 Eternal Fairytale',image:'https://gametora.com/images/umamusume/characters/thumb/chara_stand_1109_110901.png',aptitude:{turf:'A',dirt:'G',sprint:'B',mile:'A',medium:'A',long:'G',front_runner:'E',pace_chaser:'A',late_surger:'C',end_closer:'G'}},
    {id:990002,charId:1135,name:'스테이 골드',baseName:'스테이 골드',outfit:'[Sunlit Outsider]',outfitName:'Sunlit Outsider',searchName:'스테이 골드 Sunlit Outsider',image:'https://gametora.com/images/umamusume/characters/thumb/chara_stand_1135_113501.png',aptitude:{turf:'A',dirt:'G',sprint:'G',mile:'G',medium:'A',long:'A',front_runner:'G',pace_chaser:'B',late_surger:'A',end_closer:'C'}}
   );
   const savedPedigree=get('pedigree',{});

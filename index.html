@@ -96,6 +96,19 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
 .game-rank-button:disabled{opacity:.55;cursor:default}
 .game-rank-select{width:64px;min-height:30px;padding:3px 5px;border:1px solid var(--green);border-radius:7px;background:#fff;font-weight:800}
 @media(max-width:520px){.game-aptitude-grid{gap:5px}.game-aptitude-row{min-width:86px;gap:6px}.game-aptitude-name{font-size:12px}.trainee-portrait{width:76px;height:76px}.parent-portrait{width:60px;height:60px}}
+
+/* Aptitudes: one horizontal line per category, matching the requested layout */
+.aptitude-group{display:grid;grid-template-columns:52px minmax(0,1fr);align-items:center;gap:8px;padding-top:7px}
+.aptitude-group-title{white-space:nowrap}
+.aptitude-list{display:flex;flex-wrap:nowrap;min-width:0;gap:5px;overflow-x:auto;overscroll-behavior-x:contain;padding:2px 1px 4px}
+.aptitude-chip{flex:none;gap:5px;padding:4px 6px;white-space:nowrap}
+.parentapt .aptitude-group{grid-template-columns:34px minmax(0,1fr);gap:5px;padding-top:5px}
+.parentapt .aptitude-group-title{font-size:10px}
+.parentapt .aptitude-list{gap:4px}
+.parentapt .aptitude-chip{padding:3px 5px;gap:4px;font-size:10px}
+.parentapt .aptitude-rank{min-width:19px;height:19px;font-size:11px}
+.trainee-portrait,.parent-portrait{object-fit:contain;object-position:center;background:#f4f9fd}
+@media(max-width:700px){.aptitude-group{grid-template-columns:46px minmax(0,1fr);gap:5px}.parentapt .aptitude-group{grid-template-columns:31px minmax(0,1fr);gap:4px}.aptitude-chip{padding:3px 5px;gap:4px;font-size:11px}.aptitude-rank{min-width:21px;height:21px;font-size:12px}}
 </style>
 </head>
 <body>
@@ -321,7 +334,7 @@ async function loadCharacterData(){
   if(!res.ok)throw new Error('HTTP '+res.status);
   CHARACTER_DATA=await res.json();
   CHARACTER_DATA.push(
-   {id:990001,charId:1109,name:'라인 크라프트',baseName:'라인 크라프트',outfit:'[Eternal Fairytale]',outfitName:'Eternal Fairytale',searchName:'라인 크라프트 Eternal Fairytale',image:'https://gametora.com/images/umamusume/characters/thumb/chara_stand_1109_110902.png',aptitude:{turf:'A',dirt:'G',sprint:'B',mile:'A',medium:'A',long:'G',front_runner:'E',pace_chaser:'A',late_surger:'C',end_closer:'G'}},
+   {id:990001,charId:1109,name:'라인 크라프트',baseName:'라인 크라프트',outfit:'[Eternal Fairytale]',outfitName:'Eternal Fairytale',searchName:'라인 크라프트 Eternal Fairytale',image:'https://namu.wiki/jump/9rxfP7iuYInDIyfIsrQWqAAZsIKuAb31nbjPbBLTIOTtKm6x7f8JJaMYPDQfWFiSuah4zP%2BkqkCxQXtoyheh5w%3D%3D',aptitude:{turf:'A',dirt:'G',sprint:'B',mile:'A',medium:'A',long:'G',front_runner:'E',pace_chaser:'A',late_surger:'C',end_closer:'G'}},
    {id:990002,charId:1135,name:'스테이 골드',baseName:'스테이 골드',outfit:'[Sunlit Outsider]',outfitName:'Sunlit Outsider',searchName:'스테이 골드 Sunlit Outsider',image:'https://gametora.com/images/umamusume/characters/thumb/chara_stand_1135_113501.png',aptitude:{turf:'A',dirt:'G',sprint:'G',mile:'G',medium:'A',long:'A',front_runner:'G',pace_chaser:'B',late_surger:'A',end_closer:'C'}}
   );
   const savedPedigree=get('pedigree',{});

@@ -158,16 +158,24 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
 document.addEventListener('DOMContentLoaded',function(){
   var nav=document.getElementById('nav');
   if(!nav)return;
+  function activateTab(target){
+    var section=document.getElementById(target);
+    if(!section||!section.classList.contains('tab'))target='home';
+    document.querySelectorAll('.tab').forEach(function(item){
+      item.classList.toggle('hidden',item.id!==target);
+    });
+    nav.querySelectorAll('button[data-tab]').forEach(function(item){
+      item.classList.toggle('active',item.getAttribute('data-tab')===target);
+    });
+  }
+  /* 저장된 탭을 DOM 준비 후에도 한 번 더 복원해 초기 표시 상태가 덮이지 않게 합니다. */
+  try{activateTab(localStorage.getItem('prep_activeTab')||'home');}catch(error){activateTab('home');}
   nav.addEventListener('click',function(event){
     var button=event.target.closest('button[data-tab]');
     if(!button)return;
     var target=button.getAttribute('data-tab');
-    document.querySelectorAll('.tab').forEach(function(section){
-      section.classList.toggle('hidden',section.id!==target);
-    });
-    nav.querySelectorAll('button[data-tab]').forEach(function(item){
-      item.classList.toggle('active',item===button);
-    });
+    activateTab(target);
+    try{localStorage.setItem('prep_activeTab',target);}catch(error){}
   });
 });
 </script>

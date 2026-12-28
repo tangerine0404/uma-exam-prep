@@ -17,7 +17,7 @@ jobs:
           import re
           html = Path("index.html").read_text()
           scripts = re.findall(r"<script>(.*?)</script>", html, re.S)
-          assert len(scripts) == 1, f"expected one script, got {len(scripts)}"
-          Path("/tmp/site.js").write_text(scripts[0])
+          assert scripts, "no inline scripts found"
+          Path("/tmp/site.js").write_text("\\n".join(scripts))
           PY
           node --check /tmp/site.js

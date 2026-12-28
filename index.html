@@ -400,6 +400,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
 .lineage-parent-plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .lineage-parent-plans>div{min-width:0}
 @media(max-width:520px){.lineage-pyramid .lineage-ancestor-image{width:38px;height:42px}}
+.parent-lock-label{display:inline-flex;align-items:center;gap:4px;flex:none;margin:0;padding:6px 8px;border:1px solid #c9dce9;border-radius:8px;background:#f2f9fe;color:#287eae;font-size:11px;font-weight:750;white-space:nowrap}.parent-lock-label input{width:auto;margin:0}
 </style>
 </head>
 <body>
@@ -421,8 +422,8 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
 <div class="pedigree-to-trainee" aria-hidden="true"><span></span></div>
 <div class="pedigree-generation-label"><span>부모 세대</span><i></i><span>2명 · 선택 가능</span></div>
 <div class="blueprint-parent-column" id="parentColumn">
-  <div class="blueprint-parent-card" id="parentCard0"><div class="pedigree-generation-tag">부모 A · 기본 추천</div><div class="autocomplete-wrap"><input class="parentname" data-i="0" autocomplete="off" placeholder="부모 A 검색"><div class="suggestions hidden parent-suggestions" data-i="0"></div></div><div class="muted parentapt" data-i="0">캐릭터 선택 시 적성 표시</div></div>
-  <div class="blueprint-parent-card" id="parentCard1"><div class="pedigree-generation-tag">부모 B · 기본 추천</div><div class="autocomplete-wrap"><input class="parentname" data-i="1" autocomplete="off" placeholder="부모 B 검색"><div class="suggestions hidden parent-suggestions" data-i="1"></div></div><div class="muted parentapt" data-i="1">캐릭터 선택 시 적성 표시</div></div>
+  <div class="blueprint-parent-card" id="parentCard0"><div class="pedigree-generation-tag">부모 A · 기본 추천</div><div class="row between" style="gap:6px;align-items:center"><div class="autocomplete-wrap" style="flex:1;min-width:0"><input class="parentname" data-i="0" autocomplete="off" placeholder="부모 A 검색"><div class="suggestions hidden parent-suggestions" data-i="0"></div></div><label class="parent-lock-label"><input type="checkbox" class="parent-lock" data-i="0" onchange="toggleParentLock(0,this.checked)"> 부모 고정</label></div><div class="muted parentapt" data-i="0">캐릭터 선택 시 적성 표시</div></div>
+  <div class="blueprint-parent-card" id="parentCard1"><div class="pedigree-generation-tag">부모 B · 기본 추천</div><div class="row between" style="gap:6px;align-items:center"><div class="autocomplete-wrap" style="flex:1;min-width:0"><input class="parentname" data-i="1" autocomplete="off" placeholder="부모 B 검색"><div class="suggestions hidden parent-suggestions" data-i="1"></div></div><label class="parent-lock-label"><input type="checkbox" class="parent-lock" data-i="1" onchange="toggleParentLock(1,this.checked)"> 부모 고정</label></div><div class="muted parentapt" data-i="1">캐릭터 선택 시 적성 표시</div></div>
 </div>
 <div class="pedigree-connector-row" aria-hidden="true"><span></span><span></span></div>
 <div class="pedigree-generation-label"><span>조부모 세대</span><i></i><span>4명</span></div>
@@ -471,6 +472,7 @@ let savedTab='home';try{savedTab=sessionStorage.getItem('prep_activeTab')||local
 showTab(savedTab);
 window.addEventListener('pagehide',()=>{const active=document.querySelector('nav button.active')?.dataset.tab||'home';try{localStorage.setItem('prep_activeTab',active);sessionStorage.setItem('prep_activeTab',active)}catch(e){}});
 window.addEventListener('pageshow',()=>window.scrollTo(0,0));
+function toggleParentLock(i,checked){const locks=get('fixedParents',[false,false]);locks[i]=!!checked;put('fixedParents',locks);}
 function parentCharacterAt(i){const input=document.querySelector('.parentname[data-i="'+i+'"]');return input?(CHARACTER_DATA.find(ch=>String(ch.id)===String(input.dataset.characterId))||findCharacter(input.value)):null;}
 function targetFromParentAptitude(ch){
  const apt=ch?.aptitude||{},surfaces=[['turf','Turf'],['dirt','Dirt']].filter(([k])=>rankValue(apt[k])>=4).map(x=>x[1]),distances=[['sprint','Sprint'],['mile','Mile'],['medium','Medium'],['long','Long']].filter(([k])=>rankValue(apt[k])>=4).map(x=>x[1]);
@@ -500,7 +502,7 @@ function saveParentGoals(event){
  put('parentG1Targets',v);put('parentG1TargetsCustom',custom);[0,1].forEach(renderParentG1Preview);
 }
 function raceDisplayName(name){
- const ko={'Asahi Hai Futurity Stakes':'아사히배 퓨처리티 스테이크스','Hanshin Juvenile Fillies':'한신 쥬버나일 필리스','Hopeful Stakes':'호프풀 스테이크스','Zen-Nippon Junior Yushun':'전일본 2세 우준','Oka Sho':'오카상','Satsuki Sho':'사츠키상','NHK Mile Cup':'NHK 마일컵','Japanese Oaks':'일본 오크스','Tokyo Yushun (Japanese Derby)':'일본 더비','Yasuda Kinen':'야스다 기념','Takarazuka Kinen':'다카라즈카 기념','Japan Dirt Derby':'재팬 더트 더비','Sprinters Stakes':'스프린터스 스테이크스','M.C. Nambu Hai':'마일 챔피언십 남부배','Kikuka Sho':'키쿠카상','Shuka Sho':'슈카상','Tenno Sho (Autumn)':'천황상(가을)','JBC Classic':'JBC 클래식','JBC Ladies’ Classic':'JBC 레이디스 클래식','JBC Sprint':'JBC 스프린트','Queen Elizabeth II Cup':'엘리자베스 여왕배','Japan Cup':'재팬컵','Mile Championship':'마일 챔피언십','Champions Cup':'챔피언스컵','Arima Kinen':'아리마 기념','Tokyo Daishoten':'도쿄 대상전','Kawasaki Kinen':'가와사키 기념','February Stakes':'페브러리 스테이크스','Osaka Hai':'오사카배','Takamatsunomiya Kinen':'타카마츠노미야 기념','Tenno Sho (Spring)':'천황상(봄)','Kashiwa Kinen':'카시와 기념','Victoria Mile':'빅토리아 마일','Teio Sho':'테이오상'};
+ const ko={'Asahi Hai Futurity Stakes':'아사히배 퓨처리티 스테이크스','Hanshin Juvenile Fillies':'한신 쥬버나일 필리스','Hopeful Stakes':'호프풀 스테이크스','Zen-Nippon Junior Yushun':'전일본 2세 우준','Oka Sho':'오카상','Satsuki Sho':'사츠키상','NHK Mile Cup':'NHK 마일컵','Japanese Oaks':'일본 오크스','Tokyo Yushun (Japanese Derby)':'일본 더비','Yasuda Kinen':'야스다 기념','Takarazuka Kinen':'다카라즈카 기념','Japan Dirt Derby':'재팬 더트 더비','Sprinters Stakes':'스프린터스 스테이크스','M.C. Nambu Hai':'마일 챔피언십 남부배','Kikuka Sho':'키쿠카상','Shuka Sho':'슈카상','Tenno Sho (Autumn)':'천황상(가을)','JBC Classic':'JBC 클래식','JBC Ladies’ Classic':'JBC 레이디스 클래식','JBC Sprint':'JBC 스프린트','Queen Elizabeth II Cup':'엘리자베스 여왕배','Japan Cup':'재팬컵','Mile Championship':'마일 챔피언십','Champions Cup':'챔피언스컵','Arima Kinen':'아리마 기념','Tokyo Daishoten':'도쿄 대상전','Kawasaki Kinen':'가와사키 기념','February Stakes':'페브러리 스테이크스','Osaka Hai':'오사카배','Takamatsunomiya Kinen':'타카마츠노미야 기념','Tenno Sho (Spring)':'천황상(봄)','Kashiwa Kinen':'카시와 기념','Victoria Mile':'빅토리아 마일','Teio Sho':'테이오상','Asahi Hai Futurity Stakes':'아사히배 퓨처리티 스테이크스','Hanshin Juvenile Fillies':'한신 쥬버나일 필리스','Hopeful Stakes':'호프풀 스테이크스','Zen-Nippon Junior Yushun':'전일본 2세 우준','Japan Dirt Derby':'재팬 더트 더비','M.C. Nambu Hai':'마일 챔피언십 남부배','JBC Ladies’ Classic':'JBC 레이디스 클래식','Queen Elizabeth II Cup':'엘리자베스 여왕배','Takamatsunomiya Kinen':'타카마츠노미야 기념','February Stakes':'페브러리 스테이크스'};
  return ko[name]||name;
 }
 function targetG1Races(target){
@@ -762,7 +764,7 @@ function setRecommendedSlots(tree){
  $('traineeAptitudes').innerHTML=aptitudeMarkup(trainee);renderGoalAptitudes(trainee);
  const parentIds=[tree[1],tree[4]];
  parentIds.forEach((id,i)=>{const ch=CHARACTER_DATA.find(x=>Number(x.charId)===Number(id));const el=document.querySelector('.parentname[data-i="'+i+'"]');el.value=characterDisplay(ch);el.dataset.characterId=ch.id;document.querySelector('.parentapt[data-i="'+i+'"]').innerHTML=parentCardMarkup(ch)});
- applyParentAptitudeDefaults();renderChecks();
+ applyParentAptitudeDefaults();renderChecks();document.querySelectorAll('.parent-lock').forEach(x=>x.checked=!!get('fixedParents',[false,false])[Number(x.dataset.i)]);
  [tree[2],tree[3],tree[5],tree[6]].forEach((id,i)=>{const ch=CHARACTER_DATA.find(x=>Number(x.charId)===Number(id));const el=document.querySelector('.gpname[data-i="'+i+'"]');el.value=characterDisplay(ch);el.dataset.characterId=ch.id;document.querySelector('.gpapt[data-i="'+i+'"]').innerHTML=aptitudeMarkup(ch)});
  const p=get('pedigree',{});p.trainee=characterDisplay(trainee);p.traineeId=trainee.id;p.traineeAptitude=trainee.aptitude;
  p.parents=parentIds.map(id=>{const ch=CHARACTER_DATA.find(x=>Number(x.charId)===Number(id));return {name:characterDisplay(ch),id:ch.id,aptitude:ch.aptitude}});
@@ -785,6 +787,9 @@ function runAutoRecommendationCore(){
  if(!RELATION_TYPES.length||!RELATION_GROUPS.length){out.innerHTML='<div class="notice">상성 데이터가 아직 로드되지 않았습니다. 새로고침 후 다시 시도해 주세요.</div>';return}
  if(!G1_RACES.length){out.innerHTML='<div class="notice">G1 레이스 데이터를 불러오지 못했습니다. 새로고침 후 다시 시도해 주세요.</div>';return}
  const owned=uniqueOwnedCharacters().filter(ch=>Number(ch.charId)!==Number(trainee.charId));
+ const fixedLocks=get('fixedParents',[false,false]),fixedParentIds=[0,1].map(i=>fixedLocks[i]?Number(parentCharacterAt(i)?.charId||0):0);
+ if(fixedLocks.some((v,i)=>v&&!fixedParentIds[i])){out.innerHTML='<div class="notice">부모를 고정하려면 먼저 해당 칸에 캐릭터를 선택해 주세요.</div>';return;}
+ const lineFairytaleOwned=owned.some(ch=>Number(ch.id)===110902);
  const defaultCandidates=defaultParentCandidates().filter(ch=>ch&&(Number(ch.id)===110902?migrateOwnedCharacterIds().has(110902):owned.some(o=>Number(o.charId)===Number(ch.charId))));
  const defaultCandidateIds=new Set(defaultCandidates.map(ch=>Number(ch.charId)));
  if(owned.length<30){out.innerHTML='<div class="notice">31칸 혈통을 중복 없이 구성하려면 육성 캐릭터를 제외하고 보유 캐릭터가 최소 30명 필요합니다. 현재 '+owned.length+'명입니다.</div>';return}
@@ -869,6 +874,9 @@ function runAutoRecommendationCore(){
  const pairList=[];
  for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++){
   const a=ids[i],b=ids[j];
+  if(fixedLocks[0]&&a!==fixedParentIds[0])continue;
+  if(fixedLocks[1]&&b!==fixedParentIds[1])continue;
+  if(!fixedLocks[0]&&lineFairytaleOwned&&Number(byId.get(a)?.id)!==110902)continue;
   const ca=byId.get(a),cb=byId.get(b);
   const rootsScore=scorePair(Number(trainee.charId),a)+scorePair(Number(trainee.charId),b)+scorePair(a,b);
   const shared=targetNames[0].filter(name=>targetNames[1].includes(name)&&characterCanRunRaceName(ca,name)&&characterCanRunRaceName(cb,name)).length;
@@ -882,11 +890,12 @@ function runAutoRecommendationCore(){
    if(/epiphaneia|에피파네이아|エピファネイア/i.test(bn+' '+nm))return Math.max(effectiveStyleRank('front_runner'),effectiveStyleRank('pace_chaser'))>=preferred;
    return true;
   };
+  const lineFairytalePriority=Number(ca.id)===110902?1:0;
   const defaultFit=(defaultCandidateIds.has(Number(ca.charId))&&styleDefaultEligible(ca)?1:0)+(defaultCandidateIds.has(Number(cb.charId))&&styleDefaultEligible(cb)?1:0);
   const rootDeficit=deficit(ca,targetKeys[0])+deficit(cb,targetKeys[1]);
-  pairList.push({a,b,rootsScore,shared,goalFit,rootDeficit,defaultFit});
+  pairList.push({a,b,rootsScore,shared,goalFit,rootDeficit,defaultFit,lineFairytalePriority});
  }
- pairList.sort((a,b)=>b.goalFit-a.goalFit||b.defaultFit-a.defaultFit||b.shared-a.shared||b.rootsScore-a.rootsScore||a.rootDeficit-b.rootDeficit);
+ pairList.sort((a,b)=>b.lineFairytalePriority-a.lineFairytalePriority||b.defaultFit-a.defaultFit||b.goalFit-a.goalFit||b.shared-a.shared||b.rootsScore-a.rootsScore||a.rootDeficit-b.rootDeficit);
  const results=[];
  for(const pp of pairList.slice(0,Math.min(60,pairList.length))){
   const used=new Set([Number(trainee.charId),pp.a,pp.b]);
@@ -913,16 +922,16 @@ function runAutoRecommendationCore(){
   const baseAffinity=pp.rootsScore+branchA.relation+branchB.relation;
   const affinity=baseAffinity+g1Bonus,missing=branchA.missing+branchB.missing;
   const total=traineeG1Count*1000000000+traineeFactorCovered*10000000-traineeFactorMissing*100000+lineageG1Count*10000+affinity*100+pp.goalFit*10-pp.rootDeficit;
-  results.push({tree:[Number(trainee.charId),pp.a,branchA.children?.[0]?.id,branchA.children?.[1]?.id,pp.b,branchB.children?.[0]?.id,branchB.children?.[1]?.id],evolutionPriority:pp.defaultFit,affinity,baseAffinity,g1Count:traineeG1Count,traineeG1Count,traineeG1Names,traineeAptitudePlan,traineeFactorCovered,traineeFactorMissing,lineageG1Count,g1Bonus,g1Pairs,rootShared,branchA,branchB,total});
+  results.push({tree:[Number(trainee.charId),pp.a,branchA.children?.[0]?.id,branchA.children?.[1]?.id,pp.b,branchB.children?.[0]?.id,branchB.children?.[1]?.id],lineFairytalePriority:pp.lineFairytalePriority,evolutionPriority:pp.defaultFit,affinity,baseAffinity,g1Count:traineeG1Count,traineeG1Count,traineeG1Names,traineeAptitudePlan,traineeFactorCovered,traineeFactorMissing,lineageG1Count,g1Bonus,g1Pairs,rootShared,branchA,branchB,total});
  }
- results.sort((a,b)=>b.traineeG1Count-a.traineeG1Count||b.traineeFactorCovered-a.traineeFactorCovered||a.traineeFactorMissing-b.traineeFactorMissing||b.lineageG1Count-a.lineageG1Count||b.evolutionPriority-a.evolutionPriority||b.total-a.total);
+ results.sort((a,b)=>b.lineFairytalePriority-a.lineFairytalePriority||b.traineeG1Count-a.traineeG1Count||b.traineeFactorCovered-a.traineeFactorCovered||a.traineeFactorMissing-b.traineeFactorMissing||b.lineageG1Count-a.lineageG1Count||b.evolutionPriority-a.evolutionPriority||b.total-a.total);
  const top=results.slice(0,5);
  if(!top.length||!top[0].branchA.children?.length||!top[0].branchB.children?.length){out.innerHTML='<div class="notice">조건에 맞는 혈통을 구성하지 못했습니다. 보유 캐릭터를 더 등록해 주세요.</div>';return}
  window._lastRecommendations=top;
  const renderCharacterImage=(ch,nodeId)=>{const resolved=ch||byId.get(Number(nodeId))||CHARACTER_DATA.find(c=>Number(c.charId)===Number(nodeId));const src=resolved?.image;return src?'<img class="lineage-ancestor-image" src="'+escapeHtml(src)+'" alt="'+escapeHtml(characterDisplay(resolved))+'" title="'+escapeHtml(characterDisplay(resolved))+'" loading="eager">':'<div class="lineage-image-missing">이미지 없음</div>';};
  const renderFactor=(node)=>{const found=inventory.filter(f=>Number(f.charId)===Number(node.id)).sort((a,b)=>Number(b.stars||0)-Number(a.stars||0))[0];return '<div class="lineage-factor-slot">'+(found?'<b>'+escapeHtml(found.type)+'</b><strong>'+'★'.repeat(Math.max(1,Math.min(3,Number(found.stars)||1)))+'</strong>':'<span>적인자 미등록</span>')+'</div>';};
  const renderAncestorCard=(node,showName=false)=>{const ch=node.ch||byId.get(Number(node.id))||CHARACTER_DATA.find(c=>Number(c.charId)===Number(node.id));return '<div class="lineage-ancestor-card">'+renderCharacterImage(ch,node.id)+(showName?'<strong class="lineage-grandparent-name">'+escapeHtml(characterDisplay(ch))+'</strong>':'')+renderFactor({id:node.id})+'</div>';};
- const flattenGeneration=(nodes,depth)=>{const result=[];(nodes||[]).forEach(n=>{if(n.depth===depth)result.push(n);flattenGeneration(n.children||[],depth)});return result;};
+ const flattenGeneration=(nodes,depth)=>{if(depth===1)return nodes||[];return (nodes||[]).flatMap(n=>flattenGeneration(n.children||[],depth-1));};
  const renderPyramid=(r)=>{const roots=[{id:r.branchA.rootId,ch:byId.get(r.branchA.rootId)},{id:r.branchB.rootId,ch:byId.get(r.branchB.rootId)}];const generations=[{label:'부모',nodes:roots},{label:'조부모',nodes:[...flattenGeneration(r.branchA.children,1),...flattenGeneration(r.branchB.children,1)]},{label:'증조부모',nodes:[...flattenGeneration(r.branchA.children,2),...flattenGeneration(r.branchB.children,2)]},{label:'고조부모',nodes:[...flattenGeneration(r.branchA.children,3),...flattenGeneration(r.branchB.children,3)]}];return '<div class="lineage-pyramid">'+generations.map((g,i)=>'<section class="lineage-pyramid-row lineage-pyramid-row-'+i+'"><div class="lineage-generation-title">'+g.label+' · '+g.nodes.length+'명</div><div class="lineage-pyramid-grid">'+g.nodes.map(n=>renderAncestorCard(n,i===0||i===1)).join('')+'</div></section>').join('')+'</div>';};
  const renderRootFactors=(branch)=>renderFactor({id:branch.rootId});
  const renderPlan=(b,index)=>'<div class="factor-plan"><strong>부모 라인 적성 보정 · '+b.targetNames.length+'종 G1 검토</strong><br>'+b.aptitudePlan.map(x=>({turf:'잔디',dirt:'더트',sprint:'단거리',mile:'마일',medium:'중거리',long:'장거리'}[x.key])+': '+(x.need?x.need+'성 필요':'기본 D 이상')+' / 등록 인자 '+x.have+'성'+(x.missing?' · <span class="apt-gap">추가 '+x.missing+'성 필요</span>':' · 충족')).join('<br>')+'</div>';

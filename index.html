@@ -733,6 +733,16 @@ function setRecommendedSlots(tree){
  put('pedigree',p);
 }
 function runAutoRecommendation(){
+ const button=$('recommendButton'),out=$('recommendResult');
+ if(button){button.disabled=true;button.textContent='계산 중…';}
+ out.innerHTML='<div class="notice">보유 캐릭터와 목표 레이스를 비교하고 있습니다. 잠시만 기다려 주세요.</div>';
+ setTimeout(()=>{
+  try{runAutoRecommendationCore();}
+  catch(error){console.error('가계도 추천 오류:',error);out.innerHTML='<div class="notice">추천 계산 중 오류가 발생했습니다: '+escapeHtml(error?.message||String(error))+'<br>페이지를 새로고침한 뒤 다시 시도해 주세요.</div>';}
+  finally{if(button){button.disabled=false;button.textContent='최적 가계도 추천';}}
+ },30);
+}
+function runAutoRecommendationCore(){
  const out=$('recommendResult'),trainee=findCharacter($('trainee').value)||CHARACTER_DATA.find(ch=>String(ch.id)===$('trainee').dataset.characterId);
  if(!trainee){out.innerHTML='<div class="notice">먼저 육성 캐릭터를 선택해 주세요.</div>';return}
  if(!RELATION_TYPES.length||!RELATION_GROUPS.length){out.innerHTML='<div class="notice">상성 데이터가 아직 로드되지 않았습니다. 새로고침 후 다시 시도해 주세요.</div>';return}
@@ -750,8 +760,9 @@ function runAutoRecommendation(){
  const targetNames=targets.map(t=>[...new Set(targetG1Races(t).map(r=>r.name))]);
  if(!targetNames[0].length&&!targetNames[1].length){out.innerHTML='<div class="notice">부모 1·2 라인에서 목표로 삼을 G1이 없습니다. 마장과 거리를 하나 이상 선택해 주세요.</div>';return}
  const targetKeys=targets.map(t=>[...(t.surfaces||[]).map(x=>x==='Turf'?'turf':'dirt'),...(t.distances||[]).map(x=>({Sprint:'sprint',Mile:'mile',Medium:'medium',Long:'long'})[x])]);
- const scorePair=(a,b)=>{let n=0;for(const row of RELATION_TYPES){const set=RELATION_MEMBERS.get(Number(row.relation_type));if(set?.has(a)&&set.has(b))n+=Number(row.relation_point)}return n};
- const triple=(a,b,c)=>{let n=0;for(const row of RELATION_TYPES){const set=RELATION_MEMBERS.get(Number(row.relation_type));if(set?.has(a)&&set.has(b)&&set.has(c))n+=Number(row.relation_point)}return n};
+ const pairScoreCache=new Map(),tripleScoreCache=new Map();
+ const scorePair=(a,b)=>{const key=a<b?a+':'+b:b+':'+a;if(pairScoreCache.has(key))return pairScoreCache.get(key);let n=0;for(const row of RELATION_TYPES){const set=RELATION_MEMBERS.get(Number(row.relation_type));if(set?.has(a)&&set.has(b))n+=Number(row.relation_point)}pairScoreCache.set(key,n);return n};
+ const triple=(a,b,c)=>{const key=[a,b,c].sort((x,y)=>x-y).join(':');if(tripleScoreCache.has(key))return tripleScoreCache.get(key);let n=0;for(const row of RELATION_TYPES){const set=RELATION_MEMBERS.get(Number(row.relation_type));if(set?.has(a)&&set.has(b)&&set.has(c))n+=Number(row.relation_point)}tripleScoreCache.set(key,n);return n};
  const deficit=(ch,keys)=>keys.reduce((sum,k)=>{const r=rankValue(ch.aptitude?.[k]);return sum+(r<3?(r===0?7:r===1?4:1):0)},0);
  const aptPotential=(ch,keys)=>keys.reduce((sum,k)=>sum+Math.max(0,rankValue(ch.aptitude?.[k])-3),0);
  const useDup=get('allowDuplicateAncestors',false);

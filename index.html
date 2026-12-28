@@ -822,9 +822,11 @@ function runAutoRecommendationCore(){
  if(!G1_RACES.length){out.innerHTML='<div class="notice">G1 레이스 데이터를 불러오지 못했습니다. 새로고침 후 다시 시도해 주세요.</div>';return}
  const traineeGoals=get('pedigree',{}).goals||{};
  const targetAptitudeKeys=['turf','dirt','sprint','mile','medium','long'];
- const owned=uniqueOwnedCharacters(targetAptitudeKeys).filter(ch=>Number(ch.charId)!==Number(trainee.charId));
+ const isHaruUrara=ch=>/ハルウララ|하루\s*우라라|haru\s*urara/i.test(String(ch?.baseName||'')+' '+String(ch?.name||''));
+ const owned=uniqueOwnedCharacters(targetAptitudeKeys).filter(ch=>Number(ch.charId)!==Number(trainee.charId)&&!isHaruUrara(ch));
  const fixedLocks=get('fixedParents',[false,false]),fixedParentIds=[0,1].map(i=>fixedLocks[i]?Number(parentCharacterAt(i)?.charId||0):0);
  if(fixedLocks.some((v,i)=>v&&!fixedParentIds[i])){out.innerHTML='<div class="notice">부모를 고정하려면 먼저 해당 칸에 캐릭터를 선택해 주세요.</div>';return;}
+ if(fixedLocks.some((v,i)=>v&&isHaruUrara(parentCharacterAt(i)))){out.innerHTML='<div class="notice">하루 우라라는 추천 혈통에서 제외했습니다. 부모 고정을 해제하거나 다른 캐릭터를 선택해 주세요.</div>';return;}
  const lineFairytaleOwned=owned.some(ch=>Number(ch.id)===110902);
  const defaultCandidates=defaultParentCandidates().filter(ch=>ch&&(Number(ch.id)===110902?migrateOwnedCharacterIds().has(110902):owned.some(o=>Number(o.charId)===Number(ch.charId))));
  const defaultCandidateIds=new Set(defaultCandidates.map(ch=>Number(ch.charId)));
@@ -902,8 +904,10 @@ function runAutoRecommendationCore(){
       const goalStars=depth<=2?keys.reduce((n,k)=>n+factorStars(id,k),0):0;
       const canReceive=depth<=2&&inventory.every(f=>Number(f.charId)!==id)?keys.filter(k=>rankValue(ch.aptitude?.[k])>=6).length:0;
       const careerOpportunity=additionalG1TurnCount(ch);
+      const careerG1Types=new Set(G1_RACES.filter(ev=>baseCanRaceEvent(ch,ev)===true).map(ev=>ev.name)).size;
       const stageBonus=depth===1?18:depth===2?10:depth===3?4:1;
-      return {id,ch,score:careerOpportunity*stageBonus*2500+rel*1000+sharedPotential*300+canReceive*stageBonus*500+goalStars*stageBonus*100,goalStars,canReceive,careerOpportunity,apt:0,rel};
+      // 조상 후보도 본육성-부모-조부모 3자 상성을 먼저 보고, 그다음 G1 종류와 계보 기여도를 비교합니다.
+      return {id,ch,score:rel*1000000+careerG1Types*10000+sharedPotential*1000+careerOpportunity*100+canReceive*stageBonus*10+goalStars*stageBonus,goalStars,canReceive,careerOpportunity,careerG1Types,apt:0,rel};
     }).sort((a,b)=>b.score-a.score||a.id-b.id);
    // 후보는 이미 개별 점수순으로 정렬되어 있습니다.
    // 형제 후보끼리 모든 조합(O(n²))을 다시 비교하면 추천 계산이 브라우저를 멈추게 하므로

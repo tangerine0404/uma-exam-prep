@@ -905,21 +905,10 @@ function runAutoRecommendationCore(){
       const stageBonus=depth===1?18:depth===2?10:depth===3?4:1;
       return {id,ch,score:careerOpportunity*stageBonus*2500+rel*1000+sharedPotential*300+canReceive*stageBonus*500+goalStars*stageBonus*100,goalStars,canReceive,careerOpportunity,apt:0,rel};
     }).sort((a,b)=>b.score-a.score||a.id-b.id);
-   let chosen=[];
-   let bestPairScore=-Infinity;
-   for(let i=0;i<candidates.length;i++)for(let j=i+1;j<candidates.length;j++){
-    const a=candidates[i],b=candidates[j];
-    if(!useDup&&(used.has(a.id)||used.has(b.id)))continue;
-    const siblingAffinity=scorePair(a.id,b.id);
-    const siblingShared=branchNames.filter(name=>characterCanRunRaceName(a.ch,name)&&characterCanRunRaceName(b.ch,name)).length;
-    const aptitudeComplement=keys.reduce((sum,key)=>{
-     const ar=rankValue(a.ch.aptitude?.[key]),br=rankValue(b.ch.aptitude?.[key]);
-     return sum+(Math.max(ar,br)>=6?1:0)+(ar>=6&&br>=6?0.5:0);
-    },0);
-    const pairScore=a.score+b.score;
-    if(pairScore>bestPairScore){bestPairScore=pairScore;chosen=[a,b];}
-   }
-   if(!chosen.length&&candidates.length&&useDup)chosen=[candidates[0]];
+   // 후보는 이미 개별 점수순으로 정렬되어 있습니다.
+   // 형제 후보끼리 모든 조합(O(n²))을 다시 비교하면 추천 계산이 브라우저를 멈추게 하므로
+   // 각 후보의 본육성-부모-조부모 상성과 G1/적인자 기여도를 기준으로 상위 두 명만 선택합니다.
+   const chosen=candidates.slice(0,2);
    chosen.forEach(c=>{if(!useDup)used.add(c.id);});
    return chosen.map(c=>({id:c.id,ch:c.ch,depth,rel:c.rel,stars:c.goalStars,apt:c.apt,children:build(c.id,depth+1)}));
   };

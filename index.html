@@ -890,8 +890,9 @@ function runAutoRecommendationCore(){
       const id=Number(ch.charId),rel=scorePair(parentId,id)+(depth===1?triple(Number(trainee.charId),rootId,id):0);
       const sharedPotential=branchNames.filter(name=>characterCanRunRaceName(parentCh,name)&&characterCanRunRaceName(ch,name)).length;
       const goalStars=depth<=2?keys.reduce((n,k)=>n+factorStars(id,k),0):0;
+      const canReceive=depth<=2&&inventory.every(f=>Number(f.charId)!==id)?keys.filter(k=>rankValue(ch.aptitude?.[k])>=6).length:0;
       const stageBonus=depth===1?18:depth===2?10:depth===3?4:1;
-      return {id,ch,score:rel*1000+sharedPotential*300+goalStars*stageBonus*100,goalStars,apt:0,rel};
+      return {id,ch,score:rel*1000+sharedPotential*300+canReceive*stageBonus*500+goalStars*stageBonus*100,goalStars,canReceive,apt:0,rel};
     }).sort((a,b)=>b.score-a.score||a.id-b.id);
    const chosen=[];
    for(const c of candidates){if(chosen.length===2)break;if(!useDup&&used.has(c.id))continue;chosen.push(c);if(!useDup)used.add(c.id);}
@@ -903,7 +904,7 @@ function runAutoRecommendationCore(){
   const parentNeeds=keys.map(k=>{const rank=rankValue(root.aptitude?.[k]);return {key:k,need:rank<3?starsForRaise(rank,3):0,have:six.reduce((sum,n)=>sum+factorStars(n.id,k),0)}});
   const parentDefaultStars=Math.min(3,Math.max(2,Number(get('defaultFactorStars',2))||2));
   for(const need of parentNeeds){let remain=Math.max(0,need.need-need.have);for(const slot of parentFactorAssignments){if(remain<=0)break;if(slot.existingFactors.length+slot.assignedFactors.length>=1||rankValue(slot.ch?.aptitude?.[need.key])<6)continue;const stars=Math.min(parentDefaultStars,remain);slot.assignedFactors.push({type:need.key,stars,parentBoost:true});remain-=stars;const prev=plannedFactorMap.get(slot.id)||[];prev.push({type:need.key,stars});plannedFactorMap.set(slot.id,prev);}need.assigned=need.need-need.have-remain;need.missing=remain;}
-  for(const key of ['turf','dirt','sprint','mile','medium','long']){const already=parentFactorAssignments.some(n=>n.existingFactors.some(f=>f.type===key)||n.assignedFactors.some(f=>f.type===key));if(already)continue;const slot=parentFactorAssignments.find(n=>n.existingFactors.length+n.assignedFactors.length===0&&rankValue(n.ch?.aptitude?.[key])>=6);if(slot){const stars=parentDefaultStars;slot.assignedFactors.push({type:key,stars});const prev=plannedFactorMap.get(slot.id)||[];prev.push({type:key,stars});plannedFactorMap.set(slot.id,prev);}} const aptitudePlan=parentNeeds.map(x=>({...x,have:x.have+x.assigned,missing:x.missing}));
+ const aptitudePlan=parentNeeds.map(x=>({...x,have:x.have+x.assigned,missing:x.missing}));
   const node={id:rootId,ch:root,children};
   const relation=(()=>{let sum=0;const walk=arr=>(arr||[]).forEach(n=>{sum+=n.rel||0;walk(n.children)});walk(children);return sum})();
   return {rootId,root,children,node,aptitudePlan,parentFactorAssignments,covered:aptitudePlan.reduce((n,x)=>n+(x.missing===0?1:0),0),missing:aptitudePlan.reduce((n,x)=>n+x.missing,0),relation,targetNames:branchNames};
@@ -963,7 +964,7 @@ function runAutoRecommendationCore(){
   const traineeFactorAssignments=traineeFactorNodes.map(node=>{const existingFactors=inventory.filter(f=>Number(f.charId)===Number(node.id)).map(f=>({type:factorTypeKey[f.type]||null,label:f.type||'인자',stars:Math.min(3,Number(f.stars)||0)}));const parentAssigned=plannedFactorMap.get(Number(node.id))||[];return {...node,ch:byId.get(Number(node.id)),existingFactors:[...existingFactors,...parentAssigned.map(f=>({type:f.type,label:({turf:'잔디',dirt:'더트',sprint:'단거리',mile:'마일',medium:'중거리',long:'장거리'}[f.type]||f.type),stars:f.stars,parentBoost:true}))],assignedFactors:[]};});
   const needs=traineeAptitudePlan.filter(x=>x.missing>0).sort((a,b)=>factorPriority.indexOf(a.key)-factorPriority.indexOf(b.key)||b.missing-a.missing);
   const defaultStars=Math.min(3,Math.max(2,Number(get('defaultFactorStars',2))||2));for(const need of needs){let remain=need.missing;for(const node of traineeFactorAssignments){if(remain>0&&node.existingFactors.length+node.assignedFactors.length<1&&rankValue(node.ch?.aptitude?.[need.key])>=6){const stars=Math.min(3,remain);node.assignedFactors.push({type:need.key,stars});remain-=stars;}if(remain<=0)break;}need.unassigned=remain;}
-  for(const key of ['turf','dirt','sprint','mile','medium','long']){const already=traineeFactorAssignments.some(n=>n.existingFactors.some(f=>f.type===key)||n.assignedFactors.some(f=>f.type===key));if(already)continue;const slot=traineeFactorAssignments.find(n=>n.existingFactors.length+n.assignedFactors.length===0&&rankValue(n.ch?.aptitude?.[key])>=6);if(slot)slot.assignedFactors.push({type:key,stars:defaultStars});}
+ 
   traineeAptitudePlan.forEach(x=>{x.farmAssigned=traineeFactorAssignments.reduce((sum,n)=>sum+n.assignedFactors.filter(f=>f.type===x.key).reduce((v,f)=>v+f.stars,0),0);x.remainingAfterPlan=Math.max(0,x.missing-x.farmAssigned)});
     const traineeFactorCovered=mandatoryFactorKeys.filter(k=>{const x=traineeAptitudePlan.find(v=>v.key===k);return x?.selected&&x.target>x.from&&x.missing===0}).length,traineeFactorMissing=traineeAptitudePlan.filter(x=>mandatoryFactorKeys.includes(x.key)&&x.selected&&x.target>x.from).reduce((sum,x)=>sum+x.missing,0),dirtFactorCovered=traineeAptitudePlan.some(x=>x.key==='dirt'&&x.selected&&x.target>x.from&&x.missing===0)?1:0,dirtFactorMissing=traineeAptitudePlan.filter(x=>x.key==='dirt'&&x.selected&&x.target>x.from).reduce((sum,x)=>sum+x.missing,0),sprintFactorCovered=traineeAptitudePlan.some(x=>x.key==='sprint'&&x.selected&&x.target>x.from&&x.missing===0)?1:0;
   const g1Pairs=[{label:'부모 1 × 부모 2',names:rootShared}];

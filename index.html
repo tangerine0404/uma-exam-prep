@@ -1911,7 +1911,7 @@ function parseFactorCompareLines(raw){
   const starMatch=original.match(/([1-3])\s*성|([★☆⭐]{1,3})|별\s*([1-3])/);
   const stars=starMatch?Number(starMatch[1]||starMatch[3]||(starMatch[2]||'').length):0;
   let name=original.replace(/([1-3])\s*성|별\s*[1-3]/g,'').replace(/[★☆⭐]/g,'').replace(/[·•:：]/g,' ').replace(/\s+/g,' ').trim();
-  name=name.replace(/^[^가-힣a-zA-Z0-9]+|[^가-힣a-zA-Z0-9]+$/g,'').trim();
+  name=name.replace(/^[^가-힣a-zA-Z0-9○◎()（）]+|[^가-힣a-zA-Z0-9○◎()（）]+$/g,'').trim();
   if(name.length<2||name.length>42||ignored.test(name)||/^(http|www\.)/i.test(name))continue;
   out.push({name,stars,needsReview:!stars||Number(item.confidence||0)<55,confidence:Number(item.confidence||0),sourceLine:original});
  }

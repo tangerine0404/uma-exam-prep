@@ -1048,10 +1048,25 @@ function runAutoRecommendationCore(){
       // 인접 3자 상성과 실제 공통 G1을 인자 제공자 여부보다 우선합니다. 잔디 인자는 적성·로테이션이 맞는 후보 중에서 확보합니다.
       return {id,ch,score:rel*100000+raceFactorRouteFit*(50000/14)+targetRouteFit*1000+sharedCareerG1*10000+lineageOverlap*1000+careerG1Types*100+factorScore+careerOpportunity,aptitudeOverall,goalStars,canReceive,careerOpportunity,careerG1Types,sharedCareerG1,targetRouteFit,raceFactorRouteFit,factorDonorPotential,parentFactorPotential,grandparentFactorPotential,lineageOverlap,apt:0,rel};
     }).sort((a,b)=>b.score-a.score||b.aptitudeOverall-a.aptitudeOverall||a.id-b.id);
-   // 후보는 이미 개별 점수순으로 정렬되어 있습니다.
-   // 형제 후보끼리 모든 조합(O(n²))을 다시 비교하면 추천 계산이 브라우저를 멈추게 하므로
-   // 각 후보의 본육성-부모-조부모 상성과 G1/적인자 기여도를 기준으로 상위 두 명만 선택합니다.
-   const chosen=candidates.slice(0,2);
+   // 형제 후보를 개별 점수만으로 고르지 않고, 두 후보를 한 쌍으로 평가합니다.
+   // 개별 상성·육성 기여도에 더해 형제끼리의 상성 및 공통 G1 출전 가능성까지 최적화합니다.
+   // 계산량을 제한하기 위해 개별 상위 16명 안에서 쌍을 탐색합니다.
+   const shortlist=candidates.slice(0,16);
+   let chosen=[];
+   let bestSiblingPairScore=-Infinity;
+   for(let i=0;i<shortlist.length;i++)for(let j=i+1;j<shortlist.length;j++){
+    const left=shortlist[i],right=shortlist[j];
+    const siblingAffinity=scorePair(left.id,right.id);
+    const siblingSharedG1=G1_RACES.filter(ev=>baseCanRaceEvent(left.ch,ev)===true&&baseCanRaceEvent(right.ch,ev)===true).filter(ev=>{
+     const surface=ev.surface==='Dirt'?'dirt':'turf';
+     const distance=({Sprint:'sprint',Mile:'mile',Medium:'medium',Long:'long'})[ev.distance];
+     return parentPotentialRank(left.ch,surface)>=4&&parentPotentialRank(left.ch,distance)>=4&&parentPotentialRank(right.ch,surface)>=4&&parentPotentialRank(right.ch,distance)>=4;
+    });
+    const siblingG1Count=new Set(oneRacePerTurn(siblingSharedG1).map(ev=>ev.name)).size;
+    const jointScore=left.score+right.score+siblingAffinity*100000+siblingG1Count*10000;
+    if(jointScore>bestSiblingPairScore){bestSiblingPairScore=jointScore;chosen=[left,right];}
+   }
+   if(!chosen.length)chosen=shortlist.slice(0,2);
    return chosen.map((c,index)=>{const nodeKey=parentNodeKey+'/'+depth+':'+index+':'+c.id,nextPath=new Set(pathUsed);nextPath.add(c.id);return {id:c.id,nodeKey,ch:c.ch,depth,rel:c.rel,stars:c.goalStars,apt:c.apt,children:build(c.id,depth+1,nodeKey,nextPath,parentId)};});
   };
   const children=build(rootId,1,'root:'+rootId,new Set([Number(rootId)]),Number(trainee.charId)),six=[];

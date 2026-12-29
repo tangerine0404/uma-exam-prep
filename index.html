@@ -1888,7 +1888,7 @@ function renderFactorCompareSummary(){const host=$('factorCompareSummary');if(ho
 function updateFactorCompareFiles(id,files){const slot=factorCompareSlots.find(x=>x.id===id);const selected=Array.from(files||[]);if(!slot||!selected.length)return;slot.files=[...(slot.files||[]),...selected];renderFactorCompareSlots();persistFactorCompareState();recognizeFactorCompareSlot(id);}
 function parseFactorCompareLines(raw){
  const ignored=/^(인자|인자 목록|백인자|계승|상세|닫기|확인|취소|뒤로|메뉴|검색|육성|캐릭터|스킬|레이스|잔디|더트|단거리|마일|중거리|장거리|도주|선행|선입|추입)$/;
- const lines=Array.isArray(raw)?raw:String(raw||'').split(/\\n+/).map(text=>({text,confidence:0})),out=[];
+ const lines=Array.isArray(raw)?raw:String(raw||'').split(/\\r?\\n+/).map(text=>({text,confidence:0})),out=[];
  for(const item of lines){
   const original=String(item.text||'').replace(/[|¦]/g,' ').replace(/\\s+/g,' ').trim();
   if(!original)continue;
@@ -1958,15 +1958,14 @@ async function recognizeFactorCompareSlot(id){
   const results=[];
   for(let f=0;f<slot.files.length;f++){
    if(status)status.textContent='사진 '+(f+1)+'/'+slot.files.length+' · 별 아이콘 검출 중…';
-   const img=await loadFactorCompareImage(slot.files[f]);let headerOcr=null;if(f===0){try{headerOcr=await worker.recognize(img);lastRaw=headerOcr.data.text||'';detectFactorCompareCharacter(slot,lastRaw);}catch(e){lastRaw='상단 OCR 오류: '+String(e)}}const info=detectFactorCompareTiles(img);lastInfo=info;
+   const img=await loadFactorCompareImage(slot.files[f]);const info=detectFactorCompareTiles(img);lastInfo=info;
    const tiles=info.tiles.filter(t=>t.kind==='white'&&!t.cut);lastTiles=tiles;
-   if(!tiles.length&&headerOcr?.data?.lines?.length){const fallback=parseFactorCompareLines(headerOcr.data.lines);for(const item of fallback){const known=matchKnownFactorName(item.name),learned=known?null:findSharedFactorCorrection(item.name);results.push({name:known||learned||item.name,originalName:item.name,stars:item.stars||0,needsReview:!known&&!learned,confidence:item.confidence||0,sourceLine:item.name,manualEdited:false});}}
    for(let n=0;n<tiles.length;n++){
     const tile=tiles[n];if(status)status.textContent='백인자 '+(results.length+1)+'개째 이름 분석 중…';
     let best=null;
     for(const threshold of [150,120,90]){const crop=cropFactorCompareTile(info,tile,threshold);if(!crop)continue;
      const rec=await worker.recognize(crop),raw=String(rec.data.text||'').replace(/[|¦]/g,' ').replace(/\s+/g,' ').trim(),parsed=parseFactorCompareLines([{text:raw,confidence:rec.data.confidence||0}]);lastRaw+='\n[타일 '+(n+1)+' / 임계값 '+threshold+'] '+raw;
-     const candidate=parsed.sort((a,b)=>{const ak=matchKnownFactorName(a.name)?1:0,bk=matchKnownFactorName(b.name)?1:0;return bk-ak||b.name.length-a.name.length})[0];if(candidate&&(!best||(rec.data.confidence||0)>best.confidence))best={...candidate,confidence:rec.data.confidence||0,raw};
+     const candidate=parsed.sort((a,b)=>{const ak=matchKnownFactorName(a.name)?1:0,bk=matchKnownFactorName(b.name)?1:0;return bk-ak||b.name.length-a.name.length})[0];if(candidate){const known=matchKnownFactorName(candidate.name),bestKnown=best&&matchKnownFactorName(best.name);if(!best||(known&&!bestKnown)||(!!known===!!bestKnown&&(rec.data.confidence||0)>best.confidence))best={...candidate,confidence:rec.data.confidence||0,raw};}
     }
     if(best){const known=matchKnownFactorName(best.name);const learned=known?null:findSharedFactorCorrection(best.raw);const accepted=known||learned;results.push({name:accepted||best.name,originalName:best.name,stars:tile.stars,needsReview:!accepted,confidence:best.confidence,sourceLine:best.raw,manualEdited:false});}
    }

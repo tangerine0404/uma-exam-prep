@@ -996,6 +996,8 @@ function runAutoRecommendationCore(){
  ]);
  const raceFactorSparkChance=0.20;
  const raceFactorExpectedSkillPointValue=names=>[...new Set(names||[])].reduce((sum,name)=>sum+(raceFactorSkillRewards.get(name)?.skillPointCost||0)*raceFactorSparkChance,0);
+ // 같은 턴의 다른 G1 때문에 일반 출전 목록에서 빠지더라도, 보상 레이스를 선택할 수 있는 적성이라면 보상 후보로 계산합니다.
+ const raceFactorRewardRaceNames=ch=>G1_RACES.filter(ev=>raceFactorSkillRewards.has(ev.name)&&baseCanRaceEvent(ch,ev)===true&&parentPotentialRank(ch,ev.surface==='Dirt'?'dirt':'turf')>=4&&parentPotentialRank(ch,({Sprint:'sprint',Mile:'mile',Medium:'medium',Long:'long'})[ev.distance])>=4).map(ev=>ev.name);
  const potentialParentRaceNames=ch=>[...new Set(oneRacePerTurn(G1_RACES.filter(ev=>baseCanRaceEvent(ch,ev)===true&&parentPotentialRank(ch,ev.surface==='Dirt'?'dirt':'turf')>=4&&parentPotentialRank(ch,({Sprint:'sprint',Mile:'mile',Medium:'medium',Long:'long'})[ev.distance])>=4)).map(ev=>ev.name))];
  targetNames=[0,1].map(i=>potentialParentRaceNames(byId.get(Number(fixedParentIds[i]||0))));
 
@@ -1014,7 +1016,7 @@ function runAutoRecommendationCore(){
       const id=Number(ch.charId),rel=triple(Number(childId),Number(parentId),id);
       const sharedPotential=branchNames.filter(name=>characterCanRunRaceName(parentCh,name)&&characterCanRunRaceName(ch,name)).length;
       const targetRouteFit=branchNames.reduce((sum,name)=>{const ev=G1_RACES.find(x=>x.name===name);if(!ev||!characterCanRunRaceName(parentCh,name)||!characterCanRunRaceName(ch,name))return sum;const surface=ev.surface==='Dirt'?'dirt':'turf',distance=({Sprint:'sprint',Mile:'mile',Medium:'medium',Long:'long'})[ev.distance];return sum+10+rankValue(ch.aptitude?.[surface])+rankValue(ch.aptitude?.[distance]);},0);
-      const raceFactorRouteFit=raceFactorExpectedSkillPointValue(branchNames.filter(name=>raceFactorSkillRewards.has(name)&&characterCanRunRaceName(parentCh,name)&&characterCanRunRaceName(ch,name)));
+      const raceFactorRouteFit=raceFactorExpectedSkillPointValue([...raceFactorSkillRewards.keys()].filter(name=>characterCanRunRaceName(parentCh,name)&&characterCanRunRaceName(ch,name)));
       const goalStars=depth<=2?keys.reduce((n,k)=>n+factorStars(id,k),0):0;
       const canReceive=depth<=2&&inventory.every(f=>Number(f.charId)!==id)?keys.filter(k=>rankValue(ch.aptitude?.[k])>=6).length:0;
       const careerOpportunity=additionalG1TurnCount(ch);
@@ -1098,7 +1100,7 @@ function runAutoRecommendationCore(){
   const rootsScore=scorePair(Number(trainee.charId),a)+scorePair(Number(trainee.charId),b);
   const affinityFit=rootsScore+scorePair(a,b);
   const potentialA=potentialParentRaceNames(ca),potentialB=potentialParentRaceNames(cb);
-  const raceFactorSkillValue=raceFactorExpectedSkillPointValue(potentialA)+raceFactorExpectedSkillPointValue(potentialB);
+  const raceFactorSkillValue=raceFactorExpectedSkillPointValue(raceFactorRewardRaceNames(ca))+raceFactorExpectedSkillPointValue(raceFactorRewardRaceNames(cb));
   const parentGoalCoverageA=potentialA.length;
   const parentGoalCoverageB=potentialB.length;
   const parentGoalFit=parentGoalCoverageA+parentGoalCoverageB;

@@ -1980,8 +1980,8 @@ async function loadFactorCompareSkillIcons(){
  if(factorCompareSkillIconLoadPromise)return factorCompareSkillIconLoadPromise;
  factorCompareSkillIconLoadPromise=(async()=>{
   try{
-   const cached=localStorage.getItem('fc-skill-icon-map-v3');
-   if(cached){const parsed=JSON.parse(cached);if(parsed&&typeof parsed==='object')factorCompareSkillIconMap=parsed;}
+   const cached=localStorage.getItem('fc-skill-icon-map-v4');
+   if(cached){const parsed=JSON.parse(cached);if(parsed&&typeof parsed==='object'){factorCompareSkillIconMap=parsed.icons||parsed;factorCompareSkillCostMap=parsed.costs||{};}}
    const manifest=await fetch('https://gametora.com/data/manifests/umamusume.json',{cache:'force-cache'}).then(r=>{if(!r.ok)throw Error('GameTora manifest HTTP '+r.status);return r.json();});
    const skillHash=manifest.skills,koHash=manifest['ko/skills'];
    if(!skillHash||!koHash)throw Error('GameTora 스킬 데이터 경로를 찾지 못했습니다.');
@@ -2010,7 +2010,7 @@ async function loadFactorCompareSkillIcons(){
      if(cost)nextCosts[key]=cost;
     });
    });
-   if(Object.keys(next).length){factorCompareSkillIconMap=next;try{localStorage.setItem('fc-skill-icon-map-v2',JSON.stringify(next));}catch(e){}}
+   if(Object.keys(next).length){factorCompareSkillIconMap=next;factorCompareSkillCostMap=nextCosts;try{localStorage.setItem('fc-skill-icon-map-v4',JSON.stringify({icons:next,costs:nextCosts}));}catch(e){}}
    document.querySelectorAll('[data-fc-skill-name]').forEach(img=>{
     const id=factorCompareSkillIcon(img.dataset.fcSkillName);
     const placeholder=img.parentElement.querySelector('.fc-skill-icon-placeholder');
@@ -2018,13 +2018,13 @@ async function loadFactorCompareSkillIcons(){
     img.onerror=()=>{img.hidden=true;img.removeAttribute('src');if(placeholder)placeholder.hidden=false;};
     if(id){
      img.hidden=true;
-     img.src='https://gametora.com/images/umamusume/skill_icons/utx_ico_skill_'+id+'.png';
+     img.src='https://static.inven.co.kr/image_2011/site_image/uma/skillicon/skillicon_'+id+'.png';
      if(img.complete&&img.naturalWidth>0){img.hidden=false;if(placeholder)placeholder.hidden=true;}
     }else{
      img.hidden=true;img.removeAttribute('src');if(placeholder)placeholder.hidden=false;
     }
    });
-   console.info('GameTora 스킬 데이터 대조:',Object.keys(factorCompareSkillIconMap).length,'개 아이콘 명칭 /',Object.keys(factorCompareSkillCostMap).length,'개 비용 명칭');
+   console.info('GameTora 아이콘 ID + 인벤 아이콘/비용 대조:',Object.keys(factorCompareSkillIconMap).length,'개 아이콘 명칭 /',Object.keys(factorCompareSkillCostMap).length,'개 비용 명칭');
    if(Object.keys(nextCosts).length)renderFactorCompareSlots();
   }catch(e){console.warn('GameTora 스킬 아이콘 데이터 연결 실패',e);}
  })();

@@ -135,7 +135,15 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
 .fc-aptitude-group>strong{flex:0 0 42px;font-size:12px}
 .fc-aptitude-items{display:flex;flex:1;flex-wrap:wrap;gap:6px;min-width:0}
 .fc-aptitude-item{display:flex;align-items:center;gap:5px;font-size:12px;white-space:nowrap}
-.fc-aptitude-item select{width:58px;min-width:0;padding:5px}
+.fc-aptitude-item select{width:58px;min-width:0;padding:5px;font-weight:850;border:1.5px solid currentColor;border-radius:6px}
+.fc-aptitude-item select.rank-S{color:#b77900;background:#fff4c2;border-color:#e0aa26}
+.fc-aptitude-item select.rank-A{color:#c45b35;background:#fff0e8;border-color:#e58b65}
+.fc-aptitude-item select.rank-B{color:#c74772;background:#fff0f5;border-color:#df7798}
+.fc-aptitude-item select.rank-C{color:#398b52;background:#eff9f0;border-color:#79b989}
+.fc-aptitude-item select.rank-D{color:#7653ad;background:#f4efff;border-color:#a78bd4}
+.fc-aptitude-item select.rank-E{color:#3479b8;background:#edf6ff;border-color:#78aee0}
+.fc-aptitude-item select.rank-F{color:#268b98;background:#eafafb;border-color:#70bdc5}
+.fc-aptitude-item select.rank-G{color:#65717d;background:#f0f2f4;border-color:#a8b0b8}
 @media(max-width:520px){.fc-aptitude-profile{gap:8px}.fc-aptitude-character{flex-basis:82px;font-size:10px}.fc-aptitude-portrait,.fc-aptitude-empty{width:68px;height:88px}.fc-aptitude-group{gap:5px}.fc-aptitude-group>strong{flex-basis:34px;font-size:11px}.fc-aptitude-items{gap:5px}.fc-aptitude-item{font-size:10px;gap:3px}.fc-aptitude-item select{width:48px;padding:4px}}
 @media(max-width:700px){.parentapt .aptitude-group{grid-template-columns:31px minmax(0,1fr) !important;gap:4px}.parentapt .aptitude-chip{padding:3px 5px;font-size:10px}}
 
@@ -1787,13 +1795,24 @@ function factorCompareSourceAptitudes(){
 function renderFactorCompareAptitudes(){
  const host=$('factorCompareAptitudes');if(!host)return;
  const saved=get('factorCompareAptitudes',null),source=factorCompareSourceAptitudes(),values=get('factorCompareAptitudesCustom',false)&&saved?saved:source.result;
+ const base=source.ch?.aptitude||get('pedigree',{}).traineeAptitude||{};
+ const rankIndex=rank=>{const i=FC_RANKS.indexOf(String(rank||'G').toUpperCase());return i<0?0:i;};
  const image=source.ch?imageTag(source.ch,'fc-aptitude-portrait',source.name):'<div class="fc-aptitude-empty">캐릭터 미선택</div>';
- const groups=FC_APTITUDE_GROUPS.map(g=>'<div class="fc-aptitude-group"><strong>'+g.title+'</strong><div class="fc-aptitude-items">'+g.items.map(([k,label])=>'<label class="fc-aptitude-item"><span>'+label+'</span><select data-fc-apt="'+k+'" onchange="saveFactorCompareAptitudes()">'+FC_RANKS.map(rank=>'<option value="'+rank+'" '+(String(values[k]||'G').toUpperCase()===rank?'selected':'')+'>'+rank+'</option>').join('')+'</select></label>').join('')+'</div></div>').join('');
+ const groups=FC_APTITUDE_GROUPS.map(g=>'<div class="fc-aptitude-group"><strong>'+g.title+'</strong><div class="fc-aptitude-items">'+g.items.map(([k,label])=>{
+  const minimum=String(base[k]||'G').toUpperCase(),allowed=FC_RANKS.filter(rank=>rankIndex(rank)>=rankIndex(minimum));
+  const requested=String(values[k]||minimum).toUpperCase(),selected=allowed.includes(requested)?requested:minimum;
+  return '<label class="fc-aptitude-item"><span>'+label+'</span><select class="fc-aptitude-rank rank-'+selected+'" data-fc-apt="'+k+'" data-fc-min="'+minimum+'" onchange="saveFactorCompareAptitudes()">'+allowed.map(rank=>'<option value="'+rank+'" '+(selected===rank?'selected':'')+'>'+rank+'</option>').join('')+'</select></label>';
+ }).join('')+'</div></div>').join('');
  host.innerHTML='<div class="fc-aptitude-profile"><div class="fc-aptitude-character">'+image+'<strong>'+escapeHtml(source.name)+'</strong></div><div class="fc-aptitude-values">'+groups+'</div></div>';
- $('factorCompareAptitudeSource').textContent='연동 기준: '+source.name+' · 직접 변경한 적성은 이 탭에 별도 저장됩니다.';
+ $('factorCompareAptitudeSource').textContent='연동 기준: '+source.name+' · 캐릭터 기본 적성보다 낮은 등급은 선택할 수 없습니다. 직접 변경한 적성은 이 탭에 별도 저장됩니다.';
 }
 function saveFactorCompareAptitudes(){
- const values={};document.querySelectorAll('[data-fc-apt]').forEach(el=>values[el.dataset.fcApt]=el.value);put('factorCompareAptitudes',values);put('factorCompareAptitudesCustom',true);
+ const values={};document.querySelectorAll('[data-fc-apt]').forEach(el=>{
+  const minimum=el.dataset.fcMin||'G',minIndex=FC_RANKS.indexOf(minimum),value=el.value;
+  values[el.dataset.fcApt]=FC_RANKS.indexOf(value)<minIndex?minimum:value;
+  el.className='fc-aptitude-rank rank-'+values[el.dataset.fcApt];
+ });
+ put('factorCompareAptitudes',values);put('factorCompareAptitudesCustom',true);
 }
 function syncFactorCompareAptitudes(){put('factorCompareAptitudes',factorCompareSourceAptitudes().result);put('factorCompareAptitudesCustom',false);renderFactorCompareAptitudes();}
 

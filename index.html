@@ -1059,7 +1059,8 @@ function runAutoRecommendationCore(){
   const parentFactorDonorPotential=traineeFactorDonorValue(ca)+traineeFactorDonorValue(cb);
   const parentAptitudeTotal=aptitudeKeys.reduce((sum,k)=>sum+rankValue(ca.aptitude?.[k])+rankValue(cb.aptitude?.[k]),0);
   const parentAptitudeDonorFit=parentAptitudeDonorPotential(ca)+parentAptitudeDonorPotential(cb);
-  const potentialA=potentialParentRaceNames(ca),potentialB=potentialParentRaceNames(cb);\n  const shared=potentialA.filter(name=>potentialB.includes(name)).length;
+  const potentialA=potentialParentRaceNames(ca),potentialB=potentialParentRaceNames(cb);
+  const shared=potentialA.filter(name=>potentialB.includes(name)).length;
   const goalFit=aptPotential(ca,targetKeys[0])+aptPotential(cb,targetKeys[1])+targetKeys[0].reduce((sum,k)=>sum+factorStars(a,k)+factorStars(b,k),0)*10;
   const traineeGoals=get('pedigree',{}).goals||{};
   const effectiveStyleRank=key=>rankValue(traineeGoals[key]||trainee.aptitude?.[key]);

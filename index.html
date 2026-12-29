@@ -2009,6 +2009,7 @@ async function loadFactorCompareSkillIcons(){
     factorCompareSkillCostMap=nextCosts;
     try{localStorage.setItem(cacheKey,JSON.stringify({icons:nextIcons,costs:nextCosts}));}catch(e){}
    }
+   if(Object.keys(nextCosts).length)renderFactorCompareSlots();
    document.querySelectorAll('[data-fc-skill-name]').forEach(img=>{
     const id=factorCompareSkillIcon(img.dataset.fcSkillName);
     const placeholder=img.parentElement.querySelector('.fc-skill-icon-placeholder');
@@ -2023,7 +2024,6 @@ async function loadFactorCompareSkillIcons(){
     }
    });
    console.info('한국어 스킬 DB 대조:',Object.keys(factorCompareSkillIconMap).length,'개 아이콘 /',Object.keys(factorCompareSkillCostMap).length,'개 비용');
-   if(Object.keys(nextCosts).length)renderFactorCompareSlots();
   }catch(e){
    console.warn('한국어 스킬 DB 연결 실패',e);
    document.querySelectorAll('[data-fc-skill-name]').forEach(img=>{

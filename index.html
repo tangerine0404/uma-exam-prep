@@ -1314,7 +1314,7 @@ pairList.sort((a,b)=>(b.affinityFit+b.parentG1TypePotential)-(a.affinityFit+a.pa
      const slotOrder=styleFactor?parentPriority(b)-parentPriority(a):parentPriority(a)-parentPriority(b);
      return slotOrder||b._sharedG1Potential-a._sharedG1Potential||naturalReceiverRank(b.nodeRef,need.key)-naturalReceiverRank(a.nodeRef,need.key)||Number(a.id)-Number(b.id);
     });
-   // 필요한 별 수를 최소 개수의 개체에 배정합니다. 양쪽 혈통에 불필요하게 나누지 않습니다.
+   // 부모 라인 보정은 사용자의 일반 기본 별 설정과 무관하게 3성부터 배정해 제한된 6개 계승 슬롯을 효율적으로 사용합니다.
    for(const node of eligible){
     if(remain<=0)break;
     if(hasFactorType(node,need.key)||!ensureFactorSource(node.nodeRef,need.key))continue;
@@ -1372,7 +1372,7 @@ pairList.sort((a,b)=>(b.affinityFit+b.parentG1TypePotential)-(a.affinityFit+a.pa
      have=nodeDescendants(target).reduce((sum,n)=>sum+factorStars(n,key)+plannedStars(n,key),0);
      remain=Math.max(0,need-have);
      if(remain<=0)break;
-     const stars=Math.min(parentDefaultStars,remain);
+     const stars=Math.min(3,remain);
      if(assign(slotFor(donor),key,stars,meta)){assigned+=stars;}
      have=nodeDescendants(target).reduce((sum,n)=>sum+factorStars(n,key)+plannedStars(n,key),0);
      remain=Math.max(0,need-have);

@@ -1240,7 +1240,7 @@ pairList.sort((a,b)=>b.parentFactorDonorPotential-a.parentFactorDonorPotential||
   const factorKeyNames=FACTOR_TYPE_LABELS;
   const traineeFactorAssignments=traineeFactorNodes.map(node=>{const existingFactors=inventoryForNode(node.nodeRef).map(f=>({type:normalizeFactorType(f.type),label:factorTypeLabel(f.type),stars:Math.min(3,Number(f.stars)||0)}));const parentAssigned=plannedFactorMap.get(node.nodeKey)||[];return {...node,ch:byId.get(Number(node.id)),existingFactors:[...existingFactors,...parentAssigned.map(f=>({type:f.type,label:factorTypeLabel(f.type),stars:f.stars,parentBoost:true}))],assignedFactors:[]};});
   // 한 캐릭터는 서로 다른 종류의 적성 인자를 함께 보유할 수 있습니다. 같은 종류만 중복 배정하지 않습니다.
-  const hasFactorType=(node,key)=>inventoryForNode(node.nodeRef).some(f=>normalizeFactorType(f.type)===key)||(plannedFactorMap.get(node.nodeKey)||[]).some(f=>f.type===key)||node.assignedFactors.some(f=>f.type===key);
+  const hasFactorType=(node,key)=>{const ref=node?.nodeRef||node;const keyId=ref?.nodeKey;const records=inventoryForNode(ref);const planned=plannedFactorMap.get(keyId)||[];const slot=factorSourceSlots?.find(x=>x.nodeKey===keyId);return records.length>0||planned.length>0||(slot?.assignedFactors||[]).length>0;};
   const factorSourceSlots=[...branchA.parentFactorAssignments,...branchB.parentFactorAssignments];
   const addPlannedFactor=(node,key,stars,meta={})=>{
    const prev=plannedFactorMap.get(node.nodeKey)||[];
@@ -1305,73 +1305,87 @@ pairList.sort((a,b)=>b.parentFactorDonorPotential-a.parentFactorDonorPotential||
   }
 
   const finalizeParentBranch=branch=>{
-   for(const slot of branch.parentFactorAssignments){
-    const reserved=traineeFactorAssignments.find(n=>n.nodeKey===slot.nodeKey);
-    if(reserved?.assignedFactors.length)slot.existingFactors.push(...reserved.assignedFactors.map(f=>({type:f.type,label:factorKeyNames[f.type]||f.type,stars:f.stars,traineePriority:true})));
-   }
-   // 부모 본인의 G1 로테이션에 필요한 적성부터 조부모·증조부모 인자로 C 이상 확보합니다.
-   for(const need of branch.parentNeeds){
-    const slots=branch.parentFactorAssignments.filter(slot=>(slot.nodeRef?.depth||0)<=2).sort((a,b)=>(b.nodeRef?.depth||0)-(a.nodeRef?.depth||0));
-    const have=slots.reduce((sum,slot)=>sum+factorStars(slot.nodeRef,need.key)+plannedStars(slot.nodeRef,need.key),0);
-    let remain=Math.max(0,need.need-have);
-    for(const slot of slots){
+   // 개체 하나에는 적인자 한 종류만 존재할 수 있습니다.
+   // 본육성에 필요한 인자를 먼저 반영한 뒤, 각 세대의 G1 출전 적성을 위 세대 인자로 보정합니다.
+   const slotsByKey=new Map(branch.parentFactorAssignments.map(slot=>[slot.nodeKey,slot]));
+   const hasAnyFactor=node=>{
+    const key=node?.nodeKey;
+    return inventoryForNode(node).length>0||(plannedFactorMap.get(key)||[]).length>0||(slotsByKey.get(key)?.assignedFactors||[]).length>0;
+   };
+   const assignOneFactor=(donor,key,meta={})=>{
+    if(!donor||hasAnyFactor(donor))return false;
+    const stars=Math.min(parentDefaultStars,3);
+    addPlannedFactor(donor,key,stars,meta);
+    return true;
+   };
+   const ensureFactorSource=(node,key,seen=new Set())=>{
+    if(!node||seen.has(node.nodeKey))return false;
+    const existing=inventoryForNode(node).find(f=>normalizeFactorType(f.type)===key);
+    if(existing)return true;
+    if(hasAnyFactor(node))return false;
+    if(nodeRank(node,key)>=6)return true;
+    const nextSeen=new Set(seen);nextSeen.add(node.nodeKey);
+    const base=rankValue(node?.ch?.aptitude?.[key]);
+    let remain=Math.max(0,starsForRaise(base,6)-nodeDescendants(node).reduce((sum,n)=>sum+factorStars(n,key)+plannedStars(n,key),0));
+    const donors=nodeDescendants(node).sort((a,b)=>nodeRank(b,key)-nodeRank(a,key)||(b.depth||0)-(a.depth||0)||Number(a.id)-Number(b.id));
+    for(const donor of donors){
      if(remain<=0)break;
-     if(slot.existingFactors.some(f=>normalizeFactorType(f.type)===need.key)||slot.assignedFactors.some(f=>f.type===need.key))continue;
+     if(hasAnyFactor(donor)){
+      if(factorStars(donor,key)>0)continue;
+      continue;
+     }
+     if(ensureFactorSource(donor,key,new Set(nextSeen))){
+      const stars=Math.min(parentDefaultStars,remain);
+      if(assignOneFactor(donor,key,{aptitudeBoostFor:node.nodeKey,recursiveSource:true}))remain-=stars;
+     }
+    }
+    return nodeRank(node,key)>=6;
+   };
+   const allocateForNode=(target,key,targetRank,meta={})=>{
+    const base=rankValue(target?.ch?.aptitude?.[key]);
+    if(base>=targetRank||nodeRank(target,key)>=targetRank)return {need:0,missing:0,assigned:0};
+    const need=starsForRaise(base,targetRank);
+    let have=nodeDescendants(target).reduce((sum,n)=>sum+factorStars(n,key)+plannedStars(n,key),0);
+    let remain=Math.max(0,need-have),assigned=0;
+    const donors=nodeDescendants(target).sort((a,b)=>nodeRank(b,key)-nodeRank(a,key)||(b.depth||0)-(a.depth||0)||Number(a.id)-Number(b.id));
+    for(const donor of donors){
+     if(remain<=0)break;
+     if(hasAnyFactor(donor))continue;
+     if(!ensureFactorSource(donor,key))continue;
      const stars=Math.min(parentDefaultStars,remain);
-     slot.assignedFactors.push({type:need.key,stars,parentBoost:true});remain-=stars;
-     const prev=plannedFactorMap.get(slot.nodeKey)||[];prev.push({type:need.key,stars,parentBoost:true});plannedFactorMap.set(slot.nodeKey,prev);
+     if(assignOneFactor(donor,key,meta)){remain-=stars;assigned+=stars;}
     }
-    need.have=have;need.assigned=Math.max(0,need.need-have-remain);need.missing=remain;
-   }
-   // 각 조부모도 자신의 G1 레이스에 필요한 적성을 갖추도록 증조부모·고조부모 인자를 배치합니다.
-   branch.grandparentNeeds=[];
-   for(const grandparent of branch.children||[]){
-    const ch=grandparent.ch||byId.get(Number(grandparent.id));
-    const requiredKeys=mandatoryFactorKeys;
-    const donorKeys=new Set(nodeDescendants(grandparent).map(n=>n.nodeKey));
-    const slots=branch.parentFactorAssignments.filter(slot=>donorKeys.has(slot.nodeKey)).sort((a,b)=>(b.nodeRef?.depth||0)-(a.nodeRef?.depth||0));
+    return {need,missing:remain,assigned};
+   };
+   const nodes=[branch.node,...branch.parentFactorAssignments.map(slot=>slot.nodeRef)]
+    .filter(node=>node?.ch)
+    .sort((a,b)=>(a.depth||0)-(b.depth||0)||String(a.nodeKey).localeCompare(String(b.nodeKey)));
+   branch.ancestorAptitudeNeeds=[];
+   for(const target of nodes){
+    const ch=target.ch||byId.get(Number(target.id));
+    if(!ch)continue;
+    const raceEvents=G1_RACES.filter(ev=>baseCanRaceEvent(ch,ev)===true);
+    let requiredKeys=[...new Set(raceEvents.flatMap(ev=>[ev.surface==='Dirt'?'dirt':'turf',({Sprint:'sprint',Mile:'mile',Medium:'medium',Long:'long'})[ev.distance]].filter(Boolean)))];
+    if(!requiredKeys.length)requiredKeys=mandatoryFactorKeys.filter(key=>rankValue(ch.aptitude?.[key])<lineageTargetRank(key));
+    requiredKeys.sort((a,b)=>{
+     const count=key=>raceEvents.filter(ev=>(ev.surface==='Dirt'?'dirt':'turf')===key||({Sprint:'sprint',Mile:'mile',Medium:'medium',Long:'long'})[ev.distance]===key).length;
+     return count(b)-count(a)||['turf','dirt','sprint','mile','medium','long'].indexOf(a)-['turf','dirt','sprint','mile','medium','long'].indexOf(b);
+    });
     for(const key of requiredKeys){
-     const from=rankValue(ch?.aptitude?.[key]),target=lineageTargetRank(key);if(from>=target)continue;
-     const need=starsForRaise(from,target);
-     const have=slots.reduce((sum,slot)=>sum+factorStars(slot.nodeRef,key)+plannedStars(slot.nodeRef,key),0);
-     let remain=Math.max(0,need-have);
-     for(const slot of slots){
-      if(remain<=0)break;
-      if(slot.existingFactors.some(f=>normalizeFactorType(f.type)===key)||slot.assignedFactors.some(f=>f.type===key))continue;
-      const stars=Math.min(parentDefaultStars,remain);
-      slot.assignedFactors.push({type:key,stars,parentBoost:true,grandparentBoost:true});remain-=stars;
-      const prev=plannedFactorMap.get(slot.nodeKey)||[];prev.push({type:key,stars,parentBoost:true,grandparentBoost:true});plannedFactorMap.set(slot.nodeKey,prev);
-     }
-     branch.grandparentNeeds.push({grandparentId:Number(grandparent.id),key,need,have,assigned:Math.max(0,need-have-remain),missing:remain});
+     const targetRank=3;
+     const result=allocateForNode(target,key,targetRank,{lineageAptitudeBoost:true,targetNode:target.nodeKey});
+     if(result.need)branch.ancestorAptitudeNeeds.push({nodeKey:target.nodeKey,nodeId:Number(target.id),depth:target.depth||0,key,...result});
     }
    }
-   // 증조부모도 자신의 육성 목표·G1 로테이션에 필요한 적성을 확보하도록 고조부모 인자를 배치합니다.
-   // 31칸 혈통에서 현재 세대가 보유한 하위 두 칸을 우선 활용하며, 이미 배정된 인자와 보유 인자는 중복 계산하지 않습니다.
-   branch.greatGrandparentNeeds=[];
-   const greatGrandparents=(branch.children||[]).flatMap(n=>n.children||[]);
-   for(const ancestor of greatGrandparents){
-    const ch=ancestor.ch||byId.get(Number(ancestor.id));
-    const donorKeys=new Set(nodeDescendants(ancestor).map(n=>n.nodeKey));
-    const slots=branch.parentFactorAssignments.filter(slot=>donorKeys.has(slot.nodeKey)).sort((a,b)=>(b.nodeRef?.depth||0)-(a.nodeRef?.depth||0));
-    for(const key of mandatoryFactorKeys){
-     const from=rankValue(ch?.aptitude?.[key]),target=lineageTargetRank(key);
-     if(from>=target)continue;
-     const need=starsForRaise(from,target);
-     const have=slots.reduce((sum,slot)=>sum+factorStars(slot.nodeRef,key)+plannedStars(slot.nodeRef,key),0);
-     let remain=Math.max(0,need-have);
-     for(const slot of slots){
-      if(remain<=0)break;
-      if(factorStars(slot.nodeRef,key)+plannedStars(slot.nodeRef,key)>0)continue;
-      const stars=Math.min(parentDefaultStars,remain);
-      slot.assignedFactors.push({type:key,stars,parentBoost:true,greatGrandparentBoost:true});remain-=stars;
-      const prev=plannedFactorMap.get(slot.nodeKey)||[];prev.push({type:key,stars,parentBoost:true,greatGrandparentBoost:true});plannedFactorMap.set(slot.nodeKey,prev);
-     }
-     branch.greatGrandparentNeeds.push({ancestorId:Number(ancestor.id),key,need,have,assigned:Math.max(0,need-have-remain),missing:remain});
-    }
-   }
-   branch.aptitudePlan=branch.parentNeeds.map(x=>({...x,have:x.have+x.assigned,missing:x.missing}));
+   branch.aptitudePlan=branch.parentNeeds.map(need=>{
+    const have=nodeDescendants(branch.node).reduce((sum,n)=>sum+factorStars(n,need.key)+plannedStars(n,need.key),0);
+    const missing=Math.max(0,need.need-have);
+    return {...need,have,missing};
+   });
    branch.covered=branch.aptitudePlan.reduce((n,x)=>n+(x.missing===0?1:0),0);
    branch.missing=branch.aptitudePlan.reduce((n,x)=>n+x.missing,0);
+   branch.grandparentNeeds=branch.ancestorAptitudeNeeds.filter(x=>x.depth===1);
+   branch.greatGrandparentNeeds=branch.ancestorAptitudeNeeds.filter(x=>x.depth>=2);
    branch.grandparentMissing=branch.grandparentNeeds.reduce((sum,x)=>sum+x.missing,0);
    branch.greatGrandparentMissing=branch.greatGrandparentNeeds.reduce((sum,x)=>sum+x.missing,0);
   };

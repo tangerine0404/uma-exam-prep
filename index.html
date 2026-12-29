@@ -1486,7 +1486,8 @@ pairList.sort((a,b)=>(b.affinityFit+b.parentG1TypePotential)-(a.affinityFit+a.pa
   ];
   const lineageG1Count=g1Pairs.reduce((n,p)=>n+p.names.length,0),g1Bonus=lineageG1Count*3;
   const pairAffinity=scorePair(Number(trainee.charId),pp.a)+scorePair(Number(trainee.charId),pp.b);
-  const lineageAffinity=triple(Number(trainee.charId),pp.a,branchA.children[0]?.id||0)+triple(Number(trainee.charId),pp.a,branchA.children[1]?.id||0)+triple(Number(trainee.charId),pp.b,branchB.children[0]?.id||0)+triple(Number(trainee.charId),pp.b,branchB.children[1]?.id||0);
+  // 부모-조부모 각 연결의 실제 2인 상성을 합산합니다. 본육성-부모 상성과 별개 점수이며, 조부모 둘을 각각 평가합니다.
+  const lineageAffinity=scorePair(pp.a,branchA.children[0]?.id||0)+scorePair(pp.a,branchA.children[1]?.id||0)+scorePair(pp.b,branchB.children[0]?.id||0)+scorePair(pp.b,branchB.children[1]?.id||0);
   const baseAffinity=pairAffinity+lineageAffinity;
   const affinity=baseAffinity+g1Bonus,missing=branchA.missing+branchB.missing;
   const total=affinity*1000000000000+pp.parentGoalFit*100000000+pp.parentGoalCoverageA*1000000+pp.parentGoalCoverageB*10000+lineageG1Count*100+traineeFactorCovered*10-traineeFactorMissing+pp.goalFit*0.01-pp.rootDeficit*0.001;

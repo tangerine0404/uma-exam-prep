@@ -1001,9 +1001,11 @@ function runAutoRecommendationCore(){
  const potentialParentRaceNames=ch=>[...new Set(oneRacePerTurn(G1_RACES.filter(ev=>baseCanRaceEvent(ch,ev)===true&&parentPotentialRank(ch,ev.surface==='Dirt'?'dirt':'turf')>=4&&parentPotentialRank(ch,({Sprint:'sprint',Mile:'mile',Medium:'medium',Long:'long'})[ev.distance])>=4)).map(ev=>ev.name))];
  targetNames=[0,1].map(i=>potentialParentRaceNames(byId.get(Number(fixedParentIds[i]||0))));
 
- const sharedG1=(a,b,names)=>{
-  const common=G1_RACES.filter(ev=>(names||[]).includes(ev.name)&&nodeCanRaceEvent(a,ev)&&nodeCanRaceEvent(b,ev));
-  return [...new Set(oneRacePerTurn(common).map(ev=>ev.name))];
+ const sharedG1=(a,b)=>{
+  // 2주년 이후 GⅠ 보너스는 같은 턴의 출전 제한과 무관하게,
+  // 두 캐릭터가 공통으로 우승할 수 있는 서로 다른 GⅠ 레이스를 각각 센다.
+  const common=G1_RACES.filter(ev=>nodeCanRaceEvent(a,ev)&&nodeCanRaceEvent(b,ev));
+  return [...new Set(common.map(ev=>ev.name))];
  };
  const makeBranch=(rootId,rootTargets)=>{
   const root=byId.get(rootId),parentRaceKeys=[...new Set(G1_RACES.filter(ev=>baseCanRaceEvent(root,ev)===true).flatMap(ev=>[ev.surface==='Dirt'?'dirt':'turf',({Sprint:'sprint',Mile:'mile',Medium:'medium',Long:'long'})[ev.distance]]))],keys=['turf','dirt','sprint','mile','medium','long'];
@@ -1157,7 +1159,7 @@ pairList.sort((a,b)=>b.parentFactorDonorPotential-a.parentFactorDonorPotential||
   for(const [id,nodes] of byCharacter){const records=inventory.filter(f=>Number(f.charId)===id);nodes.forEach((n,i)=>currentInventoryNodeMap.set(n.nodeKey,records[i]?[records[i]]:[]));}
   [...branchA.parentFactorAssignments,...branchB.parentFactorAssignments].forEach(slot=>{slot.existingFactors=inventoryForNode(slot.nodeRef).map(f=>({type:normalizeFactorType(f.type),label:factorTypeLabel(f.type),stars:Math.min(3,Number(f.stars)||0)}));});
   [branchA,branchB].forEach(branch=>branch.parentNeeds.forEach(need=>{need.have=branch.parentFactorAssignments.reduce((sum,slot)=>sum+factorStars(slot.nodeRef,need.key)+plannedStars(slot.nodeRef,need.key),0);need.missing=Math.max(0,need.need-need.have);}));
-  const rootShared=sharedG1(branchA.node,branchB.node,targetNames[0]);
+  const rootShared=sharedG1(branchA.node,branchB.node);
   const traineeLegacyNodes=[branchA.node,branchB.node,...branchA.children.slice(0,2),...branchB.children.slice(0,2)];
   const traineeFactorStars=key=>traineeLegacyNodes.reduce((sum,n)=>sum+factorStars(n,key)+plannedStars(n,key),0);
   const traineeAptitudePlan=aptitudeKeys.filter(key=>key!=='dirt').map(key=>{const from=rankValue(trainee.aptitude?.[key]),target=traineeGoals[key]?Math.max(from,traineeTargetRank(key)):from,need=traineeGoals[key]?starsForRaise(from,target):0,have=traineeFactorStars(key);return {key,from,target,need,have,missing:Math.max(0,need-have),selected:!!traineeGoals[key]};});
@@ -1257,19 +1259,18 @@ pairList.sort((a,b)=>b.parentFactorDonorPotential-a.parentFactorDonorPotential||
   [...branchA.parentFactorAssignments,...branchB.parentFactorAssignments,...traineeFactorAssignments].forEach(slot=>{delete slot.nodeRef;});
   traineeAptitudePlan.forEach(x=>{x.farmAssigned=traineeFactorAssignments.reduce((sum,n)=>sum+n.assignedFactors.filter(f=>f.type===x.key).reduce((v,f)=>v+f.stars,0),0);x.remainingAfterPlan=Math.max(0,x.missing-x.farmAssigned)});
     const traineeFactorCovered=traineeAptitudePlan.filter(x=>x.key!=='dirt').filter(x=>x.selected&&x.target>x.from&&x.remainingAfterPlan===0).length,traineeFactorMissing=traineeAptitudePlan.filter(x=>x.selected&&x.target>x.from).reduce((sum,x)=>sum+(x.remainingAfterPlan??x.missing),0),dirtFactorCovered=parentDirtShortfall===0?1:0,dirtFactorMissing=parentDirtShortfall,sprintFactorCovered=traineeAptitudePlan.some(x=>x.key==='sprint'&&x.selected&&x.target>x.from&&x.remainingAfterPlan===0)?1:0;
-  const g1Pairs=[{label:'부모 1 × 부모 2',names:rootShared}];
-  const scoreInternal=(node,label,branchNames)=>{
-   const kids=node?.children||[];
-   if(kids.length>=2){const names=sharedG1(kids[0],kids[1],branchNames);g1Pairs.push({label,names});}
-   kids.forEach((kid,i)=>scoreInternal(kid,label+' 하위 '+(i+1),branchNames));
-  };
-  scoreInternal(branchA.node,'부모 1 라인',targetNames[0]);
-  scoreInternal(branchB.node,'부모 2 라인',targetNames[1]);
+  // 게임의 GⅠ 보너스는 아래 다섯 쌍만 참조합니다.
+  // A: 부모1-부모2 / B,C: 부모1-각 조부모 / D,E: 부모2-각 조부모
+  const g1Pairs=[
+   {label:'부모 1 × 부모 2',names:rootShared},
+   ...branchA.children.slice(0,2).map((node,i)=>({label:'부모 1 × 조부모 '+(i+1),names:sharedG1(branchA.node,node)})),
+   ...branchB.children.slice(0,2).map((node,i)=>({label:'부모 2 × 조부모 '+(i+1),names:sharedG1(branchB.node,node)}))
+  ];
   const lineageG1Count=g1Pairs.reduce((n,p)=>n+p.names.length,0),g1Bonus=lineageG1Count*3;
   const pairAffinity=scorePair(Number(trainee.charId),pp.a)+scorePair(Number(trainee.charId),pp.b);
   const lineageAffinity=triple(Number(trainee.charId),pp.a,branchA.children[0]?.id||0)+triple(Number(trainee.charId),pp.a,branchA.children[1]?.id||0)+triple(Number(trainee.charId),pp.b,branchB.children[0]?.id||0)+triple(Number(trainee.charId),pp.b,branchB.children[1]?.id||0);
   const baseAffinity=pairAffinity+lineageAffinity;
-  const affinity=baseAffinity,missing=branchA.missing+branchB.missing;
+  const affinity=baseAffinity+g1Bonus,missing=branchA.missing+branchB.missing;
   const total=pp.parentGoalFit*1000000000000+pp.parentGoalCoverageA*1000000000+pp.parentGoalCoverageB*1000000+traineeFactorCovered*10000-traineeFactorMissing*1000+dirtFactorCovered*100-dirtFactorMissing*10+sprintFactorCovered+lineageG1Count*10000+affinity*100+pp.goalFit*10-pp.rootDeficit;
   const tree=[Number(trainee.charId),pp.a,branchA.children?.[0]?.id,branchA.children?.[1]?.id,pp.b,branchB.children?.[0]?.id,branchB.children?.[1]?.id];
   const variantIds=Object.fromEntries([[Number(trainee.charId),Number(trainee.id)],...owned.map(ch=>[Number(ch.charId),Number(ch.id)])]);

@@ -539,7 +539,7 @@ window.addEventListener('pageshow',()=>window.scrollTo(0,0));
 function toggleParentLock(i,checked){const locks=get('fixedParents',[false,false]);locks[i]=!!checked;put('fixedParents',locks);}
 function parentCharacterAt(i){const input=document.querySelector('.parentname[data-i="'+i+'"]');return input?(CHARACTER_DATA.find(ch=>String(ch.id)===String(input.dataset.characterId))||findCharacter(input.value)):null;}
 function targetFromParentAptitude(ch){
- const saved=get('pedigree',{}).factorAssignments||[],adjusted=saved.find(x=>Number(x.id)===Number(ch?.charId)&&x.label==='부모')?.adjustedAptitude,apt=adjusted||ch?.aptitude||{},surfaces=[['turf','Turf'],['dirt','Dirt']].filter(([k])=>rankValue(apt[k])>=4).map(x=>x[1]),distances=[['sprint','Sprint'],['mile','Mile'],['medium','Medium'],['long','Long']].filter(([k])=>rankValue(apt[k])>=4).map(x=>x[1]);
+ const saved=get('pedigree',{}).factorAssignments||[],adjusted=saved.find(x=>Number(x.id)===Number(ch?.charId)&&String(x.label||'').startsWith('부모'))?.adjustedAptitude,apt=adjusted||ch?.aptitude||{},surfaces=[['turf','Turf'],['dirt','Dirt']].filter(([k])=>rankValue(apt[k])>=4).map(x=>x[1]),distances=[['sprint','Sprint'],['mile','Mile'],['medium','Medium'],['long','Long']].filter(([k])=>rankValue(apt[k])>=4).map(x=>x[1]);
  return {surfaces,distances};
 }
 function defaultParentG1Targets(){return [0,1].map(i=>targetFromParentAptitude(parentCharacterAt(i)));}

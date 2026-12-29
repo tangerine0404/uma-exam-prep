@@ -1975,7 +1975,7 @@ async function loadFactorCompareSkillIcons(){
    if(Object.keys(next).length){factorCompareSkillIconMap=next;try{localStorage.setItem('fc-skill-icon-map-v2',JSON.stringify(next));}catch(e){}}
    document.querySelectorAll('[data-fc-skill-name]').forEach(img=>{
     const id=factorCompareSkillIcon(img.dataset.fcSkillName);
-    const placeholder=document.querySelector('[data-fc-skill-placeholder="'+CSS.escape(img.dataset.fcSkillName)+'"]');if(id){img.src='https://gametora.com/images/umamusume/skill_icons/utx_ico_skill_'+id+'.png';img.hidden=false;if(placeholder)placeholder.hidden=true;}else{img.hidden=true;if(placeholder)placeholder.hidden=false;}
+    const placeholder=img.parentElement.querySelector('.fc-skill-icon-placeholder');if(id){img.src='https://gametora.com/images/umamusume/skill_icons/utx_ico_skill_'+id+'.png';img.hidden=false;if(placeholder)placeholder.hidden=true;}else{img.hidden=true;if(placeholder)placeholder.hidden=false;}
    });
    console.info('GameTora 스킬 아이콘 이름 대조:',Object.keys(factorCompareSkillIconMap).length,'개 한국어 명칭');
   }catch(e){console.warn('GameTora 스킬 아이콘 데이터 연결 실패',e);}

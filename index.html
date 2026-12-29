@@ -1075,7 +1075,8 @@ function runAutoRecommendationCore(){
       const compatibilityContribution=rel;
       // 적성 인자 공급 가능성이 필수 조건에 가까우므로 상성보다 먼저 반영합니다.
       // 상성은 공급 가능성이 비슷한 후보 사이에서 우선순위를 결정합니다.
-      const lineagePriority=depth===1?rel*1000000000:0;
+      // 필수 적성 인자 공급은 하드 제약입니다. 필요한 인자를 공급할 수 있는 후보를 먼저 남기고, 그 안에서 상성을 최적화합니다.
+      const lineagePriority=depth===1?rel*100000:0;
       const donorPriority=(Math.min(300,parentFactorPotential)+Math.min(300,grandparentFactorPotential))*1000000+Math.min(300,factorDonorPotential)*10000;
       return {id,ch,score:lineagePriority+donorPriority+sharedCareerG1*1000+raceFactorRouteFit*10+targetRouteFit+careerG1Types*0.1+factorScore*0.01+careerOpportunity*0.001,aptitudeOverall,goalStars,canReceive,careerOpportunity,careerG1Types,sharedCareerG1,targetRouteFit,raceFactorRouteFit,factorDonorPotential,parentFactorPotential,grandparentFactorPotential,lineageOverlap,apt:0,rel,compatibilityContribution};
     }).sort((a,b)=>b.score-a.score||b.aptitudeOverall-a.aptitudeOverall||a.id-b.id);

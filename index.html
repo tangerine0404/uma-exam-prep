@@ -1923,6 +1923,17 @@ function detectFactorCompareCharacter(slot,text){
 }
 function openFactorCompareEditor(id){const slot=factorCompareSlots.find(x=>x.id===id),modal=$('factorCompareEditor');if(!slot||!modal)return;modal.dataset.slotId=String(id);$('fcEditorTitle').textContent=(slot.displayName||('인자 '+(factorCompareSlots.indexOf(slot)+1)))+' · 사진 확인 및 수정';$('fcEditorGallery').innerHTML=slot.files.length?slot.files.map((f,i)=>'<figure class="fc-photo"><img alt="인자 원본 사진 '+(i+1)+'" src="'+URL.createObjectURL(f)+'"></figure>').join(''):'<div class="notice">사진을 먼저 추가해 주세요.</div>';$('fcEditorRecords').innerHTML=(slot.records||[]).map((rec,i)=>factorCompareRecordHtml(id,rec,i)).join('');$('fcKnownFactorNames').innerHTML=FACTOR_KNOWN_NAMES.map(n=>'<option value="'+escapeHtml(n)+'"></option>').join('');const diag=$('fcEditorDiagnostics');if(diag)diag.innerHTML='';const learningStatus=$('fcLearningStatus');if(learningStatus)learningStatus.textContent='수정한 인자명은 OCR 원문과 정답만 익명으로 공유 학습에 사용됩니다. 원본 사진은 전송하지 않습니다.';modal.classList.add('open');document.body.classList.add('fc-modal-open');}
 function closeFactorCompareEditor(){const modal=$('factorCompareEditor');if(!modal)return;const slot=factorCompareSlots.find(x=>x.id===Number(modal.dataset.slotId));modal.classList.remove('open');document.body.classList.remove('fc-modal-open');$('fcEditorGallery').querySelectorAll('img').forEach(img=>{const src=img.getAttribute('src');if(src&&src.startsWith('blob:'))URL.revokeObjectURL(src)});$('fcEditorGallery').innerHTML='';renderFactorCompareSlots();renderFactorCompareSummary();persistFactorCompareState();if(slot)saveFactorCompareCorrections(slot).catch(e=>console.warn('공유 학습 저장 실패',e));}
+function factorCompareSkillIcon(name){
+ const n=normalizeFactorName(name);
+ const file=id=>'https://umamusu.wiki/wiki/Special:Redirect/file/Game_Skill_Icon_'+id+'.png';
+ // 인게임에서 사용하는 스킬 아이콘 원본(정사각형)을 효과 계열별로 연결합니다.
+ if(/경기장|거리|우마스메|날씨|맑은|흐린|비오는|눈오는|방향|양호|진창|계절|그룹|단독|대항의식|복병|집중마크|심퍼시|야간|교류대상/.test(n))return file('20014');
+ if(/견제|긴장|주저|심리전|트릭|방해|속박|위협|압박/.test(n))return file('20011');
+ if(/회복|힐|스태미나킵|심호흡|외장탱크|여유|숨고르기/.test(n))return file('10062');
+ if(/가속|추진|기어|돌파|급강하|상승기류|직선주파|스프린트/.test(n))return file('20112');
+ if(/포지션|위치|전개|작전|코너|추월|빠져나갈|자리|페이스/.test(n))return file('20291');
+ return file('10011');
+}
 function factorCompareSkillSummaryHtml(slot){
  // 계절 각성 인자는 계승 시 대응하는 우마무스메 스킬을 주므로,
  // 각성 인자와 스킬을 별도 종류로 세지 않고 같은 스킬 항목으로 통합합니다.
@@ -1980,7 +1991,7 @@ function factorCompareSkillSummaryHtml(slot){
   ["아오하루 연소・속",200],["우리가 달리는 여정",200],["언제까지나 건강하게",200]
  ].forEach(([n,p])=>costs[normalizeFactorName(n)]=p);
  const grouped=new Map();distinct.forEach(n=>{const p=costs[normalizeFactorName(n)];if(p){if(!grouped.has(p))grouped.set(p,[]);grouped.get(p).push(n)}});
- return [...grouped.entries()].sort((a,b)=>a[0]-b[0]).map(([p,names])=>'<details class="fc-skill-group"><summary><strong>'+p+'pt</strong><span>'+names.length+'종</span><span class="fc-skill-chevron">⌄</span></summary><div class="fc-skill-items">'+names.sort((a,b)=>a.localeCompare(b,'ko')).map(name=>'<div class="fc-skill-item"><img class="fc-skill-icon" src="https://umamusu.wiki/w/images/6/62/Game_Skill_Icon_10011.png" alt="" loading="lazy"><span>'+escapeHtml(name)+'</span></div>').join('')+'</div></details>').join('')||'<div class="muted">획득 가능한 스킬이 아직 없습니다.</div>';
+ return [...grouped.entries()].sort((a,b)=>a[0]-b[0]).map(([p,names])=>'<details class="fc-skill-group"><summary><strong>'+p+'pt</strong><span>'+names.length+'종</span><span class="fc-skill-chevron">⌄</span></summary><div class="fc-skill-items">'+names.sort((a,b)=>a.localeCompare(b,'ko')).map(name=>'<div class="fc-skill-item"><img class="fc-skill-icon" src="'+factorCompareSkillIcon(name)+'" alt="'+escapeHtml(name)+' 스킬 아이콘" loading="lazy" onerror="this.onerror=null;this.src=\'https://umamusu.wiki/wiki/Special:Redirect/file/Game_Skill_Icon_10011.png\'"><span>'+escapeHtml(name)+'</span></div>').join('')+'</div></details>').join('')||'<div class="muted">획득 가능한 스킬이 아직 없습니다.</div>';
 }
 function renderFactorCompareSummary(){const host=$('factorCompareSummary');if(host)host.innerHTML='<div class="muted">각 인자 세트 안에서 획득 가능한 스킬을 확인해 주세요.</div>';}function editFactorCompareRecord(id,index){const slot=factorCompareSlots.find(x=>x.id===id);if(!slot||!slot.records[index])return;slot.records[index].needsReview=true;$('fcEditorRecords').innerHTML=slot.records.map((rec,i)=>factorCompareRecordHtml(id,rec,i)).join('');}
 function updateFactorCompareFiles(id,files){const slot=factorCompareSlots.find(x=>x.id===id);const selected=Array.from(files||[]);if(!slot||!selected.length)return;slot.files=[...(slot.files||[]),...selected];renderFactorCompareSlots();persistFactorCompareState();recognizeFactorCompareSlot(id);}

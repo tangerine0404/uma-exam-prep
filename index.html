@@ -1342,14 +1342,16 @@ pairList.sort((a,b)=>b.affinityFit-a.affinityFit||b.parentGoalFit-a.parentGoalFi
     if(nodeRank(node,key)>=6)return true;
     const next=new Set(seen);next.add(node.nodeKey);
     const base=rankValue(node.ch?.aptitude?.[key]);
-    let remain=Math.max(0,starsForRaise(base,6)-nodeDescendants(node).reduce((sum,n)=>sum+factorStars(n,key)+plannedStars(n,key),0));
     const donors=nodeDescendants(node).sort((a,b)=>nodeRank(b,key)-nodeRank(a,key)||(b.depth||0)-(a.depth||0)||Number(a.id)-Number(b.id));
     for(const donor of donors){
+     const remain=Math.max(0,starsForRaise(base,6)-nodeDescendants(node).reduce((sum,n)=>sum+factorStars(n,key)+plannedStars(n,key),0));
      if(remain<=0)break;
      if(occupied(donor))continue;
      if(!ensureDonor(donor,key,new Set(next)))continue;
-     const stars=Math.min(3,remain);
-     if(assign(slotFor(donor),key,stars,{recursiveSource:true,aptitudeBoostFor:node.nodeKey}))remain-=stars;
+     const afterSource=Math.max(0,starsForRaise(base,6)-nodeDescendants(node).reduce((sum,n)=>sum+factorStars(n,key)+plannedStars(n,key),0));
+     if(afterSource<=0)break;
+     const stars=Math.min(3,afterSource);
+     assign(slotFor(donor),key,stars,{recursiveSource:true,aptitudeBoostFor:node.nodeKey});
     }
     return nodeRank(node,key)>=6;
    };
@@ -1364,8 +1366,13 @@ pairList.sort((a,b)=>b.affinityFit-a.affinityFit||b.parentGoalFit-a.parentGoalFi
      if(remain<=0)break;
      if(occupied(donor))continue;
      if(!ensureDonor(donor,key))continue;
+     have=nodeDescendants(target).reduce((sum,n)=>sum+factorStars(n,key)+plannedStars(n,key),0);
+     remain=Math.max(0,need-have);
+     if(remain<=0)break;
      const stars=Math.min(parentDefaultStars,remain);
-     if(assign(slotFor(donor),key,stars,meta)){remain-=stars;assigned+=stars;}
+     if(assign(slotFor(donor),key,stars,meta)){assigned+=stars;}
+     have=nodeDescendants(target).reduce((sum,n)=>sum+factorStars(n,key)+plannedStars(n,key),0);
+     remain=Math.max(0,need-have);
     }
     return {need,have,assigned,missing:remain};
    };

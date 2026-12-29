@@ -1974,7 +1974,8 @@ renderFactorCompareSummary();renderChecks();renderGrand();loadCharacterData().th
 
 const FACTOR_LEARNING_URL='https://gxihxlgamhxtmrufheys.supabase.co';
 const FACTOR_LEARNING_KEY='sb_publishable_ODrD6ljrivuVcLwd18Yc-Q_f1gWsyj7';
-let factorLearningClient=null,factorLearningRows=[];
+let factorLearningClient=null,factorLearningRows=[],factorLearningSubmitterId=null;
+function getFactorLearningSubmitterId(){if(factorLearningSubmitterId)return factorLearningSubmitterId;try{factorLearningSubmitterId=localStorage.getItem('umaFactorLearningClientId');if(!factorLearningSubmitterId){factorLearningSubmitterId=crypto.randomUUID();localStorage.setItem('umaFactorLearningClientId',factorLearningSubmitterId);}}catch(e){factorLearningSubmitterId=crypto.randomUUID?crypto.randomUUID():String(Date.now())+'-'+Math.random().toString(36).slice(2)}return factorLearningSubmitterId;}
 function initFactorLearning(){
  try{
   if(!window.supabase?.createClient)return;
@@ -1984,7 +1985,7 @@ function initFactorLearning(){
 }
 async function refreshFactorLearning(){
  if(!factorLearningClient)return;
- const {data,error}=await factorLearningClient.from('factor_ocr_corrections').select('ocr_text,corrected_name,stars').limit(5000);
+ const {data,error}=await factorLearningClient.from('factor_ocr_corrections').select('ocr_text,corrected_name,stars,submitter_id').limit(5000);
  if(error){console.warn('공유 인식 학습 데이터 조회 실패',error);return}
  factorLearningRows=Array.isArray(data)?data:[];
 }
@@ -1995,16 +1996,16 @@ function findSharedFactorCorrection(raw){
   if(normalizeFactorName(row.ocr_text)!==key)return;
   const name=FACTOR_KNOWN_NAMES.find(x=>normalizeFactorName(x)===normalizeFactorName(row.corrected_name));
   if(!name)return;
-  votes.set(name,(votes.get(name)||0)+1);
+  if(!votes.has(name))votes.set(name,new Set());votes.get(name).add(row.submitter_id);
  });
- const ranked=[...votes.entries()].sort((a,b)=>b[1]-a[1]);
+ const ranked=[...votes.entries()].map(([name,ids])=>[name,ids.size]).sort((a,b)=>b[1]-a[1]);
  return ranked.length&&ranked[0][1]>=2&&(ranked.length===1||ranked[0][1]>ranked[1][1])?ranked[0][0]:null;
 }
 async function saveFactorCompareCorrections(slot){
  if(!factorLearningClient||!slot)return;
  const pending=(slot.records||[]).filter(rec=>rec.manualEdited&&!rec.learningSubmitted&&rec.sourceLine&&rec.stars>=1&&rec.stars<=3&&FACTOR_KNOWN_NAMES.some(n=>normalizeFactorName(n)===normalizeFactorName(rec.name)));
  if(!pending.length)return;
- const rows=pending.map(rec=>({ocr_text:String(rec.sourceLine).trim().slice(0,120),corrected_name:FACTOR_KNOWN_NAMES.find(n=>normalizeFactorName(n)===normalizeFactorName(rec.name)),stars:rec.stars}));
+ const rows=pending.map(rec=>({ocr_text:String(rec.sourceLine).trim().slice(0,120),corrected_name:FACTOR_KNOWN_NAMES.find(n=>normalizeFactorName(n)===normalizeFactorName(rec.name)),stars:rec.stars,submitter_id:getFactorLearningSubmitterId()}));
  const {error}=await factorLearningClient.from('factor_ocr_corrections').insert(rows);
  if(error){console.warn('수정 사례 공유 저장 실패',error);const status=$('fcLearningStatus');if(status)status.textContent='공유 학습 저장에 실패했습니다. 인터넷 연결을 확인해 주세요.';return}
  pending.forEach(rec=>{rec.learningSubmitted=true;rec.manualEdited=false});

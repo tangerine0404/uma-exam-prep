@@ -136,7 +136,6 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
 .fc-aptitude-items{display:flex;flex:1;flex-wrap:wrap;gap:6px;min-width:0}
 .fc-aptitude-item{display:flex;align-items:center;gap:5px;font-size:12px;white-space:nowrap}
 .fc-aptitude-item select{width:58px;min-width:0;padding:5px;font-weight:850;border:1.5px solid currentColor;border-radius:6px}
-.fc-aptitude-item select.rank-S{color:#b77900;background:#fff4c2;border-color:#e0aa26}
 .fc-aptitude-item select.rank-A{color:#c45b35;background:#fff0e8;border-color:#e58b65}
 .fc-aptitude-item select.rank-B{color:#c74772;background:#fff0f5;border-color:#df7798}
 .fc-aptitude-item select.rank-C{color:#398b52;background:#eff9f0;border-color:#79b989}
@@ -1782,7 +1781,7 @@ function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader
 let factorCompareSlots=[];
 let factorCompareNextId=1;
 const FC_APTITUDE_GROUPS=[{title:'마장',items:[['turf','잔디'],['dirt','더트']]},{title:'거리',items:[['sprint','단거리'],['mile','마일'],['medium','중거리'],['long','장거리']]},{title:'각질',items:[['front_runner','도주'],['pace_chaser','선행'],['late_surger','선입'],['end_closer','추입']]}];
-const FC_RANKS=['G','F','E','D','C','B','A','S'];
+const FC_RANKS=['G','F','E','D','C','B','A'];
 function factorCompareSourceAptitudes(){
  const p=get('pedigree',{}),ch=CHARACTER_DATA.find(x=>Number(x.id)===Number(p.traineeId))||CHARACTER_DATA.find(x=>Number(x.charId)===Number(p.traineeId));
  const base={...(ch?.aptitude||p.traineeAptitude||{})};

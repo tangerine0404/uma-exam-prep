@@ -1064,7 +1064,8 @@ function runAutoRecommendationCore(){
   const rootDeficit=deficit(ca,targetKeys[0])+deficit(cb,targetKeys[1]);
   pairList.push({a,b,rootsScore,affinityFit,shared,goalFit,rootDeficit,defaultFit,lineFairytalePriority,parentGoalFit,parentGoalCoverageA,parentGoalCoverageB,parentAdditionalPotential,parentG1TypePotential,parentFactorDonorPotential,parentAptitudeDonorFit,parentAptitudeTotal});
  }
- pairList.sort((a,b)=>b.parentGoalFit-a.parentGoalFit||b.parentG1TypePotential-a.parentG1TypePotential||b.parentAdditionalPotential-a.parentAdditionalPotential||b.parentGoalCoverageA-a.parentGoalCoverageA||b.parentGoalCoverageB-a.parentGoalCoverageB||b.affinityFit-a.affinityFit||b.parentAptitudeTotal-a.parentAptitudeTotal||a.rootDeficit-b.rootDeficit||b.shared-a.shared||b.goalFit-a.goalFit||b.parentFactorDonorPotential-a.parentFactorDonorPotential||b.parentAptitudeDonorFit-a.parentAptitudeDonorFit||b.defaultFit-a.defaultFit||b.lineFairytalePriority-a.lineFairytalePriority);
+ // 후보 압축 단계부터 본육성에 필요한 적인자를 공급할 부모를 우선합니다. 실제 보정 후 부모 레이스 성과는 아래 전체 혈통 평가에서 다시 계산합니다.
+pairList.sort((a,b)=>b.parentFactorDonorPotential-a.parentFactorDonorPotential||b.parentAptitudeDonorFit-a.parentAptitudeDonorFit||b.parentAptitudeTotal-a.parentAptitudeTotal||b.parentGoalFit-a.parentGoalFit||b.parentG1TypePotential-a.parentG1TypePotential||b.parentAdditionalPotential-a.parentAdditionalPotential||b.parentGoalCoverageA-a.parentGoalCoverageA||b.parentGoalCoverageB-a.parentGoalCoverageB||b.affinityFit-a.affinityFit||a.rootDeficit-b.rootDeficit||b.shared-a.shared||b.goalFit-a.goalFit||b.defaultFit-a.defaultFit||b.lineFairytalePriority-a.lineFairytalePriority);
  const results=[];
  for(const pp of pairList.slice(0,Math.min(300,pairList.length))){
   plannedFactorMap=new Map();currentInventoryNodeMap=new Map();

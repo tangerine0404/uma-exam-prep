@@ -1451,7 +1451,7 @@ pairList.sort((a,b)=>b.affinityFit-a.affinityFit||b.parentG1TypePotential-a.pare
      have=nodeDescendants(target).reduce((sum,n)=>sum+factorStars(n,key)+plannedStars(n,key),0);
      remain=Math.max(0,need-have);
      if(remain<=0)break;
-     const stars=Math.min(3,remain);
+     const stars=remain>=3&&remain%2===1?3:Math.min(2,remain);
      if(assign(slotFor(donor),key,stars,meta)){assigned+=stars;}
      have=nodeDescendants(target).reduce((sum,n)=>sum+factorStars(n,key)+plannedStars(n,key),0);
      remain=Math.max(0,need-have);

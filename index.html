@@ -1060,17 +1060,20 @@ function runAutoRecommendationCore(){
       // 실제로 인자를 배정할 수 있는 세대만 인자 기여도를 반영하고, 각 수령자-부모-조부모의 인접 3자 상성과 공통 G1을 평가합니다.
       const factorScore=Math.min(300,factorDonorPotential)*20+Math.min(300,parentFactorPotential)*5+Math.min(300,grandparentFactorPotential)*5+goalStars*stageBonus+canReceive*stageBonus;
       // 인접 3자 상성과 실제 공통 G1을 인자 제공자 여부보다 우선합니다. 잔디 인자는 적성·로테이션이 맞는 후보 중에서 확보합니다.
-      const compatibilityContribution=rel+sharedCareerG1*3;
-      return {id,ch,score:compatibilityContribution*100000000+raceFactorRouteFit*(50000/14)+targetRouteFit*1000+careerG1Types*100+factorScore+careerOpportunity,aptitudeOverall,goalStars,canReceive,careerOpportunity,careerG1Types,sharedCareerG1,targetRouteFit,raceFactorRouteFit,factorDonorPotential,parentFactorPotential,grandparentFactorPotential,lineageOverlap,apt:0,rel,compatibilityContribution};
+      const compatibilityContribution=rel;
+      const lineagePriority=depth===1?rel*1000000000:0;
+      const donorPriority=(Math.min(300,parentFactorPotential)+Math.min(300,grandparentFactorPotential))*1000000+Math.min(300,factorDonorPotential)*10000;
+      return {id,ch,score:lineagePriority+donorPriority+sharedCareerG1*1000+raceFactorRouteFit*10+targetRouteFit+careerG1Types*0.1+factorScore*0.01+careerOpportunity*0.001,aptitudeOverall,goalStars,canReceive,careerOpportunity,careerG1Types,sharedCareerG1,targetRouteFit,raceFactorRouteFit,factorDonorPotential,parentFactorPotential,grandparentFactorPotential,lineageOverlap,apt:0,rel,compatibilityContribution};
     }).sort((a,b)=>b.score-a.score||b.aptitudeOverall-a.aptitudeOverall||a.id-b.id);
    // 형제 후보를 개별 점수만으로 고르지 않고, 두 후보를 한 쌍으로 평가합니다.
    // 개별 상성·육성 기여도에 더해 형제끼리의 상성 및 공통 G1 출전 가능성까지 최적화합니다.
    // 계산량을 제한하기 위해 개별 상위 16명 안에서 쌍을 탐색합니다.
-   const shortlist=candidates.slice(0,16);
+   const shortlist=candidates.slice(0,48);
    let chosen=[];
    let bestSiblingPairScore=-Infinity;
    for(let i=0;i<shortlist.length;i++)for(let j=i+1;j<shortlist.length;j++){
     const left=shortlist[i],right=shortlist[j];
+    if(Number(left.id)===Number(right.id))continue;
     // 실제 계승 상성 점수에는 조부모끼리의 2자 상성이 포함되지 않습니다.
     const jointScore=left.score+right.score;
     if(jointScore>bestSiblingPairScore){bestSiblingPairScore=jointScore;chosen=[left,right];}

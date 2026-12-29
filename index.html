@@ -1216,7 +1216,7 @@ function runAutoRecommendationCore(){
   pairList.push({a,b,rootsScore,affinityFit,shared,goalFit,rootDeficit,defaultFit,lineFairytalePriority,parentGoalFit,parentGoalCoverageA,parentGoalCoverageB,parentAdditionalPotential,parentG1TypePotential,parentFactorDonorPotential,parentAptitudeDonorFit,parentAptitudeTotal,raceFactorSkillValue});
  }
  // 후보 압축 단계부터 본육성에 필요한 적인자를 공급할 부모를 우선합니다. 실제 보정 후 부모 레이스 성과는 아래 전체 혈통 평가에서 다시 계산합니다.
-pairList.sort((a,b)=>b.parentFactorDonorPotential-a.parentFactorDonorPotential||b.parentAptitudeDonorFit-a.parentAptitudeDonorFit||b.parentAptitudeTotal-a.parentAptitudeTotal||b.raceFactorSkillValue-a.raceFactorSkillValue||b.parentGoalFit-a.parentGoalFit||b.parentG1TypePotential-a.parentG1TypePotential||b.parentAdditionalPotential-a.parentAdditionalPotential||b.parentGoalCoverageA-a.parentGoalCoverageA||b.parentGoalCoverageB-a.parentGoalCoverageB||b.affinityFit-a.affinityFit||a.rootDeficit-b.rootDeficit||b.shared-a.shared||b.goalFit-a.goalFit||b.defaultFit-a.defaultFit||b.lineFairytalePriority-a.lineFairytalePriority);
+pairList.sort((a,b)=>b.affinityFit-a.affinityFit||b.parentGoalFit-a.parentGoalFit||b.parentGoalCoverageA-a.parentGoalCoverageA||b.parentGoalCoverageB-a.parentGoalCoverageB||b.parentG1TypePotential-a.parentG1TypePotential||b.parentAdditionalPotential-a.parentAdditionalPotential||b.parentFactorDonorPotential-a.parentFactorDonorPotential||b.parentAptitudeDonorFit-a.parentAptitudeDonorFit||b.parentAptitudeTotal-a.parentAptitudeTotal||b.raceFactorSkillValue-a.raceFactorSkillValue||a.rootDeficit-b.rootDeficit||b.shared-a.shared||b.goalFit-a.goalFit||b.defaultFit-a.defaultFit||b.lineFairytalePriority-a.lineFairytalePriority);
  const results=[];
  for(const pp of pairList.slice(0,Math.min(300,pairList.length))){
   targetNames=[potentialParentRaceNames(byId.get(pp.a)),potentialParentRaceNames(byId.get(pp.b))];
@@ -1311,83 +1311,73 @@ pairList.sort((a,b)=>b.parentFactorDonorPotential-a.parentFactorDonorPotential||
   }
 
   const finalizeParentBranch=branch=>{
-   // 개체 하나에는 적인자 한 종류만 존재할 수 있습니다.
-   // 본육성에 필요한 인자를 먼저 반영한 뒤, 각 세대의 G1 출전 적성을 위 세대 인자로 보정합니다.
-   const slotsByKey=new Map(branch.parentFactorAssignments.map(slot=>[slot.nodeKey,slot]));
-   const hasAnyFactor=node=>{
-    const key=node?.nodeKey;
-    return inventoryForNode(node).length>0||(plannedFactorMap.get(key)||[]).length>0||(slotsByKey.get(key)?.assignedFactors||[]).length>0;
+   // 본육성 배정이 끝난 슬롯을 먼저 확보하고, 나머지 빈 개체에만 한 종류의 적인자를 배치합니다.
+   const slotFor=node=>branch.parentFactorAssignments.find(slot=>slot.nodeKey===node?.nodeKey);
+   const occupied=node=>{
+    const records=inventoryForNode(node),planned=plannedFactorMap.get(node?.nodeKey)||[],slot=slotFor(node);
+    return records.length>0||planned.length>0||(slot?.assignedFactors||[]).length>0;
    };
-   const assignOneFactor=(donor,key,meta={})=>{
-    if(!donor||hasAnyFactor(donor))return false;
-    const stars=Math.min(parentDefaultStars,3);
-    addPlannedFactor(donor,key,stars,meta);
+   const assign=(slot,key,stars,meta={})=>{
+    if(!slot||occupied(slot.nodeRef))return false;
+    const item={type:key,stars,...meta};
+    slot.assignedFactors.push(item);
+    const prev=plannedFactorMap.get(slot.nodeKey)||[];prev.push(item);plannedFactorMap.set(slot.nodeKey,prev);
     return true;
    };
-   const ensureFactorSource=(node,key,seen=new Set())=>{
+   const ensureDonor=(node,key,seen=new Set())=>{
     if(!node||seen.has(node.nodeKey))return false;
-    const existing=inventoryForNode(node).find(f=>normalizeFactorType(f.type)===key);
-    if(existing)return true;
-    if(hasAnyFactor(node))return false;
+    const records=inventoryForNode(node);
+    if(records.length)return normalizeFactorType(records[0].type)===key;
+    const planned=plannedFactorMap.get(node.nodeKey)||[];
+    if(planned.length)return planned[0].type===key;
     if(nodeRank(node,key)>=6)return true;
-    const nextSeen=new Set(seen);nextSeen.add(node.nodeKey);
-    const base=rankValue(node?.ch?.aptitude?.[key]);
-    let remain=Math.max(0,starsForRaise(base,6)-nodeDescendants(node).reduce((sum,n)=>sum+factorStars(n,key)+plannedStars(n,key),0));
-    const donors=nodeDescendants(node).sort((a,b)=>nodeRank(b,key)-nodeRank(a,key)||(b.depth||0)-(a.depth||0)||Number(a.id)-Number(b.id));
-    for(const donor of donors){
-     if(remain<=0)break;
-     if(hasAnyFactor(donor)){
-      if(factorStars(donor,key)>0)continue;
-      continue;
-     }
-     if(ensureFactorSource(donor,key,new Set(nextSeen))){
-      const stars=Math.min(parentDefaultStars,remain);
-      if(assignOneFactor(donor,key,{aptitudeBoostFor:node.nodeKey,recursiveSource:true}))remain-=stars;
-     }
+    const next=new Set(seen);next.add(node.nodeKey);
+    for(const donor of nodeDescendants(node).sort((a,b)=>nodeRank(b,key)-nodeRank(a,key)||(b.depth||0)-(a.depth||0))){
+     if(occupied(donor))continue;
+     if(!ensureDonor(donor,key,new Set(next)))continue;
+     const need=Math.max(1,starsForRaise(rankValue(node.ch?.aptitude?.[key]),6));
+     if(assign(slotFor(donor),key,Math.min(parentDefaultStars,need),{recursiveSource:true,aptitudeBoostFor:node.nodeKey}))return nodeRank(node,key)>=6;
     }
     return nodeRank(node,key)>=6;
    };
-   const allocateForNode=(target,key,targetRank,meta={})=>{
+   const allocate=(target,key,targetRank,meta={})=>{
     const base=rankValue(target?.ch?.aptitude?.[key]);
-    if(base>=targetRank||nodeRank(target,key)>=targetRank)return {need:0,missing:0,assigned:0};
     const need=starsForRaise(base,targetRank);
+    if(!need)return {need:0,have:0,assigned:0,missing:0};
     let have=nodeDescendants(target).reduce((sum,n)=>sum+factorStars(n,key)+plannedStars(n,key),0);
     let remain=Math.max(0,need-have),assigned=0;
     const donors=nodeDescendants(target).sort((a,b)=>nodeRank(b,key)-nodeRank(a,key)||(b.depth||0)-(a.depth||0)||Number(a.id)-Number(b.id));
     for(const donor of donors){
      if(remain<=0)break;
-     if(hasAnyFactor(donor))continue;
-     if(!ensureFactorSource(donor,key))continue;
+     if(occupied(donor))continue;
+     if(!ensureDonor(donor,key))continue;
      const stars=Math.min(parentDefaultStars,remain);
-     if(assignOneFactor(donor,key,meta)){remain-=stars;assigned+=stars;}
+     if(assign(slotFor(donor),key,stars,meta)){remain-=stars;assigned+=stars;}
     }
-    return {need,missing:remain,assigned};
+    return {need,have,assigned,missing:remain};
    };
-   const nodes=[branch.node,...branch.parentFactorAssignments.map(slot=>slot.nodeRef)]
-    .filter(node=>node?.ch)
-    .sort((a,b)=>(a.depth||0)-(b.depth||0)||String(a.nodeKey).localeCompare(String(b.nodeKey)));
+   // 부모는 본인 육성 목표를 우선, 조부모·증조부모는 본인이 출전 가능한 G1의 실제 거리/주로 적성을 기준으로 보정합니다.
+   const targets=[branch.node,...branch.children,...branch.children.flatMap(n=>n.children||[])];
    branch.ancestorAptitudeNeeds=[];
-   for(const target of nodes){
-    const ch=target.ch||byId.get(Number(target.id));
-    if(!ch)continue;
-    const raceEvents=G1_RACES.filter(ev=>baseCanRaceEvent(ch,ev)===true);
-    let requiredKeys=[...new Set(raceEvents.flatMap(ev=>[ev.surface==='Dirt'?'dirt':'turf',({Sprint:'sprint',Mile:'mile',Medium:'medium',Long:'long'})[ev.distance]].filter(Boolean)))];
-    if(!requiredKeys.length)requiredKeys=mandatoryFactorKeys.filter(key=>rankValue(ch.aptitude?.[key])<lineageTargetRank(key));
-    requiredKeys.sort((a,b)=>{
-     const count=key=>raceEvents.filter(ev=>(ev.surface==='Dirt'?'dirt':'turf')===key||({Sprint:'sprint',Mile:'mile',Medium:'medium',Long:'long'})[ev.distance]===key).length;
+   for(const target of targets){
+    const ch=target?.ch;if(!ch)continue;
+    const events=G1_RACES.filter(ev=>baseCanRaceEvent(ch,ev)===true);
+    const keys=[...new Set(events.flatMap(ev=>[ev.surface==='Dirt'?'dirt':'turf',({Sprint:'sprint',Mile:'mile',Medium:'medium',Long:'long'})[ev.distance]].filter(Boolean)))];
+    const ordered=(keys.length?keys:mandatoryFactorKeys).sort((a,b)=>{
+     const count=key=>events.filter(ev=>(ev.surface==='Dirt'?'dirt':'turf')===key||({Sprint:'sprint',Mile:'mile',Medium:'medium',Long:'long'})[ev.distance]===key).length;
      return count(b)-count(a)||['turf','dirt','sprint','mile','medium','long'].indexOf(a)-['turf','dirt','sprint','mile','medium','long'].indexOf(b);
     });
-    for(const key of requiredKeys){
-     const targetRank=3;
-     const result=allocateForNode(target,key,targetRank,{lineageAptitudeBoost:true,targetNode:target.nodeKey});
+    for(const key of ordered){
+     const targetRank=target.depth===0?lineageTargetRank(key):3;
+     const result=allocate(target,key,targetRank,{lineageAptitudeBoost:true,targetNode:target.nodeKey});
      if(result.need)branch.ancestorAptitudeNeeds.push({nodeKey:target.nodeKey,nodeId:Number(target.id),depth:target.depth||0,key,...result});
     }
    }
-   branch.aptitudePlan=branch.parentNeeds.map(need=>{
-    const have=nodeDescendants(branch.node).reduce((sum,n)=>sum+factorStars(n,need.key)+plannedStars(n,need.key),0);
-    const missing=Math.max(0,need.need-have);
-    return {...need,have,missing};
+   branch.parentNeeds.forEach(need=>{
+    const result=allocate(branch.node,need.key,lineageTargetRank(need.key),{parentBoost:true});
+    need.have=result.have;need.assigned=result.assigned;need.missing=result.missing;
    });
+   branch.aptitudePlan=branch.parentNeeds.map(x=>({...x}));
    branch.covered=branch.aptitudePlan.reduce((n,x)=>n+(x.missing===0?1:0),0);
    branch.missing=branch.aptitudePlan.reduce((n,x)=>n+x.missing,0);
    branch.grandparentNeeds=branch.ancestorAptitudeNeeds.filter(x=>x.depth===1);
@@ -1430,7 +1420,7 @@ pairList.sort((a,b)=>b.parentFactorDonorPotential-a.parentFactorDonorPotential||
   const lineageAffinity=triple(Number(trainee.charId),pp.a,branchA.children[0]?.id||0)+triple(Number(trainee.charId),pp.a,branchA.children[1]?.id||0)+triple(Number(trainee.charId),pp.b,branchB.children[0]?.id||0)+triple(Number(trainee.charId),pp.b,branchB.children[1]?.id||0);
   const baseAffinity=pairAffinity+lineageAffinity;
   const affinity=baseAffinity+g1Bonus,missing=branchA.missing+branchB.missing;
-  const total=pp.parentGoalFit*1000000000000+pp.parentGoalCoverageA*1000000000+pp.parentGoalCoverageB*1000000+traineeFactorCovered*10000-traineeFactorMissing*1000+dirtFactorCovered*100-dirtFactorMissing*10+sprintFactorCovered+lineageG1Count*10000+affinity*100+pp.goalFit*10-pp.rootDeficit;
+  const total=affinity*1000000000000+pp.parentGoalFit*100000000+pp.parentGoalCoverageA*1000000+pp.parentGoalCoverageB*10000+lineageG1Count*100+traineeFactorCovered*10-traineeFactorMissing+pp.goalFit*0.01-pp.rootDeficit*0.001;
   const tree=[Number(trainee.charId),pp.a,branchA.children?.[0]?.id,branchA.children?.[1]?.id,pp.b,branchB.children?.[0]?.id,branchB.children?.[1]?.id];
   const variantIds=Object.fromEntries([[Number(trainee.charId),Number(trainee.id)],...owned.map(ch=>[Number(ch.charId),Number(ch.id)])]);
   const allFactorAssignments=allPedigreeNodes.map(node=>{const parentSlot=[...branchA.parentFactorAssignments,...branchB.parentFactorAssignments].find(x=>x.nodeKey===node.nodeKey),traineeSlot=traineeFactorAssignments.find(x=>x.nodeKey===node.nodeKey);const adjustedAptitude=Object.fromEntries(aptitudeKeys.map(key=>[key,({0:'G',1:'F',2:'E',3:'D',4:'C',5:'B',6:'A',7:'S'})[nodeRank(node,key)]]));return {id:Number(node.id),nodeKey:node.nodeKey,label:parentSlot?.label||traineeSlot?.label||'조상',adjustedAptitude,existingFactors:inventoryForNode(node).map(f=>({type:normalizeFactorType(f.type),label:factorTypeLabel(f.type),stars:Math.min(3,Number(f.stars)||0)})),assignedFactors:[...(parentSlot?.assignedFactors||[]),...(traineeSlot?.assignedFactors||[])].filter((f,i,a)=>a.findIndex(x=>x.type===f.type)===i).slice(0,1)};});
@@ -1489,7 +1479,7 @@ const renderPyramid=(r)=>{const branches=[r.branchA,r.branchB];const traineeCh=C
    return '<div class="lineage-pyramid lineage-down-pyramid lineage-two-branches"><div class="lineage-two-branches-scroll"><div class="lineage-branch-columns">'+branches.map(renderBranch).join('')+'</div></div><div class="lineage-tree-legend">조부모는 기존처럼 간단히 나열하고 적성을 표시합니다. 증조부모와 고조부모는 각각 부모 두 명씩 묶었습니다. 같은 증조부모의 부모인 고조부모 두 명은 같은 색으로 표시해 어느 증조부모에게 연결되는지 구분합니다. 각 카드의 상세를 누르면 세부 정보를 펼칠 수 있습니다.</div></div>';
   };
  const renderRootFactors=(branch)=>renderFactor({id:branch.rootId});
- const renderParentRaceList=(stats)=>{const races=stats?.races||[],mandatory=new Set(stats?.mandatoryRaceKeys||[]),turns=new Map();races.forEach(ev=>{const key=Number(ev.turn);if(!turns.has(key))turns.set(key,[]);turns.get(key).push(ev);});const monthNames={January:'1월',February:'2월',March:'3월',April:'4월',May:'5월',June:'6월',July:'7월',August:'8월',September:'9월',October:'10월',November:'11월',December:'12월'};const turnLabel=ev=>(ev?.date||'턴 '+ev?.turn).replace('Junior Class','주니어급').replace('Classic Class','클래식급').replace('Senior Class','시니어급').replace(/January|February|March|April|May|June|July|August|September|October|November|December/g,m=>monthNames[m]).replace('First Half','전반').replace('Second Half','후반');const schedule=(stats?.selectedPerTurn||[]).map(ev=>'<div class="parent-g1-group"><div class="parent-g1-group-title">'+escapeHtml(turnLabel(ev))+'</div><div class="parent-g1-chips"><div class="parent-g1-chip"><strong class="parent-g1-chip-name">'+escapeHtml(raceDisplayName(ev.name))+'</strong><span class="parent-g1-chip-meta">'+(ev.rotationType==='goal'?'육성 목표':'추가 출전')+'</span></div></div></div>').join('');const goals=(stats?.careerGoals||[]).map(goal=>{const g1=stats?.mandatoryGoals?.find(x=>x.turn===goal.turn);const names=goal.options.map(x=>raceDisplayName(x.name)+' ('+x.grade+')').join(' / ');const status=goal.g1?(g1?.covered?'목표 출전 가능':'적성 부족 · 목표 미달'):'고정 육성 목표';return '<div class="parent-g1-chip"><span class="parent-g1-chip-name">턴 '+goal.turn+' · '+escapeHtml(names)+'</span><span class="parent-g1-chip-meta">'+status+'</span></div>';}).join('');return '<div class="parent-g1-summary"><div class="parent-g1-summary-head"><strong>육성 목표 G1 '+(stats?.covered||0)+'/'+(stats?.total||0)+' 달성</strong><span class="parent-g1-count">추천 로테이션 '+(stats?.selectedPerTurn?.length||0)+'회</span></div>'+(goals?'<div class="parent-g1-chips">'+goals+'</div>':'<div class="muted">등록된 육성 목표가 없습니다.</div>')+'<div class="parent-g1-rotation-title"><strong>추천 G1 로테이션</strong></div>'+ (schedule||'<div class="parent-g1-empty">출전 가능한 G1이 없습니다.</div>')+'<details><summary>그 외 출전 가능한 G1 후보 보기</summary>'+[...turns.entries()].sort((a,b)=>a[0]-b[0]).map(([turn,items])=>'<div class="parent-g1-group"><div class="parent-g1-group-title">'+escapeHtml(turnLabel(items[0]))+(items.length>1?' · 같은 턴 택1':'')+'</div><div class="parent-g1-chips">'+items.map(ev=>'<div class="parent-g1-chip"><span class="parent-g1-chip-name">'+escapeHtml(raceDisplayName(ev.name))+'</span>'+(mandatory.has(Number(ev.turn)+':'+ev.name)?'<span class="parent-g1-chip-meta">육성 목표</span>':'<span class="parent-g1-chip-meta">'+escapeHtml(({Sprint:'단거리',Mile:'마일',Medium:'중거리',Long:'장거리'})[ev.distance]||ev.distance||'')+'</span>')+'</div>').join('')+'</div></div>').join('')+(races.length?'':'<div class="parent-g1-empty">출전 가능한 G1이 없습니다.</div>')+'</details><div class="muted">같은 턴에는 한 레이스만 배정합니다. 육성 목표 G1을 먼저 고정하고, 남는 턴은 70pt 스킬 힌트 보상과 적성에 따라 선택합니다.</div></div>';};
+ const renderParentRaceList=(stats)=>{const races=stats?.races||[],mandatory=new Set(stats?.mandatoryRaceKeys||[]),turns=new Map();races.forEach(ev=>{const key=Number(ev.turn);if(!turns.has(key))turns.set(key,[]);turns.get(key).push(ev);});const monthNames={January:'1월',February:'2월',March:'3월',April:'4월',May:'5월',June:'6월',July:'7월',August:'8월',September:'9월',October:'10월',November:'11월',December:'12월'};const turnLabel=ev=>(ev?.date||'턴 '+ev?.turn).replace('Junior Class','주니어급').replace('Classic Class','클래식급').replace('Senior Class','시니어급').replace(/January|February|March|April|May|June|July|August|September|October|November|December/g,m=>monthNames[m]).replace('First Half','전반').replace('Second Half','후반');const schedule=(stats?.selectedPerTurn||[]).slice().sort((a,b)=>Number(a.turn)-Number(b.turn)).map(ev=>{const isGoal=mandatory.has(Number(ev.turn)+':'+ev.name);return '<div class="parent-g1-group"><div class="parent-g1-group-title">'+escapeHtml(turnLabel(ev))+'</div><div class="parent-g1-chips"><div class="parent-g1-chip"><strong class="parent-g1-chip-name">'+escapeHtml(raceDisplayName(ev.name))+'</strong><span class="parent-g1-chip-meta">'+(isGoal?'육성 목표':'추가 출전')+'</span></div></div></div>';}).join('');return '<div class="parent-g1-summary"><div class="parent-g1-summary-head"><strong>육성 목표 G1 '+(stats?.covered||0)+'/'+(stats?.total||0)+' 달성</strong><span class="parent-g1-count">추천 로테이션 '+(stats?.selectedPerTurn?.length||0)+'회</span></div><div class="parent-g1-rotation-title"><strong>추천 G1 로테이션</strong></div>'+(schedule||'<div class="parent-g1-empty">출전 가능한 G1이 없습니다.</div>')+'<details><summary>그 외 출전 가능한 G1 후보 보기</summary>'+[...turns.entries()].sort((a,b)=>a[0]-b[0]).map(([turn,items])=>'<div class="parent-g1-group"><div class="parent-g1-group-title">'+escapeHtml(turnLabel(items[0]))+(items.length>1?' · 같은 턴 택1':'')+'</div><div class="parent-g1-chips">'+items.map(ev=>'<div class="parent-g1-chip"><span class="parent-g1-chip-name">'+escapeHtml(raceDisplayName(ev.name))+'</span>'+(mandatory.has(Number(ev.turn)+':'+ev.name)?'<span class="parent-g1-chip-meta">육성 목표</span>':'<span class="parent-g1-chip-meta">'+escapeHtml(({Sprint:'단거리',Mile:'마일',Medium:'중거리',Long:'장거리'})[ev.distance]||ev.distance||'')+'</span>')+'</div>').join('')+'</div></div>').join('')+(races.length?'':'<div class="parent-g1-empty">출전 가능한 G1이 없습니다.</div>')+'</details><div class="muted">같은 턴에는 한 레이스만 배정합니다. 육성 목표 레이스는 일정 순서 안에서 별도 표시합니다.</div></div>';};
  const renderGrandparentRotations=(items,label)=>'<details class="grandparent-rotation-details"><summary>'+label+' · 조부모 2명 로테이션</summary>'+(items||[]).map((item,i)=>'<div class="grandparent-rotation-item"><strong>조부모 '+(i+1)+' · '+escapeHtml(item.name)+'</strong>'+renderParentRaceList(item.stats)+'</div>').join('')+'</details>';
  const renderPlan=(b,index)=>'<div class="factor-plan"><strong>부모 라인 적성 보정 · '+b.targetNames.length+'종 G1 검토</strong><br>'+b.aptitudePlan.filter(x=>x.need>0||x.missing>0).map(x=>({turf:'잔디',dirt:'더트',sprint:'단거리',mile:'마일',medium:'중거리',long:'장거리',front_runner:'도주',pace_chaser:'선행',late_surger:'선입',end_closer:'추입'}[x.key])+': '+x.need+'성 필요 / 기존·자동 배정 '+x.have+'성'+(x.missing?' · <span class="apt-gap">추가 '+x.missing+'성 필요</span>':' · 충족')).join('<br>')+'</div>';
  const renderTraineeFactorPlan=r=>'<div class="factor-plan trainee-factor-plan"><strong>본육성 목표 적성 인자 배정</strong><br>'+r.traineeAptitudePlan.filter(x=>x.selected&&x.target>x.from).map(x=>{const label={turf:'잔디',dirt:'더트',sprint:'단거리',mile:'마일',medium:'중거리',long:'장거리',front_runner:'도주',pace_chaser:'선행',late_surger:'선입',end_closer:'추입'}[x.key]||x.key;const assigned=Number(x.farmAssigned||0),remaining=Number(x.remainingAfterPlan||0);return label+' '+rankNames[x.from]+'→'+rankNames[x.target]+': 필요 '+x.need+'성 / 계보 보유 '+x.have+'성 / 추천 배정 '+assigned+'성'+(remaining?' · <span class="apt-gap">부족 '+remaining+'성</span>':' · <span class="apt-ok">충족</span>');}).join('<br>')+'</div>';

@@ -580,7 +580,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
 <input id="ownedSearch" autocomplete="off" placeholder="캐릭터 이름 검색" aria-label="캐릭터 이름 검색">
 <div id="ownedGrid" class="owned-character-grid" style="margin-top:12px"></div>
 </div></div></section>
-<section id="factors" class="tab hidden"><div class="grid"><div class="card span12" id="factorManager"><h2>보유 인자 등록</h2><p class="muted">인자 보유 화면을 캡처해 올리면 OCR로 캐릭터·인자 종류·별수를 읽어 등록 후보를 만듭니다. 인식 결과는 저장 전에 확인·수정할 수 있습니다.</p><label for="factorScreenshot">인자 스크린샷</label><input id="factorScreenshot" type="file" accept="image/*" multiple><div class="row" style="margin-top:8px"><button class="btn primary" type="button" onclick="readFactorScreenshots()">이미지 읽고 인자 등록</button><label class="check"><input id="useOwnedFactors" type="checkbox" checked onchange="saveFactorSettings()"> 최적 세팅에서 보유 인자 활용</label></div><div id="factorOcrStatus" class="muted" style="margin-top:8px"></div><div id="factorOcrPreview" style="margin-top:10px"></div><h3 style="margin-top:18px">등록된 보유 인자</h3><p class="muted">활용 단계는 해당 인자를 어느 세대의 인자작에 사용할지 지정합니다. 사용 완료 체크 시 다른 단계에 중복 배정하지 않습니다.</p><div id="factorInventoryList"></div></div></div></section>
+<section id="factors" class="tab hidden"><div class="grid"><div class="card span12" id="factorManager"><h2>보유 인자 등록</h2><p class="muted">인자 보유 화면을 캡처해 올리면 백인자 인식로 캐릭터·인자 종류·별수를 읽어 등록 후보를 만듭니다. 인식 결과는 저장 전에 확인·수정할 수 있습니다.</p><label for="factorScreenshot">인자 스크린샷</label><input id="factorScreenshot" type="file" accept="image/*" multiple><div class="row" style="margin-top:8px"><button class="btn primary" type="button" onclick="readFactorScreenshots()">이미지 읽고 인자 등록</button><label class="check"><input id="useOwnedFactors" type="checkbox" checked onchange="saveFactorSettings()"> 최적 세팅에서 보유 인자 활용</label></div><div id="factorOcrStatus" class="muted" style="margin-top:8px"></div><div id="factorOcrPreview" style="margin-top:10px"></div><h3 style="margin-top:18px">등록된 보유 인자</h3><p class="muted">활용 단계는 해당 인자를 어느 세대의 인자작에 사용할지 지정합니다. 사용 완료 체크 시 다른 단계에 중복 배정하지 않습니다.</p><div id="factorInventoryList"></div></div></div></section>
 <section id="factorCompare" class="tab hidden"><div class="grid">
 <div class="card span12">
 <h2>백인자 비교</h2>
@@ -601,7 +601,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
 <section id="records" class="tab hidden"><div class="grid">
 <div class="card span6"><h2>시험 점수 기록 등록</h2><label>대상 캐릭터 / 기록 구분</label><input id="recordChar" placeholder="캐릭터 또는 기록 구분"><label>시험 점수</label><input id="recordScore" type="number" placeholder="점수"><label>메모</label><textarea id="recordMemo" rows="3" placeholder="이번 육성에서 잘된 점 / 부족한 점"></textarea><button class="btn primary" onclick="addRecord()">기록 저장</button></div>
 <div class="card span6"><h2>점수 변화 기록</h2><div id="recordList" class="muted">아직 저장된 점수 기록이 없습니다.</div></div>
-<div class="card span12"><div class="notice">스크린샷 자동 인식은 다음 개발 단계입니다. 이 프로토타입은 이미지를 서버로 전송하지 않으며, 현재 자동 OCR 기능은 포함하지 않습니다.</div></div>
+<div class="card span12"><div class="notice">스크린샷 자동 인식은 다음 개발 단계입니다. 이 프로토타입은 이미지를 서버로 전송하지 않으며, 현재 자동 백인자 인식 기능은 포함하지 않습니다.</div></div>
 </div></section>
 
 </main><footer>기능시험 준비실 · 점수 경쟁 준비 도구 · 데이터는 이 기기의 브라우저에 저장됩니다.</footer>
@@ -1772,7 +1772,7 @@ function factorTextRecords(text){
 async function readFactorScreenshots(){
  const files=[...($('factorScreenshot')?.files||[])],status=$('factorOcrStatus'),preview=$('factorOcrPreview');
  if(!files.length){status.textContent='먼저 스크린샷을 선택해 주세요.';return;}
- if(!window.Tesseract){status.textContent='OCR 엔진을 불러오지 못했습니다. 네트워크 연결을 확인하고 다시 시도해 주세요.';return;}
+ if(!window.Tesseract){status.textContent='백인자 인식 기능을 불러오지 못했습니다. 네트워크 연결을 확인하고 다시 시도해 주세요.';return;}
  status.textContent='이미지에서 글자를 읽고 있습니다. 이미지 수에 따라 시간이 걸릴 수 있습니다.';
  preview.innerHTML='';
  try{
@@ -1934,7 +1934,7 @@ function matchKnownFactorName(name){
  if(contained.length===1)return contained[0];
  let best=null,score=0,second=0;
  for(const candidate of FACTOR_KNOWN_NAMES){const k=normalizeFactorName(candidate);if(Math.abs(k.length-key.length)>2)continue;const sim=factorNameSimilarity(key,k);if(sim>score){second=score;score=sim;best=candidate;}else if(sim>second)second=sim;}
- // OCR이 다른 단어를 비슷한 문자열로 잘못 확정하지 않도록 유사도 자동 보정은 매우 보수적으로 적용합니다.
+ // 백인자 인식이 다른 단어를 비슷한 문자열로 잘못 확정하지 않도록 유사도 자동 보정은 매우 보수적으로 적용합니다.
  return score>=.86&&score-second>=.14?best:null;
 }
 function updateFactorCompareSlotName(id,value){const slot=factorCompareSlots.find(x=>x.id===id);if(!slot)return;slot.displayName=String(value||'').trim()||'인자 '+(factorCompareSlots.indexOf(slot)+1);persistFactorCompareState();}
@@ -1981,7 +1981,7 @@ function detectFactorCompareCharacter(slot,text){
  if(best&&bestScore>=.78&&(bestScore===1||bestScore-second>=.06)){slot.characterId=Number(best.id);slot.characterName=characterDisplay(best);return true;}
  return false;
 }
-function openFactorCompareEditor(id){const slot=factorCompareSlots.find(x=>x.id===id),modal=$('factorCompareEditor');if(!slot||!modal)return;modal.dataset.slotId=String(id);$('fcEditorTitle').textContent=(slot.displayName||('인자 '+(factorCompareSlots.indexOf(slot)+1)))+' · 사진 확인 및 수정';$('fcEditorGallery').innerHTML=slot.files.length?slot.files.map((f,i)=>'<figure class="fc-photo"><img alt="인자 원본 사진 '+(i+1)+'" src="'+URL.createObjectURL(f)+'"></figure>').join(''):'<div class="notice">사진을 먼저 추가해 주세요.</div>';$('fcEditorRecords').innerHTML=(slot.records||[]).map((rec,i)=>factorCompareRecordHtml(id,rec,i)).join('');$('fcKnownFactorNames').innerHTML=FACTOR_KNOWN_NAMES.map(n=>'<option value="'+escapeHtml(n)+'"></option>').join('');const diag=$('fcEditorDiagnostics');if(diag)diag.innerHTML='';const learningStatus=$('fcLearningStatus');if(learningStatus)learningStatus.textContent='수정한 인자명은 OCR 원문과 정답만 익명으로 공유 학습에 사용됩니다. 원본 사진은 전송하지 않습니다.';modal.classList.add('open');document.body.classList.add('fc-modal-open');}
+function openFactorCompareEditor(id){const slot=factorCompareSlots.find(x=>x.id===id),modal=$('factorCompareEditor');if(!slot||!modal)return;modal.dataset.slotId=String(id);$('fcEditorTitle').textContent=(slot.displayName||('인자 '+(factorCompareSlots.indexOf(slot)+1)))+' · 사진 확인 및 수정';$('fcEditorGallery').innerHTML=slot.files.length?slot.files.map((f,i)=>'<figure class="fc-photo"><img alt="인자 원본 사진 '+(i+1)+'" src="'+URL.createObjectURL(f)+'"></figure>').join(''):'<div class="notice">사진을 먼저 추가해 주세요.</div>';$('fcEditorRecords').innerHTML=(slot.records||[]).map((rec,i)=>factorCompareRecordHtml(id,rec,i)).join('');$('fcKnownFactorNames').innerHTML=FACTOR_KNOWN_NAMES.map(n=>'<option value="'+escapeHtml(n)+'"></option>').join('');const diag=$('fcEditorDiagnostics');if(diag)diag.innerHTML='';const learningStatus=$('fcLearningStatus');if(learningStatus)learningStatus.textContent='수정한 인자명은 백인자 인식 원문과 정답만 익명으로 공유 학습에 사용됩니다. 원본 사진은 전송하지 않습니다.';modal.classList.add('open');document.body.classList.add('fc-modal-open');}
 function closeFactorCompareEditor(){const modal=$('factorCompareEditor');if(!modal)return;const slot=factorCompareSlots.find(x=>x.id===Number(modal.dataset.slotId));modal.classList.remove('open');document.body.classList.remove('fc-modal-open');$('fcEditorGallery').querySelectorAll('img').forEach(img=>{const src=img.getAttribute('src');if(src&&src.startsWith('blob:'))URL.revokeObjectURL(src)});$('fcEditorGallery').innerHTML='';renderFactorCompareSlots();renderFactorCompareSummary();persistFactorCompareState();if(slot)saveFactorCompareCorrections(slot).catch(e=>console.warn('공유 학습 저장 실패',e));}
 let factorCompareSkillIconMap={};
 let factorCompareSkillCostMap={};
@@ -2199,14 +2199,14 @@ function cropFactorCompareTile(info,t,threshold,mode='binary'){
  }
  tg.putImageData(id,0,0);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(temp,36,36,w*3,h*3);return out;
 }
-function renderFactorCompareDiagnostics(id,info,tiles,rawText,errorText){const host=$('fcEditorDiagnostics');if(!host)return;let image='';if(info){const c=document.createElement('canvas');c.width=info.W;c.height=info.H;const ctx=c.getContext('2d'),d=ctx.createImageData(info.W,info.H);for(let i=0;i<info.data.length;i++)d.data[i]=info.data[i];ctx.putImageData(d,0,0);(tiles||[]).forEach(t=>{const[x,y,x1,y1]=t.box;ctx.strokeStyle='#16a34a';ctx.lineWidth=4;ctx.strokeRect(x,y,x1-x,y1-y)});image=c.toDataURL('image/jpeg',.8)}host.innerHTML='<div class="notice" style="margin-top:10px"><strong>인식 진단</strong><p>'+escapeHtml(errorText)+'</p><p>검출된 인자 영역: '+(tiles||[]).length+'개</p>'+(image?'<img alt="검출된 인자 영역" style="width:100%;height:auto" src="'+image+'">':'')+'<details><summary>OCR 원문 보기</summary><pre style="white-space:pre-wrap;max-height:220px;overflow:auto">'+escapeHtml(rawText||'(OCR 원문 없음)')+'</pre></details></div>'}
+function renderFactorCompareDiagnostics(id,info,tiles,rawText,errorText){const host=$('fcEditorDiagnostics');if(!host)return;let image='';if(info){const c=document.createElement('canvas');c.width=info.W;c.height=info.H;const ctx=c.getContext('2d'),d=ctx.createImageData(info.W,info.H);for(let i=0;i<info.data.length;i++)d.data[i]=info.data[i];ctx.putImageData(d,0,0);(tiles||[]).forEach(t=>{const[x,y,x1,y1]=t.box;ctx.strokeStyle='#16a34a';ctx.lineWidth=4;ctx.strokeRect(x,y,x1-x,y1-y)});image=c.toDataURL('image/jpeg',.8)}host.innerHTML='<div class="notice" style="margin-top:10px"><strong>인식 진단</strong><p>'+escapeHtml(errorText)+'</p><p>검출된 인자 영역: '+(tiles||[]).length+'개</p>'+(image?'<img alt="검출된 인자 영역" style="width:100%;height:auto" src="'+image+'">':'')+'<details><summary>백인자 인식 원문 보기</summary><pre style="white-space:pre-wrap;max-height:220px;overflow:auto">'+escapeHtml(rawText||'(백인자 인식 원문 없음)')+'</pre></details></div>'}
 function setFactorCompareProgress(id,message){const slot=factorCompareSlots.find(x=>x.id===id);if(slot)slot.processingStatus=String(message||'');const status=$('fcStatus'+id);if(status)status.textContent=String(message||'');}
 async function recognizeFactorCompareSlot(id){
  const slot=factorCompareSlots.find(x=>x.id===id),status=$('fcStatus'+id);
  if(!slot||!slot.files.length){if(status)status.textContent='먼저 사진을 선택해 주세요.';return}
  if(!window.Tesseract){setFactorCompareProgress(id,'인식 엔진을 불러오지 못했습니다. 페이지를 새로고침해 주세요.');return}
  setFactorCompareProgress(id,'인자 영역 전체를 확인하고 있습니다…');
- // 이전 OCR에서 잘못 지정된 캐릭터가 남지 않도록 새 사진을 판독하기 전에 초기화합니다.
+ // 이전 백인자 인식에서 잘못 지정된 캐릭터가 남지 않도록 새 사진을 판독하기 전에 초기화합니다.
  slot.characterId=null;slot.characterName='';
  let worker,lastInfo=null,lastTiles=[],lastRaw='',totalDetected=0,totalWhite=0,totalProcessed=0,failedTiles=0;
  try{
@@ -2234,10 +2234,10 @@ async function recognizeFactorCompareSlot(id){
      }
      if(slot.characterId)break;
     }
-    lastRaw+='\n[캐릭터 이름 OCR · 첫 인자 타일 위쪽 흰색 영역 '+Math.round(headerH/img.naturalHeight*100)+'%] '+headerReads.join(' / ').replace(/\s+/g,' ').trim().slice(0,1200);
-   }catch(e){lastRaw+='\n[캐릭터 이름 OCR 오류] '+String(e&&e.message||e);}
+    lastRaw+='\n[캐릭터 이름 백인자 인식 · 첫 인자 타일 위쪽 흰색 영역 '+Math.round(headerH/img.naturalHeight*100)+'%] '+headerReads.join(' / ').replace(/\s+/g,' ').trim().slice(0,1200);
+   }catch(e){lastRaw+='\n[캐릭터 이름 인식 오류] '+String(e&&e.message||e);}
    try{await worker.setParameters({tessedit_pageseg_mode:'7',preserve_interword_spaces:'1'});}catch(_){}
-   // 별 타일의 배경색으로 인자 종류를 구분하고, 백인자만 OCR/등록한다.
+   // 별 타일의 배경색으로 인자 종류를 구분하고, 백인자만 백인자 인식/등록한다.
    const allTiles=info.tiles.filter(t=>!t.cut);
    const tiles=allTiles.filter(t=>t.kind==='white');
    const ignoredColored=allTiles.length-tiles.length;
@@ -2245,7 +2245,7 @@ async function recognizeFactorCompareSlot(id){
    lastRaw+='\n===== 사진 '+(f+1)+' / 전체 '+slot.files.length+'장 · 전체 인자 영역 '+allTiles.length+'개 · 백인자 '+tiles.length+'개 · 청/적/녹인자 제외 '+ignoredColored+'개 =====';
    for(let n=0;n<tiles.length;n++){
     const tile=tiles[n],tileNo=totalProcessed+1;
-    setFactorCompareProgress(id,'백인자 OCR '+tileNo+'/'+(totalWhite)+' · 사진 '+(f+1)+'/'+slot.files.length);
+    setFactorCompareProgress(id,'백인자 인식 중 '+tileNo+'/'+(totalWhite)+' · 사진 '+(f+1)+'/'+slot.files.length);
     let best=null,tileFailed=false;
     const variants=[{threshold:180,mode:'binary'},{threshold:150,mode:'binary'},{threshold:120,mode:'binary'},{threshold:90,mode:'binary'},{threshold:0,mode:'gray'},{threshold:0,mode:'color'}];
     for(const variant of variants){
@@ -2256,16 +2256,16 @@ async function recognizeFactorCompareSlot(id){
       lastRaw+='\n[타일 '+tileNo+' / '+variant.mode+(variant.mode==='binary'?' '+variant.threshold:'')+'] '+raw;
       const candidate=parsed.map(x=>({...x,name:canonicalFactorOcrName(x.name)})).sort((a,b)=>{const ak=matchKnownFactorName(a.name)?1:0,bk=matchKnownFactorName(b.name)?1:0;return bk-ak||b.name.length-a.name.length})[0];
       if(candidate){const known=matchKnownFactorName(candidate.name),bestKnown=best&&matchKnownFactorName(best.name);if(!best||(known&&!bestKnown)||(!!known===!!bestKnown&&(rec.data.confidence||0)>best.confidence))best={...candidate,confidence:rec.data.confidence||0,raw};}
-     }catch(e){tileFailed=true;lastRaw+='\n[타일 '+tileNo+' / '+variant.mode+'] OCR 오류: '+String(e&&e.message||e);}
+     }catch(e){tileFailed=true;lastRaw+='\n[타일 '+tileNo+' / '+variant.mode+'] 인식 오류: '+String(e&&e.message||e);}
     }
     totalProcessed++;
     if(best){
      const known=matchKnownFactorName(best.name),learned=known?null:findSharedFactorCorrection(best.raw),accepted=known||learned||best.name;
-     // 한섭에 구현된 일반 스킬은 전부 스킬 인자로 취급한다. 사전 미수록 스킬명도 OCR로 읽혔다면 보존하고, 읽기 신뢰도가 낮은 경우에만 확인 대상으로 둔다.
+     // 한섭에 구현된 일반 스킬은 전부 스킬 인자로 취급한다. 사전 미수록 스킬명도 백인자 인식로 읽혔다면 보존하고, 읽기 신뢰도가 낮은 경우에만 확인 대상으로 둔다.
      const needsReview=best.confidence<55;
      results.push({name:accepted,originalName:best.name,stars:tile.stars,needsReview,confidence:best.confidence,sourceLine:best.raw,manualEdited:false});
-     if(needsReview)lastRaw+='\n[타일 '+tileNo+'] OCR 신뢰도가 낮아 이름 확인 필요: '+best.name;
-    }else{results.push({name:'',originalName:'',stars:tile.stars,needsReview:true,confidence:0,sourceLine:'',manualEdited:false});lastRaw+='\n[타일 '+tileNo+'] OCR에서 이름을 읽지 못했습니다. 수동 입력 필요';}
+     if(needsReview)lastRaw+='\n[타일 '+tileNo+'] 인식 정확도가 낮아 이름 확인 필요: '+best.name;
+    }else{results.push({name:'',originalName:'',stars:tile.stars,needsReview:true,confidence:0,sourceLine:'',manualEdited:false});lastRaw+='\n[타일 '+tileNo+'] 이름을 인식하지 못했습니다. 수동 입력 필요';}
     if(tileFailed)failedTiles++;
    }
   }
@@ -2277,15 +2277,15 @@ async function recognizeFactorCompareSlot(id){
   const host=$('fcEditorRecords');if(host&&Number($('factorCompareEditor')?.dataset.slotId)===id)host.innerHTML=slot.records.map((rec,i)=>factorCompareRecordHtml(id,rec,i)).join('');
   renderFactorCompareSlots();renderFactorCompareSummary();
   const review=slot.records.filter(x=>x.needsReview).length,recognized=slot.records.filter(x=>x.name&&!x.needsReview).length,readNames=results.filter(x=>x.name).length;
-  setFactorCompareProgress(id,totalDetected+'개 전체 영역 · 백인자 '+totalWhite+'개 · 실제 이름 판독 '+readNames+'개 · 사전 일치 '+recognized+'개 · 확인 필요 '+review+'개 · OCR 오류 '+failedTiles+'개');
+  setFactorCompareProgress(id,totalDetected+'개 전체 영역 · 백인자 '+totalWhite+'개 · 실제 이름 판독 '+readNames+'개 · 사전 일치 '+recognized+'개 · 확인 필요 '+review+'개 · 인식 오류 '+failedTiles+'개');
   openFactorCompareEditor(id);
-  renderFactorCompareDiagnostics(id,lastInfo,lastTiles,lastRaw,'사진에서 별 묶음으로 검출한 백인자 '+totalWhite+'개를 전부 OCR 대상으로 계산했습니다. 개별 OCR 오류가 있어도 다음 영역 처리를 계속합니다.');
+  renderFactorCompareDiagnostics(id,lastInfo,lastTiles,lastRaw,'사진에서 별 묶음으로 검출한 백인자 '+totalWhite+'개를 전부 인식 대상으로 계산했습니다. 개별 인식 오류가 있어도 다음 영역 처리를 계속합니다.');
   const diag=$('fcEditorDiagnostics');if(diag){const pre=diag.querySelector('pre');if(pre)pre.style.maxHeight='60vh';}
   await persistFactorCompareState();renderFactorCompareSlots();renderFactorCompareSummary();
  }catch(e){
   if(worker)try{await worker.terminate()}catch(_){}
   const msg=String(e&&e.message||e);setFactorCompareProgress(id,'사진 분석 중 오류가 발생했습니다: '+msg);
-  openFactorCompareEditor(id);renderFactorCompareDiagnostics(id,lastInfo,lastTiles,lastRaw,'오류: '+msg+' · 현재까지 '+totalProcessed+'/'+totalWhite+'개 OCR 처리');
+  openFactorCompareEditor(id);renderFactorCompareDiagnostics(id,lastInfo,lastTiles,lastRaw,'오류: '+msg+' · 현재까지 '+totalProcessed+'/'+totalWhite+'개 인식 처리');
  }
 }
 function addFactorCompareSlot(){factorCompareSlots.push({id:factorCompareNextId++,files:[],records:[]});renderFactorCompareSlots();persistFactorCompareState();}
@@ -2340,7 +2340,7 @@ async function saveFactorCompareCorrections(slot){
 
 initFactorLearning();
 </script>
-<div id="factorCompareEditor" class="fc-modal" aria-modal="true" role="dialog" aria-labelledby="fcEditorTitle"><div class="fc-modal-panel"><div class="fc-modal-head"><div><h2 id="fcEditorTitle">사진 확인 및 인자 수정</h2><p>원본 사진과 인식 결과를 나란히 확인하고, 이름이 틀린 항목만 고쳐 주세요.</p><p id="fcLearningStatus" class="muted" style="font-size:12px">수정한 인자명은 OCR 원문과 정답만 익명으로 공유 학습에 사용됩니다. 원본 사진은 전송하지 않습니다.</p></div><button class="btn" type="button" onclick="closeFactorCompareEditor()">닫기</button></div><div class="fc-modal-body"><section class="fc-gallery" id="fcEditorGallery"></section><section class="fc-record-panel"><div class="row between"><strong>인식된 백인자</strong><button class="btn" type="button" onclick="addFactorCompareRecord(Number(document.getElementById('factorCompareEditor').dataset.slotId))">+ 직접 추가</button></div><datalist id="fcKnownFactorNames"></datalist><div id="fcEditorRecords"></div><div id="fcEditorDiagnostics"></div><div class="row" style="gap:8px;margin-top:12px"><button class="btn primary" type="button" onclick="recognizeFactorCompareSlot(Number(document.getElementById('factorCompareEditor').dataset.slotId))">사진 다시 인식</button><button class="btn" type="button" onclick="closeFactorCompareEditor()">수정 완료</button></div></section></div></div></div><div id="factorCompareDetail" class="fc-modal" aria-modal="true" role="dialog" aria-labelledby="fcDetailCharacterName"><div class="fc-detail-panel"><div class="fc-detail-head"><div class="fc-detail-character"><div id="fcDetailPortrait" class="fc-detail-portrait"></div><div><h2 id="fcDetailCharacterName">캐릭터 인식 안 됨</h2><p id="fcDetailCount">백인자 0개</p></div></div><button class="btn" type="button" onclick="closeFactorCompareDetail()">닫기</button></div><div class="fc-detail-list-wrap"><div id="fcDetailList" class="fc-detail-list"></div></div></div></div><div id="factorCompareSaveLoad" class="fc-modal" aria-modal="true" role="dialog" aria-labelledby="fcSaveLoadTitle"><div class="fc-modal-panel" style="max-width:760px;height:min(88vh,820px)"><div class="fc-modal-head"><div><h2 id="fcSaveLoadTitle">백인자 세이브 / 로드</h2><p>현재 등록된 모든 인자 세트와 사진, 인식 결과를 한 번에 저장합니다.</p></div><button class="btn" type="button" onclick="closeFactorCompareSaveLoad()">닫기</button></div><div class="fc-modal-body" style="display:block;overflow:auto;padding:16px"><div class="notice" style="margin-bottom:12px">세이브한 시점의 전체 등록 상태가 저장됩니다. 나중에 로드하면 현재 화면의 인자 등록 내용이 해당 세이브 내용으로 바뀝니다.</div><div id="fcSaveLoadList" style="display:grid;gap:10px"></div></div></div></div></body></html>
+<div id="factorCompareEditor" class="fc-modal" aria-modal="true" role="dialog" aria-labelledby="fcEditorTitle"><div class="fc-modal-panel"><div class="fc-modal-head"><div><h2 id="fcEditorTitle">사진 확인 및 인자 수정</h2><p>원본 사진과 인식 결과를 나란히 확인하고, 이름이 틀린 항목만 고쳐 주세요.</p><p id="fcLearningStatus" class="muted" style="font-size:12px">수정한 인자명은 백인자 인식 원문과 정답만 익명으로 공유 학습에 사용됩니다. 원본 사진은 전송하지 않습니다.</p></div><button class="btn" type="button" onclick="closeFactorCompareEditor()">닫기</button></div><div class="fc-modal-body"><section class="fc-gallery" id="fcEditorGallery"></section><section class="fc-record-panel"><div class="row between"><strong>인식된 백인자</strong><button class="btn" type="button" onclick="addFactorCompareRecord(Number(document.getElementById('factorCompareEditor').dataset.slotId))">+ 직접 추가</button></div><datalist id="fcKnownFactorNames"></datalist><div id="fcEditorRecords"></div><div id="fcEditorDiagnostics"></div><div class="row" style="gap:8px;margin-top:12px"><button class="btn primary" type="button" onclick="recognizeFactorCompareSlot(Number(document.getElementById('factorCompareEditor').dataset.slotId))">사진 다시 인식</button><button class="btn" type="button" onclick="closeFactorCompareEditor()">수정 완료</button></div></section></div></div></div><div id="factorCompareDetail" class="fc-modal" aria-modal="true" role="dialog" aria-labelledby="fcDetailCharacterName"><div class="fc-detail-panel"><div class="fc-detail-head"><div class="fc-detail-character"><div id="fcDetailPortrait" class="fc-detail-portrait"></div><div><h2 id="fcDetailCharacterName">캐릭터 인식 안 됨</h2><p id="fcDetailCount">백인자 0개</p></div></div><button class="btn" type="button" onclick="closeFactorCompareDetail()">닫기</button></div><div class="fc-detail-list-wrap"><div id="fcDetailList" class="fc-detail-list"></div></div></div></div><div id="factorCompareSaveLoad" class="fc-modal" aria-modal="true" role="dialog" aria-labelledby="fcSaveLoadTitle"><div class="fc-modal-panel" style="max-width:760px;height:min(88vh,820px)"><div class="fc-modal-head"><div><h2 id="fcSaveLoadTitle">백인자 세이브 / 로드</h2><p>현재 등록된 모든 인자 세트와 사진, 인식 결과를 한 번에 저장합니다.</p></div><button class="btn" type="button" onclick="closeFactorCompareSaveLoad()">닫기</button></div><div class="fc-modal-body" style="display:block;overflow:auto;padding:16px"><div class="notice" style="margin-bottom:12px">세이브한 시점의 전체 등록 상태가 저장됩니다. 나중에 로드하면 현재 화면의 인자 등록 내용이 해당 세이브 내용으로 바뀝니다.</div><div id="fcSaveLoadList" style="display:grid;gap:10px"></div></div></div></div></body></html>
 <style>
 /* Top-to-bottom pedigree: distinct rows, no overlapping cards or overlaid names */
 .lineage-down-pyramid{width:100%;max-width:900px;margin:10px auto 0;display:flex;flex-direction:column;gap:12px}

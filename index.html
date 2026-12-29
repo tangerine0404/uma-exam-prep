@@ -913,6 +913,7 @@ function runAutoRecommendationCore(){
  const aptitudeKeys=['turf','dirt','sprint','mile','medium','long','front_runner','pace_chaser','late_surger','end_closer'];
  const factorPriority=['turf','sprint','mile','medium','long','front_runner','pace_chaser','late_surger','end_closer']; // 본육성 적성 보정 순서. 더트는 본육성 목표에서 제외합니다.
  const mandatoryFactorKeys=['turf','dirt','sprint','mile','medium','long'];
+ const lineageTargetRank=key=>(key==='turf'||key==='mile')?4:3;
  const traineeTargetRank=key=>traineeGoals[key]?Math.min(6,Math.max(3,rankValue(traineeGoals[key]))):rankValue(trainee.aptitude?.[key]);
  const starsForRaise=(from,to)=>{const steps=Math.max(0,to-from);return steps?1+(steps-1)*3:0;};
  const targetKeys=[['turf','dirt','sprint','mile','medium','long'],['turf','dirt','sprint','mile','medium','long']];
@@ -993,7 +994,7 @@ function runAutoRecommendationCore(){
       const careerOpportunity=additionalG1TurnCount(ch);
       const careerG1Types=new Set(G1_RACES.filter(ev=>baseCanRaceEvent(ch,ev)===true).map(ev=>ev.name)).size;
       const factorDonorPotential=depth===1?traineeFactorDonorValue(ch):0;
-      const parentNeedKeys=[...new Set(G1_RACES.filter(ev=>baseCanRaceEvent(parentCh,ev)===true).flatMap(ev=>[ev.surface==='Dirt'?'dirt':'turf',({Sprint:'sprint',Mile:'mile',Medium:'medium',Long:'long'})[ev.distance]]))].filter(k=>rankValue(parentCh.aptitude?.[k])<4);
+      const parentNeedKeys=mandatoryFactorKeys.filter(k=>rankValue(parentCh.aptitude?.[k])<lineageTargetRank(k));
       const parentFactorPotential=depth<=2?parentNeedKeys.reduce((sum,k)=>{
        const records=inventory.filter(f=>Number(f.charId)===id);
        const ownedStars=records.filter(f=>normalizeFactorType(f.type)===k).reduce((n,f)=>n+Math.min(3,Number(f.stars)||0),0);
@@ -1002,7 +1003,7 @@ function runAutoRecommendationCore(){
        return sum;
       },0):0;
       const ancestorPath=[...pathUsed],grandparentId=depth===3?ancestorPath[1]:0,grandparentCh=grandparentId?byId.get(Number(grandparentId)):null;
-      const grandparentNeedKeys=grandparentCh?[...new Set(G1_RACES.filter(ev=>baseCanRaceEvent(grandparentCh,ev)===true).flatMap(ev=>[ev.surface==='Dirt'?'dirt':'turf',({Sprint:'sprint',Mile:'mile',Medium:'medium',Long:'long'})[ev.distance]]))].filter(k=>rankValue(grandparentCh.aptitude?.[k])<3):[];
+      const grandparentNeedKeys=grandparentCh?mandatoryFactorKeys.filter(k=>rankValue(grandparentCh.aptitude?.[k])<lineageTargetRank(k)):[];
       const grandparentFactorPotential=depth===3?grandparentNeedKeys.reduce((sum,k)=>{
        const records=inventory.filter(f=>Number(f.charId)===id);
        const ownedStars=records.filter(f=>normalizeFactorType(f.type)===k).reduce((n,f)=>n+Math.min(3,Number(f.stars)||0),0);
@@ -1029,7 +1030,7 @@ function runAutoRecommendationCore(){
   const collect=(arr,d)=>{(arr||[]).forEach(n=>{if(d<=2)six.push(n);collect(n.children,d+1)})};collect(children,1);
   const branchNodes=[];const collectBranchNodes=arr=>(arr||[]).forEach(n=>{branchNodes.push(n);collectBranchNodes(n.children);});collectBranchNodes(children);
   const parentFactorAssignments=branchNodes.map(n=>({id:Number(n.id),nodeKey:n.nodeKey,label:n.depth===1?'조부모':n.depth===2?'증조부모':'고조부모',ch:n.ch||byId.get(Number(n.id)),nodeRef:n,existingFactors:inventory.filter(f=>Number(f.charId)===Number(n.id)).map(f=>({type:normalizeFactorType(f.type),label:factorTypeLabel(f.type),stars:Math.min(3,Number(f.stars)||0)})),assignedFactors:[]}));
-  const parentNeeds=parentRaceKeys.map(k=>{const rank=rankValue(root.aptitude?.[k]);return {key:k,need:rank<4?starsForRaise(rank,4):0,have:six.reduce((sum,n)=>sum+factorStars(n,k)+plannedStars(n,k),0),assigned:0,missing:0}});
+  const parentNeeds=mandatoryFactorKeys.map(k=>{const rank=rankValue(root.aptitude?.[k]),target=lineageTargetRank(k);return {key:k,need:rank<target?starsForRaise(rank,target):0,have:six.reduce((sum,n)=>sum+factorStars(n,k)+plannedStars(n,k),0),assigned:0,missing:0}});
  const aptitudePlan=parentNeeds.map(x=>({...x}));
   const node={id:rootId,nodeKey:'root:'+rootId,ch:root,children};
   const relation=(()=>{let sum=0;const walk=arr=>(arr||[]).forEach(n=>{sum+=n.rel||0;walk(n.children)});walk(children);return sum})();
@@ -1167,12 +1168,12 @@ pairList.sort((a,b)=>b.parentFactorDonorPotential-a.parentFactorDonorPotential||
    branch.grandparentNeeds=[];
    for(const grandparent of branch.children||[]){
     const ch=grandparent.ch||byId.get(Number(grandparent.id));
-    const requiredKeys=[...new Set(G1_RACES.filter(ev=>baseCanRaceEvent(ch,ev)===true).flatMap(ev=>[ev.surface==='Dirt'?'dirt':'turf',({Sprint:'sprint',Mile:'mile',Medium:'medium',Long:'long'})[ev.distance]]))];
+    const requiredKeys=mandatoryFactorKeys;
     const donorKeys=new Set(nodeDescendants(grandparent).map(n=>n.nodeKey));
     const slots=branch.parentFactorAssignments.filter(slot=>donorKeys.has(slot.nodeKey)).sort((a,b)=>(b.nodeRef?.depth||0)-(a.nodeRef?.depth||0));
     for(const key of requiredKeys){
-     const from=rankValue(ch?.aptitude?.[key]);if(from>=4)continue;
-     const need=starsForRaise(from,4);
+     const from=rankValue(ch?.aptitude?.[key]),target=lineageTargetRank(key);if(from>=target)continue;
+     const need=starsForRaise(from,target);
      const have=slots.reduce((sum,slot)=>sum+factorStars(slot.nodeRef,key)+plannedStars(slot.nodeRef,key),0);
      let remain=Math.max(0,need-have);
      for(const slot of slots){
@@ -1198,7 +1199,7 @@ pairList.sort((a,b)=>b.parentFactorDonorPotential-a.parentFactorDonorPotential||
   branchA.targetNames=targetNames[0];branchB.targetNames=targetNames[1];
   // 부모의 G1 가능 종수와 필수 목표 달성 여부는 조부모/증조부모 인자 배정이 끝난 뒤의 보정 적성으로 계산합니다.
   const parentStatsA=parentCareerStats(branchA.node),parentStatsB=parentCareerStats(branchB.node);
-  const parentDirtShortfall=Math.max(0,4-nodeRank(branchA.node,'dirt'))+Math.max(0,4-nodeRank(branchB.node,'dirt'));
+  const parentDirtShortfall=Math.max(0,3-nodeRank(branchA.node,'dirt'))+Math.max(0,3-nodeRank(branchB.node,'dirt'));
   const parentAptitudeMissing=branchA.missing+branchB.missing;
   const grandparentAptitudeMissing=(branchA.grandparentMissing||0)+(branchB.grandparentMissing||0);
   const parentMandatoryCovered=parentStatsA.covered+parentStatsB.covered,parentMandatoryTotal=parentStatsA.total+parentStatsB.total,parentAdditionalG1=parentStatsA.additional+parentStatsB.additional;

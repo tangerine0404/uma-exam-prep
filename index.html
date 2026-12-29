@@ -534,7 +534,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
 .fc-detail-factor-name{min-width:0;text-align:left;overflow-wrap:anywhere;font-size:13px;color:#263746}
 .fc-detail-factor-stars{flex:none;text-align:right;white-space:nowrap;font-size:14px;letter-spacing:1px;color:#d99a23;font-weight:800}
 @media(max-width:600px){.fc-detail-panel{width:100%;height:100dvh;border-radius:0}.fc-detail-head{padding:10px 12px}.fc-detail-portrait{width:60px;height:60px}.fc-detail-list-wrap{padding:8px}.fc-detail-list{gap:5px}.fc-detail-factor{padding:7px 8px;min-height:40px}.fc-detail-factor-name{font-size:12px}.fc-detail-factor-stars{font-size:12px}}
-.fc-skill-group{border:1px solid var(--line);border-radius:9px;background:#fff;margin:5px 0;overflow:hidden}.fc-skill-group summary{display:flex;align-items:center;gap:10px;list-style:none;cursor:pointer;padding:9px 11px;font-size:13px}.fc-skill-group summary::-webkit-details-marker{display:none}.fc-skill-group summary strong{min-width:42px}.fc-skill-group summary span:nth-child(2){color:var(--muted)}.fc-skill-chevron{margin-left:auto;font-size:17px;transition:transform .15s}.fc-skill-group[open] .fc-skill-chevron{transform:rotate(180deg)}.fc-skill-items{border-top:1px solid var(--line);padding:5px 9px 8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 12px}.fc-skill-item{display:flex;align-items:center;gap:8px;min-width:0;padding:5px 3px;font-size:12px}.fc-skill-icon{width:23px;height:23px;flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;background:linear-gradient(145deg,#dff4e9,#a8d8c1);border:1px solid #8bc6a8;color:#23764c;font-size:14px;box-shadow:inset 0 1px 2px #fff}.fc-skill-item>span:last-child{overflow-wrap:anywhere}@media(max-width:520px){.fc-skill-items{grid-template-columns:1fr}}</style></head>
+.fc-skill-group{border:1px solid var(--line);border-radius:9px;background:#fff;margin:5px 0;overflow:hidden}.fc-skill-group summary{display:flex;align-items:center;gap:10px;list-style:none;cursor:pointer;padding:9px 11px;font-size:13px}.fc-skill-group summary::-webkit-details-marker{display:none}.fc-skill-group summary strong{min-width:42px}.fc-skill-group summary span:nth-child(2){color:var(--muted)}.fc-skill-chevron{margin-left:auto;font-size:17px;transition:transform .15s}.fc-skill-group[open] .fc-skill-chevron{transform:rotate(180deg)}.fc-skill-items{border-top:1px solid var(--line);padding:5px 9px 8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 12px}.fc-skill-item{display:flex;align-items:center;gap:8px;min-width:0;padding:5px 3px;font-size:12px}.fc-skill-icon{width:26px;height:26px;flex:none;display:block;object-fit:contain;border-radius:5px}.fc-skill-item>span:last-child{overflow-wrap:anywhere}@media(max-width:520px){.fc-skill-items{grid-template-columns:1fr}}</style></head>
 <body>
 <header><small>UMAMUSUME · TRAINER SKILL EXAM</small><h1>기능시험 준비실</h1><p>프리 과정 고점 갱신 · 스코어 보너스 관리 · 시나리오 자동 전환</p></header>
 <main>
@@ -1980,7 +1980,7 @@ function factorCompareSkillSummaryHtml(slot){
   ["아오하루 연소・속",200],["우리가 달리는 여정",200],["언제까지나 건강하게",200]
  ].forEach(([n,p])=>costs[normalizeFactorName(n)]=p);
  const grouped=new Map();distinct.forEach(n=>{const p=costs[normalizeFactorName(n)];if(p){if(!grouped.has(p))grouped.set(p,[]);grouped.get(p).push(n)}});
- return [...grouped.entries()].sort((a,b)=>a[0]-b[0]).map(([p,names])=>'<details class="fc-skill-group"><summary><strong>'+p+'pt</strong><span>'+names.length+'종</span><span class="fc-skill-chevron">⌄</span></summary><div class="fc-skill-items">'+names.sort((a,b)=>a.localeCompare(b,'ko')).map(name=>'<div class="fc-skill-item"><span class="fc-skill-icon" aria-hidden="true">✦</span><span>'+escapeHtml(name)+'</span></div>').join('')+'</div></details>').join('')||'<div class="muted">획득 가능한 스킬이 아직 없습니다.</div>';
+ return [...grouped.entries()].sort((a,b)=>a[0]-b[0]).map(([p,names])=>'<details class="fc-skill-group"><summary><strong>'+p+'pt</strong><span>'+names.length+'종</span><span class="fc-skill-chevron">⌄</span></summary><div class="fc-skill-items">'+names.sort((a,b)=>a.localeCompare(b,'ko')).map(name=>'<div class="fc-skill-item"><img class="fc-skill-icon" src="https://umamusu.wiki/w/images/6/62/Game_Skill_Icon_10011.png" alt="" loading="lazy"><span>'+escapeHtml(name)+'</span></div>').join('')+'</div></details>').join('')||'<div class="muted">획득 가능한 스킬이 아직 없습니다.</div>';
 }
 function renderFactorCompareSummary(){const host=$('factorCompareSummary');if(host)host.innerHTML='<div class="muted">각 인자 세트 안에서 획득 가능한 스킬을 확인해 주세요.</div>';}function editFactorCompareRecord(id,index){const slot=factorCompareSlots.find(x=>x.id===id);if(!slot||!slot.records[index])return;slot.records[index].needsReview=true;$('fcEditorRecords').innerHTML=slot.records.map((rec,i)=>factorCompareRecordHtml(id,rec,i)).join('');}
 function updateFactorCompareFiles(id,files){const slot=factorCompareSlots.find(x=>x.id===id);const selected=Array.from(files||[]);if(!slot||!selected.length)return;slot.files=[...(slot.files||[]),...selected];renderFactorCompareSlots();persistFactorCompareState();recognizeFactorCompareSlot(id);}
@@ -2064,19 +2064,27 @@ async function recognizeFactorCompareSlot(id){
   for(let f=0;f<slot.files.length;f++){
    if(status)status.textContent='사진 '+(f+1)+'/'+slot.files.length+' · 인자 영역 검출 중…';
    const img=await loadFactorCompareImage(slot.files[f]);
-   // 캐릭터 이름은 백인자 타일 OCR과 별도로 원본 스크린샷에서 판독한다.
-   try{
-    // 캐릭터명은 모든 인자 타일 위쪽의 흰색 헤더에 있으므로 화면 상단 전체 폭을 판독한다.
-    const headerReads=[];
-    for(const ratio of [.18,.24,.30]){
-     const crop=document.createElement('canvas');crop.width=img.naturalWidth*2;crop.height=Math.max(1,Math.floor(img.naturalHeight*ratio))*2;
-     const cx=crop.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,crop.width,crop.height);cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';cx.drawImage(img,0,0,img.naturalWidth,Math.floor(img.naturalHeight*ratio),0,0,crop.width,crop.height);
-     const pixels=cx.getImageData(0,0,crop.width,crop.height),d=pixels.data;for(let p=0;p<d.length;p+=4){const gray=d[p]*.299+d[p+1]*.587+d[p+2]*.114;const v=gray>238?255:gray<150?0:Math.min(255,Math.max(0,(gray-150)*2.9));d[p]=d[p+1]=d[p+2]=v;}cx.putImageData(pixels,0,0);
-     const read=await worker.recognize(crop);headerReads.push(String(read.data.text||''));if(detectFactorCompareCharacter(slot,headerReads[headerReads.length-1]))break;
-    }
-    lastRaw+='\\n[캐릭터 이름 OCR · 인자 목록 위쪽 흰색 헤더 전체 폭 0~30%] '+headerReads.join(' / ').replace(/\\s+/g,' ').trim().slice(0,700);
-   }catch(e){lastRaw+='\\n[캐릭터 이름 OCR 오류] '+String(e&&e.message||e);}
+   // 먼저 별 타일 위치를 검출한 뒤, 그 위쪽의 흰색 이름 헤더 전체를 잘라냅니다.
    const info=detectFactorCompareTiles(img);lastInfo=info;
+   try{
+    const all=info.tiles.filter(t=>!t.cut);
+    const firstY=all.length?Math.min(...all.map(t=>t.box[1]))/info.H*img.naturalHeight:img.naturalHeight*.42;
+    const headerH=Math.max(img.naturalHeight*.14,Math.min(img.naturalHeight*.55,Math.floor(firstY)));
+    const headerReads=[];
+    for(const psm of ['6','11','7']){
+     try{await worker.setParameters({tessedit_pageseg_mode:psm,preserve_interword_spaces:'1'});}catch(_){}
+     for(const threshold of [0,225,190]){
+      const crop=document.createElement('canvas');crop.width=img.naturalWidth*4;crop.height=Math.max(1,Math.floor(headerH))*4;
+      const cx=crop.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,crop.width,crop.height);cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';cx.drawImage(img,0,0,img.naturalWidth,Math.floor(headerH),0,0,crop.width,crop.height);
+      if(threshold){const px=cx.getImageData(0,0,crop.width,crop.height),d=px.data;for(let p=0;p<d.length;p+=4){const gray=d[p]*.299+d[p+1]*.587+d[p+2]*.114;const v=gray>threshold?255:0;d[p]=d[p+1]=d[p+2]=v;}cx.putImageData(px,0,0);}
+      const read=await worker.recognize(crop),raw=String(read.data.text||'');headerReads.push(raw);
+      if(detectFactorCompareCharacter(slot,raw))break;
+     }
+     if(slot.characterId)break;
+    }
+    lastRaw+='\n[캐릭터 이름 OCR · 첫 인자 타일 위쪽 흰색 영역 '+Math.round(headerH/img.naturalHeight*100)+'%] '+headerReads.join(' / ').replace(/\s+/g,' ').trim().slice(0,1200);
+   }catch(e){lastRaw+='\n[캐릭터 이름 OCR 오류] '+String(e&&e.message||e);}
+   try{await worker.setParameters({tessedit_pageseg_mode:'7',preserve_interword_spaces:'1'});}catch(_){}
    // 별 타일의 배경색으로 인자 종류를 구분하고, 백인자만 OCR/등록한다.
    const allTiles=info.tiles.filter(t=>!t.cut);
    const tiles=allTiles.filter(t=>t.kind==='white');

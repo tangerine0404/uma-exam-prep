@@ -996,7 +996,6 @@ function runAutoRecommendationCore(){
  ]);
  const raceFactorSparkChance=0.20;
  const raceFactorExpectedSkillPointValue=names=>[...new Set(names||[])].reduce((sum,name)=>sum+(raceFactorSkillRewards.get(name)?.skillPointCost||0)*raceFactorSparkChance,0);
- const raceFactorCareerValue=ch=>raceFactorExpectedSkillPointValue(oneRacePerTurn(G1_RACES.filter(ev=>raceFactorSkillRewards.has(ev.name)&&baseCanRaceEvent(ch,ev)===true&&parentPotentialRank(ch,ev.surface==='Dirt'?'dirt':'turf')>=4&&parentPotentialRank(ch,({Sprint:'sprint',Mile:'mile',Medium:'medium',Long:'long'})[ev.distance])>=4)).map(ev=>ev.name));
  const potentialParentRaceNames=ch=>[...new Set(oneRacePerTurn(G1_RACES.filter(ev=>baseCanRaceEvent(ch,ev)===true&&parentPotentialRank(ch,ev.surface==='Dirt'?'dirt':'turf')>=4&&parentPotentialRank(ch,({Sprint:'sprint',Mile:'mile',Medium:'medium',Long:'long'})[ev.distance])>=4)).map(ev=>ev.name))];
  targetNames=[0,1].map(i=>potentialParentRaceNames(byId.get(Number(fixedParentIds[i]||0))));
 

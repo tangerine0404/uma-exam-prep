@@ -2000,7 +2000,10 @@ async function recognizeFactorCompareSlot(id){
   const results=[];
   for(let f=0;f<slot.files.length;f++){
    if(status)status.textContent='사진 '+(f+1)+'/'+slot.files.length+' · 인자 영역 검출 중…';
-   const img=await loadFactorCompareImage(slot.files[f]),info=detectFactorCompareTiles(img);lastInfo=info;
+   const img=await loadFactorCompareImage(slot.files[f]);
+   // 캐릭터 이름은 백인자 타일 OCR과 별도로 원본 스크린샷에서 판독한다.
+   try{const headerRead=await worker.recognize(img);const headerText=String(headerRead.data.text||'');detectFactorCompareCharacter(slot,headerText);lastRaw+='\n[캐릭터 이름 OCR] '+headerText.replace(/\s+/g,' ').trim().slice(0,500);}catch(e){lastRaw+='\n[캐릭터 이름 OCR 오류] '+String(e&&e.message||e);}
+   const info=detectFactorCompareTiles(img);lastInfo=info;
    const allTiles=info.tiles.filter(t=>!t.cut),tiles=allTiles;
    totalDetected+=allTiles.length;totalWhite+=tiles.length;lastTiles=tiles;
    lastRaw+='\n===== 사진 '+(f+1)+' / 전체 '+slot.files.length+'장 · 검출 '+allTiles.length+'개 · 백인자 '+tiles.length+'개 =====';

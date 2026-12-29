@@ -125,6 +125,17 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
 .parentapt .aptitude-chip{display:inline-flex;flex:none;white-space:nowrap;gap:4px;padding:3px 5px;font-size:10px}
 .parentapt .aptitude-rank{min-width:19px;height:19px;font-size:11px}
 .trainee-portrait,.parent-portrait{object-fit:contain !important;object-position:center;background:#f4f9fd}
+.fc-aptitude-profile{display:flex;align-items:stretch;gap:14px;min-width:0}
+.fc-aptitude-character{flex:0 0 112px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;font-size:12px;min-width:0}
+.fc-aptitude-portrait{width:82px;height:104px;object-fit:contain;object-position:center;background:#f4f9fd;border-radius:9px}
+.fc-aptitude-empty{width:82px;height:104px;display:grid;place-items:center;background:#f1f5f8;border-radius:9px;color:#718096;font-size:11px}
+.fc-aptitude-values{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.fc-aptitude-group{display:flex;align-items:center;gap:10px;min-width:0}
+.fc-aptitude-group>strong{flex:0 0 42px;font-size:12px}
+.fc-aptitude-items{display:flex;flex:1;flex-wrap:wrap;gap:6px;min-width:0}
+.fc-aptitude-item{display:flex;align-items:center;gap:5px;font-size:12px;white-space:nowrap}
+.fc-aptitude-item select{width:58px;min-width:0;padding:5px}
+@media(max-width:520px){.fc-aptitude-profile{gap:8px}.fc-aptitude-character{flex-basis:82px;font-size:10px}.fc-aptitude-portrait,.fc-aptitude-empty{width:68px;height:88px}.fc-aptitude-group{gap:5px}.fc-aptitude-group>strong{flex-basis:34px;font-size:11px}.fc-aptitude-items{gap:5px}.fc-aptitude-item{font-size:10px;gap:3px}.fc-aptitude-item select{width:48px;padding:4px}}
 @media(max-width:700px){.parentapt .aptitude-group{grid-template-columns:31px minmax(0,1fr) !important;gap:4px}.parentapt .aptitude-chip{padding:3px 5px;font-size:10px}}
 
 
@@ -1770,12 +1781,14 @@ function factorCompareSourceAptitudes(){
  const adjusted=assignment?.adjustedAptitude||{};
  const goals=p.goals||{};
  const result={};FC_APTITUDE_GROUPS.forEach(g=>g.items.forEach(([k])=>{result[k]=String(goals[k]||adjusted[k]||base[k]||'G').toUpperCase();}));
- return {result,name:ch?(ch.name+(ch.outfitName||ch.outfit?' · '+(ch.outfitName||ch.outfit):'')):(p.trainee||'선택된 본육성 캐릭터 없음')};
+ return {result,ch,name:ch?characterDisplay(ch):(p.trainee||'선택된 본육성 캐릭터 없음')};
 }
 function renderFactorCompareAptitudes(){
  const host=$('factorCompareAptitudes');if(!host)return;
  const saved=get('factorCompareAptitudes',null),source=factorCompareSourceAptitudes(),values=get('factorCompareAptitudesCustom',false)&&saved?saved:source.result;
- host.innerHTML=FC_APTITUDE_GROUPS.map(g=>'<div class="card span4" style="box-shadow:none;padding:9px"><strong>'+g.title+'</strong>'+g.items.map(([k,label])=>'<label style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:7px">'+label+'<select data-fc-apt="'+k+'" onchange="saveFactorCompareAptitudes()">'+FC_RANKS.map(rank=>'<option value="'+rank+'" '+(String(values[k]||'G').toUpperCase()===rank?'selected':'')+'>'+rank+'</option>').join('')+'</select></label>').join('')+'</div>').join('');
+ const image=source.ch?imageTag(source.ch,'fc-aptitude-portrait',source.name):'<div class="fc-aptitude-empty">캐릭터 미선택</div>';
+ const groups=FC_APTITUDE_GROUPS.map(g=>'<div class="fc-aptitude-group"><strong>'+g.title+'</strong><div class="fc-aptitude-items">'+g.items.map(([k,label])=>'<label class="fc-aptitude-item"><span>'+label+'</span><select data-fc-apt="'+k+'" onchange="saveFactorCompareAptitudes()">'+FC_RANKS.map(rank=>'<option value="'+rank+'" '+(String(values[k]||'G').toUpperCase()===rank?'selected':'')+'>'+rank+'</option>').join('')+'</select></label>').join('')+'</div></div>').join('');
+ host.innerHTML='<div class="fc-aptitude-profile"><div class="fc-aptitude-character">'+image+'<strong>'+escapeHtml(source.name)+'</strong></div><div class="fc-aptitude-values">'+groups+'</div></div>';
  $('factorCompareAptitudeSource').textContent='연동 기준: '+source.name+' · 직접 변경한 적성은 이 탭에 별도 저장됩니다.';
 }
 function saveFactorCompareAptitudes(){

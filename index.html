@@ -1452,7 +1452,7 @@ pairList.sort((a,b)=>b.affinityFit-a.affinityFit||b.parentG1TypePotential-a.pare
    for(const target of targets){
     const ch=target?.ch;if(!ch)continue;
     for(const key of mandatoryFactorKeys){
-     const result=allocate(target,key,3,{lineageAptitudeBoost:true,targetNode:target.nodeKey});
+     const result=allocate(target,key,lineageTargetRank(key),{lineageAptitudeBoost:true,targetNode:target.nodeKey});
      if(result.need)branch.ancestorAptitudeNeeds.push({nodeKey:target.nodeKey,nodeId:Number(target.id),depth:target.depth||0,key,...result});
     }
    }

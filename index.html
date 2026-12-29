@@ -1943,7 +1943,7 @@ function cropFactorCompareTile(info,t,threshold){
  const[x0,y0,x1,y1]=t.box,w=x1-x0,h=y1-y0;if(w<4||h<4)return null;
  const out=document.createElement('canvas');out.width=w*2+60;out.height=h*2+60;const g=out.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,out.width,out.height);
  const temp=document.createElement('canvas');temp.width=w;temp.height=h;const tg=temp.getContext('2d'),id=tg.createImageData(w,h);
- for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=((y0+y)*info.W+x0+x)*4,o=(y*w+x)*4,r=info.data[i],gg=info.data[i+1],b=info.data[i+2];const ink=t.kind==='white'?((r+gg+b)/3<threshold&&r-b>25):(Math.min(r,gg,b)>(threshold>=120?230:200));const v=ink?0:255;id.data[o]=id.data[o+1]=id.data[o+2]=v;id.data[o+3]=255}
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=((y0+y)*info.W+x0+x)*4,o=(y*w+x)*4,r=info.data[i],gg=info.data[i+1],b=info.data[i+2];const ink=t.kind==='white'?((r+gg+b)/3<threshold):(Math.min(r,gg,b)>(threshold>=120?230:200));const v=ink?0:255;id.data[o]=id.data[o+1]=id.data[o+2]=v;id.data[o+3]=255}
  tg.putImageData(id,0,0);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(temp,30,30,w*2,h*2);return out;
 }
 function renderFactorCompareDiagnostics(id,info,tiles,rawText,errorText){const host=$('fcEditorDiagnostics');if(!host)return;let image='';if(info){const c=document.createElement('canvas');c.width=info.W;c.height=info.H;const ctx=c.getContext('2d'),d=ctx.createImageData(info.W,info.H);for(let i=0;i<info.data.length;i++)d.data[i]=info.data[i];ctx.putImageData(d,0,0);(tiles||[]).forEach(t=>{const[x,y,x1,y1]=t.box;ctx.strokeStyle='#16a34a';ctx.lineWidth=4;ctx.strokeRect(x,y,x1-x,y1-y)});image=c.toDataURL('image/jpeg',.8)}host.innerHTML='<div class="notice" style="margin-top:10px"><strong>인식 진단</strong><p>'+escapeHtml(errorText)+'</p><p>검출된 인자 영역: '+(tiles||[]).length+'개</p>'+(image?'<img alt="검출된 인자 영역" style="width:100%;height:auto" src="'+image+'">':'')+'<details><summary>OCR 원문 보기</summary><pre style="white-space:pre-wrap;max-height:220px;overflow:auto">'+escapeHtml(rawText||'(OCR 원문 없음)')+'</pre></details></div>'}
@@ -1962,11 +1962,11 @@ async function recognizeFactorCompareSlot(id){
    const tiles=info.tiles.filter(t=>t.kind==='white'&&!t.cut);lastTiles=tiles;
    if(!tiles.length&&headerOcr?.data?.lines?.length){const fallback=parseFactorCompareLines(headerOcr.data.lines);for(const item of fallback){const known=matchKnownFactorName(item.name),learned=known?null:findSharedFactorCorrection(item.name);results.push({name:known||learned||item.name,originalName:item.name,stars:item.stars||0,needsReview:!known&&!learned,confidence:item.confidence||0,sourceLine:item.name,manualEdited:false});}}
    for(let n=0;n<tiles.length;n++){
-    const tile=tiles[n];if(status)status.textContent='백인자 '+(results.length+1)+'개째 인식 중…';
+    const tile=tiles[n];if(status)status.textContent='백인자 '+(results.length+1)+'개째 이름 분석 중…';
     let best=null;
     for(const threshold of [150,120,90]){const crop=cropFactorCompareTile(info,tile,threshold);if(!crop)continue;
      const rec=await worker.recognize(crop),raw=String(rec.data.text||'').replace(/[|¦]/g,' ').replace(/\s+/g,' ').trim(),parsed=parseFactorCompareLines([{text:raw,confidence:rec.data.confidence||0}]);lastRaw+='\n[타일 '+(n+1)+' / 임계값 '+threshold+'] '+raw;
-     const candidate=parsed.sort((a,b)=>b.name.length-a.name.length)[0];if(candidate&&(!best||(rec.data.confidence||0)>best.confidence))best={...candidate,confidence:rec.data.confidence||0,raw};
+     const candidate=parsed.sort((a,b)=>{const ak=matchKnownFactorName(a.name)?1:0,bk=matchKnownFactorName(b.name)?1:0;return bk-ak||b.name.length-a.name.length})[0];if(candidate&&(!best||(rec.data.confidence||0)>best.confidence))best={...candidate,confidence:rec.data.confidence||0,raw};
     }
     if(best){const known=matchKnownFactorName(best.name);const learned=known?null:findSharedFactorCorrection(best.raw);const accepted=known||learned;results.push({name:accepted||best.name,originalName:best.name,stars:tile.stars,needsReview:!accepted,confidence:best.confidence,sourceLine:best.raw,manualEdited:false});}
    }
@@ -1989,9 +1989,10 @@ function removeFactorCompareRecord(id,index){const slot=factorCompareSlots.find(
 renderFactorCompareSummary();renderChecks();renderGrand();loadCharacterData().then(()=>{renderChecks();renderOwnedCharacters();$('ownedSearch').addEventListener('input',renderOwnedCharacters);syncStayGoldParent();renderFactorCompareAptitudes()});renderLists();renderRecords();renderFactorInventory();initFactorSettings();initFactorCompareSlots();renderFactorCompareAptitudes();renderScenarioSchedule();syncStayGoldParent();
 
 
+let factorLearningClient=null,factorLearningRows=[],factorLearningSubmitterId=null;
 const FACTOR_LEARNING_URL='https://gxihxlgamhxtmrufheys.supabase.co';
 const FACTOR_LEARNING_KEY='sb_publishable_ODrD6ljrivuVcLwd18Yc-Q_f1gWsyj7';
-let factorLearningClient=null,factorLearningRows=[],factorLearningSubmitterId=null;
+
 function getFactorLearningSubmitterId(){if(factorLearningSubmitterId)return factorLearningSubmitterId;try{factorLearningSubmitterId=localStorage.getItem('umaFactorLearningClientId');if(!factorLearningSubmitterId){factorLearningSubmitterId=crypto.randomUUID();localStorage.setItem('umaFactorLearningClientId',factorLearningSubmitterId);}}catch(e){factorLearningSubmitterId=crypto.randomUUID?crypto.randomUUID():String(Date.now())+'-'+Math.random().toString(36).slice(2)}return factorLearningSubmitterId;}
 function initFactorLearning(){
  try{

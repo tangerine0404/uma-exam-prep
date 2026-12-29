@@ -1939,12 +1939,16 @@ function detectFactorCompareTiles(img){
  });
  return{tiles,data,W,H,med};
 }
-function cropFactorCompareTile(info,t,threshold){
+function cropFactorCompareTile(info,t,threshold,mode='binary'){
  const[x0,y0,x1,y1]=t.box,w=x1-x0,h=y1-y0;if(w<4||h<4)return null;
- const out=document.createElement('canvas');out.width=w*2+60;out.height=h*2+60;const g=out.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,out.width,out.height);
+ const out=document.createElement('canvas');out.width=w*3+72;out.height=h*3+72;const g=out.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,out.width,out.height);
  const temp=document.createElement('canvas');temp.width=w;temp.height=h;const tg=temp.getContext('2d'),id=tg.createImageData(w,h);
- for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=((y0+y)*info.W+x0+x)*4,o=(y*w+x)*4,r=info.data[i],gg=info.data[i+1],b=info.data[i+2];const ink=t.kind==='white'?((r+gg+b)/3<threshold):(Math.min(r,gg,b)>(threshold>=120?230:200));const v=ink?0:255;id.data[o]=id.data[o+1]=id.data[o+2]=v;id.data[o+3]=255}
- tg.putImageData(id,0,0);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(temp,30,30,w*2,h*2);return out;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=((y0+y)*info.W+x0+x)*4,o=(y*w+x)*4,r=info.data[i],gg=info.data[i+1],b=info.data[i+2],gray=(r*.299+gg*.587+b*.114);
+  if(mode==='color'){id.data[o]=r;id.data[o+1]=gg;id.data[o+2]=b;}
+  else{let v;if(mode==='gray')v=Math.max(0,Math.min(255,(gray-105)*1.65+128));else{const ink=t.kind==='white'?gray<threshold:(Math.min(r,gg,b)>(threshold>=120?230:200));v=ink?0:255;}id.data[o]=id.data[o+1]=id.data[o+2]=v;}
+  id.data[o+3]=255;
+ }
+ tg.putImageData(id,0,0);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(temp,36,36,w*3,h*3);return out;
 }
 function renderFactorCompareDiagnostics(id,info,tiles,rawText,errorText){const host=$('fcEditorDiagnostics');if(!host)return;let image='';if(info){const c=document.createElement('canvas');c.width=info.W;c.height=info.H;const ctx=c.getContext('2d'),d=ctx.createImageData(info.W,info.H);for(let i=0;i<info.data.length;i++)d.data[i]=info.data[i];ctx.putImageData(d,0,0);(tiles||[]).forEach(t=>{const[x,y,x1,y1]=t.box;ctx.strokeStyle='#16a34a';ctx.lineWidth=4;ctx.strokeRect(x,y,x1-x,y1-y)});image=c.toDataURL('image/jpeg',.8)}host.innerHTML='<div class="notice" style="margin-top:10px"><strong>인식 진단</strong><p>'+escapeHtml(errorText)+'</p><p>검출된 인자 영역: '+(tiles||[]).length+'개</p>'+(image?'<img alt="검출된 인자 영역" style="width:100%;height:auto" src="'+image+'">':'')+'<details><summary>OCR 원문 보기</summary><pre style="white-space:pre-wrap;max-height:220px;overflow:auto">'+escapeHtml(rawText||'(OCR 원문 없음)')+'</pre></details></div>'}
 async function recognizeFactorCompareSlot(id){
@@ -1955,6 +1959,7 @@ async function recognizeFactorCompareSlot(id){
  let worker,lastInfo=null,lastTiles=[],lastRaw='';
  try{
   worker=await Tesseract.createWorker('kor+eng');
+  try{await worker.setParameters({tessedit_pageseg_mode:'7',preserve_interword_spaces:'1'});}catch(_){}
   const results=[];
   for(let f=0;f<slot.files.length;f++){
    if(status)status.textContent='사진 '+(f+1)+'/'+slot.files.length+' · 별 아이콘 검출 중…';
@@ -1963,8 +1968,9 @@ async function recognizeFactorCompareSlot(id){
    for(let n=0;n<tiles.length;n++){
     const tile=tiles[n];if(status)status.textContent='백인자 '+(results.length+1)+'개째 이름 분석 중…';
     let best=null;
-    for(const threshold of [150,120,90]){const crop=cropFactorCompareTile(info,tile,threshold);if(!crop)continue;
-     const rec=await worker.recognize(crop),raw=String(rec.data.text||'').replace(/[|¦]/g,' ').replace(/\s+/g,' ').trim(),parsed=parseFactorCompareLines([{text:raw,confidence:rec.data.confidence||0}]);lastRaw+='\n[타일 '+(n+1)+' / 임계값 '+threshold+'] '+raw;
+    const variants=[{threshold:180,mode:'binary'},{threshold:150,mode:'binary'},{threshold:120,mode:'binary'},{threshold:90,mode:'binary'},{threshold:0,mode:'gray'},{threshold:0,mode:'color'}];
+    for(const variant of variants){const crop=cropFactorCompareTile(info,tile,variant.threshold,variant.mode);if(!crop)continue;
+     const rec=await worker.recognize(crop),raw=String(rec.data.text||'').replace(/[|¦]/g,' ').replace(/\s+/g,' ').trim(),parsed=parseFactorCompareLines([{text:raw,confidence:rec.data.confidence||0}]);lastRaw+='\n[타일 '+(n+1)+' / '+variant.mode+(variant.mode==='binary'?' '+variant.threshold:'')+'] '+raw;
      const candidate=parsed.sort((a,b)=>{const ak=matchKnownFactorName(a.name)?1:0,bk=matchKnownFactorName(b.name)?1:0;return bk-ak||b.name.length-a.name.length})[0];if(candidate){const known=matchKnownFactorName(candidate.name),bestKnown=best&&matchKnownFactorName(best.name);if(!best||(known&&!bestKnown)||(!!known===!!bestKnown&&(rec.data.confidence||0)>best.confidence))best={...candidate,confidence:rec.data.confidence||0,raw};}
     }
     if(best){const known=matchKnownFactorName(best.name);const learned=known?null:findSharedFactorCorrection(best.raw);const accepted=known||learned;results.push({name:accepted||best.name,originalName:best.name,stars:tile.stars,needsReview:!accepted,confidence:best.confidence,sourceLine:best.raw,manualEdited:false});}else{results.push({name:'',originalName:'',stars:tile.stars,needsReview:true,confidence:0,sourceLine:'',manualEdited:false});lastRaw+='\n[타일 '+(n+1)+'] OCR에서 이름을 읽지 못했습니다. 수동 입력 필요';}

@@ -1068,6 +1068,7 @@ function runAutoRecommendationCore(){
   const traineeFactorAssignments=traineeFactorNodes.map(node=>{const existingFactors=inventoryForNode(node.nodeRef).map(f=>({type:normalizeFactorType(f.type),label:factorTypeLabel(f.type),stars:Math.min(3,Number(f.stars)||0)}));const parentAssigned=plannedFactorMap.get(node.nodeKey)||[];return {...node,ch:byId.get(Number(node.id)),existingFactors:[...existingFactors,...parentAssigned.map(f=>({type:f.type,label:factorTypeLabel(f.type),stars:f.stars,parentBoost:true}))],assignedFactors:[]};});
   const factorSlotOccupied=node=>inventoryForNode(node.nodeRef).length>0||(plannedFactorMap.get(node.nodeKey)||[]).length>0;
   const naturalReceiverRank=(node,key)=>rankValue((node?.ch||byId.get(Number(node?.id)))?.aptitude?.[key]);
+  const parentDefaultStars=Math.min(3,Math.max(1,Number(get('defaultFactorStars',2))||2));
   const needs=traineeAptitudePlan.filter(x=>x.missing>0).sort((a,b)=>factorPriority.indexOf(a.key)-factorPriority.indexOf(b.key)||b.missing-a.missing);
   for(const need of needs){
    let remain=need.missing;
@@ -1082,7 +1083,7 @@ function runAutoRecommendationCore(){
    for(const node of eligible){
     if(remain<=0)break;
     if(node.assignedFactors.length||factorSlotOccupied(node))continue;
-    const stars=Math.min(3,remain);
+    const stars=Math.min(parentDefaultStars,remain);
     node.assignedFactors.push({type:need.key,stars,traineePriority:true});
     remain-=stars;
     const prev=plannedFactorMap.get(node.nodeKey)||[];
@@ -1091,8 +1092,7 @@ function runAutoRecommendationCore(){
    }
    need.unassigned=remain;
   }
- 
-  const parentDefaultStars=Math.min(3,Math.max(2,Number(get('defaultFactorStars',2))||2));
+
   const finalizeParentBranch=branch=>{
    for(const slot of branch.parentFactorAssignments){
     const reserved=traineeFactorAssignments.find(n=>n.nodeKey===slot.nodeKey);
@@ -1214,13 +1214,15 @@ const renderPyramid=(r)=>{const branches=[r.branchA,r.branchB];const traineeCh=C
    const branches=[r.branchA,r.branchB];
    const renderBranch=(branch,bi)=>{
     const pc=bi===0?'A':'B',grandparents=branch.children||[];
-    const grandGroups=grandparents.map((gp,gi)=>({title:'조부 '+pc+'-'+(gi===0?'A':'B'),items:[{node:gp,label:'조부 '+pc+'-'+(gi===0?'A':'B')}]}));
-    const greatGroups=grandparents.flatMap((gp,gi)=>{const gc=pc+'-'+(gi===0?'A':'B');return (gp.children||[]).map((great,gri)=>{const ggc=gc+'-'+(gri===0?'A':'B');return {title:'증조 '+ggc,items:[{node:great,label:'증조 '+ggc}]};});});
-    const highGroups=grandparents.flatMap((gp,gi)=>{const gc=pc+'-'+(gi===0?'A':'B');return (gp.children||[]).flatMap((great,gri)=>{const ggc=gc+'-'+(gri===0?'A':'B');return (great.children||[]).map((high,hi)=>({title:'고조 '+ggc+'-'+(hi===0?'A':'B'),items:[{node:high,label:'고조 '+ggc+'-'+(hi===0?'A':'B')}]}));});});
-    const renderGroups=(groups,level)=>groups.filter(g=>g.items.length).map(group=>'<div class="lineage-down-branch-group lineage-branch-'+pc.toLowerCase()+'"><div class="lineage-down-group-title">'+group.title+'</div>'+group.items.map(it=>'<div class="lineage-down-cell">'+renderTreeTile(it.node,it.label,r,false,level)+'</div>').join('')+'</div>').join('');
-    return '<section class="lineage-branch-column lineage-branch-'+pc.toLowerCase()+'"><div class="lineage-branch-column-title">부모 '+pc+' 계보</div><div class="lineage-branch-parent">'+renderTreeTile(branch.node,'부모 '+pc,r,false,1)+'</div><section class="lineage-column-generation"><div class="lineage-column-generation-title">조부모</div><div class="lineage-column-cards">'+renderGroups(grandGroups,2)+'</div></section><section class="lineage-column-generation"><div class="lineage-column-generation-title">증조부모</div><div class="lineage-column-cards">'+renderGroups(greatGroups,3)+'</div></section><section class="lineage-column-generation"><div class="lineage-column-generation-title">고조부모</div><div class="lineage-column-cards">'+renderGroups(highGroups,4)+'</div></section></section>';
+    const grandGroups=grandparents.map((gp,gi)=>({title:'부모 '+pc+'의 조부모 '+(gi===0?'A':'B'),items:[{node:gp,label:'조부 '+pc+'-'+(gi===0?'A':'B')}]}));
+    // 증조부모 두 명을 한 묶음으로 보여 주고, 묶음 제목에 어느 조부모의 부모인지 표시합니다.
+    const greatGroups=grandparents.map((gp,gi)=>{const gc=pc+'-'+(gi===0?'A':'B');return {title:'조부 '+gc+'의 부모',items:(gp.children||[]).map((great,gri)=>({node:great,label:'증조 '+gc+'-'+(gri===0?'A':'B')}))};});
+    // 각 증조부모의 부모인 고조부모 두 명을 같은 카드 묶음 안에 배치합니다.
+    const highGroups=grandparents.flatMap((gp,gi)=>{const gc=pc+'-'+(gi===0?'A':'B');return (gp.children||[]).map((great,gri)=>{const ggc=gc+'-'+(gri===0?'A':'B');return {title:'증조 '+ggc+'의 부모',items:(great.children||[]).map((high,hi)=>({node:high,label:'고조 '+ggc+'-'+(hi===0?'A':'B')}))};});});
+    const renderGroups=(groups,level)=>groups.filter(g=>g.items.length).map(group=>'<div class="lineage-down-branch-group lineage-branch-'+pc.toLowerCase()+'"><div class="lineage-down-group-title">'+group.title+'</div><div class="lineage-parent-pair">'+group.items.map(it=>'<div class="lineage-down-cell">'+renderTreeTile(it.node,it.label,r,false,level)+'</div>').join('')+'</div></div>').join('');
+    return '<section class="lineage-branch-column lineage-branch-'+pc.toLowerCase()+'"><div class="lineage-branch-column-title">부모 '+pc+' 계보</div><div class="lineage-branch-parent">'+renderTreeTile(branch.node,'부모 '+pc,r,false,1)+'</div><section class="lineage-column-generation"><div class="lineage-column-generation-title">조부모</div><div class="lineage-column-cards">'+renderGroups(grandGroups,2)+'</div></section><section class="lineage-column-generation"><div class="lineage-column-generation-title">증조부모 · 각 조부모의 부모</div><div class="lineage-column-cards">'+renderGroups(greatGroups,3)+'</div></section><section class="lineage-column-generation"><div class="lineage-column-generation-title">고조부모 · 각 증조부모의 부모</div><div class="lineage-column-cards">'+renderGroups(highGroups,4)+'</div></section></section>';
    };
-   return '<div class="lineage-pyramid lineage-down-pyramid lineage-two-branches"><div class="lineage-two-branches-scroll"><div class="lineage-branch-columns">'+branches.map(renderBranch).join('')+'</div></div><div class="lineage-tree-legend">부모 A와 부모 B 계보를 넓은 두 열로 나란히 배치했습니다. 화면이 좁으면 좌우로 스크롤하세요. 각 조상 그룹은 같은 계보 색으로 묶이며, 카드의 상세를 누르면 이미지와 인자 정보를 확인할 수 있습니다.</div></div>';
+   return '<div class="lineage-pyramid lineage-down-pyramid lineage-two-branches"><div class="lineage-two-branches-scroll"><div class="lineage-branch-columns">'+branches.map(renderBranch).join('')+'</div></div><div class="lineage-tree-legend">증조부모는 해당 조부모의 부모 두 명씩, 고조부모는 해당 증조부모의 부모 두 명씩 한 묶음으로 연결해 표시합니다. 각 묶음 제목에서 누구의 부모인지 확인할 수 있고, 선으로 두 형제 슬롯의 연결도 표시합니다. 부모 A 계보는 파란색, 부모 B 계보는 주황색입니다.</div></div>';
   };
  const renderRootFactors=(branch)=>renderFactor({id:branch.rootId});
  const renderPlan=(b,index)=>'<div class="factor-plan"><strong>부모 라인 적성 보정 · '+b.targetNames.length+'종 G1 검토</strong><br>'+b.aptitudePlan.filter(x=>x.need>0||x.missing>0).map(x=>({turf:'잔디',dirt:'더트',sprint:'단거리',mile:'마일',medium:'중거리',long:'장거리',front_runner:'도주',pace_chaser:'선행',late_surger:'선입',end_closer:'추입'}[x.key])+': '+x.need+'성 필요 / 등록 인자 '+x.have+'성'+(x.missing?' · <span class="apt-gap">추가 '+x.missing+'성 필요</span>':' · 충족')).join('<br>')+'</div>';
@@ -1564,5 +1566,21 @@ renderChecks();renderGrand();loadCharacterData().then(()=>{renderChecks();render
 @media(max-width:520px){
  .lineage-two-branches .lineage-branch-columns{grid-template-columns:repeat(2,390px);min-width:796px}
  .lineage-two-branches .lineage-branch-column{width:390px;min-width:390px}
+}
+</style>
+
+<style>
+/* Explicit parent-pair grouping for great-grandparents and great-great-grandparents. */
+.lineage-parent-pair{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding-top:13px;align-items:stretch}
+.lineage-parent-pair:before{content:"";position:absolute;left:25%;right:25%;top:5px;height:1.5px;background:#9abbd0}
+.lineage-parent-pair .lineage-down-cell{position:relative;min-width:0}
+.lineage-parent-pair .lineage-down-cell:before{content:"";position:absolute;left:50%;top:-8px;height:8px;width:1.5px;background:#9abbd0}
+.lineage-down-group-title{font-size:11px!important;font-weight:900!important;line-height:1.35!important}
+.lineage-column-cards{align-items:start}
+.lineage-parent-pair .lineage-tree-node-wrap{width:100%}
+@media(max-width:520px){
+ .lineage-parent-pair{gap:5px;padding-top:12px}
+ .lineage-parent-pair .lineage-down-cell .lineage-tree-node{min-height:98px;padding:7px 4px}
+ .lineage-parent-pair .lineage-tree-person strong{font-size:10px!important}
 }
 </style>

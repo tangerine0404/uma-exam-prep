@@ -1002,8 +1002,11 @@ function runAutoRecommendationCore(){
  targetNames=[0,1].map(i=>potentialParentRaceNames(byId.get(Number(fixedParentIds[i]||0))));
 
  const sharedG1=(a,b)=>{
-  // 후보 압축용 이론 공통 G1 목록입니다. 최종 점수는 전체 로테이션을 조정한 뒤 계산합니다.
-  return [...new Set(G1_RACES.filter(ev=>nodeCanRaceEvent(a,ev)&&nodeCanRaceEvent(b,ev)).map(ev=>ev.name))];
+  // 후보 압축·인자 수령자 비교용 이론 공통 G1 목록입니다.
+  // 같은 G1을 서로 다른 턴에 우승해도 공통 G1로 인정하며, 최종 점수는 실제 로테이션으로 다시 계산합니다.
+  const namesA=new Set(G1_RACES.filter(ev=>nodeCanRaceEvent(a,ev)).map(ev=>ev.name));
+  const namesB=new Set(G1_RACES.filter(ev=>nodeCanRaceEvent(b,ev)).map(ev=>ev.name));
+  return [...namesA].filter(name=>namesB.has(name));
  };
  const makeBranch=(rootId,rootTargets)=>{
   const root=byId.get(rootId),parentRaceKeys=[...new Set(G1_RACES.filter(ev=>baseCanRaceEvent(root,ev)===true).flatMap(ev=>[ev.surface==='Dirt'?'dirt':'turf',({Sprint:'sprint',Mile:'mile',Medium:'medium',Long:'long'})[ev.distance]]))],keys=['turf','dirt','sprint','mile','medium','long'];

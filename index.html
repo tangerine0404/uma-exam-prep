@@ -539,7 +539,7 @@ window.addEventListener('pageshow',()=>window.scrollTo(0,0));
 function toggleParentLock(i,checked){const locks=get('fixedParents',[false,false]);locks[i]=!!checked;put('fixedParents',locks);}
 function parentCharacterAt(i){const input=document.querySelector('.parentname[data-i="'+i+'"]');return input?(CHARACTER_DATA.find(ch=>String(ch.id)===String(input.dataset.characterId))||findCharacter(input.value)):null;}
 function targetFromParentAptitude(ch){
- const apt=ch?.aptitude||{},surfaces=[['turf','Turf'],['dirt','Dirt']].filter(([k])=>rankValue(apt[k])>=4).map(x=>x[1]),distances=[['sprint','Sprint'],['mile','Mile'],['medium','Medium'],['long','Long']].filter(([k])=>rankValue(apt[k])>=4).map(x=>x[1]);
+ const saved=get('pedigree',{}).factorAssignments||[],adjusted=saved.find(x=>Number(x.id)===Number(ch?.charId)&&x.label==='부모')?.adjustedAptitude,apt=adjusted||ch?.aptitude||{},surfaces=[['turf','Turf'],['dirt','Dirt']].filter(([k])=>rankValue(apt[k])>=4).map(x=>x[1]),distances=[['sprint','Sprint'],['mile','Mile'],['medium','Medium'],['long','Long']].filter(([k])=>rankValue(apt[k])>=4).map(x=>x[1]);
  return {surfaces,distances};
 }
 function defaultParentG1Targets(){return [0,1].map(i=>targetFromParentAptitude(parentCharacterAt(i)));}
@@ -903,7 +903,7 @@ function runAutoRecommendationCore(){
  const targetKeys=[['turf','dirt','sprint','mile','medium','long'],['turf','dirt','sprint','mile','medium','long']];
  const parentTargets=get('parentG1Targets',defaultParentG1Targets());
  const targets=[0,1].map(i=>parentTargets[i]||defaultParentG1Targets()[i]);
- const targetNames=targets.map(t=>[...new Set(targetG1Races(t).map(r=>r.name))]);
+ let targetNames=targets.map(t=>[...new Set(targetG1Races(t).map(r=>r.name))]);
  const pairScoreCache=new Map(),tripleScoreCache=new Map();
  const scorePair=(a,b)=>{const key=[Number(a),Number(b)].sort((x,y)=>x-y).join(':');if(pairScoreCache.has(key))return pairScoreCache.get(key);const n=affinityPairScore(a,b);pairScoreCache.set(key,n);return n};
  const triple=(a,b,c)=>{const key=[a,b,c].sort((x,y)=>x-y).join(':');if(tripleScoreCache.has(key))return tripleScoreCache.get(key);const n=affinityTripleScore(a,b,c);tripleScoreCache.set(key,n);return n};
@@ -1163,6 +1163,10 @@ pairList.sort((a,b)=>b.parentFactorDonorPotential-a.parentFactorDonorPotential||
   const traineeRequirementsMet=traineeAptitudePlan.filter(x=>x.selected&&x.target>x.from).every(x=>Number(x.unassigned??x.missing)===0);
   // 본육성 필수 인자가 모두 배정된 뒤에만 남은 슬롯을 부모·조부모의 G1 적성 보정에 사용합니다.
   if(traineeRequirementsMet){finalizeParentBranch(branchA);finalizeParentBranch(branchB);}
+  // 본육성 적인자를 먼저 확보한 뒤 부모의 보정 적성을 기준으로 기본 목표 레이스 범위를 다시 결정합니다. 사용자가 직접 지정한 목표는 유지합니다.
+  const customParentTargets=get('parentG1TargetsCustom',[false,false]);
+  targetNames=[branchA.node,branchB.node].map((node,i)=>{if(customParentTargets[i])return targetNames[i];const surfaces=[['turf','Turf'],['dirt','Dirt']].filter(([k])=>nodeRank(node,k)>=4).map(x=>x[1]),distances=[['sprint','Sprint'],['mile','Mile'],['medium','Medium'],['long','Long']].filter(([k])=>nodeRank(node,k)>=4).map(x=>x[1]);return [...new Set(targetG1Races({surfaces,distances}).map(r=>r.name))];});
+  branchA.targetNames=targetNames[0];branchB.targetNames=targetNames[1];
   // 부모의 G1 가능 종수와 필수 목표 달성 여부는 조부모/증조부모 인자 배정이 끝난 뒤의 보정 적성으로 계산합니다.
   const parentStatsA=parentCareerStats(branchA.node),parentStatsB=parentCareerStats(branchB.node);
   const parentDirtShortfall=Math.max(0,3-nodeRank(branchA.node,'dirt'))+Math.max(0,3-nodeRank(branchB.node,'dirt'));

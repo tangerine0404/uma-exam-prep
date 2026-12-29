@@ -1079,6 +1079,7 @@ function runAutoRecommendationCore(){
 pairList.sort((a,b)=>b.parentFactorDonorPotential-a.parentFactorDonorPotential||b.parentAptitudeDonorFit-a.parentAptitudeDonorFit||b.parentAptitudeTotal-a.parentAptitudeTotal||b.parentGoalFit-a.parentGoalFit||b.parentG1TypePotential-a.parentG1TypePotential||b.parentAdditionalPotential-a.parentAdditionalPotential||b.parentGoalCoverageA-a.parentGoalCoverageA||b.parentGoalCoverageB-a.parentGoalCoverageB||b.affinityFit-a.affinityFit||a.rootDeficit-b.rootDeficit||b.shared-a.shared||b.goalFit-a.goalFit||b.defaultFit-a.defaultFit||b.lineFairytalePriority-a.lineFairytalePriority);
  const results=[];
  for(const pp of pairList.slice(0,Math.min(300,pairList.length))){
+  targetNames=[potentialParentRaceNames(byId.get(pp.a)),potentialParentRaceNames(byId.get(pp.b))];
   plannedFactorMap=new Map();currentInventoryNodeMap=new Map();
   const branchA=makeBranch(pp.a,targets[0]);
   const branchB=makeBranch(pp.b,targets[1]);

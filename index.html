@@ -1046,8 +1046,13 @@ function runAutoRecommendationCore(){
        return sum;
       },0):0;
       const ancestorPath=[...pathUsed],grandparentId=depth===3?ancestorPath[1]:0,grandparentCh=grandparentId?byId.get(Number(grandparentId)):null;
-      const grandparentNeedKeys=grandparentCh?mandatoryFactorKeys.filter(k=>rankValue(grandparentCh.aptitude?.[k])<lineageTargetRank(k)):[];
-      const grandparentFactorPotential=depth===3?grandparentNeedKeys.reduce((sum,k)=>{
+      // 증조부모 후보는 바로 위 조부모뿐 아니라 그 위 부모(조부모)의 적성을 A로 만들 수 있는지도 평가합니다.
+      // 즉, 증조부모가 조부모에게 인자를 공급하고, 조부모가 부모 라인에 인자를 공급하는 연쇄를 함께 고려합니다.
+      const ancestorNeedKeys=depth===3?[...new Set([
+       ...mandatoryFactorKeys.filter(k=>rankValue(parentCh?.aptitude?.[k])<6),
+       ...(grandparentCh?mandatoryFactorKeys.filter(k=>rankValue(grandparentCh.aptitude?.[k])<6):[])
+      ])]:[];
+      const grandparentFactorPotential=depth===3?ancestorNeedKeys.reduce((sum,k)=>{
        const records=inventory.filter(f=>Number(f.charId)===id);
        const ownedStars=records.filter(f=>normalizeFactorType(f.type)===k).reduce((n,f)=>n+Math.min(3,Number(f.stars)||0),0);
        if(ownedStars)return sum+ownedStars*100;
@@ -1064,7 +1069,9 @@ function runAutoRecommendationCore(){
       const factorScore=Math.min(300,factorDonorPotential)*20+Math.min(300,parentFactorPotential)*5+Math.min(300,grandparentFactorPotential)*5+goalStars*stageBonus+canReceive*stageBonus;
       // 인접 3자 상성과 실제 공통 G1을 인자 제공자 여부보다 우선합니다. 잔디 인자는 적성·로테이션이 맞는 후보 중에서 확보합니다.
       const compatibilityContribution=rel;
-      const lineagePriority=depth===1?rel*1000000000:0;
+      // 적성 인자 공급 가능성이 필수 조건에 가까우므로 상성보다 먼저 반영합니다.
+      // 상성은 공급 가능성이 비슷한 후보 사이에서 우선순위를 결정합니다.
+      const lineagePriority=depth===1?rel*100000:0;
       const donorPriority=(Math.min(300,parentFactorPotential)+Math.min(300,grandparentFactorPotential))*1000000+Math.min(300,factorDonorPotential)*10000;
       return {id,ch,score:lineagePriority+donorPriority+sharedCareerG1*1000+raceFactorRouteFit*10+targetRouteFit+careerG1Types*0.1+factorScore*0.01+careerOpportunity*0.001,aptitudeOverall,goalStars,canReceive,careerOpportunity,careerG1Types,sharedCareerG1,targetRouteFit,raceFactorRouteFit,factorDonorPotential,parentFactorPotential,grandparentFactorPotential,lineageOverlap,apt:0,rel,compatibilityContribution};
     }).sort((a,b)=>b.score-a.score||b.aptitudeOverall-a.aptitudeOverall||a.id-b.id);

@@ -960,8 +960,10 @@ function runAutoRecommendationCore(){
   return new Set(G1_RACES.filter(ev=>!mandatoryTurns.has(Number(ev.turn))&&baseCanRaceEvent(ch,ev)===true).map(ev=>Number(ev.turn))).size;
  };
  const nodeDescendants=node=>{
-  const kids=node?.children||[],grand=kids.flatMap(n=>n.children||[]);
-  return [...kids,...grand].slice(0,6);
+  const out=[];
+  const walk=parent=>(parent?.children||[]).forEach(child=>{out.push(child);walk(child);});
+  walk(node);
+  return out;
  };
  let plannedFactorMap=new Map(),currentInventoryNodeMap=new Map();
  const inventoryForNode=node=>{const key=node?.nodeKey;if(key&&currentInventoryNodeMap.has(key))return currentInventoryNodeMap.get(key);return inventory.filter(f=>Number(f.charId)===Number(node?.id??node));};

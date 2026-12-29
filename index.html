@@ -980,9 +980,6 @@ function runAutoRecommendationCore(){
   for(let target=base+1;target<=7;target++){if(stars<starsForRaise(base,target))break;rank=target;}
   return rank;
  };
- const potentialParentRaceNames=ch=>[...new Set(oneRacePerTurn(G1_RACES.filter(ev=>baseCanRaceEvent(ch,ev)===true&&parentPotentialRank(ch,ev.surface==='Dirt'?'dirt':'turf')>=4&&parentPotentialRank(ch,({Sprint:'sprint',Mile:'mile',Medium:'medium',Long:'long'})[ev.distance])>=4)).map(ev=>ev.name))];
- targetNames=[0,1].map(i=>potentialParentRaceNames(byId.get(Number(fixedParentIds[i]||0))));
-
  const oneRacePerTurn=races=>{
   const byTurn=new Map();
   for(const ev of [...(races||[])].sort((a,b)=>Number(a.turn)-Number(b.turn))){
@@ -991,6 +988,9 @@ function runAutoRecommendationCore(){
   }
   return [...byTurn.values()];
  };
+ const potentialParentRaceNames=ch=>[...new Set(oneRacePerTurn(G1_RACES.filter(ev=>baseCanRaceEvent(ch,ev)===true&&parentPotentialRank(ch,ev.surface==='Dirt'?'dirt':'turf')>=4&&parentPotentialRank(ch,({Sprint:'sprint',Mile:'mile',Medium:'medium',Long:'long'})[ev.distance])>=4)).map(ev=>ev.name))];
+ targetNames=[0,1].map(i=>potentialParentRaceNames(byId.get(Number(fixedParentIds[i]||0))));
+
  const sharedG1=(a,b,names)=>{
   const common=G1_RACES.filter(ev=>(names||[]).includes(ev.name)&&nodeCanRaceEvent(a,ev)&&nodeCanRaceEvent(b,ev));
   return [...new Set(oneRacePerTurn(common).map(ev=>ev.name))];

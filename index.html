@@ -608,6 +608,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 
 <script>
+let factorLearningClient=null,factorLearningRows=[],factorLearningSubmitterId=null;
 const $=id=>document.getElementById(id), APTS=['마일','중거리','장거리','잔디','더트'], FACTOR_TYPE_LABELS={turf:'잔디',dirt:'더트',sprint:'단거리',mile:'마일',medium:'중거리',long:'장거리',front_runner:'도주',pace_chaser:'선행',late_surger:'선입',end_closer:'추입'}, FACTOR_TYPE_ALIASES={'잔디':'turf','더트':'dirt','단거리':'sprint','마일':'mile','중거리':'medium','장거리':'long','도주':'front_runner','선행':'pace_chaser','선입':'late_surger','추입':'end_closer','turf':'turf','dirt':'dirt','sprint':'sprint','mile':'mile','medium':'medium','long':'long','front_runner':'front_runner','pace_chaser':'pace_chaser','late_surger':'late_surger','end_closer':'end_closer'}, GOAL_APTS=[['turf','잔디'],['dirt','더트'],['sprint','단거리'],['mile','마일'],['medium','중거리'],['long','장거리'],['front_runner','도주'],['pace_chaser','선행'],['late_surger','선입'],['end_closer','추입']];
 function normalizeFactorType(value){const key=String(value??'').trim().toLowerCase();return FACTOR_TYPE_ALIASES[key]||null;}function factorTypeLabel(value){const key=normalizeFactorType(value);return key?FACTOR_TYPE_LABELS[key]:String(value??'인자');}
 function showTab(id){if(!document.getElementById(id)||!document.getElementById(id).classList.contains('tab'))id='home';document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('hidden',x.id!==id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));try{localStorage.setItem('prep_activeTab',id);sessionStorage.setItem('prep_activeTab',id)}catch(e){}}
@@ -2009,7 +2010,6 @@ function removeFactorCompareRecord(id,index){const slot=factorCompareSlots.find(
 renderFactorCompareSummary();renderChecks();renderGrand();loadCharacterData().then(()=>{renderChecks();renderOwnedCharacters();$('ownedSearch').addEventListener('input',renderOwnedCharacters);syncStayGoldParent();renderFactorCompareAptitudes()});renderLists();renderRecords();renderFactorInventory();initFactorSettings();initFactorCompareSlots();renderFactorCompareAptitudes();renderScenarioSchedule();syncStayGoldParent();
 
 
-let factorLearningClient=null,factorLearningRows=[],factorLearningSubmitterId=null;
 const FACTOR_LEARNING_URL='https://gxihxlgamhxtmrufheys.supabase.co';
 const FACTOR_LEARNING_KEY='sb_publishable_ODrD6ljrivuVcLwd18Yc-Q_f1gWsyj7';
 

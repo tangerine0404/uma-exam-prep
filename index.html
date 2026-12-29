@@ -1192,6 +1192,12 @@ pairList.sort((a,b)=>b.parentFactorDonorPotential-a.parentFactorDonorPotential||
    return nodeRank(node,key)>=6;
   };
   const naturalReceiverRank=(node,key)=>nodeRank(node,key);
+  // 본육성 적인자 수령 후보는 적성 보정 가능 여부뿐 아니라,
+  // 보정 후 다른 부모·조부모와 함께 출전할 수 있는 공통 G1 수가 많은 쪽을 우선합니다.
+  const sharedG1Potential=node=>traineeFactorAssignments.reduce((sum,other)=>{
+   if(other.nodeKey===node.nodeKey)return sum;
+   return sum+sharedG1(node.nodeRef,other.nodeRef).length;
+  },0);
   const parentDefaultStars=Math.min(3,Math.max(1,Number(get('defaultFactorStars',2))||2));
   const needs=traineeAptitudePlan.filter(x=>x.missing>0).sort((a,b)=>factorPriority.indexOf(a.key)-factorPriority.indexOf(b.key)||b.missing-a.missing);
   for(const need of needs){
@@ -1201,7 +1207,7 @@ pairList.sort((a,b)=>b.parentFactorDonorPotential-a.parentFactorDonorPotential||
     .sort((a,b)=>{
      const parentPriority=node=>String(node.label||'').startsWith('부모')?1:0;
      const slotOrder=styleFactor?parentPriority(b)-parentPriority(a):parentPriority(a)-parentPriority(b);
-     return slotOrder||naturalReceiverRank(b.nodeRef,need.key)-naturalReceiverRank(a.nodeRef,need.key)||Number(a.id)-Number(b.id);
+     return slotOrder||sharedG1Potential(b)-sharedG1Potential(a)||naturalReceiverRank(b.nodeRef,need.key)-naturalReceiverRank(a.nodeRef,need.key)||Number(a.id)-Number(b.id);
     });
    // 필요한 별 수를 최소 개수의 개체에 배정합니다. 양쪽 혈통에 불필요하게 나누지 않습니다.
    for(const node of eligible){

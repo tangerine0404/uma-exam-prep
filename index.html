@@ -551,6 +551,12 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
 <div class="card span12">
 <h2>인자 개체 추천</h2>
 <p class="muted">개체 한 명당 한 칸을 사용합니다. 인자 정보가 길면 같은 개체의 사진을 여러 장 한 칸에 추가해 주세요. 사진은 이 브라우저 안에서 OCR로 읽으며 서버에 업로드하지 않습니다.</p>
+<div class="card" style="box-shadow:none;background:#f7fbff;margin:12px 0">
+ <div class="row between" style="gap:8px;flex-wrap:wrap"><strong>기능시험 대상 적성</strong><button class="btn" type="button" onclick="syncFactorCompareAptitudes()">앞선 탭 설정 다시 가져오기</button></div>
+ <p class="muted" style="margin:6px 0 10px">인자작 탭의 본육성 캐릭터와 목표 적성을 기본값으로 가져옵니다. 여기서 바꾼 값은 인자 개체 비교에만 적용됩니다.</p>
+ <div id="factorCompareAptitudes" class="grid"></div>
+ <div id="factorCompareAptitudeSource" class="muted" style="font-size:11px;margin-top:8px"></div>
+</div>
 <div class="row between" style="margin:10px 0;gap:8px;flex-wrap:wrap"><div class="muted">기본 등록 칸 2개 · 필요한 만큼 추가 가능</div><button class="btn primary" type="button" onclick="addFactorCompareSlot()">+ 칸 추가</button></div>
 <div id="factorCompareSlots" class="grid"></div>
 <div class="actions"><button class="btn primary" type="button" onclick="recognizeAllFactorCompareSlots()">등록한 사진 모두 인식</button><button class="btn" type="button" onclick="clearFactorCompareResults()">인식 결과 초기화</button></div>
@@ -1755,6 +1761,28 @@ function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader
 
 let factorCompareSlots=[];
 let factorCompareNextId=1;
+const FC_APTITUDE_GROUPS=[{title:'마장',items:[['turf','잔디'],['dirt','더트']]},{title:'거리',items:[['sprint','단거리'],['mile','마일'],['medium','중거리'],['long','장거리']]},{title:'각질',items:[['front_runner','도주'],['pace_chaser','선행'],['late_surger','선입'],['end_closer','추입']]}];
+const FC_RANKS=['G','F','E','D','C','B','A','S'];
+function factorCompareSourceAptitudes(){
+ const p=get('pedigree',{}),ch=CHARACTER_DATA.find(x=>Number(x.id)===Number(p.traineeId))||CHARACTER_DATA.find(x=>Number(x.charId)===Number(p.traineeId));
+ const base={...(ch?.aptitude||p.traineeAptitude||{})};
+ const assignment=(p.factorAssignments||[]).find(x=>Number(x.id)===Number(ch?.charId||p.traineeId));
+ const adjusted=assignment?.adjustedAptitude||{};
+ const goals=p.goals||{};
+ const result={};FC_APTITUDE_GROUPS.forEach(g=>g.items.forEach(([k])=>{result[k]=String(goals[k]||adjusted[k]||base[k]||'G').toUpperCase();}));
+ return {result,name:ch?(ch.name+(ch.outfitName||ch.outfit?' · '+(ch.outfitName||ch.outfit):'')):(p.trainee||'선택된 본육성 캐릭터 없음')};
+}
+function renderFactorCompareAptitudes(){
+ const host=$('factorCompareAptitudes');if(!host)return;
+ const saved=get('factorCompareAptitudes',null),source=factorCompareSourceAptitudes(),values=saved||source.result;
+ host.innerHTML=FC_APTITUDE_GROUPS.map(g=>'<div class="card span4" style="box-shadow:none;padding:9px"><strong>'+g.title+'</strong>'+g.items.map(([k,label])=>'<label style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:7px">'+label+'<select data-fc-apt="'+k+'" onchange="saveFactorCompareAptitudes()">'+FC_RANKS.map(rank=>'<option value="'+rank+'" '+(String(values[k]||'G').toUpperCase()===rank?'selected':'')+'>'+rank+'</option>').join('')+'</select></label>').join('')+'</div>').join('');
+ $('factorCompareAptitudeSource').textContent='연동 기준: '+source.name+' · 직접 변경한 적성은 이 탭에 별도 저장됩니다.';
+}
+function saveFactorCompareAptitudes(){
+ const values={};document.querySelectorAll('[data-fc-apt]').forEach(el=>values[el.dataset.fcApt]=el.value);put('factorCompareAptitudes',values);
+}
+function syncFactorCompareAptitudes(){put('factorCompareAptitudes',factorCompareSourceAptitudes().result);renderFactorCompareAptitudes();}
+
 function initFactorCompareSlots(){
  if(!factorCompareSlots.length){factorCompareSlots=[{id:factorCompareNextId++,character:'',files:[],records:[],raw:''},{id:factorCompareNextId++,character:'',files:[],records:[],raw:''}];}
  renderFactorCompareSlots();
@@ -1820,7 +1848,7 @@ function renderFactorCompareRanking(){
 function updateFactorCompareRecord(id,index,value){const slot=factorCompareSlots.find(x=>x.id===id);if(!slot||!slot.records[index])return;slot.records[index].stars=Number(value);renderFactorCompareRanking();}
 function clearFactorCompareResults(){factorCompareSlots.forEach(x=>{x.records=[];x.raw='';});renderFactorCompareRanking();$('factorCompareStatus').textContent='인식 결과를 초기화했습니다. 사진 등록은 유지됩니다.';}
 
-renderChecks();renderGrand();loadCharacterData().then(()=>{renderChecks();renderOwnedCharacters();$('ownedSearch').addEventListener('input',renderOwnedCharacters);syncStayGoldParent()});renderLists();renderRecords();renderFactorInventory();initFactorSettings();initFactorCompareSlots();renderScenarioSchedule();syncStayGoldParent();
+renderChecks();renderGrand();loadCharacterData().then(()=>{renderChecks();renderOwnedCharacters();$('ownedSearch').addEventListener('input',renderOwnedCharacters);syncStayGoldParent();renderFactorCompareAptitudes()});renderLists();renderRecords();renderFactorInventory();initFactorSettings();initFactorCompareSlots();renderFactorCompareAptitudes();renderScenarioSchedule();syncStayGoldParent();
 
 </script></body></html>
 <style>

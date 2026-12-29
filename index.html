@@ -1947,8 +1947,21 @@ function detectFactorCompareCharacter(slot,text){
 function openFactorCompareEditor(id){const slot=factorCompareSlots.find(x=>x.id===id),modal=$('factorCompareEditor');if(!slot||!modal)return;modal.dataset.slotId=String(id);$('fcEditorTitle').textContent=(slot.displayName||('인자 '+(factorCompareSlots.indexOf(slot)+1)))+' · 사진 확인 및 수정';$('fcEditorGallery').innerHTML=slot.files.length?slot.files.map((f,i)=>'<figure class="fc-photo"><img alt="인자 원본 사진 '+(i+1)+'" src="'+URL.createObjectURL(f)+'"></figure>').join(''):'<div class="notice">사진을 먼저 추가해 주세요.</div>';$('fcEditorRecords').innerHTML=(slot.records||[]).map((rec,i)=>factorCompareRecordHtml(id,rec,i)).join('');$('fcKnownFactorNames').innerHTML=FACTOR_KNOWN_NAMES.map(n=>'<option value="'+escapeHtml(n)+'"></option>').join('');const diag=$('fcEditorDiagnostics');if(diag)diag.innerHTML='';const learningStatus=$('fcLearningStatus');if(learningStatus)learningStatus.textContent='수정한 인자명은 OCR 원문과 정답만 익명으로 공유 학습에 사용됩니다. 원본 사진은 전송하지 않습니다.';modal.classList.add('open');document.body.classList.add('fc-modal-open');}
 function closeFactorCompareEditor(){const modal=$('factorCompareEditor');if(!modal)return;const slot=factorCompareSlots.find(x=>x.id===Number(modal.dataset.slotId));modal.classList.remove('open');document.body.classList.remove('fc-modal-open');$('fcEditorGallery').querySelectorAll('img').forEach(img=>{const src=img.getAttribute('src');if(src&&src.startsWith('blob:'))URL.revokeObjectURL(src)});$('fcEditorGallery').innerHTML='';renderFactorCompareSlots();renderFactorCompareSummary();persistFactorCompareState();if(slot)saveFactorCompareCorrections(slot).catch(e=>console.warn('공유 학습 저장 실패',e));}
 let factorCompareSkillIconMap={};
+let factorCompareSkillCostMap={};
 let factorCompareSkillIconLoadPromise=null;
 function factorCompareSkillIcon(name){return factorCompareSkillIconMap[normalizeFactorName(name)]||'';}
+function factorCompareExtractSkillCost(skill){
+ const keys=['baseCost','base_cost','skillPointCost','skill_point_cost','needSkillPoint','need_skill_point','cost','spCost','sp_cost'];
+ for(const key of keys){const v=Number(skill?.[key]);if(Number.isFinite(v)&&v>0&&v<1000)return v;}
+ return 0;
+}
+function factorCompareExtractSkillNames(skill,localized){
+ const out=[];
+ for(const value of [skill?.loc?.ko,skill?.ko,skill?.name_ko,skill?.name,skill?.names,localized]){
+  factorCompareCollectStrings(value,out);
+ }
+ return [...new Set(out.map(v=>String(v).trim()).filter(v=>/[가-힣]/.test(v)&&v.length<80))];
+}
 function factorCompareCollectStrings(value,out,depth=0){
  if(depth>7||value==null)return;
  if(typeof value==='string'){if(/[가-힣]/.test(value))out.push(value);return;}
@@ -1983,16 +1996,19 @@ async function loadFactorCompareSkillIcons(){
     if(nested.length)nested.forEach((v,i)=>{const id=v?.id??v?.skill_id??v?.skillId;localizedById.set(String(id??i),v);});
     Object.entries(koPayload).forEach(([k,v])=>{if(/^\d+$/.test(k))localizedById.set(k,v);});
    }
-   const next={};
+   const next={},nextCosts={};
    factorCompareSkillRecords(rawSkills).forEach((skill,index)=>{
     const id=String(skill.id??skill.skill_id??skill.skillId??index);
     const iconId=skill.loc?.en?.iconid??skill.iconid??skill.iconId??skill.icon_id;if(iconId==null)return;
-    const names=[];
-    factorCompareCollectStrings(skill.loc?.ko,names);
-    factorCompareCollectStrings(skill.ko,names);
-    factorCompareCollectStrings(skill.name_ko,names);
-    factorCompareCollectStrings(localizedById.get(id)??localizedById.get(String(index)),names);
-    names.forEach(n=>{const key=normalizeFactorName(n);if(key&&n.length<80)next[key]=Number(iconId);});
+    const localized=localizedById.get(id)??localizedById.get(String(index));
+    const names=factorCompareExtractSkillNames(skill,localized);
+    const cost=factorCompareExtractSkillCost(skill);
+    names.forEach(n=>{
+     const key=normalizeFactorName(n);
+     if(!key)return;
+     next[key]=Number(iconId);
+     if(cost)nextCosts[key]=cost;
+    });
    });
    if(Object.keys(next).length){factorCompareSkillIconMap=next;try{localStorage.setItem('fc-skill-icon-map-v2',JSON.stringify(next));}catch(e){}}
    document.querySelectorAll('[data-fc-skill-name]').forEach(img=>{
@@ -2008,7 +2024,8 @@ async function loadFactorCompareSkillIcons(){
      img.hidden=true;img.removeAttribute('src');if(placeholder)placeholder.hidden=false;
     }
    });
-   console.info('GameTora 스킬 아이콘 이름 대조:',Object.keys(factorCompareSkillIconMap).length,'개 한국어 명칭');
+   console.info('GameTora 스킬 데이터 대조:',Object.keys(factorCompareSkillIconMap).length,'개 아이콘 명칭 /',Object.keys(factorCompareSkillCostMap).length,'개 비용 명칭');
+   if(Object.keys(nextCosts).length)renderFactorCompareSlots();
   }catch(e){console.warn('GameTora 스킬 아이콘 데이터 연결 실패',e);}
  })();
  return factorCompareSkillIconLoadPromise;
@@ -2070,7 +2087,7 @@ function factorCompareSkillSummaryHtml(slot){
   ["아오하루 연소・속",200],["우리가 달리는 여정",200],["언제까지나 건강하게",200]
  ].forEach(([n,p])=>costs[normalizeFactorName(n)]=p);
  const grouped=new Map(),unknown=[];
- distinct.forEach(n=>{const p=costs[normalizeFactorName(n)];if(p){if(!grouped.has(p))grouped.set(p,[]);grouped.get(p).push(n);}else unknown.push(n);});
+ distinct.forEach(n=>{const key=normalizeFactorName(n),p=factorCompareSkillCostMap[key]||costs[key];if(p){if(!grouped.has(p))grouped.set(p,[]);grouped.get(p).push(n);}else unknown.push(n);});
  const renderGroup=(label,names)=>'<details class="fc-skill-group"><summary><strong>'+label+'</strong><span>'+names.length+'종</span><span class="fc-skill-chevron">⌄</span></summary><div class="fc-skill-items">'+names.sort((a,b)=>a.localeCompare(b,'ko')).map(name=>'<div class="fc-skill-item"><img class="fc-skill-icon" data-fc-skill-name="'+escapeHtml(name)+'" src="" alt="" loading="lazy" hidden><span class="fc-skill-icon-placeholder" data-fc-skill-placeholder="'+escapeHtml(name)+'" aria-label="아이콘 정보 없음"></span><span>'+escapeHtml(name)+'</span></div>').join('')+'</div></details>';
  const known=[...grouped.entries()].sort((a,b)=>a[0]-b[0]).map(([p,names])=>renderGroup(p+'pt',names)).join('');
  return known+(unknown.length?renderGroup('비용 미확인',unknown):'')||'<div class="muted">획득 가능한 스킬이 아직 없습니다.</div>';

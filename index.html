@@ -903,7 +903,7 @@ function runAutoRecommendationCore(){
  const targetKeys=[['turf','dirt','sprint','mile','medium','long'],['turf','dirt','sprint','mile','medium','long']];
  const parentTargets=get('parentG1Targets',defaultParentG1Targets());
  const targets=[0,1].map(i=>parentTargets[i]||defaultParentG1Targets()[i]);
- let targetNames=targets.map(t=>[...new Set(targetG1Races(t).map(r=>r.name))]);
+ let targetNames=[[],[]];
  const pairScoreCache=new Map(),tripleScoreCache=new Map();
  const scorePair=(a,b)=>{const key=[Number(a),Number(b)].sort((x,y)=>x-y).join(':');if(pairScoreCache.has(key))return pairScoreCache.get(key);const n=affinityPairScore(a,b);pairScoreCache.set(key,n);return n};
  const triple=(a,b,c)=>{const key=[a,b,c].sort((x,y)=>x-y).join(':');if(tripleScoreCache.has(key))return tripleScoreCache.get(key);const n=affinityTripleScore(a,b,c);tripleScoreCache.set(key,n);return n};
@@ -948,6 +948,17 @@ function runAutoRecommendationCore(){
  };
  const nodeCanRunRaceName=(node,raceName)=>G1_RACES.filter(event=>event.name===raceName).some(event=>nodeCanRaceEvent(node,event));
  const characterCanRunRaceName=(ch,raceName)=>G1_RACES.filter(event=>event.name===raceName).some(event=>baseCanRaceEvent(ch,event)===true);
+ const parentPotentialRank=(ch,key)=>{
+  const base=rankValue(ch?.aptitude?.[key]);if(base>=4)return base;
+  const ownedFactorStars=inventory.filter(f=>normalizeFactorType(f.type)===key).reduce((sum,f)=>sum+Math.min(3,Number(f.stars)||0),0);
+  const naturalDonor=owned.some(d=>Number(d.charId)!==Number(ch?.charId)&&!inventory.some(f=>Number(f.charId)===Number(d.charId))&&rankValue(d.aptitude?.[key])>=6);
+  let rank=base,stars=ownedFactorStars+(naturalDonor?3:0);
+  for(let target=base+1;target<=7;target++){if(stars<starsForRaise(base,target))break;rank=target;}
+  return rank;
+ };
+ const potentialParentRaceNames=ch=>[...new Set(G1_RACES.filter(ev=>baseCanRaceEvent(ch,ev)===true&&parentPotentialRank(ch,ev.surface==='Dirt'?'dirt':'turf')>=4&&parentPotentialRank(ch,({Sprint:'sprint',Mile:'mile',Medium:'medium',Long:'long'})[ev.distance])>=4).map(ev=>ev.name))];
+ targetNames=[0,1].map(i=>potentialParentRaceNames(byId.get(Number(fixedParentIds[i]||0))));
+
  const sharedG1=(a,b,names)=>{
   return [...new Set(names||[])].filter(name=>nodeCanRunRaceName(a,name)&&nodeCanRunRaceName(b,name));
  };
@@ -1040,15 +1051,15 @@ function runAutoRecommendationCore(){
   const ca=byId.get(a),cb=byId.get(b);
   const rootsScore=scorePair(Number(trainee.charId),a)+scorePair(Number(trainee.charId),b);
   const affinityFit=rootsScore+scorePair(a,b);
-  const parentGoalCoverageA=targetNames[0].filter(name=>characterCanRunRaceName(ca,name)).length;
-  const parentGoalCoverageB=targetNames[1].filter(name=>characterCanRunRaceName(cb,name)).length;
+  const parentGoalCoverageA=potentialParentRaceNames(ca).length;
+  const parentGoalCoverageB=potentialParentRaceNames(cb).length;
   const parentGoalFit=parentGoalCoverageA+parentGoalCoverageB;
   const parentAdditionalPotential=additionalG1TurnCount(ca)+additionalG1TurnCount(cb);
   const parentG1TypePotential=new Set(G1_RACES.filter(ev=>baseCanRaceEvent(ca,ev)===true).map(ev=>ev.name)).size+new Set(G1_RACES.filter(ev=>baseCanRaceEvent(cb,ev)===true).map(ev=>ev.name)).size;
   const parentFactorDonorPotential=traineeFactorDonorValue(ca)+traineeFactorDonorValue(cb);
   const parentAptitudeTotal=aptitudeKeys.reduce((sum,k)=>sum+rankValue(ca.aptitude?.[k])+rankValue(cb.aptitude?.[k]),0);
   const parentAptitudeDonorFit=parentAptitudeDonorPotential(ca)+parentAptitudeDonorPotential(cb);
-  const shared=targetNames[0].filter(name=>targetNames[1].includes(name)&&characterCanRunRaceName(ca,name)&&characterCanRunRaceName(cb,name)).length;
+  const potentialA=potentialParentRaceNames(ca),potentialB=potentialParentRaceNames(cb);\n  const shared=potentialA.filter(name=>potentialB.includes(name)).length;
   const goalFit=aptPotential(ca,targetKeys[0])+aptPotential(cb,targetKeys[1])+targetKeys[0].reduce((sum,k)=>sum+factorStars(a,k)+factorStars(b,k),0)*10;
   const traineeGoals=get('pedigree',{}).goals||{};
   const effectiveStyleRank=key=>rankValue(traineeGoals[key]||trainee.aptitude?.[key]);
@@ -1164,8 +1175,7 @@ pairList.sort((a,b)=>b.parentFactorDonorPotential-a.parentFactorDonorPotential||
   // 본육성 필수 인자가 모두 배정된 뒤에만 남은 슬롯을 부모·조부모의 G1 적성 보정에 사용합니다.
   if(traineeRequirementsMet){finalizeParentBranch(branchA);finalizeParentBranch(branchB);}
   // 본육성 적인자를 먼저 확보한 뒤 부모의 보정 적성을 기준으로 기본 목표 레이스 범위를 다시 결정합니다. 사용자가 직접 지정한 목표는 유지합니다.
-  const customParentTargets=get('parentG1TargetsCustom',[false,false]);
-  targetNames=[branchA.node,branchB.node].map((node,i)=>{if(customParentTargets[i])return targetNames[i];const surfaces=[['turf','Turf'],['dirt','Dirt']].filter(([k])=>nodeRank(node,k)>=4).map(x=>x[1]),distances=[['sprint','Sprint'],['mile','Mile'],['medium','Medium'],['long','Long']].filter(([k])=>nodeRank(node,k)>=4).map(x=>x[1]);return [...new Set(targetG1Races({surfaces,distances}).map(r=>r.name))];});
+  targetNames=[branchA.node,branchB.node].map(node=>[...new Set(G1_RACES.filter(ev=>baseCanRaceEvent(node.ch,ev)===true&&nodeCanRaceEvent(node,ev)).map(ev=>ev.name))]);
   branchA.targetNames=targetNames[0];branchB.targetNames=targetNames[1];
   // 부모의 G1 가능 종수와 필수 목표 달성 여부는 조부모/증조부모 인자 배정이 끝난 뒤의 보정 적성으로 계산합니다.
   const parentStatsA=parentCareerStats(branchA.node),parentStatsB=parentCareerStats(branchB.node);

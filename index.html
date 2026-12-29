@@ -988,9 +988,15 @@ function runAutoRecommendationCore(){
   }
   return [...byTurn.values()];
  };
- const specialInheritanceRaceNames=new Set(['Zen-Nippon Junior Yushun','Kashiwa Kinen']);
- const specialRaceCount=names=>new Set((names||[]).filter(name=>specialInheritanceRaceNames.has(name))).size;
- const specialRaceCareerCount=ch=>specialRaceCount(oneRacePerTurn(G1_RACES.filter(ev=>specialInheritanceRaceNames.has(ev.name)&&baseCanRaceEvent(ch,ev)===true&&parentPotentialRank(ch,ev.surface==='Dirt'?'dirt':'turf')>=4&&parentPotentialRank(ch,({Sprint:'sprint',Mile:'mile',Medium:'medium',Long:'long'})[ev.distance])>=4)).map(ev=>ev.name));
+ // G1 우승은 레이스 인자(화이트 인자) 획득 확률이 20%이며, 아래 두 레이스는 계승 시 70pt 스킬 힌트를 줍니다.
+ // 기대 스킬 포인트 가치는 '스킬 원가 × 레이스 인자 획득 확률'로 계산합니다.
+ const raceFactorSkillRewards=new Map([
+  ['Zen-Nippon Junior Yushun',{skill:'야간○',skillPointCost:70}],
+  ['Kashiwa Kinen',{skill:'후나바시 경기장○',skillPointCost:70}]
+ ]);
+ const raceFactorSparkChance=0.20;
+ const raceFactorExpectedSkillPointValue=names=>[...new Set(names||[])].reduce((sum,name)=>sum+(raceFactorSkillRewards.get(name)?.skillPointCost||0)*raceFactorSparkChance,0);
+ const raceFactorCareerValue=ch=>raceFactorExpectedSkillPointValue(oneRacePerTurn(G1_RACES.filter(ev=>raceFactorSkillRewards.has(ev.name)&&baseCanRaceEvent(ch,ev)===true&&parentPotentialRank(ch,ev.surface==='Dirt'?'dirt':'turf')>=4&&parentPotentialRank(ch,({Sprint:'sprint',Mile:'mile',Medium:'medium',Long:'long'})[ev.distance])>=4)).map(ev=>ev.name));
  const potentialParentRaceNames=ch=>[...new Set(oneRacePerTurn(G1_RACES.filter(ev=>baseCanRaceEvent(ch,ev)===true&&parentPotentialRank(ch,ev.surface==='Dirt'?'dirt':'turf')>=4&&parentPotentialRank(ch,({Sprint:'sprint',Mile:'mile',Medium:'medium',Long:'long'})[ev.distance])>=4)).map(ev=>ev.name))];
  targetNames=[0,1].map(i=>potentialParentRaceNames(byId.get(Number(fixedParentIds[i]||0))));
 
@@ -1009,7 +1015,7 @@ function runAutoRecommendationCore(){
       const id=Number(ch.charId),rel=triple(Number(childId),Number(parentId),id);
       const sharedPotential=branchNames.filter(name=>characterCanRunRaceName(parentCh,name)&&characterCanRunRaceName(ch,name)).length;
       const targetRouteFit=branchNames.reduce((sum,name)=>{const ev=G1_RACES.find(x=>x.name===name);if(!ev||!characterCanRunRaceName(parentCh,name)||!characterCanRunRaceName(ch,name))return sum;const surface=ev.surface==='Dirt'?'dirt':'turf',distance=({Sprint:'sprint',Mile:'mile',Medium:'medium',Long:'long'})[ev.distance];return sum+10+rankValue(ch.aptitude?.[surface])+rankValue(ch.aptitude?.[distance]);},0);
-      const specialRouteFit=branchNames.filter(name=>specialInheritanceRaceNames.has(name)&&characterCanRunRaceName(parentCh,name)&&characterCanRunRaceName(ch,name)).length;
+      const raceFactorRouteFit=raceFactorExpectedSkillPointValue(branchNames.filter(name=>raceFactorSkillRewards.has(name)&&characterCanRunRaceName(parentCh,name)&&characterCanRunRaceName(ch,name)));
       const goalStars=depth<=2?keys.reduce((n,k)=>n+factorStars(id,k),0):0;
       const canReceive=depth<=2&&inventory.every(f=>Number(f.charId)!==id)?keys.filter(k=>rankValue(ch.aptitude?.[k])>=6).length:0;
       const careerOpportunity=additionalG1TurnCount(ch);
@@ -1039,7 +1045,7 @@ function runAutoRecommendationCore(){
       // 실제로 인자를 배정할 수 있는 세대만 인자 기여도를 반영하고, 각 수령자-부모-조부모의 인접 3자 상성과 공통 G1을 평가합니다.
       const factorScore=Math.min(300,factorDonorPotential)*20+Math.min(300,parentFactorPotential)*5+Math.min(300,grandparentFactorPotential)*5+goalStars*stageBonus+canReceive*stageBonus;
       // 인접 3자 상성과 실제 공통 G1을 인자 제공자 여부보다 우선합니다. 잔디 인자는 적성·로테이션이 맞는 후보 중에서 확보합니다.
-      return {id,ch,score:rel*100000+specialRouteFit*50000+targetRouteFit*1000+sharedCareerG1*10000+lineageOverlap*1000+careerG1Types*100+factorScore+careerOpportunity,aptitudeOverall,goalStars,canReceive,careerOpportunity,careerG1Types,sharedCareerG1,targetRouteFit,specialRouteFit,factorDonorPotential,parentFactorPotential,grandparentFactorPotential,lineageOverlap,apt:0,rel};
+      return {id,ch,score:rel*100000+raceFactorRouteFit*(50000/14)+targetRouteFit*1000+sharedCareerG1*10000+lineageOverlap*1000+careerG1Types*100+factorScore+careerOpportunity,aptitudeOverall,goalStars,canReceive,careerOpportunity,careerG1Types,sharedCareerG1,targetRouteFit,raceFactorRouteFit,factorDonorPotential,parentFactorPotential,grandparentFactorPotential,lineageOverlap,apt:0,rel};
     }).sort((a,b)=>b.score-a.score||b.aptitudeOverall-a.aptitudeOverall||a.id-b.id);
    // 후보는 이미 개별 점수순으로 정렬되어 있습니다.
    // 형제 후보끼리 모든 조합(O(n²))을 다시 비교하면 추천 계산이 브라우저를 멈추게 하므로
@@ -1093,7 +1099,7 @@ function runAutoRecommendationCore(){
   const rootsScore=scorePair(Number(trainee.charId),a)+scorePair(Number(trainee.charId),b);
   const affinityFit=rootsScore+scorePair(a,b);
   const potentialA=potentialParentRaceNames(ca),potentialB=potentialParentRaceNames(cb);
-  const specialParentRaceFit=specialRaceCount(potentialA)+specialRaceCount(potentialB);
+  const raceFactorSkillValue=raceFactorExpectedSkillPointValue(potentialA)+raceFactorExpectedSkillPointValue(potentialB);
   const parentGoalCoverageA=potentialA.length;
   const parentGoalCoverageB=potentialB.length;
   const parentGoalFit=parentGoalCoverageA+parentGoalCoverageB;
@@ -1116,10 +1122,10 @@ function runAutoRecommendationCore(){
   const lineFairytalePriority=Number(ca.id)===110902?1:0;
   const defaultFit=(defaultCandidateIds.has(Number(ca.charId))&&styleDefaultEligible(ca)?1:0)+(defaultCandidateIds.has(Number(cb.charId))&&styleDefaultEligible(cb)?1:0);
   const rootDeficit=deficit(ca,targetKeys[0])+deficit(cb,targetKeys[1]);
-  pairList.push({a,b,rootsScore,affinityFit,shared,goalFit,rootDeficit,defaultFit,lineFairytalePriority,parentGoalFit,parentGoalCoverageA,parentGoalCoverageB,parentAdditionalPotential,parentG1TypePotential,parentFactorDonorPotential,parentAptitudeDonorFit,parentAptitudeTotal,specialParentRaceFit});
+  pairList.push({a,b,rootsScore,affinityFit,shared,goalFit,rootDeficit,defaultFit,lineFairytalePriority,parentGoalFit,parentGoalCoverageA,parentGoalCoverageB,parentAdditionalPotential,parentG1TypePotential,parentFactorDonorPotential,parentAptitudeDonorFit,parentAptitudeTotal,raceFactorSkillValue});
  }
  // 후보 압축 단계부터 본육성에 필요한 적인자를 공급할 부모를 우선합니다. 실제 보정 후 부모 레이스 성과는 아래 전체 혈통 평가에서 다시 계산합니다.
-pairList.sort((a,b)=>b.parentFactorDonorPotential-a.parentFactorDonorPotential||b.parentAptitudeDonorFit-a.parentAptitudeDonorFit||b.parentAptitudeTotal-a.parentAptitudeTotal||b.specialParentRaceFit-a.specialParentRaceFit||b.parentGoalFit-a.parentGoalFit||b.parentG1TypePotential-a.parentG1TypePotential||b.parentAdditionalPotential-a.parentAdditionalPotential||b.parentGoalCoverageA-a.parentGoalCoverageA||b.parentGoalCoverageB-a.parentGoalCoverageB||b.affinityFit-a.affinityFit||a.rootDeficit-b.rootDeficit||b.shared-a.shared||b.goalFit-a.goalFit||b.defaultFit-a.defaultFit||b.lineFairytalePriority-a.lineFairytalePriority);
+pairList.sort((a,b)=>b.parentFactorDonorPotential-a.parentFactorDonorPotential||b.parentAptitudeDonorFit-a.parentAptitudeDonorFit||b.parentAptitudeTotal-a.parentAptitudeTotal||b.raceFactorSkillValue-a.raceFactorSkillValue||b.parentGoalFit-a.parentGoalFit||b.parentG1TypePotential-a.parentG1TypePotential||b.parentAdditionalPotential-a.parentAdditionalPotential||b.parentGoalCoverageA-a.parentGoalCoverageA||b.parentGoalCoverageB-a.parentGoalCoverageB||b.affinityFit-a.affinityFit||a.rootDeficit-b.rootDeficit||b.shared-a.shared||b.goalFit-a.goalFit||b.defaultFit-a.defaultFit||b.lineFairytalePriority-a.lineFairytalePriority);
  const results=[];
  for(const pp of pairList.slice(0,Math.min(300,pairList.length))){
   targetNames=[potentialParentRaceNames(byId.get(pp.a)),potentialParentRaceNames(byId.get(pp.b))];

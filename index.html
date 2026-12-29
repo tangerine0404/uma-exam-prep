@@ -1818,7 +1818,7 @@ function initFactorCompareSlots(){
 }
 function renderFactorCompareSlots(){
  const host=$('factorCompareSlots');if(!host)return;
- host.innerHTML=factorCompareSlots.map((slot,index)=>'<div class="card span6" style="box-shadow:none;border:1px solid var(--line);min-width:0"><div class="row between"><strong>인자 세트 '+(index+1)+'</strong><button class="btn" type="button" onclick="removeFactorCompareSlot('+slot.id+')" '+(factorCompareSlots.length<=2?'disabled':'')+'>칸 삭제</button></div><label for="fcFiles'+slot.id+'" style="margin-top:10px">이 인자 세트의 백인자 사진</label><input id="fcFiles'+slot.id+'" type="file" accept="image/*" multiple onchange="updateFactorCompareFiles('+slot.id+',this.files)"><div id="fcPreview'+slot.id+'" class="muted" style="font-size:12px;margin-top:6px">'+(slot.files.length?slot.files.map(f=>escapeHtml(f.name)).join('<br>'):'아직 사진을 선택하지 않았습니다.')+'</div><div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn primary" type="button" onclick="recognizeFactorCompareSlot('+slot.id+')">사진 자동 인식</button><span id="fcStatus'+slot.id+'" class="muted" style="font-size:12px;align-self:center"></span></div><div style="margin-top:12px"><strong style="font-size:13px">인식 결과 · 확인이 필요한 항목만 수정</strong><div id="fcRecords'+slot.id+'">'+(slot.records||[]).map((rec,i)=>factorCompareRecordHtml(slot.id,rec,i)).join('')+'</div><button class="btn" type="button" style="margin-top:6px" onclick="addFactorCompareRecord('+slot.id+')">+ 인자 직접 추가</button></div></div>').join('');
+ host.innerHTML=factorCompareSlots.map((slot,index)=>'<div class="card span6" style="box-shadow:none;border:1px solid var(--line);min-width:0"><div class="row between"><strong>인자 세트 '+(index+1)+'</strong><button class="btn" type="button" onclick="removeFactorCompareSlot('+slot.id+')" '+(factorCompareSlots.length<=2?'disabled':'')+'>칸 삭제</button></div><label for="fcFiles'+slot.id+'" style="margin-top:10px">이 인자 세트의 백인자 목록 사진</label><input id="fcFiles'+slot.id+'" type="file" accept="image/*" multiple onchange="updateFactorCompareFiles('+slot.id+',this.files)"><div id="fcPreview'+slot.id+'" class="muted" style="font-size:12px;margin-top:6px">'+(slot.files.length?slot.files.map(f=>escapeHtml(f.name)).join('<br>'):'아직 사진을 선택하지 않았습니다.')+'</div><div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn primary" type="button" onclick="recognizeFactorCompareSlot('+slot.id+')">사진 자동 인식</button><span id="fcStatus'+slot.id+'" class="muted" style="font-size:12px;align-self:center"></span></div><div style="margin-top:12px"><strong style="font-size:13px">인식 결과 · 확인이 필요한 항목만 수정</strong><div id="fcRecords'+slot.id+'">'+(slot.records||[]).map((rec,i)=>factorCompareRecordHtml(slot.id,rec,i)).join('')+'</div><button class="btn" type="button" style="margin-top:6px" onclick="addFactorCompareRecord('+slot.id+')">+ 인자 직접 추가</button></div></div>').join('');
 }
 function factorCompareRecordHtml(id,rec,i){
  return '<div class="row" style="gap:6px;align-items:center;margin:7px 0;flex-wrap:wrap"><input style="flex:1;min-width:130px" aria-label="백인자 이름" placeholder="인자 이름" value="'+escapeHtml(rec.name||'')+'" oninput="updateFactorCompareRecordName('+id+','+i+',this.value)"><select aria-label="별 개수" onchange="updateFactorCompareRecordStars('+id+','+i+',this.value)"><option value="0" '+(!rec.stars?'selected':'')+'>별수 확인</option>'+[1,2,3].map(n=>'<option value="'+n+'" '+(rec.stars===n?'selected':'')+'>'+n+'성</option>').join('')+'</select><button class="btn" type="button" onclick="removeFactorCompareRecord('+id+','+i+')">삭제</button>'+(rec.needsReview?'<span class="muted" style="font-size:11px">확인 필요</span>':'')+'</div>';
@@ -1853,32 +1853,71 @@ async function prepareFactorCompareImage(file){
  for(let i=0;i<p.length;i+=4){const gray=(p[i]*0.299+p[i+1]*0.587+p[i+2]*0.114);const v=gray>205?255:gray<105?0:Math.round((gray-105)*1.7);p[i]=p[i+1]=p[i+2]=v;}
  ctx.putImageData(data,0,0);return canvas;
 }
+async function loadFactorCompareImage(file){
+ return new Promise((resolve,reject)=>{const url=URL.createObjectURL(file),img=new Image();img.onload=()=>{URL.revokeObjectURL(url);resolve(img)};img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('image load failed'))};img.src=url});
+}
+/* 게임 화면의 노란 별 픽셀을 찾아 별 묶음 단위로 인자 타일을 분리합니다. */
+function detectFactorCompareTiles(img){
+ const scale=img.naturalWidth<1000?Math.min(3,1500/img.naturalWidth):Math.min(1.5,1800/img.naturalWidth);
+ const W=Math.round(img.naturalWidth*scale),H=Math.round(img.naturalHeight*scale),canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
+ const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(img,0,0,W,H);
+ const data=ctx.getImageData(0,0,W,H).data,mask=new Uint8Array(W*H);
+ for(let p=0,i=0;p<W*H;p++,i+=4){const r=data[i],g=data[i+1],b=data[i+2];if(r>220&&g>180&&b<150&&r-b>95)mask[p]=1}
+ const seen=new Uint8Array(W*H),stack=new Int32Array(W*H),blobs=[];
+ for(let p=0;p<W*H;p++){if(!mask[p]||seen[p])continue;let top=0;stack[top++]=p;seen[p]=1;let count=0,x0=W,x1=0,y0=H,y1=0;
+  while(top){const q=stack[--top],x=q%W,y=(q-x)/W;count++;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
+   const ns=[q-1,q+1,q-W,q+W];for(let k=0;k<4;k++){const n=ns[k];if((k===0&&x===0)||(k===1&&x===W-1)||(k===2&&y===0)||(k===3&&y===H-1))continue;if(mask[n]&&!seen[n]){seen[n]=1;stack[top++]=n}}}
+  const w=x1-x0+1,h=y1-y0+1,density=count/(w*h);if(w>=7&&h>=7&&w/h>.72&&w/h<1.38&&density>.32&&density<.82)blobs.push({x:(x0+x1)/2,y:(y0+y1)/2,w,h});
+ }
+ if(!blobs.length)return{tiles:[],canvas,data,W,H};
+ const widths=blobs.map(b=>b.w).sort((a,b)=>a-b),med=widths[widths.length>>1];
+ const stars=blobs.filter(b=>Math.abs(b.w-med)<med*.25).sort((a,b)=>a.y-b.y||a.x-b.x),rows=[];
+ for(const b of stars){const row=rows[rows.length-1];if(row&&Math.abs(row[0].y-b.y)<med*.55)row.push(b);else rows.push([b])}
+ const groups=[];for(const row of rows){row.sort((a,b)=>a.x-b.x);let group=[row[0]];const flush=()=>groups.push({first:group[0],last:group[group.length-1],stars:Math.min(3,group.length)});for(const b of row.slice(1)){if(b.x-group[group.length-1].x<med*1.9)group.push(b);else{flush();group=[b]}}flush()}
+ const gaps=[];for(let i=1;i<groups.length;i++){const d=groups[i].first.x-groups[i-1].first.x;if(d>med*8&&d<med*32)gaps.push(d)}gaps.sort((a,b)=>a-b);const half=(gaps.length?gaps[gaps.length>>1]:med*15)*.48;
+ const tiles=groups.map(g=>{const cx=g.first.x,cy=g.first.y,x0=Math.max(0,Math.floor(cx-half)),x1=Math.max(x0+10,Math.floor(cx-med*.8)),y0=Math.max(0,Math.floor(cy-med*2.0)),y1=Math.min(H,Math.floor(cy+med*.55));
+  let rr=0,gg=0,bb=0,n=0;for(let y=y0;y<y1;y+=3)for(let x=Math.max(x0,Math.floor((x0+x1)/2));x<x1;x+=3){const i=(y*W+x)*4;rr+=data[i];gg+=data[i+1];bb+=data[i+2];n++}
+  const av=[rr/(n||1),gg/(n||1),bb/(n||1)],sat=Math.max(...av)-Math.min(...av),kind=sat<34?'white':(av[2]>av[0]?'blue':(av[0]>av[1]+55?'pink':'green'));
+  return{box:[x0,y0,x1,y1],stars:g.stars,kind,cut:cy-med*2<0};
+ });
+ return{tiles,canvas,data,W,H,med};
+}
+function cropFactorCompareTile(info,t){
+ const [x0,y0,x1,y1]=t.box,w=x1-x0,h=y1-y0;if(w<8||h<8)return null;
+ const out=document.createElement('canvas');out.width=w*3+30;out.height=h*3+30;const g=out.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,out.width,out.height);
+ const temp=document.createElement('canvas');temp.width=w;temp.height=h;const tg=temp.getContext('2d'),id=tg.createImageData(w,h);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=((y0+y)*info.W+x0+x)*4,o=(y*w+x)*4,r=info.data[i],gg=info.data[i+1],b=info.data[i+2];const ink=t.kind==='white'?((r+gg+b)/3<165&&r-b>18):(Math.min(r,gg,b)>195&&Math.max(r,gg,b)-Math.min(r,gg,b)<85);const v=ink?0:255;id.data[o]=id.data[o+1]=id.data[o+2]=v;id.data[o+3]=255}
+ tg.putImageData(id,0,0);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(temp,15,15,w*3,h*3);return out;
+}
 async function recognizeFactorCompareSlot(id){
  const slot=factorCompareSlots.find(x=>x.id===id),status=$('fcStatus'+id);
- if(!slot||!slot.files.length){if(status)status.textContent='먼저 사진을 선택해 주세요.';return;}
- if(!window.Tesseract){if(status)status.textContent='인식 기능을 불러오지 못했습니다. 페이지를 새로고침해 주세요.';return;}
- if(status)status.textContent='사진의 인자 목록을 분석하고 있습니다…';
+ if(!slot||!slot.files.length){if(status)status.textContent='먼저 사진을 선택해 주세요.';return}
+ if(!window.Tesseract){if(status)status.textContent='인식 엔진을 불러오지 못했습니다. 페이지를 새로고침해 주세요.';return}
+ if(status)status.textContent='인자 별 아이콘과 목록을 분석하고 있습니다…';
  let worker;
  try{
   worker=await Tesseract.createWorker('kor+eng');
-  await worker.setParameters({preserve_interword_spaces:'1',tessedit_pageseg_mode:'6'});
-  const candidates=[];
-  for(let i=0;i<slot.files.length;i++){
-   if(status)status.textContent='사진 '+(i+1)+'/'+slot.files.length+' 분석 중…';
-   const canvas=await prepareFactorCompareImage(slot.files[i]);
-   const result=await worker.recognize(canvas),data=result.data||{};
-   const rows=(data.lines||[]).map(line=>({text:line.text,confidence:line.confidence}));
-   candidates.push(...parseFactorCompareLines(rows.length?rows:(data.text||'')));
+  const results=[];
+  for(let f=0;f<slot.files.length;f++){
+   if(status)status.textContent='사진 '+(f+1)+'/'+slot.files.length+' · 별 아이콘 검출 중…';
+   const img=await loadFactorCompareImage(slot.files[f]),info=detectFactorCompareTiles(img);
+   const tiles=info.tiles.filter(t=>t.kind==='white'&&!t.cut);
+   for(let n=0;n<tiles.length;n++){
+    const tile=tiles[n];if(status)status.textContent='백인자 '+(results.length+1)+'개째 인식 중…';
+    const crop=cropFactorCompareTile(info,tile);if(!crop)continue;
+    const rec=await worker.recognize(crop),raw=String(rec.data.text||'').replace(/[|¦]/g,' ').replace(/\s+/g,' ').trim();
+    const parsed=parseFactorCompareLines([{text:raw,confidence:rec.data.confidence||0}]);
+    const best=parsed.sort((a,b)=>b.name.length-a.name.length)[0];
+    if(best)results.push({...best,stars:tile.stars,needsReview:(rec.data.confidence||0)<62,confidence:rec.data.confidence||0,sourceLine:raw});
+   }
   }
   await worker.terminate();worker=null;
-  const seen=new Set();slot.records=candidates.filter(x=>{const k=x.name.replace(/\\s/g,'')+'|'+x.stars;if(seen.has(k))return false;seen.add(k);return true;});
+  const seen=new Map();for(const rec of results){const key=rec.name.replace(/\s/g,'');const old=seen.get(key);if(!old||rec.stars>old.stars)seen.set(key,rec)}
+  slot.records=[...seen.values()];
   const host=$('fcRecords'+id);if(host)host.innerHTML=slot.records.map((rec,i)=>factorCompareRecordHtml(id,rec,i)).join('');
   const review=slot.records.filter(x=>x.needsReview).length;
-  if(status)status.textContent=slot.records.length?(review?slot.records.length+'개 인자 인식 · '+review+'개만 확인이 필요합니다.':'인자 '+slot.records.length+'개 인식 완료 · 별도 확인이 필요하지 않습니다.'):'인자를 찾지 못했습니다. 사진의 글자와 인자 아이콘이 선명하게 보이는지 확인해 주세요.';
- }catch(e){
-  if(worker)try{await worker.terminate()}catch(_){}
-  if(status)status.textContent='사진 인식에 실패했습니다. 이미지가 선명한지 확인하고 다시 시도해 주세요.';
- }
+  if(status)status.textContent=slot.records.length?(review?slot.records.length+'개 백인자 검출 · '+review+'개만 확인이 필요합니다.':'백인자 '+slot.records.length+'개 자동 인식 완료'):'백인자를 찾지 못했습니다. 게임의 인자 목록 화면인지 확인해 주세요.';
+ }catch(e){if(worker)try{await worker.terminate()}catch(_){}if(status)status.textContent='사진 분석에 실패했습니다. 더 선명한 원본 스크린샷으로 다시 시도해 주세요.'}
 }
 function addFactorCompareSlot(){factorCompareSlots.push({id:factorCompareNextId++,files:[],records:[]});renderFactorCompareSlots();}
 function removeFactorCompareSlot(id){if(factorCompareSlots.length<=2)return;factorCompareSlots=factorCompareSlots.filter(x=>x.id!==id);renderFactorCompareSlots();}

@@ -1078,12 +1078,52 @@ function runAutoRecommendationCore(){
   const relation=(()=>{let sum=0;const walk=arr=>(arr||[]).forEach(n=>{sum+=n.rel||0;walk(n.children)});walk(children);return sum})();
   return {rootId,root,children,node,aptitudePlan,parentNeeds,parentFactorAssignments,covered:0,missing:0,relation,targetNames:branchNames};
  };
- const parentCareerStats=node=>{
+ const optimizeLineageRotations=nodes=>{
+  const edges=[[0,1],[0,2],[0,3],[1,4],[1,5]],schedules=nodes.map(()=>[]);
+  const objectives=nodes.map(node=>CAREER_OBJECTIVES[node?.ch?.baseName]||[]);
+  const turns=[...new Set([...G1_RACES.map(ev=>Number(ev.turn)),...objectives.flatMap(list=>list.map(o=>Number(o.turn)))])].sort((a,b)=>a-b);
+  const aptitudeFor=(node,ev)=>nodeRank(node,ev.surface==='Dirt'?'dirt':'turf')+nodeRank(node,({Sprint:'sprint',Mile:'mile',Medium:'medium',Long:'long'})[ev.distance]);
+  for(const turn of turns){
+   const options=nodes.map((node,index)=>{
+    const objective=objectives[index].find(o=>Number(o.turn)===turn);
+    const goalOptions=(objective?.options||[]).filter(x=>x.grade==='G1');
+    let eligible=G1_RACES.filter(ev=>Number(ev.turn)===turn&&nodeCanRaceEvent(node,ev));
+    if(goalOptions.length)eligible=eligible.filter(ev=>goalOptions.some(x=>x.name===ev.name&&Number(x.turn??objective.turn)===turn));
+    else if(objective)eligible=[];
+    if(!objective)eligible=[null,...eligible];
+    if(!eligible.length)eligible=[null];
+    return eligible;
+   });
+   let best=null;
+   const chosen=Array(nodes.length).fill(null);
+   const visit=(index,hintValue,raceCount,aptitudeTotal)=>{
+    if(index===nodes.length){
+     const shared=edges.reduce((sum,[a,b])=>sum+(chosen[a]&&chosen[b]&&chosen[a].name===chosen[b].name?1:0),0);
+     const candidate={shared,hintValue,raceCount,aptitudeTotal,names:chosen.map(ev=>ev?.name||'')};
+     if(!best||candidate.shared>best.shared||candidate.shared===best.shared&&(candidate.hintValue>best.hintValue||candidate.hintValue===best.hintValue&&(candidate.raceCount>best.raceCount||candidate.raceCount===best.raceCount&&(candidate.aptitudeTotal>best.aptitudeTotal||candidate.aptitudeTotal===best.aptitudeTotal&&candidate.names.join('|')<best.names.join('|')))))best={...candidate,chosen:[...chosen]};
+     return;
+    }
+    for(const ev of options[index]){
+     chosen[index]=ev;
+     visit(index+1,hintValue+(ev?raceFactorExpectedSkillPointValue([ev.name]):0),raceCount+(ev?1:0),aptitudeTotal+(ev?aptitudeFor(nodes[index],ev):0));
+    }
+    chosen[index]=null;
+   };
+   visit(0,0,0,0);
+   (best?.chosen||chosen).forEach((ev,index)=>{if(ev)schedules[index].push({...ev,rotationType:objectives[index].some(o=>Number(o.turn)===turn&&(o.options||[]).some(x=>x.grade==='G1'&&x.name===ev.name))?'goal':'additional'});});
+  }
+  return new Map(nodes.map((node,index)=>[node.nodeKey,schedules[index]]));
+ };
+ const actualSharedG1=(rotationA,rotationB)=>{
+  const byTurn=new Map((rotationB||[]).map(ev=>[Number(ev.turn),ev]));
+  return (rotationA||[]).filter(ev=>byTurn.get(Number(ev.turn))?.name===ev.name).map(ev=>ev.name);
+ };
+ const parentCareerStats=(node,rotationOverride=null)=>{
   const ch=node?.ch,objectives=CAREER_OBJECTIVES[ch?.baseName]||[],required=objectives.filter(o=>(o.options||[]).some(x=>x.grade==='G1'));
   const mandatoryRaceKeys=[...new Set(required.flatMap(o=>(o.options||[]).filter(x=>x.grade==='G1').map(x=>Number(x.turn??o.turn)+':'+x.name)))];
   const mandatoryTurns=new Set(objectives.map(o=>Number(o.turn)));
   const races=G1_RACES.filter(ev=>nodeCanRaceEvent(node,ev)).sort((a,b)=>Number(a.turn)-Number(b.turn));
-  const selectedPerTurn=[],mandatoryGoals=[];
+  const individualRotation=[],mandatoryGoals=[];
   const turns=[...new Set([...mandatoryTurns,...G1_RACES.map(ev=>Number(ev.turn))])].sort((a,b)=>a-b);
   const aptitudeForEvent=ev=>nodeRank(node,ev.surface==='Dirt'?'dirt':'turf')+nodeRank(node,({Sprint:'sprint',Mile:'mile',Medium:'medium',Long:'long'})[ev.distance]);
   const chooseRace=items=>[...items].sort((a,b)=>raceFactorExpectedSkillPointValue([b.name])-raceFactorExpectedSkillPointValue([a.name])||aptitudeForEvent(b)-aptitudeForEvent(a)||a.name.localeCompare(b.name))[0];
@@ -1093,14 +1133,19 @@ function runAutoRecommendationCore(){
    if(goalOptions.length){
     const candidates=races.filter(ev=>Number(ev.turn)===turn&&goalOptions.some(x=>x.name===ev.name&&Number(x.turn??objective.turn)===turn));
     const selected=chooseRace(candidates);
-    mandatoryGoals.push({turn,options:goalOptions.map(x=>x.name),selected:selected?.name||null,covered:!!selected});
-    if(selected)selectedPerTurn.push({...selected,rotationType:'goal'});
+    if(selected)individualRotation.push({...selected,rotationType:'goal'});
     continue;
    }
    if(objective)continue;
    const candidates=races.filter(ev=>Number(ev.turn)===turn);
    const selected=chooseRace(candidates);
-   if(selected)selectedPerTurn.push({...selected,rotationType:'additional'});
+   if(selected)individualRotation.push({...selected,rotationType:'additional'});
+  }
+  const selectedPerTurn=rotationOverride||individualRotation;
+  for(const objective of required){
+   const turn=Number(objective.turn),goalOptions=(objective.options||[]).filter(x=>x.grade==='G1');
+   const selected=selectedPerTurn.find(ev=>Number(ev.turn)===turn&&goalOptions.some(x=>x.name===ev.name&&Number(x.turn??objective.turn)===turn));
+   mandatoryGoals.push({turn,options:goalOptions.map(x=>x.name),selected:selected?.name||null,covered:!!selected});
   }
   const covered=mandatoryGoals.filter(x=>x.covered).length;
   const g1Types=new Set(selectedPerTurn.map(ev=>ev.name)).size;
@@ -1174,7 +1219,7 @@ pairList.sort((a,b)=>b.parentFactorDonorPotential-a.parentFactorDonorPotential||
   for(const [id,nodes] of byCharacter){const records=inventory.filter(f=>Number(f.charId)===id);nodes.forEach((n,i)=>currentInventoryNodeMap.set(n.nodeKey,records[i]?[records[i]]:[]));}
   [...branchA.parentFactorAssignments,...branchB.parentFactorAssignments].forEach(slot=>{slot.existingFactors=inventoryForNode(slot.nodeRef).map(f=>({type:normalizeFactorType(f.type),label:factorTypeLabel(f.type),stars:Math.min(3,Number(f.stars)||0)}));});
   [branchA,branchB].forEach(branch=>branch.parentNeeds.forEach(need=>{need.have=branch.parentFactorAssignments.reduce((sum,slot)=>sum+factorStars(slot.nodeRef,need.key)+plannedStars(slot.nodeRef,need.key),0);need.missing=Math.max(0,need.need-need.have);}));
-  const rootShared=sharedG1(branchA.node,branchB.node);
+  let rootShared=[];
   const traineeLegacyNodes=[branchA.node,branchB.node,...branchA.children.slice(0,2),...branchB.children.slice(0,2)];
   const traineeFactorStars=key=>traineeLegacyNodes.reduce((sum,n)=>sum+factorStars(n,key)+plannedStars(n,key),0);
   const traineeAptitudePlan=aptitudeKeys.filter(key=>key!=='dirt').map(key=>{const from=rankValue(trainee.aptitude?.[key]),target=traineeGoals[key]?Math.max(from,traineeTargetRank(key)):from,need=traineeGoals[key]?starsForRaise(from,target):0,have=traineeFactorStars(key);return {key,from,target,need,have,missing:Math.max(0,need-have),selected:!!traineeGoals[key]};});
@@ -1299,13 +1344,16 @@ pairList.sort((a,b)=>b.parentFactorDonorPotential-a.parentFactorDonorPotential||
   targetNames=[branchA.node,branchB.node].map(node=>[...new Set(G1_RACES.filter(ev=>baseCanRaceEvent(node.ch,ev)===true&&nodeCanRaceEvent(node,ev)).map(ev=>ev.name))]);
   branchA.targetNames=targetNames[0];branchB.targetNames=targetNames[1];
   // 부모의 G1 가능 종수와 필수 목표 달성 여부는 조부모/증조부모 인자 배정이 끝난 뒤의 보정 적성으로 계산합니다.
-  const parentStatsA=parentCareerStats(branchA.node),parentStatsB=parentCareerStats(branchB.node);
+  const rotationNodes=[branchA.node,branchB.node,branchA.children[0],branchA.children[1],branchB.children[0],branchB.children[1]];
+  const lineageRotations=optimizeLineageRotations(rotationNodes);
+  const parentStatsA=parentCareerStats(branchA.node,lineageRotations.get(branchA.node.nodeKey)),parentStatsB=parentCareerStats(branchB.node,lineageRotations.get(branchB.node.nodeKey));
+  rootShared=actualSharedG1(lineageRotations.get(branchA.node.nodeKey),lineageRotations.get(branchB.node.nodeKey));
   const parentDirtShortfall=Math.max(0,3-nodeRank(branchA.node,'dirt'))+Math.max(0,3-nodeRank(branchB.node,'dirt'));
   const parentAptitudeMissing=branchA.missing+branchB.missing;
   const grandparentAptitudeMissing=(branchA.grandparentMissing||0)+(branchB.grandparentMissing||0);
   const parentMandatoryCovered=parentStatsA.covered+parentStatsB.covered,parentMandatoryTotal=parentStatsA.total+parentStatsB.total,parentAdditionalG1=parentStatsA.additional+parentStatsB.additional;
   const collectCareerNodes=(node,out=[])=>{if(!node)return out;out.push(node);(node.children||[]).forEach(child=>collectCareerNodes(child,out));return out;};
-  const ancestorCareerStats=[...collectCareerNodes(branchA.node),...collectCareerNodes(branchB.node)].filter(node=>node.depth).map(parentCareerStats);
+  const ancestorCareerStats=[...collectCareerNodes(branchA.node),...collectCareerNodes(branchB.node)].filter(node=>node.depth).map(node=>parentCareerStats(node,lineageRotations.get(node.nodeKey)||null));
   const ancestorMandatoryCovered=ancestorCareerStats.reduce((sum,x)=>sum+x.covered,0),ancestorMandatoryTotal=ancestorCareerStats.reduce((sum,x)=>sum+x.total,0),ancestorAdditionalG1=ancestorCareerStats.reduce((sum,x)=>sum+x.additional,0),ancestorG1Types=ancestorCareerStats.reduce((sum,x)=>sum+x.g1Types,0);
   const overallAptitude=[...allPedigreeNodes].reduce((sum,node)=>sum+aptitudeKeys.reduce((n,k)=>n+rankValue(node.ch?.aptitude?.[k]),0),0);
   [...branchA.parentFactorAssignments,...branchB.parentFactorAssignments,...traineeFactorAssignments].forEach(slot=>{delete slot.nodeRef;});
@@ -1315,8 +1363,8 @@ pairList.sort((a,b)=>b.parentFactorDonorPotential-a.parentFactorDonorPotential||
   // A: 부모1-부모2 / B,C: 부모1-각 조부모 / D,E: 부모2-각 조부모
   const g1Pairs=[
    {label:'부모 1 × 부모 2',names:rootShared},
-   ...branchA.children.slice(0,2).map((node,i)=>({label:'부모 1 × 조부모 '+(i+1),names:sharedG1(branchA.node,node)})),
-   ...branchB.children.slice(0,2).map((node,i)=>({label:'부모 2 × 조부모 '+(i+1),names:sharedG1(branchB.node,node)}))
+   ...branchA.children.slice(0,2).map((node,i)=>({label:'부모 1 × 조부모 '+(i+1),names:actualSharedG1(lineageRotations.get(branchA.node.nodeKey),lineageRotations.get(node.nodeKey))})),
+   ...branchB.children.slice(0,2).map((node,i)=>({label:'부모 2 × 조부모 '+(i+1),names:actualSharedG1(lineageRotations.get(branchB.node.nodeKey),lineageRotations.get(node.nodeKey))}))
   ];
   const lineageG1Count=g1Pairs.reduce((n,p)=>n+p.names.length,0),g1Bonus=lineageG1Count*3;
   const pairAffinity=scorePair(Number(trainee.charId),pp.a)+scorePair(Number(trainee.charId),pp.b);

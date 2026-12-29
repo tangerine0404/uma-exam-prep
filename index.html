@@ -1821,7 +1821,7 @@ function initFactorCompareSlots(){
 }
 function renderFactorCompareSlots(){
  const host=$('factorCompareSlots');if(!host)return;
- host.innerHTML=factorCompareSlots.map((slot,index)=>'<div class="card span6" style="box-shadow:none;border:1px solid var(--line);min-width:0"><div class="row between"><strong>개체 '+(index+1)+'</strong><button class="btn" type="button" onclick="removeFactorCompareSlot('+slot.id+')" '+(factorCompareSlots.length<=2?'disabled':'')+'>칸 삭제</button></div><label for="fcFiles'+slot.id+'" style="margin-top:10px">인자 사진 (같은 개체의 사진 여러 장 가능)</label><input id="fcFiles'+slot.id+'" type="file" accept="image/*" multiple onchange="updateFactorCompareFiles('+slot.id+',this.files)"><div id="fcPreview'+slot.id+'" class="muted" style="font-size:12px;margin-top:6px">'+(slot.files.length?slot.files.map(f=>escapeHtml(f.name)).join('<br>'):'아직 사진을 선택하지 않았습니다.')+'</div><div id="fcResult'+slot.id+'" style="margin-top:10px"></div></div>').join('');
+ host.innerHTML=factorCompareSlots.map((slot,index)=>'<div class="card span6" style="box-shadow:none;border:1px solid var(--line);min-width:0"><div class="row between"><strong>인자 '+(index+1)+'</strong><button class="btn" type="button" onclick="removeFactorCompareSlot('+slot.id+')" '+(factorCompareSlots.length<=2?'disabled':'')+'>칸 삭제</button></div><label for="fcFiles'+slot.id+'" style="margin-top:10px">인자 사진 (같은 인자의 사진 여러 장 가능)</label><input id="fcFiles'+slot.id+'" type="file" accept="image/*" multiple onchange="updateFactorCompareFiles('+slot.id+',this.files)"><div id="fcPreview'+slot.id+'" class="muted" style="font-size:12px;margin-top:6px">'+(slot.files.length?slot.files.map(f=>escapeHtml(f.name)).join('<br>'):'아직 사진을 선택하지 않았습니다.')+'</div><div id="fcResult'+slot.id+'" style="margin-top:10px"></div></div>').join('');
 }
 function updateFactorCompareName(id,value){const slot=factorCompareSlots.find(x=>x.id===id);if(slot)slot.character=value;}
 function updateFactorCompareFiles(id,files){
@@ -1858,7 +1858,7 @@ async function recognizeAllFactorCompareSlots(){
   for(let si=0;si<eligible.length;si++){
    const slot=eligible[si],texts=[];
    for(let fi=0;fi<slot.files.length;fi++){
-    status.textContent=(slot.character||'개체 '+(factorCompareSlots.indexOf(slot)+1))+' · '+(fi+1)+'/'+slot.files.length+'장 인식 중';
+    status.textContent=(slot.character||'인자 '+(factorCompareSlots.indexOf(slot)+1))+' · '+(fi+1)+'/'+slot.files.length+'장 인식 중';
     const result=await worker.recognize(slot.files[fi]);texts.push(result.data.text||'');
    }
    slot.raw=texts.join('\n');slot.records=parseFactorCompareOcr(slot.raw,slot.character);

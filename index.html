@@ -1971,35 +1971,60 @@ async function recognizeFactorCompareSlot(id){
  const slot=factorCompareSlots.find(x=>x.id===id),status=$('fcStatus'+id);
  if(!slot||!slot.files.length){if(status)status.textContent='먼저 사진을 선택해 주세요.';return}
  if(!window.Tesseract){if(status)status.textContent='인식 엔진을 불러오지 못했습니다. 페이지를 새로고침해 주세요.';return}
- if(status)status.textContent='인자 별 아이콘과 목록을 분석하고 있습니다…';
- let worker,lastInfo=null,lastTiles=[],lastRaw='';
+ if(status)status.textContent='인자 영역 전체를 확인하고 있습니다…';
+ let worker,lastInfo=null,lastTiles=[],lastRaw='',totalDetected=0,totalWhite=0,totalProcessed=0,failedTiles=0;
  try{
   worker=await Tesseract.createWorker('kor+eng');
   try{await worker.setParameters({tessedit_pageseg_mode:'7',preserve_interword_spaces:'1'});}catch(_){}
   const results=[];
   for(let f=0;f<slot.files.length;f++){
-   if(status)status.textContent='사진 '+(f+1)+'/'+slot.files.length+' · 별 아이콘 검출 중…';
-   const img=await loadFactorCompareImage(slot.files[f]);const info=detectFactorCompareTiles(img);lastInfo=info;
-   const allTiles=info.tiles.filter(t=>!t.cut);const tiles=allTiles.filter(t=>t.kind==='white');lastTiles=tiles;
+   if(status)status.textContent='사진 '+(f+1)+'/'+slot.files.length+' · 인자 영역 검출 중…';
+   const img=await loadFactorCompareImage(slot.files[f]),info=detectFactorCompareTiles(img);lastInfo=info;
+   const allTiles=info.tiles.filter(t=>!t.cut),tiles=allTiles.filter(t=>t.kind==='white');
+   totalDetected+=allTiles.length;totalWhite+=tiles.length;lastTiles=tiles;
+   lastRaw+='\n===== 사진 '+(f+1)+' / 전체 '+slot.files.length+'장 · 검출 '+allTiles.length+'개 · 백인자 '+tiles.length+'개 =====';
    for(let n=0;n<tiles.length;n++){
-    const tile=tiles[n];if(status)status.textContent='백인자 '+(results.length+1)+'개째 이름 분석 중…';
-    let best=null;
+    const tile=tiles[n],tileNo=totalProcessed+1;
+    if(status)status.textContent='백인자 OCR '+tileNo+'/'+(totalWhite)+' · 사진 '+(f+1)+'/'+slot.files.length;
+    let best=null,tileFailed=false;
     const variants=[{threshold:180,mode:'binary'},{threshold:150,mode:'binary'},{threshold:120,mode:'binary'},{threshold:90,mode:'binary'},{threshold:0,mode:'gray'},{threshold:0,mode:'color'}];
-    for(const variant of variants){const crop=cropFactorCompareTile(info,tile,variant.threshold,variant.mode);if(!crop)continue;
-     const rec=await worker.recognize(crop),raw=String(rec.data.text||'').replace(/[|¦]/g,' ').replace(/\s+/g,' ').trim(),parsed=parseFactorCompareLines([{text:raw,confidence:rec.data.confidence||0}]);lastRaw+='\n[타일 '+(n+1)+' / '+variant.mode+(variant.mode==='binary'?' '+variant.threshold:'')+'] '+raw;
-     const candidate=parsed.sort((a,b)=>{const ak=matchKnownFactorName(a.name)?1:0,bk=matchKnownFactorName(b.name)?1:0;return bk-ak||b.name.length-a.name.length})[0];if(candidate){const known=matchKnownFactorName(candidate.name),bestKnown=best&&matchKnownFactorName(best.name);if(!best||(known&&!bestKnown)||(!!known===!!bestKnown&&(rec.data.confidence||0)>best.confidence))best={...candidate,confidence:rec.data.confidence||0,raw};}
+    for(const variant of variants){
+     try{
+      const crop=cropFactorCompareTile(info,tile,variant.threshold,variant.mode);if(!crop)continue;
+      const rec=await worker.recognize(crop),raw=String(rec.data.text||'').replace(/[|¦]/g,' ').replace(/\s+/g,' ').trim();
+      const parsed=parseFactorCompareLines([{text:raw,confidence:rec.data.confidence||0}]);
+      lastRaw+='\n[타일 '+tileNo+' / '+variant.mode+(variant.mode==='binary'?' '+variant.threshold:'')+'] '+raw;
+      const candidate=parsed.sort((a,b)=>{const ak=matchKnownFactorName(a.name)?1:0,bk=matchKnownFactorName(b.name)?1:0;return bk-ak||b.name.length-a.name.length})[0];
+      if(candidate){const known=matchKnownFactorName(candidate.name),bestKnown=best&&matchKnownFactorName(best.name);if(!best||(known&&!bestKnown)||(!!known===!!bestKnown&&(rec.data.confidence||0)>best.confidence))best={...candidate,confidence:rec.data.confidence||0,raw};}
+     }catch(e){tileFailed=true;lastRaw+='\n[타일 '+tileNo+' / '+variant.mode+'] OCR 오류: '+String(e&&e.message||e);}
     }
-    if(best){const known=matchKnownFactorName(best.name);const learned=known?null:findSharedFactorCorrection(best.raw);const accepted=known||learned;if(accepted){results.push({name:accepted,originalName:best.name,stars:tile.stars,needsReview:false,confidence:best.confidence,sourceLine:best.raw,manualEdited:false});}else{results.push({name:'',originalName:best.name,stars:tile.stars,needsReview:true,confidence:best.confidence,sourceLine:best.raw,manualEdited:false});lastRaw+='\n[타일 '+(n+1)+'] 사전 인자명과 일치하지 않아 자동 등록 보류: '+best.name;}}else{results.push({name:'',originalName:'',stars:tile.stars,needsReview:true,confidence:0,sourceLine:'',manualEdited:false});lastRaw+='\n[타일 '+(n+1)+'] OCR에서 이름을 읽지 못했습니다. 수동 입력 필요';}
+    totalProcessed++;
+    if(best){
+     const known=matchKnownFactorName(best.name),learned=known?null:findSharedFactorCorrection(best.raw),accepted=known||learned;
+     if(accepted)results.push({name:accepted,originalName:best.name,stars:tile.stars,needsReview:false,confidence:best.confidence,sourceLine:best.raw,manualEdited:false});
+     else{results.push({name:'',originalName:best.name,stars:tile.stars,needsReview:true,confidence:best.confidence,sourceLine:best.raw,manualEdited:false});lastRaw+='\n[타일 '+tileNo+'] 사전 인자명과 일치하지 않아 자동 등록 보류: '+best.name;}
+    }else{results.push({name:'',originalName:'',stars:tile.stars,needsReview:true,confidence:0,sourceLine:'',manualEdited:false});lastRaw+='\n[타일 '+tileNo+'] OCR에서 이름을 읽지 못했습니다. 수동 입력 필요';}
+    if(tileFailed)failedTiles++;
    }
   }
   await worker.terminate();worker=null;
-  const seen=new Map();let unreadableIndex=0;for(const rec of results){const key=rec.name?rec.name.replace(/\s/g,''):'__unreadable_'+(unreadableIndex++);const old=seen.get(key);if(!old||rec.stars>old.stars)seen.set(key,rec)}
+  const seen=new Map();let unreadableIndex=0;
+  for(const rec of results){const key=rec.name?rec.name.replace(/\s/g,''):'__unreadable_'+(unreadableIndex++);const old=seen.get(key);if(!old||rec.stars>old.stars)seen.set(key,rec)}
   slot.records=[...(slot.records||[]),...seen.values()];
   const merged=new Map();let blankIndex=0;slot.records.forEach(rec=>{const key=rec.name?normalizeFactorName(rec.name)+'|'+Number(rec.stars||0):'__blank_'+(blankIndex++);const prev=merged.get(key);if(!prev||Number(rec.confidence||0)>Number(prev.confidence||0))merged.set(key,rec)});slot.records=[...merged.values()];
-  const host=$('fcEditorRecords');if(host&&Number($('factorCompareEditor')?.dataset.slotId)===id)host.innerHTML=slot.records.map((rec,i)=>factorCompareRecordHtml(id,rec,i)).join('');renderFactorCompareSlots();renderFactorCompareSummary();
+  const host=$('fcEditorRecords');if(host&&Number($('factorCompareEditor')?.dataset.slotId)===id)host.innerHTML=slot.records.map((rec,i)=>factorCompareRecordHtml(id,rec,i)).join('');
+  renderFactorCompareSlots();renderFactorCompareSummary();
   const review=slot.records.filter(x=>x.needsReview).length;
-  if(status)status.textContent=slot.records.length?allTiles.length+'개 전체 영역 검출 · 백인자 '+tiles.length+'개 OCR · '+slot.records.length+'개 기록 · 목록 대조 후 '+review+'개 확인 필요':'백인자 영역을 검출하지 못했습니다. 인식 진단에서 실패 원인을 확인해 주세요.';openFactorCompareEditor(id);renderFactorCompareDiagnostics(id,lastInfo,lastTiles,lastRaw,slot.records.length?'전체 '+allTiles.length+'개 별 아이콘 영역 중 백인자로 분류된 '+tiles.length+'개만 OCR 처리했습니다. 이름이 비어 있거나 확인 필요로 표시된 항목은 직접 수정해 주세요.':'별 아이콘 영역을 검출하지 못했습니다.');await persistFactorCompareState();renderFactorCompareSlots();renderFactorCompareSummary();
- }catch(e){if(worker)try{await worker.terminate()}catch(_){}const msg=String(e&&e.message||e);if(status)status.textContent='사진 분석 중 오류가 발생했습니다: '+msg;openFactorCompareEditor(id);renderFactorCompareDiagnostics(id,lastInfo,lastTiles,lastRaw,'오류: '+msg);}
+  if(status)status.textContent=totalDetected+'개 전체 영역 · 백인자 '+totalWhite+'개 · OCR 처리 '+totalProcessed+'개 · '+failedTiles+'개 OCR 오류 · '+slot.records.length+'개 기록 · '+review+'개 확인 필요';
+  openFactorCompareEditor(id);
+  renderFactorCompareDiagnostics(id,lastInfo,lastTiles,lastRaw,'전체 '+totalDetected+'개 영역 중 백인자 '+totalWhite+'개를 확인했고, '+totalProcessed+'개 모두 OCR 처리를 시도했습니다. 개별 OCR 오류가 있어도 다음 영역 처리를 계속합니다.');
+  const diag=$('fcEditorDiagnostics');if(diag){const pre=diag.querySelector('pre');if(pre)pre.style.maxHeight='60vh';}
+  await persistFactorCompareState();renderFactorCompareSlots();renderFactorCompareSummary();
+ }catch(e){
+  if(worker)try{await worker.terminate()}catch(_){}
+  const msg=String(e&&e.message||e);if(status)status.textContent='사진 분석 중 오류가 발생했습니다: '+msg;
+  openFactorCompareEditor(id);renderFactorCompareDiagnostics(id,lastInfo,lastTiles,lastRaw,'오류: '+msg+' · 현재까지 '+totalProcessed+'/'+totalWhite+'개 OCR 처리');
+ }
 }
 function addFactorCompareSlot(){factorCompareSlots.push({id:factorCompareNextId++,files:[],records:[]});renderFactorCompareSlots();persistFactorCompareState();}
 function removeFactorCompareSlot(id){if(factorCompareSlots.length<=2)return;factorCompareSlots=factorCompareSlots.filter(x=>x.id!==id);renderFactorCompareSlots();persistFactorCompareState();}

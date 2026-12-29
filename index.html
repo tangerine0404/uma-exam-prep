@@ -589,7 +589,7 @@ function saveParentGoals(event){
  put('parentG1Targets',v);put('parentG1TargetsCustom',custom);[0,1].forEach(renderParentG1Preview);
 }
 function raceDisplayName(name){
- const ko={'Asahi Hai Futurity Stakes':'아사히배 퓨처러티 스테이크스','Hanshin Juvenile Fillies':'한신 쥬버나일 필리스','Hopeful Stakes':'호프풀 스테이크스','Zen-Nippon Junior Yushun':'전 일본 주니어 우준','Oka Sho':'오카상','Satsuki Sho':'사츠키상','NHK Mile Cup':'NHK 마일컵','Japanese Oaks':'오크스','Tokyo Yushun (Japanese Derby)':'일본 더비','Yasuda Kinen':'야스다 기념','Takarazuka Kinen':'다카라즈카 기념','Japan Dirt Derby':'재팬 더트 더비','Sprinters Stakes':'스프린터스 스테이크스','M.C. Nambu Hai':'마일 챔피언십 남부배','Kikuka Sho':'국화상','Shuka Sho':'추화상','Tenno Sho (Autumn)':'천황상(가을)','JBC Classic':'JBC 클래식','JBC Ladies’ Classic':'JBC 레이디스 클래식','JBC Sprint':'JBC 스프린트','Queen Elizabeth II Cup':'엘리자베스 여왕배','Japan Cup':'재팬컵','Mile Championship':'마일 챔피언십','Champions Cup':'챔피언스컵','Arima Kinen':'아리마 기념','Tokyo Daishoten':'도쿄 대상전','Kawasaki Kinen':'가와사키 기념','February Stakes':'페브러리 스테이크스','Osaka Hai':'오사카배','Takamatsunomiya Kinen':'타카마츠노미야 기념','Tenno Sho (Spring)':'천황상(봄)','Kashiwa Kinen':'카시와 기념','Victoria Mile':'빅토리아 마일','Teio Sho':'테이오상','Asahi Hai Futurity Stakes':'아사히배 퓨처러티 스테이크스','Hanshin Juvenile Fillies':'한신 쥬버나일 필리스','Hopeful Stakes':'호프풀 스테이크스','Zen-Nippon Junior Yushun':'전 일본 주니어 우준','Japan Dirt Derby':'재팬 더트 더비','M.C. Nambu Hai':'마일 챔피언십 남부배','JBC Ladies’ Classic':'JBC 레이디스 클래식','Queen Elizabeth II Cup':'엘리자베스 여왕배','Takamatsunomiya Kinen':'타카마츠노미야 기념','February Stakes':'페브러리 스테이크스'};
+ const ko={'Asahi Hai Futurity Stakes':'아사히배 퓨처러티 스테이크스','Hanshin Juvenile Fillies':'한신 쥬버나일 필리스','Hopeful Stakes':'호프풀 스테이크스','Zen-Nippon Junior Yushun':'전 일본 주니어 우준','Oka Sho':'벚꽃상','Satsuki Sho':'사츠키상','NHK Mile Cup':'NHK 마일컵','Japanese Oaks':'오크스','Tokyo Yushun (Japanese Derby)':'일본 더비','Yasuda Kinen':'야스다 기념','Takarazuka Kinen':'타카라즈카 기념','Japan Dirt Derby':'재팬 더트 더비','Sprinters Stakes':'스프린터스 스테이크스','M.C. Nambu Hai':'마일 챔피언십 남부배','Kikuka Sho':'국화상','Shuka Sho':'추화상','Tenno Sho (Autumn)':'천황상(가을)','JBC Classic':'JBC 클래식','JBC Ladies’ Classic':'JBC 레이디스 클래식','JBC Sprint':'JBC 스프린트','Queen Elizabeth II Cup':'엘리자베스 여왕배','Japan Cup':'재팬컵','Mile Championship':'마일 챔피언십','Champions Cup':'챔피언스컵','Arima Kinen':'아리마 기념','Tokyo Daishoten':'도쿄 대상전','Kawasaki Kinen':'가와사키 기념','February Stakes':'페브러리 스테이크스','Osaka Hai':'오사카배','Takamatsunomiya Kinen':'타카마츠노미야 기념','Tenno Sho (Spring)':'천황상(봄)','Kashiwa Kinen':'카시와 기념','Victoria Mile':'빅토리아 마일','Teio Sho':'테이오상','Asahi Hai Futurity Stakes':'아사히배 퓨처러티 스테이크스','Hanshin Juvenile Fillies':'한신 쥬버나일 필리스','Hopeful Stakes':'호프풀 스테이크스','Zen-Nippon Junior Yushun':'전 일본 주니어 우준','Japan Dirt Derby':'재팬 더트 더비','M.C. Nambu Hai':'마일 챔피언십 남부배','JBC Ladies’ Classic':'JBC 레이디스 클래식','Queen Elizabeth II Cup':'엘리자베스 여왕배','Takamatsunomiya Kinen':'타카마츠노미야 기념','February Stakes':'페브러리 스테이크스'};
  return ko[name]||name;
 }
 function targetG1Races(target){
@@ -980,7 +980,7 @@ function runAutoRecommendationCore(){
   for(let target=base+1;target<=7;target++){if(stars<starsForRaise(base,target))break;rank=target;}
   return rank;
  };
- const potentialParentRaceNames=ch=>[...new Set(G1_RACES.filter(ev=>baseCanRaceEvent(ch,ev)===true&&parentPotentialRank(ch,ev.surface==='Dirt'?'dirt':'turf')>=4&&parentPotentialRank(ch,({Sprint:'sprint',Mile:'mile',Medium:'medium',Long:'long'})[ev.distance])>=4).map(ev=>ev.name))];
+ const potentialParentRaceNames=ch=>[...new Set(oneRacePerTurn(G1_RACES.filter(ev=>baseCanRaceEvent(ch,ev)===true&&parentPotentialRank(ch,ev.surface==='Dirt'?'dirt':'turf')>=4&&parentPotentialRank(ch,({Sprint:'sprint',Mile:'mile',Medium:'medium',Long:'long'})[ev.distance])>=4)).map(ev=>ev.name))];
  targetNames=[0,1].map(i=>potentialParentRaceNames(byId.get(Number(fixedParentIds[i]||0))));
 
  const oneRacePerTurn=races=>{
@@ -1009,7 +1009,7 @@ function runAutoRecommendationCore(){
       const goalStars=depth<=2?keys.reduce((n,k)=>n+factorStars(id,k),0):0;
       const canReceive=depth<=2&&inventory.every(f=>Number(f.charId)!==id)?keys.filter(k=>rankValue(ch.aptitude?.[k])>=6).length:0;
       const careerOpportunity=additionalG1TurnCount(ch);
-      const careerG1Types=new Set(G1_RACES.filter(ev=>baseCanRaceEvent(ch,ev)===true).map(ev=>ev.name)).size;
+      const careerG1Types=new Set(oneRacePerTurn(G1_RACES.filter(ev=>baseCanRaceEvent(ch,ev)===true)).map(ev=>ev.name)).size;
       const factorDonorPotential=depth===1?traineeFactorDonorValue(ch):0;
       const parentNeedKeys=mandatoryFactorKeys.filter(k=>rankValue(parentCh.aptitude?.[k])<lineageTargetRank(k));
       const parentFactorPotential=depth<=2?parentNeedKeys.reduce((sum,k)=>{
@@ -1030,7 +1030,7 @@ function runAutoRecommendationCore(){
       },0):0;
       const aptitudeOverall=aptitudeKeys.reduce((sum,k)=>sum+rankValue(ch.aptitude?.[k]),0);
       const lineageOverlap=[...pathUsed].filter(other=>Number(other)!==id&&Number(other)!==Number(trainee.charId)).reduce((sum,other)=>sum+scorePair(other,id),0);
-      const sharedCareerG1=[...new Set(G1_RACES.filter(ev=>baseCanRaceEvent(parentCh,ev)===true).map(ev=>ev.name))].filter(name=>characterCanRunRaceName(ch,name)).length;
+      const sharedCareerG1=new Set(oneRacePerTurn(G1_RACES.filter(ev=>baseCanRaceEvent(parentCh,ev)===true&&characterCanRunRaceName(ch,ev.name))).map(ev=>ev.name)).size;
       const stageBonus=depth===1?18:depth===2?10:depth===3?4:1;
       // 실제로 인자를 배정할 수 있는 세대만 인자 기여도를 반영하고, 각 수령자-부모-조부모의 인접 3자 상성과 공통 G1을 평가합니다.
       const factorScore=Math.min(300,factorDonorPotential)*20+Math.min(300,parentFactorPotential)*5+Math.min(300,grandparentFactorPotential)*5+goalStars*stageBonus+canReceive*stageBonus;
@@ -1091,7 +1091,7 @@ function runAutoRecommendationCore(){
   const parentGoalCoverageB=potentialParentRaceNames(cb).length;
   const parentGoalFit=parentGoalCoverageA+parentGoalCoverageB;
   const parentAdditionalPotential=additionalG1TurnCount(ca)+additionalG1TurnCount(cb);
-  const parentG1TypePotential=new Set(G1_RACES.filter(ev=>baseCanRaceEvent(ca,ev)===true).map(ev=>ev.name)).size+new Set(G1_RACES.filter(ev=>baseCanRaceEvent(cb,ev)===true).map(ev=>ev.name)).size;
+  const parentG1TypePotential=new Set(oneRacePerTurn(G1_RACES.filter(ev=>baseCanRaceEvent(ca,ev)===true)).map(ev=>ev.name)).size+new Set(oneRacePerTurn(G1_RACES.filter(ev=>baseCanRaceEvent(cb,ev)===true)).map(ev=>ev.name)).size;
   const parentFactorDonorPotential=traineeFactorDonorValue(ca)+traineeFactorDonorValue(cb);
   const parentAptitudeTotal=aptitudeKeys.reduce((sum,k)=>sum+rankValue(ca.aptitude?.[k])+rankValue(cb.aptitude?.[k]),0);
   const parentAptitudeDonorFit=parentAptitudeDonorPotential(ca)+parentAptitudeDonorPotential(cb);

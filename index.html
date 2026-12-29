@@ -1240,7 +1240,8 @@ function runAutoRecommendationCore(){
  // 후보 압축 단계부터 본육성에 필요한 적인자를 공급할 부모를 우선합니다. 실제 보정 후 부모 레이스 성과는 아래 전체 혈통 평가에서 다시 계산합니다.
 pairList.sort((a,b)=>b.affinityFit-a.affinityFit||b.parentG1TypePotential-a.parentG1TypePotential||b.parentGoalFit-a.parentGoalFit||b.parentGoalCoverageA-a.parentGoalCoverageA||b.parentGoalCoverageB-a.parentGoalCoverageB||b.parentG1TypePotential-a.parentG1TypePotential||b.parentAdditionalPotential-a.parentAdditionalPotential||b.parentFactorDonorPotential-a.parentFactorDonorPotential||b.parentAptitudeDonorFit-a.parentAptitudeDonorFit||b.parentAptitudeTotal-a.parentAptitudeTotal||b.raceFactorSkillValue-a.raceFactorSkillValue||a.rootDeficit-b.rootDeficit||b.shared-a.shared||b.goalFit-a.goalFit||b.defaultFit-a.defaultFit||b.lineFairytalePriority-a.lineFairytalePriority);
  const results=[];
- for(const pp of pairList.slice(0,Math.min(10000,pairList.length))){
+ // 후보 수를 임의로 10,000개에서 자르지 않습니다. 상성 우선 정렬 후 전체 부모 페어를 평가합니다.
+ for(const pp of pairList){
   targetNames=[potentialParentRaceNames(byId.get(pp.a)),potentialParentRaceNames(byId.get(pp.b))];
   plannedFactorMap=new Map();currentInventoryNodeMap=new Map();
   const branchA=makeBranch(pp.a,targets[0]);

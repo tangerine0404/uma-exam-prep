@@ -1149,14 +1149,15 @@ pairList.sort((a,b)=>b.parentFactorDonorPotential-a.parentFactorDonorPotential||
   const traineeFactorNodes=[...branchA.children.slice(0,2).map((n,i)=>({id:n.id,nodeKey:n.nodeKey,label:'조부모 '+(i+1),nodeRef:n})),...branchB.children.slice(0,2).map((n,i)=>({id:n.id,nodeKey:n.nodeKey,label:'조부모 '+(i+3),nodeRef:n})),{id:pp.a,nodeKey:branchA.node.nodeKey,label:'부모 1',nodeRef:branchA.node},{id:pp.b,nodeKey:branchB.node.nodeKey,label:'부모 2',nodeRef:branchB.node}];
   const factorKeyNames=FACTOR_TYPE_LABELS;
   const traineeFactorAssignments=traineeFactorNodes.map(node=>{const existingFactors=inventoryForNode(node.nodeRef).map(f=>({type:normalizeFactorType(f.type),label:factorTypeLabel(f.type),stars:Math.min(3,Number(f.stars)||0)}));const parentAssigned=plannedFactorMap.get(node.nodeKey)||[];return {...node,ch:byId.get(Number(node.id)),existingFactors:[...existingFactors,...parentAssigned.map(f=>({type:f.type,label:factorTypeLabel(f.type),stars:f.stars,parentBoost:true}))],assignedFactors:[]};});
-  const factorSlotOccupied=node=>inventoryForNode(node.nodeRef).length>0||(plannedFactorMap.get(node.nodeKey)||[]).length>0;
+  // 한 캐릭터는 서로 다른 종류의 적성 인자를 함께 보유할 수 있습니다. 같은 종류만 중복 배정하지 않습니다.
+  const hasFactorType=(node,key)=>inventoryForNode(node.nodeRef).some(f=>normalizeFactorType(f.type)===key)||(plannedFactorMap.get(node.nodeKey)||[]).some(f=>f.type===key)||node.assignedFactors.some(f=>f.type===key);
   const naturalReceiverRank=(node,key)=>rankValue((node?.ch||byId.get(Number(node?.id)))?.aptitude?.[key]);
   const parentDefaultStars=Math.min(3,Math.max(1,Number(get('defaultFactorStars',2))||2));
   const needs=traineeAptitudePlan.filter(x=>x.missing>0).sort((a,b)=>factorPriority.indexOf(a.key)-factorPriority.indexOf(b.key)||b.missing-a.missing);
   for(const need of needs){
    let remain=need.missing;
    const styleFactor=['front_runner','pace_chaser','late_surger','end_closer'].includes(need.key);
-   const eligible=traineeFactorAssignments.filter(node=>!factorSlotOccupied(node)&&naturalReceiverRank(node.nodeRef,need.key)>=6)
+   const eligible=traineeFactorAssignments.filter(node=>!hasFactorType(node,need.key)&&naturalReceiverRank(node.nodeRef,need.key)>=6)
     .sort((a,b)=>{
      const parentPriority=node=>String(node.label||'').startsWith('부모')?1:0;
      const slotOrder=styleFactor?parentPriority(b)-parentPriority(a):parentPriority(a)-parentPriority(b);
@@ -1165,7 +1166,7 @@ pairList.sort((a,b)=>b.parentFactorDonorPotential-a.parentFactorDonorPotential||
    // 필요한 별 수를 최소 개수의 개체에 배정합니다. 양쪽 혈통에 불필요하게 나누지 않습니다.
    for(const node of eligible){
     if(remain<=0)break;
-    if(node.assignedFactors.length||factorSlotOccupied(node))continue;
+    if(hasFactorType(node,need.key))continue;
     const stars=Math.min(parentDefaultStars,remain);
     node.assignedFactors.push({type:need.key,stars,traineePriority:true});
     remain-=stars;
@@ -1188,7 +1189,7 @@ pairList.sort((a,b)=>b.parentFactorDonorPotential-a.parentFactorDonorPotential||
     let remain=Math.max(0,need.need-have);
     for(const slot of slots){
      if(remain<=0)break;
-     if(slot.existingFactors.length+slot.assignedFactors.length>=1||rankValue((slot.nodeRef?.ch||byId.get(Number(slot.id)))?.aptitude?.[need.key])<6)continue;
+     if(slot.existingFactors.some(f=>normalizeFactorType(f.type)===need.key)||slot.assignedFactors.some(f=>f.type===need.key)||rankValue((slot.nodeRef?.ch||byId.get(Number(slot.id)))?.aptitude?.[need.key])<6)continue;
      const stars=Math.min(parentDefaultStars,remain);
      slot.assignedFactors.push({type:need.key,stars,parentBoost:true});remain-=stars;
      const prev=plannedFactorMap.get(slot.nodeKey)||[];prev.push({type:need.key,stars,parentBoost:true});plannedFactorMap.set(slot.nodeKey,prev);
@@ -1209,7 +1210,7 @@ pairList.sort((a,b)=>b.parentFactorDonorPotential-a.parentFactorDonorPotential||
      let remain=Math.max(0,need-have);
      for(const slot of slots){
       if(remain<=0)break;
-      if(slot.existingFactors.length+slot.assignedFactors.length>=1||rankValue((slot.nodeRef?.ch||byId.get(Number(slot.id)))?.aptitude?.[key])<6)continue;
+      if(slot.existingFactors.some(f=>normalizeFactorType(f.type)===key)||slot.assignedFactors.some(f=>f.type===key)||rankValue((slot.nodeRef?.ch||byId.get(Number(slot.id)))?.aptitude?.[key])<6)continue;
       const stars=Math.min(parentDefaultStars,remain);
       slot.assignedFactors.push({type:key,stars,parentBoost:true,grandparentBoost:true});remain-=stars;
       const prev=plannedFactorMap.get(slot.nodeKey)||[];prev.push({type:key,stars,parentBoost:true,grandparentBoost:true});plannedFactorMap.set(slot.nodeKey,prev);

@@ -1071,7 +1071,7 @@ function runAutoRecommendationCore(){
    // 형제 후보를 개별 점수만으로 고르지 않고, 두 후보를 한 쌍으로 평가합니다.
    // 개별 상성·육성 기여도에 더해 형제끼리의 상성 및 공통 G1 출전 가능성까지 최적화합니다.
    // 계산량을 제한하기 위해 개별 상위 16명 안에서 쌍을 탐색합니다.
-   const shortlist=candidates.slice(0,48);
+   const shortlist=candidates.slice(0,64);
    let chosen=[];
    let bestSiblingPairScore=-Infinity;
    for(let i=0;i<shortlist.length;i++)for(let j=i+1;j<shortlist.length;j++){
@@ -1233,7 +1233,7 @@ function runAutoRecommendationCore(){
  // 후보 압축 단계부터 본육성에 필요한 적인자를 공급할 부모를 우선합니다. 실제 보정 후 부모 레이스 성과는 아래 전체 혈통 평가에서 다시 계산합니다.
 pairList.sort((a,b)=>(b.affinityFit+b.parentG1TypePotential)-(a.affinityFit+a.parentG1TypePotential)||b.affinityFit-a.affinityFit||b.parentGoalFit-a.parentGoalFit||b.parentGoalCoverageA-a.parentGoalCoverageA||b.parentGoalCoverageB-a.parentGoalCoverageB||b.parentG1TypePotential-a.parentG1TypePotential||b.parentAdditionalPotential-a.parentAdditionalPotential||b.parentFactorDonorPotential-a.parentFactorDonorPotential||b.parentAptitudeDonorFit-a.parentAptitudeDonorFit||b.parentAptitudeTotal-a.parentAptitudeTotal||b.raceFactorSkillValue-a.raceFactorSkillValue||a.rootDeficit-b.rootDeficit||b.shared-a.shared||b.goalFit-a.goalFit||b.defaultFit-a.defaultFit||b.lineFairytalePriority-a.lineFairytalePriority);
  const results=[];
- for(const pp of pairList.slice(0,Math.min(5000,pairList.length))){
+ for(const pp of pairList.slice(0,Math.min(10000,pairList.length))){
   targetNames=[potentialParentRaceNames(byId.get(pp.a)),potentialParentRaceNames(byId.get(pp.b))];
   plannedFactorMap=new Map();currentInventoryNodeMap=new Map();
   const branchA=makeBranch(pp.a,targets[0]);

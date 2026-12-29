@@ -960,10 +960,12 @@ function runAutoRecommendationCore(){
   return new Set(G1_RACES.filter(ev=>!mandatoryTurns.has(Number(ev.turn))&&baseCanRaceEvent(ch,ev)===true).map(ev=>Number(ev.turn))).size;
  };
  const nodeDescendants=node=>{
-  const out=[];
-  const walk=parent=>(parent?.children||[]).forEach(child=>{out.push(child);walk(child);});
-  walk(node);
-  return out;
+  // 한 세대의 적성은 직계 부모 2명과 조부모 4명, 총 6명의 인자만으로 보정합니다.
+  // 더 아래 세대의 인자는 그 캐릭터 자신의 적성을 보정할 때만 사용하고,
+  // 모든 세대의 별을 최상위 부모에게 한꺼번에 합산하지 않습니다.
+  const children=node?.children||[];
+  const grandchildren=children.flatMap(child=>child?.children||[]);
+  return [...children,...grandchildren].slice(0,6);
  };
  let plannedFactorMap=new Map(),currentInventoryNodeMap=new Map();
  const inventoryForNode=node=>{const key=node?.nodeKey;if(key&&currentInventoryNodeMap.has(key))return currentInventoryNodeMap.get(key);return inventory.filter(f=>Number(f.charId)===Number(node?.id??node));};

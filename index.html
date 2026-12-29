@@ -1239,15 +1239,19 @@ pairList.sort((a,b)=>b.affinityFit-a.affinityFit||b.parentGoalFit-a.parentGoalFi
   const traineeFactorNodes=[...branchA.children.slice(0,2).map((n,i)=>({id:n.id,nodeKey:n.nodeKey,label:'조부모 '+(i+1),nodeRef:n})),...branchB.children.slice(0,2).map((n,i)=>({id:n.id,nodeKey:n.nodeKey,label:'조부모 '+(i+3),nodeRef:n})),{id:pp.a,nodeKey:branchA.node.nodeKey,label:'부모 1',nodeRef:branchA.node},{id:pp.b,nodeKey:branchB.node.nodeKey,label:'부모 2',nodeRef:branchB.node}];
   const factorKeyNames=FACTOR_TYPE_LABELS;
   const traineeFactorAssignments=traineeFactorNodes.map(node=>{const existingFactors=inventoryForNode(node.nodeRef).map(f=>({type:normalizeFactorType(f.type),label:factorTypeLabel(f.type),stars:Math.min(3,Number(f.stars)||0)}));const parentAssigned=plannedFactorMap.get(node.nodeKey)||[];return {...node,ch:byId.get(Number(node.id)),existingFactors:[...existingFactors,...parentAssigned.map(f=>({type:f.type,label:factorTypeLabel(f.type),stars:f.stars,parentBoost:true}))],assignedFactors:[]};});
-  // 한 캐릭터는 서로 다른 종류의 적성 인자를 함께 보유할 수 있습니다. 같은 종류만 중복 배정하지 않습니다.
+  // 한 개체에는 적인자 한 종류만 배정합니다. 기존 보유 인자도 빈 슬롯으로 취급하지 않습니다.
   const hasFactorType=(node,key)=>{const ref=node?.nodeRef||node;const keyId=ref?.nodeKey;const records=inventoryForNode(ref);const planned=plannedFactorMap.get(keyId)||[];const slot=factorSourceSlots?.find(x=>x.nodeKey===keyId);return records.length>0||planned.length>0||(slot?.assignedFactors||[]).length>0;};
   const factorSourceSlots=[...branchA.parentFactorAssignments,...branchB.parentFactorAssignments];
   const addPlannedFactor=(node,key,stars,meta={})=>{
-   const prev=plannedFactorMap.get(node.nodeKey)||[];
-   prev.push({type:key,stars,...meta});
-   plannedFactorMap.set(node.nodeKey,prev);
    const slot=factorSourceSlots.find(x=>x.nodeKey===node.nodeKey);
-   if(slot&&!slot.assignedFactors.some(f=>f.type===key))slot.assignedFactors.push({type:key,stars,...meta});
+   const occupied=inventoryForNode(node).length>0||(plannedFactorMap.get(node.nodeKey)||[]).length>0||(slot?.assignedFactors||[]).length>0;
+   if(occupied)return false;
+   const item={type:key,stars,...meta};
+   const prev=plannedFactorMap.get(node.nodeKey)||[];
+   prev.push(item);
+   plannedFactorMap.set(node.nodeKey,prev);
+   if(slot)slot.assignedFactors.push(item);
+   return true;
   };
   const parentDefaultStars=Math.min(3,Math.max(1,Number(get('defaultFactorStars',2))||2));
   // 인자를 받을 조상의 자연 적성이 낮아도, 윗세대에서 필요한 최소 별 수를 확보해 A까지 보정할 수 있으면 수령 후보로 인정합니다.

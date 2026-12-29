@@ -1168,13 +1168,36 @@ pairList.sort((a,b)=>b.parentFactorDonorPotential-a.parentFactorDonorPotential||
   const traineeFactorAssignments=traineeFactorNodes.map(node=>{const existingFactors=inventoryForNode(node.nodeRef).map(f=>({type:normalizeFactorType(f.type),label:factorTypeLabel(f.type),stars:Math.min(3,Number(f.stars)||0)}));const parentAssigned=plannedFactorMap.get(node.nodeKey)||[];return {...node,ch:byId.get(Number(node.id)),existingFactors:[...existingFactors,...parentAssigned.map(f=>({type:f.type,label:factorTypeLabel(f.type),stars:f.stars,parentBoost:true}))],assignedFactors:[]};});
   // 한 캐릭터는 서로 다른 종류의 적성 인자를 함께 보유할 수 있습니다. 같은 종류만 중복 배정하지 않습니다.
   const hasFactorType=(node,key)=>inventoryForNode(node.nodeRef).some(f=>normalizeFactorType(f.type)===key)||(plannedFactorMap.get(node.nodeKey)||[]).some(f=>f.type===key)||node.assignedFactors.some(f=>f.type===key);
-  const naturalReceiverRank=(node,key)=>rankValue((node?.ch||byId.get(Number(node?.id)))?.aptitude?.[key]);
+  const factorSourceSlots=[...branchA.parentFactorAssignments,...branchB.parentFactorAssignments];
+  const addPlannedFactor=(node,key,stars,meta={})=>{
+   const prev=plannedFactorMap.get(node.nodeKey)||[];
+   prev.push({type:key,stars,...meta});
+   plannedFactorMap.set(node.nodeKey,prev);
+   const slot=factorSourceSlots.find(x=>x.nodeKey===node.nodeKey);
+   if(slot&&!slot.assignedFactors.some(f=>f.type===key))slot.assignedFactors.push({type:key,stars,...meta});
+  };
+  // 인자를 받을 조상의 자연 적성이 낮아도, 그 조상의 부모·조부모 쪽 인자로 A까지 보정할 수 있으면 수령 후보로 인정합니다.
+  const ensureFactorSource=(node,key,seen=new Set())=>{
+   if(!node||seen.has(node.nodeKey))return false;
+   if(nodeRank(node,key)>=6)return true;
+   const nextSeen=new Set(seen);nextSeen.add(node.nodeKey);
+   const donors=nodeDescendants(node).sort((a,b)=>nodeRank(b,key)-nodeRank(a,key)||Number(a.id)-Number(b.id));
+   for(const donor of donors){
+    if(nodeRank(node,key)>=6)return true;
+    if(factorStars(donor,key)+plannedStars(donor,key)>0)continue;
+    if(ensureFactorSource(donor,key,new Set(nextSeen))){
+     addPlannedFactor(donor,key,parentDefaultStars,{aptitudeBoostFor:node.nodeKey});
+    }
+   }
+   return nodeRank(node,key)>=6;
+  };
+  const naturalReceiverRank=(node,key)=>nodeRank(node,key);
   const parentDefaultStars=Math.min(3,Math.max(1,Number(get('defaultFactorStars',2))||2));
   const needs=traineeAptitudePlan.filter(x=>x.missing>0).sort((a,b)=>factorPriority.indexOf(a.key)-factorPriority.indexOf(b.key)||b.missing-a.missing);
   for(const need of needs){
    let remain=need.missing;
    const styleFactor=['front_runner','pace_chaser','late_surger','end_closer'].includes(need.key);
-   const eligible=traineeFactorAssignments.filter(node=>!hasFactorType(node,need.key))
+   const eligible=traineeFactorAssignments.filter(node=>!hasFactorType(node,need.key)&&ensureFactorSource(node.nodeRef,need.key))
     .sort((a,b)=>{
      const parentPriority=node=>String(node.label||'').startsWith('부모')?1:0;
      const slotOrder=styleFactor?parentPriority(b)-parentPriority(a):parentPriority(a)-parentPriority(b);
@@ -1187,9 +1210,7 @@ pairList.sort((a,b)=>b.parentFactorDonorPotential-a.parentFactorDonorPotential||
     const stars=Math.min(parentDefaultStars,remain);
     node.assignedFactors.push({type:need.key,stars,traineePriority:true});
     remain-=stars;
-    const prev=plannedFactorMap.get(node.nodeKey)||[];
-    prev.push({type:need.key,stars,traineePriority:true});
-    plannedFactorMap.set(node.nodeKey,prev);
+    addPlannedFactor(node.nodeRef,need.key,stars,{traineePriority:true});
    }
    need.unassigned=remain;
   }

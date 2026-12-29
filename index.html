@@ -1043,7 +1043,8 @@ function runAutoRecommendationCore(){
       },0):0;
       const aptitudeOverall=aptitudeKeys.reduce((sum,k)=>sum+rankValue(ch.aptitude?.[k]),0);
       const lineageOverlap=[...pathUsed].filter(other=>Number(other)!==id&&Number(other)!==Number(trainee.charId)).reduce((sum,other)=>sum+scorePair(other,id),0);
-      const sharedCareerG1=new Set(oneRacePerTurn(G1_RACES.filter(ev=>baseCanRaceEvent(parentCh,ev)===true&&characterCanRunRaceName(ch,ev.name))).map(ev=>ev.name)).size;
+      // 공통 G1은 같은 턴에 열리는 다른 레이스도 각각 집계합니다.
+      const sharedCareerG1=new Set(G1_RACES.filter(ev=>baseCanRaceEvent(parentCh,ev)===true&&characterCanRunRaceName(ch,ev.name)).map(ev=>ev.name)).size;
       const stageBonus=depth===1?18:depth===2?10:depth===3?4:1;
       // 실제로 인자를 배정할 수 있는 세대만 인자 기여도를 반영하고, 각 수령자-부모-조부모의 인접 3자 상성과 공통 G1을 평가합니다.
       const factorScore=Math.min(300,factorDonorPotential)*20+Math.min(300,parentFactorPotential)*5+Math.min(300,grandparentFactorPotential)*5+goalStars*stageBonus+canReceive*stageBonus;
@@ -1064,7 +1065,8 @@ function runAutoRecommendationCore(){
      const distance=({Sprint:'sprint',Mile:'mile',Medium:'medium',Long:'long'})[ev.distance];
      return parentPotentialRank(left.ch,surface)>=4&&parentPotentialRank(left.ch,distance)>=4&&parentPotentialRank(right.ch,surface)>=4&&parentPotentialRank(right.ch,distance)>=4;
     });
-    const siblingG1Count=new Set(oneRacePerTurn(siblingSharedG1).map(ev=>ev.name)).size;
+    // 같은 턴이어도 레이스 이름이 다르면 공통 G1로 각각 셉니다.
+    const siblingG1Count=new Set(siblingSharedG1.map(ev=>ev.name)).size;
     const jointScore=left.score+right.score+siblingAffinity*100000+siblingG1Count*10000;
     if(jointScore>bestSiblingPairScore){bestSiblingPairScore=jointScore;chosen=[left,right];}
    }
@@ -1176,43 +1178,53 @@ pairList.sort((a,b)=>b.parentFactorDonorPotential-a.parentFactorDonorPotential||
    const slot=factorSourceSlots.find(x=>x.nodeKey===node.nodeKey);
    if(slot&&!slot.assignedFactors.some(f=>f.type===key))slot.assignedFactors.push({type:key,stars,...meta});
   };
-  // 인자를 받을 조상의 자연 적성이 낮아도, 그 조상의 부모·조부모 쪽 인자로 A까지 보정할 수 있으면 수령 후보로 인정합니다.
+  const parentDefaultStars=Math.min(3,Math.max(1,Number(get('defaultFactorStars',2))||2));
+  // 인자를 받을 조상의 자연 적성이 낮아도, 윗세대에서 필요한 최소 별 수를 확보해 A까지 보정할 수 있으면 수령 후보로 인정합니다.
   const ensureFactorSource=(node,key,seen=new Set())=>{
    if(!node||seen.has(node.nodeKey))return false;
    if(nodeRank(node,key)>=6)return true;
    const nextSeen=new Set(seen);nextSeen.add(node.nodeKey);
+   const base=rankValue(node?.ch?.aptitude?.[key]);
+   let remain=Math.max(0,starsForRaise(base,6)-nodeDescendants(node).reduce((sum,n)=>sum+factorStars(n,key)+plannedStars(n,key),0));
    const donors=nodeDescendants(node).sort((a,b)=>nodeRank(b,key)-nodeRank(a,key)||Number(a.id)-Number(b.id));
    for(const donor of donors){
-    if(nodeRank(node,key)>=6)return true;
+    if(remain<=0)return true;
     if(factorStars(donor,key)+plannedStars(donor,key)>0)continue;
     if(ensureFactorSource(donor,key,new Set(nextSeen))){
-     addPlannedFactor(donor,key,parentDefaultStars,{aptitudeBoostFor:node.nodeKey});
+     const stars=Math.min(parentDefaultStars,remain);
+     addPlannedFactor(donor,key,stars,{aptitudeBoostFor:node.nodeKey});
+     remain-=stars;
     }
    }
    return nodeRank(node,key)>=6;
   };
   const naturalReceiverRank=(node,key)=>nodeRank(node,key);
-  // 본육성 적인자 수령 후보는 적성 보정 가능 여부뿐 아니라,
-  // 보정 후 다른 부모·조부모와 함께 출전할 수 있는 공통 G1 수가 많은 쪽을 우선합니다.
-  const sharedG1Potential=node=>traineeFactorAssignments.reduce((sum,other)=>{
-   if(other.nodeKey===node.nodeKey)return sum;
-   return sum+sharedG1(node.nodeRef,other.nodeRef).length;
-  },0);
-  const parentDefaultStars=Math.min(3,Math.max(1,Number(get('defaultFactorStars',2))||2));
+  // 후보별 보정 인자를 미리 시험하되, 실제로 선택되지 않은 후보의 계획 인자는 원상 복구합니다.
+  const previewSharedG1Potential=(node,key)=>{
+   const plannedSnapshot=new Map([...plannedFactorMap].map(([id,items])=>[id,items.map(item=>({...item}))]));
+   const slotSnapshot=factorSourceSlots.map(slot=>[slot,slot.assignedFactors.map(item=>({...item}))]);
+   const possible=ensureFactorSource(node.nodeRef,key);
+   const score=possible?traineeFactorAssignments.reduce((sum,other)=>sum+(other.nodeKey===node.nodeKey?0:sharedG1(node.nodeRef,other.nodeRef).length),0):-1;
+   plannedFactorMap.clear();plannedSnapshot.forEach((items,id)=>plannedFactorMap.set(id,items));
+   slotSnapshot.forEach(([slot,items])=>{slot.assignedFactors=items;});
+   return score;
+  };
   const needs=traineeAptitudePlan.filter(x=>x.missing>0).sort((a,b)=>factorPriority.indexOf(a.key)-factorPriority.indexOf(b.key)||b.missing-a.missing);
   for(const need of needs){
    let remain=need.missing;
    const styleFactor=['front_runner','pace_chaser','late_surger','end_closer'].includes(need.key);
-   const eligible=traineeFactorAssignments.filter(node=>!hasFactorType(node,need.key)&&ensureFactorSource(node.nodeRef,need.key))
+   const eligible=traineeFactorAssignments.filter(node=>!hasFactorType(node,need.key)&&nodeRank(node.nodeRef,need.key)<6)
+    .map(node=>({...node,_sharedG1Potential:previewSharedG1Potential(node,need.key)}))
+    .filter(node=>node._sharedG1Potential>=0)
     .sort((a,b)=>{
      const parentPriority=node=>String(node.label||'').startsWith('부모')?1:0;
      const slotOrder=styleFactor?parentPriority(b)-parentPriority(a):parentPriority(a)-parentPriority(b);
-     return slotOrder||sharedG1Potential(b)-sharedG1Potential(a)||naturalReceiverRank(b.nodeRef,need.key)-naturalReceiverRank(a.nodeRef,need.key)||Number(a.id)-Number(b.id);
+     return slotOrder||b._sharedG1Potential-a._sharedG1Potential||naturalReceiverRank(b.nodeRef,need.key)-naturalReceiverRank(a.nodeRef,need.key)||Number(a.id)-Number(b.id);
     });
    // 필요한 별 수를 최소 개수의 개체에 배정합니다. 양쪽 혈통에 불필요하게 나누지 않습니다.
    for(const node of eligible){
     if(remain<=0)break;
-    if(hasFactorType(node,need.key))continue;
+    if(hasFactorType(node,need.key)||!ensureFactorSource(node.nodeRef,need.key))continue;
     const stars=Math.min(parentDefaultStars,remain);
     node.assignedFactors.push({type:need.key,stars,traineePriority:true});
     remain-=stars;

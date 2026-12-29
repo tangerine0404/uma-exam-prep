@@ -1174,7 +1174,7 @@ pairList.sort((a,b)=>b.parentFactorDonorPotential-a.parentFactorDonorPotential||
   for(const need of needs){
    let remain=need.missing;
    const styleFactor=['front_runner','pace_chaser','late_surger','end_closer'].includes(need.key);
-   const eligible=traineeFactorAssignments.filter(node=>!hasFactorType(node,need.key)&&naturalReceiverRank(node.nodeRef,need.key)>=6)
+   const eligible=traineeFactorAssignments.filter(node=>!hasFactorType(node,need.key))
     .sort((a,b)=>{
      const parentPriority=node=>String(node.label||'').startsWith('부모')?1:0;
      const slotOrder=styleFactor?parentPriority(b)-parentPriority(a):parentPriority(a)-parentPriority(b);
@@ -1206,7 +1206,7 @@ pairList.sort((a,b)=>b.parentFactorDonorPotential-a.parentFactorDonorPotential||
     let remain=Math.max(0,need.need-have);
     for(const slot of slots){
      if(remain<=0)break;
-     if(slot.existingFactors.some(f=>normalizeFactorType(f.type)===need.key)||slot.assignedFactors.some(f=>f.type===need.key)||rankValue((slot.nodeRef?.ch||byId.get(Number(slot.id)))?.aptitude?.[need.key])<6)continue;
+     if(slot.existingFactors.some(f=>normalizeFactorType(f.type)===need.key)||slot.assignedFactors.some(f=>f.type===need.key))continue;
      const stars=Math.min(parentDefaultStars,remain);
      slot.assignedFactors.push({type:need.key,stars,parentBoost:true});remain-=stars;
      const prev=plannedFactorMap.get(slot.nodeKey)||[];prev.push({type:need.key,stars,parentBoost:true});plannedFactorMap.set(slot.nodeKey,prev);
@@ -1227,7 +1227,7 @@ pairList.sort((a,b)=>b.parentFactorDonorPotential-a.parentFactorDonorPotential||
      let remain=Math.max(0,need-have);
      for(const slot of slots){
       if(remain<=0)break;
-      if(slot.existingFactors.some(f=>normalizeFactorType(f.type)===key)||slot.assignedFactors.some(f=>f.type===key)||rankValue((slot.nodeRef?.ch||byId.get(Number(slot.id)))?.aptitude?.[key])<6)continue;
+      if(slot.existingFactors.some(f=>normalizeFactorType(f.type)===key)||slot.assignedFactors.some(f=>f.type===key))continue;
       const stars=Math.min(parentDefaultStars,remain);
       slot.assignedFactors.push({type:key,stars,parentBoost:true,grandparentBoost:true});remain-=stars;
       const prev=plannedFactorMap.get(slot.nodeKey)||[];prev.push({type:key,stars,parentBoost:true,grandparentBoost:true});plannedFactorMap.set(slot.nodeKey,prev);

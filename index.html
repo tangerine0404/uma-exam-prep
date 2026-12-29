@@ -997,15 +997,16 @@ function runAutoRecommendationCore(){
  const raceFactorSparkChance=0.20;
  const raceFactorExpectedSkillPointValue=names=>[...new Set(names||[])].reduce((sum,name)=>sum+(raceFactorSkillRewards.get(name)?.skillPointCost||0)*raceFactorSparkChance,0);
  // 같은 턴의 다른 G1 때문에 일반 출전 목록에서 빠지더라도, 보상 레이스를 선택할 수 있는 적성이라면 보상 후보로 계산합니다.
- const raceFactorRewardRaceNames=ch=>G1_RACES.filter(ev=>raceFactorSkillRewards.has(ev.name)&&baseCanRaceEvent(ch,ev)===true&&parentPotentialRank(ch,ev.surface==='Dirt'?'dirt':'turf')>=4&&parentPotentialRank(ch,({Sprint:'sprint',Mile:'mile',Medium:'medium',Long:'long'})[ev.distance])>=4).map(ev=>ev.name);
- const potentialParentRaceNames=ch=>[...new Set(oneRacePerTurn(G1_RACES.filter(ev=>baseCanRaceEvent(ch,ev)===true&&parentPotentialRank(ch,ev.surface==='Dirt'?'dirt':'turf')>=4&&parentPotentialRank(ch,({Sprint:'sprint',Mile:'mile',Medium:'medium',Long:'long'})[ev.distance])>=4)).map(ev=>ev.name))];
+ const raceFactorRewardRaceNames=ch=>G1_RACES.filter(ev=>raceFactorSkillRewards.has(ev.name)&&baseCanRaceEvent(ch,ev)===true&&parentPotentialRank(ch,ev.surface==='Dirt'?'dirt':'turf')>=3&&parentPotentialRank(ch,({Sprint:'sprint',Mile:'mile',Medium:'medium',Long:'long'})[ev.distance])>=3).map(ev=>ev.name);
+ const potentialParentRaceNames=ch=>[...new Set(oneRacePerTurn(G1_RACES.filter(ev=>baseCanRaceEvent(ch,ev)===true&&parentPotentialRank(ch,ev.surface==='Dirt'?'dirt':'turf')>=3&&parentPotentialRank(ch,({Sprint:'sprint',Mile:'mile',Medium:'medium',Long:'long'})[ev.distance])>=3)).map(ev=>ev.name))];
  targetNames=[0,1].map(i=>potentialParentRaceNames(byId.get(Number(fixedParentIds[i]||0))));
 
  const sharedG1=(a,b)=>{
-  // 2주년 이후 GⅠ 보너스는 같은 턴의 출전 제한과 무관하게,
-  // 두 캐릭터가 공통으로 우승할 수 있는 서로 다른 GⅠ 레이스를 각각 센다.
+  // 한 턴에는 한 레이스만 출전할 수 있으므로, 공통 G1도 턴마다 최대 1개만 계산합니다.
   const common=G1_RACES.filter(ev=>nodeCanRaceEvent(a,ev)&&nodeCanRaceEvent(b,ev));
-  return [...new Set(common.map(ev=>ev.name))];
+  const byTurn=new Map();
+  common.forEach(ev=>{const turn=Number(ev.turn);const current=byTurn.get(turn);if(!current||raceFactorExpectedSkillPointValue([ev.name])>raceFactorExpectedSkillPointValue([current.name]))byTurn.set(turn,ev);});
+  return [...byTurn.values()].map(ev=>ev.name);
  };
  const makeBranch=(rootId,rootTargets)=>{
   const root=byId.get(rootId),parentRaceKeys=[...new Set(G1_RACES.filter(ev=>baseCanRaceEvent(root,ev)===true).flatMap(ev=>[ev.surface==='Dirt'?'dirt':'turf',({Sprint:'sprint',Mile:'mile',Medium:'medium',Long:'long'})[ev.distance]]))],keys=['turf','dirt','sprint','mile','medium','long'];
@@ -1044,7 +1045,7 @@ function runAutoRecommendationCore(){
       const aptitudeOverall=aptitudeKeys.reduce((sum,k)=>sum+rankValue(ch.aptitude?.[k]),0);
       const lineageOverlap=[...pathUsed].filter(other=>Number(other)!==id&&Number(other)!==Number(trainee.charId)).reduce((sum,other)=>sum+scorePair(other,id),0);
       // 공통 G1은 같은 턴에 열리는 다른 레이스도 각각 집계합니다.
-      const sharedCareerG1=new Set(G1_RACES.filter(ev=>baseCanRaceEvent(parentCh,ev)===true&&characterCanRunRaceName(ch,ev.name)&&parentPotentialRank(parentCh,ev.surface==='Dirt'?'dirt':'turf')>=3&&parentPotentialRank(parentCh,({Sprint:'sprint',Mile:'mile',Medium:'medium',Long:'long'})[ev.distance])>=3&&parentPotentialRank(ch,ev.surface==='Dirt'?'dirt':'turf')>=3&&parentPotentialRank(ch,({Sprint:'sprint',Mile:'mile',Medium:'medium',Long:'long'})[ev.distance])>=3).map(ev=>ev.name)).size;
+      const sharedCareerG1=new Set(G1_RACES.filter(ev=>baseCanRaceEvent(parentCh,ev)===true&&characterCanRunRaceName(ch,ev.name)&&parentPotentialRank(parentCh,ev.surface==='Dirt'?'dirt':'turf')>=3&&parentPotentialRank(parentCh,({Sprint:'sprint',Mile:'mile',Medium:'medium',Long:'long'})[ev.distance])>=3&&parentPotentialRank(ch,ev.surface==='Dirt'?'dirt':'turf')>=3&&parentPotentialRank(ch,({Sprint:'sprint',Mile:'mile',Medium:'medium',Long:'long'})[ev.distance])>=3).map(ev=>Number(ev.turn))).size;
       const stageBonus=depth===1?18:depth===2?10:depth===3?4:1;
       // 실제로 인자를 배정할 수 있는 세대만 인자 기여도를 반영하고, 각 수령자-부모-조부모의 인접 3자 상성과 공통 G1을 평가합니다.
       const factorScore=Math.min(300,factorDonorPotential)*20+Math.min(300,parentFactorPotential)*5+Math.min(300,grandparentFactorPotential)*5+goalStars*stageBonus+canReceive*stageBonus;

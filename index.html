@@ -407,7 +407,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
 .lineage-tree-node.is-clickable{width:100%;height:100%;cursor:pointer;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .lineage-tree-node.is-clickable:active{background:#edf7fd;border-color:#69a9cf}
 .lineage-tree-expand{display:block;margin-top:2px;color:#2788bd;font-size:7px;font-weight:800;text-align:center}
-.lineage-tree-detail{width:min(280px,90vw);min-width:0;margin-top:4px;padding:7px;border:1px solid #d3e5f0;border-radius:8px;background:#fff;position:relative;z-index:5}
+.lineage-tree-detail{width:min(220px,100%);max-width:100%;min-width:0;box-sizing:border-box;margin:4px auto 0;padding:6px;border:1px solid #d3e5f0;border-radius:8px;background:#fff;position:relative;z-index:8;overflow-wrap:anywhere}.lineage-tree-detail .lineage-aptitude-mini{width:100%;max-width:100%}.lineage-tree-detail .lineage-factor-slots{grid-template-columns:repeat(2,minmax(0,1fr))}
 .lineage-tree-detail.hidden{display:none}
 .lineage-tree-detail .lineage-ancestor-card{padding:5px;border:0;background:transparent}
 .lineage-tree-detail .lineage-ancestor-image{width:48px;height:50px}
@@ -1216,13 +1216,13 @@ const renderPyramid=(r)=>{const branches=[r.branchA,r.branchB];const traineeCh=C
    const branches=[r.branchA,r.branchB];
    const renderBranch=(branch,bi)=>{
     const pc=bi===0?'A':'B',grandparents=branch.children||[];
-    const greatGroups=grandparents.map((gp,gi)=>{const gc=pc+'-'+(gi===0?'A':'B');return {title:'조부 '+gc+'의 부모',items:(gp.children||[]).map((great,gri)=>({node:great,label:'증조 '+gc+'-'+(gri===0?'A':'B')}))};});
+    const greatGroups=grandparents.map((gp,gi)=>{const gc=pc+'-'+(gi===0?'A':'B');return {title:'조부 '+gc+'의 부모',pairIndex:gi*2,items:(gp.children||[]).map((great,gri)=>({node:great,label:'증조 '+gc+'-'+(gri===0?'A':'B')}))};});
     const highGroups=grandparents.flatMap((gp,gi)=>{const gc=pc+'-'+(gi===0?'A':'B');return (gp.children||[]).map((great,gri)=>{const ggc=gc+'-'+(gri===0?'A':'B');return {title:'증조 '+ggc+'의 부모',pairIndex:gi*2+gri,items:(great.children||[]).map((high,hi)=>({node:high,label:'고조 '+ggc+'-'+(hi===0?'A':'B')}))};});});
-    const renderPairs=(groups,level,kind)=>groups.filter(g=>g.items.length).map(group=>'<div class="lineage-down-branch-group lineage-branch-'+pc.toLowerCase()+' '+(kind==='high'?'lineage-high-pair lineage-high-pair-'+group.pairIndex:'lineage-great-pair')+'"><div class="lineage-down-group-title">'+group.title+'</div><div class="lineage-parent-pair">'+group.items.map(it=>'<div class="lineage-down-cell">'+renderTreeTile(it.node,it.label,r,false,level)+'</div>').join('')+'</div></div>').join('');
+    const renderPairs=(groups,level,kind)=>groups.filter(g=>g.items.length).map(group=>'<div class="lineage-down-branch-group lineage-branch-'+pc.toLowerCase()+' '+(kind==='high'?'lineage-high-pair':'lineage-great-pair')+' lineage-related-ancestor-'+(group.pairIndex%4)+'"><div class="lineage-down-group-title">'+group.title+'</div><div class="lineage-parent-pair">'+group.items.map(it=>'<div class="lineage-down-cell lineage-related-ancestor-'+(group.pairIndex%4)+'">'+renderTreeTile(it.node,it.label,r,false,level)+'</div>').join('')+'</div></div>').join('');
     const grandHtml=grandparents.map((gp,gi)=>'<div class="lineage-down-cell">'+renderTreeTile(gp,'조부 '+pc+'-'+(gi===0?'A':'B'),r,false,2)+'</div>').join('');
     return '<section class="lineage-branch-column lineage-branch-'+pc.toLowerCase()+'"><div class="lineage-branch-column-title">부모 '+pc+' 계보</div><div class="lineage-branch-parent">'+renderTreeTile(branch.node,'부모 '+pc,r,false,1)+'</div><section class="lineage-column-generation"><div class="lineage-column-generation-title">조부모</div><div class="lineage-grandparent-simple">'+grandHtml+'</div></section><section class="lineage-column-generation"><div class="lineage-column-generation-title">증조부모 · 각 조부모의 부모</div><div class="lineage-column-cards lineage-great-cards">'+renderPairs(greatGroups,3,'great')+'</div></section><section class="lineage-column-generation"><div class="lineage-column-generation-title">고조부모 · 각 증조부모의 부모</div><div class="lineage-column-cards lineage-high-cards">'+renderPairs(highGroups,4,'high')+'</div></section></section>';
    };
-   return '<div class="lineage-pyramid lineage-down-pyramid lineage-two-branches"><div class="lineage-two-branches-scroll"><div class="lineage-branch-columns">'+branches.map(renderBranch).join('')+'</div></div><div class="lineage-tree-legend">조부모는 기존처럼 간단히 나열하고 적성을 표시합니다. 증조부모는 해당 조부모의 부모 두 명씩, 고조부모는 해당 증조부모의 부모 두 명씩 가로로 묶었습니다. 고조부모 묶음은 서로 다른 색으로 구분합니다. 각 카드의 상세를 누르면 세부 정보를 펼칠 수 있습니다.</div></div>';
+   return '<div class="lineage-pyramid lineage-down-pyramid lineage-two-branches"><div class="lineage-two-branches-scroll"><div class="lineage-branch-columns">'+branches.map(renderBranch).join('')+'</div></div><div class="lineage-tree-legend">조부모는 기존처럼 간단히 나열하고 적성을 표시합니다. 증조부모와 고조부모는 각각 부모 두 명씩 묶었습니다. 같은 증조부모의 부모인 고조부모 두 명은 같은 색으로 표시해 어느 증조부모에게 연결되는지 구분합니다. 각 카드의 상세를 누르면 세부 정보를 펼칠 수 있습니다.</div></div>';
   };
  const renderRootFactors=(branch)=>renderFactor({id:branch.rootId});
  const renderPlan=(b,index)=>'<div class="factor-plan"><strong>부모 라인 적성 보정 · '+b.targetNames.length+'종 G1 검토</strong><br>'+b.aptitudePlan.filter(x=>x.need>0||x.missing>0).map(x=>({turf:'잔디',dirt:'더트',sprint:'단거리',mile:'마일',medium:'중거리',long:'장거리',front_runner:'도주',pace_chaser:'선행',late_surger:'선입',end_closer:'추입'}[x.key])+': '+x.need+'성 필요 / 등록 인자 '+x.have+'성'+(x.missing?' · <span class="apt-gap">추가 '+x.missing+'성 필요</span>':' · 충족')).join('<br>')+'</div>';
@@ -1431,7 +1431,7 @@ renderChecks();renderGrand();loadCharacterData().then(()=>{renderChecks();render
 </style>
 <style>
 /* Clear generation labels and visually track each parent's lineage. */
-.lineage-down-branch-group{border-width:1.5px;min-width:0;overflow:hidden}
+.lineage-down-branch-group{border-width:1.5px;min-width:0;overflow:visible}
 .lineage-branch-a{background:#eff8ff;border-color:#83bce5}
 .lineage-branch-b{background:#fff4ef;border-color:#e9ad91}
 .lineage-branch-a .lineage-down-group-title{color:#236b9e}
@@ -1591,11 +1591,13 @@ renderChecks();renderGrand();loadCharacterData().then(()=>{renderChecks();render
 .lineage-grandparent-simple>.lineage-down-cell{min-width:0}
 .lineage-grandparent-simple .lineage-tree-node{height:100%;min-height:112px}
 .lineage-great-cards,.lineage-high-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:start}
-.lineage-high-pair{border-width:2px;background:#f8fbff}
-.lineage-high-pair-0{border-color:#74a9d1!important;background:#f0f7fd!important}
-.lineage-high-pair-1{border-color:#d5a35d!important;background:#fff8ed!important}
-.lineage-high-pair-2{border-color:#8ebc9c!important;background:#f1faf4!important}
-.lineage-high-pair-3{border-color:#b39acb!important;background:#f8f3fc!important}
+.lineage-high-pair{border-width:1.5px;background:#f8fbff}
+.lineage-related-ancestor-0{--lineage-tint:#74a9d1;--lineage-wash:#f0f7fd}
+.lineage-related-ancestor-1{--lineage-tint:#d5a35d;--lineage-wash:#fff8ed}
+.lineage-related-ancestor-2{--lineage-tint:#8ebc9c;--lineage-wash:#f1faf4}
+.lineage-related-ancestor-3{--lineage-tint:#b39acb;--lineage-wash:#f8f3fc}
+.lineage-great-pair.lineage-related-ancestor-0,.lineage-great-pair.lineage-related-ancestor-1,.lineage-great-pair.lineage-related-ancestor-2,.lineage-great-pair.lineage-related-ancestor-3,.lineage-high-pair.lineage-related-ancestor-0,.lineage-high-pair.lineage-related-ancestor-1,.lineage-high-pair.lineage-related-ancestor-2,.lineage-high-pair.lineage-related-ancestor-3{border-color:var(--lineage-tint)!important;background:var(--lineage-wash)!important}
+.lineage-parent-pair .lineage-down-cell.lineage-related-ancestor-0 .lineage-tree-node,.lineage-parent-pair .lineage-down-cell.lineage-related-ancestor-1 .lineage-tree-node,.lineage-parent-pair .lineage-down-cell.lineage-related-ancestor-2 .lineage-tree-node,.lineage-parent-pair .lineage-down-cell.lineage-related-ancestor-3 .lineage-tree-node{border:1.5px solid var(--lineage-tint)!important;background:var(--lineage-wash)!important}
 .lineage-high-pair .lineage-down-group-title{color:#354c60}
 .lineage-column-cards .lineage-parent-pair{grid-template-columns:repeat(2,minmax(0,1fr))}
 .lineage-tree-generation-2 .lineage-tree-node{padding:5px 4px}

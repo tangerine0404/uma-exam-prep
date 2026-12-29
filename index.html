@@ -1139,7 +1139,9 @@ function runAutoRecommendationCore(){
    branch.missing=branch.aptitudePlan.reduce((n,x)=>n+x.missing,0);
    branch.grandparentMissing=branch.grandparentNeeds.reduce((sum,x)=>sum+x.missing,0);
   };
-  finalizeParentBranch(branchA);finalizeParentBranch(branchB);
+  const traineeRequirementsMet=traineeAptitudePlan.filter(x=>x.selected&&x.target>x.from).every(x=>Number(x.unassigned??x.missing)===0);
+  // 본육성 필수 인자가 모두 배정된 뒤에만 남은 슬롯을 부모·조부모의 G1 적성 보정에 사용합니다.
+  if(traineeRequirementsMet){finalizeParentBranch(branchA);finalizeParentBranch(branchB);}
   // 부모의 G1 가능 종수와 필수 목표 달성 여부는 조부모/증조부모 인자 배정이 끝난 뒤의 보정 적성으로 계산합니다.
   const parentStatsA=parentCareerStats(branchA.node),parentStatsB=parentCareerStats(branchB.node);
   const parentDirtShortfall=Math.max(0,3-nodeRank(branchA.node,'dirt'))+Math.max(0,3-nodeRank(branchB.node,'dirt'));

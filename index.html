@@ -1413,7 +1413,7 @@ pairList.sort((a,b)=>(b.affinityFit+b.parentG1TypePotential)-(a.affinityFit+a.pa
     for(const donor of donors){
      if(remain<=0)break;
      if(occupied(donor))continue;
-     if(!ensureDonor(donor,key))continue;
+     // 적인자 수령자 자신의 적성이 A일 필요는 없습니다. 부모 적성 보정은 빈 혈통 슬롯에 필요한 별 수를 직접 배정합니다.
      have=nodeDescendants(target).reduce((sum,n)=>sum+factorStars(n,key)+plannedStars(n,key),0);
      remain=Math.max(0,need-have);
      if(remain<=0)break;

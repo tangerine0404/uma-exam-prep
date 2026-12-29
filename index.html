@@ -1289,7 +1289,25 @@ pairList.sort((a,b)=>b.affinityFit-a.affinityFit||b.parentG1TypePotential-a.pare
    return nodeRank(node,key)>=6;
   };
   [branchA,branchB].forEach(branch=>{
-   const needs=[...branch.parentNeeds].sort((a,b)=>b.need-a.need||['dirt','long','medium','sprint','turf','mile'].indexOf(a.key)-['dirt','long','medium','sprint','turf','mile'].indexOf(b.key));
+   // 같은 부모 라인의 여러 적성이 동일한 조상 슬롯을 경쟁하므로, 단순히 필요 별 수가 큰 순서로 배정하지 않습니다.
+   // 이미 해당 인자를 가진 조상 수와 실제 빈 수령 후보 수를 함께 보고 선택지가 적은 적성부터 예약합니다.
+   const parentNeedScarcity=need=>{
+    const descendants=nodeDescendants(branch.node);
+    const already=descendants.reduce((sum,node)=>sum+factorStars(node,need.key)+plannedStars(node,need.key),0);
+    const candidates=descendants.filter(node=>{
+     if(preOccupied(node))return false;
+     if(nodeRank(node,need.key)>=6)return true;
+     const base=rankValue(node.ch?.aptitude?.[need.key]);
+     const required=starsForRaise(base,6);
+     const supply=nodeDescendants(node).reduce((sum,source)=>sum+factorStars(source,need.key)+plannedStars(source,need.key)+(preOccupied(source)?0:3),0);
+     return supply>=required;
+    }).length;
+    return {already,candidates};
+   };
+   const needs=[...branch.parentNeeds].sort((a,b)=>{
+    const x=parentNeedScarcity(a),y=parentNeedScarcity(b);
+    return x.candidates-y.candidates||y.already-x.already||b.need-a.need||['dirt','long','medium','sprint','turf','mile'].indexOf(a.key)-['dirt','long','medium','sprint','turf','mile'].indexOf(b.key);
+   });
    for(const need of needs){
     const target=branch.node,required=starsForRaise(rankValue(target.ch?.aptitude?.[need.key]),lineageTargetRank(need.key));
     let remain=Math.max(0,required-nodeDescendants(target).reduce((sum,n)=>sum+factorStars(n,need.key)+plannedStars(n,need.key),0));

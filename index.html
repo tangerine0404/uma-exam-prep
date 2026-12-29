@@ -1253,14 +1253,20 @@ pairList.sort((a,b)=>b.parentFactorDonorPotential-a.parentFactorDonorPotential||
   // 인자를 받을 조상의 자연 적성이 낮아도, 윗세대에서 필요한 최소 별 수를 확보해 A까지 보정할 수 있으면 수령 후보로 인정합니다.
   const ensureFactorSource=(node,key,seen=new Set())=>{
    if(!node||seen.has(node.nodeKey))return false;
+   const ownedFactor=inventoryForNode(node).find(f=>normalizeFactorType(f.type)===key);
+   if(ownedFactor)return true;
+   if(hasFactorType(node,key))return false;
    if(nodeRank(node,key)>=6)return true;
    const nextSeen=new Set(seen);nextSeen.add(node.nodeKey);
    const base=rankValue(node?.ch?.aptitude?.[key]);
    let remain=Math.max(0,starsForRaise(base,6)-nodeDescendants(node).reduce((sum,n)=>sum+factorStars(n,key)+plannedStars(n,key),0));
-   const donors=nodeDescendants(node).sort((a,b)=>nodeRank(b,key)-nodeRank(a,key)||Number(a.id)-Number(b.id));
+   const donors=nodeDescendants(node).sort((a,b)=>nodeRank(b,key)-nodeRank(a,key)||(b.depth||0)-(a.depth||0)||Number(a.id)-Number(b.id));
    for(const donor of donors){
-    if(remain<=0)return true;
-    if(factorStars(donor,key)+plannedStars(donor,key)>0)continue;
+    if(remain<=0)break;
+    if(hasFactorType(donor,key)){
+     if(factorStars(donor,key)>0)continue;
+     continue;
+    }
     if(ensureFactorSource(donor,key,new Set(nextSeen))){
      const stars=Math.min(parentDefaultStars,remain);
      addPlannedFactor(donor,key,stars,{aptitudeBoostFor:node.nodeKey});
@@ -1427,7 +1433,7 @@ pairList.sort((a,b)=>b.parentFactorDonorPotential-a.parentFactorDonorPotential||
   const total=pp.parentGoalFit*1000000000000+pp.parentGoalCoverageA*1000000000+pp.parentGoalCoverageB*1000000+traineeFactorCovered*10000-traineeFactorMissing*1000+dirtFactorCovered*100-dirtFactorMissing*10+sprintFactorCovered+lineageG1Count*10000+affinity*100+pp.goalFit*10-pp.rootDeficit;
   const tree=[Number(trainee.charId),pp.a,branchA.children?.[0]?.id,branchA.children?.[1]?.id,pp.b,branchB.children?.[0]?.id,branchB.children?.[1]?.id];
   const variantIds=Object.fromEntries([[Number(trainee.charId),Number(trainee.id)],...owned.map(ch=>[Number(ch.charId),Number(ch.id)])]);
-  const allFactorAssignments=allPedigreeNodes.map(node=>{const parentSlot=[...branchA.parentFactorAssignments,...branchB.parentFactorAssignments].find(x=>x.nodeKey===node.nodeKey),traineeSlot=traineeFactorAssignments.find(x=>x.nodeKey===node.nodeKey);const adjustedAptitude=Object.fromEntries(aptitudeKeys.map(key=>[key,({0:'G',1:'F',2:'E',3:'D',4:'C',5:'B',6:'A',7:'S'})[nodeRank(node,key)]]));return {id:Number(node.id),nodeKey:node.nodeKey,label:parentSlot?.label||traineeSlot?.label||'조상',adjustedAptitude,existingFactors:inventoryForNode(node).map(f=>({type:normalizeFactorType(f.type),label:factorTypeLabel(f.type),stars:Math.min(3,Number(f.stars)||0)})),assignedFactors:[...(parentSlot?.assignedFactors||[]),...(traineeSlot?.assignedFactors||[])]};});
+  const allFactorAssignments=allPedigreeNodes.map(node=>{const parentSlot=[...branchA.parentFactorAssignments,...branchB.parentFactorAssignments].find(x=>x.nodeKey===node.nodeKey),traineeSlot=traineeFactorAssignments.find(x=>x.nodeKey===node.nodeKey);const adjustedAptitude=Object.fromEntries(aptitudeKeys.map(key=>[key,({0:'G',1:'F',2:'E',3:'D',4:'C',5:'B',6:'A',7:'S'})[nodeRank(node,key)]]));return {id:Number(node.id),nodeKey:node.nodeKey,label:parentSlot?.label||traineeSlot?.label||'조상',adjustedAptitude,existingFactors:inventoryForNode(node).map(f=>({type:normalizeFactorType(f.type),label:factorTypeLabel(f.type),stars:Math.min(3,Number(f.stars)||0)})),assignedFactors:[...(parentSlot?.assignedFactors||[]),...(traineeSlot?.assignedFactors||[])].filter((f,i,a)=>a.findIndex(x=>x.type===f.type)===i).slice(0,1)};});
   const grandparentStatsA=branchA.children.slice(0,2).map((node,i)=>({name:characterDisplay(node.ch),stats:parentCareerStats(node,lineageRotations.get(node.nodeKey))}));
   const grandparentStatsB=branchB.children.slice(0,2).map((node,i)=>({name:characterDisplay(node.ch),stats:parentCareerStats(node,lineageRotations.get(node.nodeKey))}));
   results.push({tree,variantIds,lineFairytalePriority:pp.lineFairytalePriority,evolutionPriority:pp.defaultFit,raceFactorSkillValue:pp.raceFactorSkillValue,parentDirtShortfall,parentAptitudeMissing,grandparentAptitudeMissing,greatGrandparentAptitudeMissing,overallAptitude,parentGoalFit:pp.parentGoalFit,parentGoalCoverageA:pp.parentGoalCoverageA,parentGoalCoverageB:pp.parentGoalCoverageB,parentMandatoryCovered,parentMandatoryTotal,parentAdditionalG1,parentG1Types:parentStatsA.g1Types+parentStatsB.g1Types,ancestorG1Types,totalG1Types:parentStatsA.g1Types+parentStatsB.g1Types+ancestorG1Types,pairAffinity,lineageAffinity,ancestorMandatoryCovered,ancestorMandatoryTotal,ancestorAdditionalG1,parentStatsA,parentStatsB,grandparentStatsA,grandparentStatsB,affinity,baseAffinity,traineeAptitudePlan,traineeFactorAssignments,allFactorAssignments,traineeFactorCovered,traineeFactorMissing,dirtFactorCovered,dirtFactorMissing,sprintFactorCovered,lineageG1Count,g1Bonus,g1Pairs,rootShared,branchA,branchB,total});

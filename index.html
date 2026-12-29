@@ -1780,7 +1780,7 @@ function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader
 
 let factorCompareSlots=[];
 let factorCompareNextId=1;
-const FC_APTITUDE_GROUPS=[{title:'마장',items:[['turf','잔디'],['dirt','더트']]},{title:'거리',items:[['sprint','단거리'],['mile','마일'],['medium','중거리'],['long','장거리']]},{title:'각질',items:[['front_runner','도주'],['pace_chaser','선행'],['late_surger','선입'],['end_closer','추입']]}];
+const FC_APTITUDE_GROUPS=[{title:'거리',items:[['sprint','단거리'],['mile','마일'],['medium','중거리'],['long','장거리']]},{title:'각질',items:[['front_runner','도주'],['pace_chaser','선행'],['late_surger','선입'],['end_closer','추입']]}];
 const FC_RANKS=['G','F','E','D','C','B','A'];
 function factorCompareSourceAptitudes(){
  const p=get('pedigree',{}),ch=CHARACTER_DATA.find(x=>Number(x.id)===Number(p.traineeId))||CHARACTER_DATA.find(x=>Number(x.charId)===Number(p.traineeId));

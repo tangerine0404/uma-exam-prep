@@ -1884,6 +1884,7 @@ function renderFactorCompareSlots(){
  if(!Array.isArray(factorCompareSlots))factorCompareSlots=[];
  while(factorCompareSlots.length<2)factorCompareSlots.push({id:factorCompareNextId++,files:[],records:[]});
  host.innerHTML=factorCompareSlots.map((slot,index)=>{slot.files=Array.isArray(slot.files)?slot.files:[];slot.records=Array.isArray(slot.records)?slot.records:[];const ch=findFactorCompareCharacter(slot);let portrait='<div class="fc-slot-character-empty">캐릭터</div>';try{if(ch)portrait=imageTag(ch,'fc-slot-character-image',characterDisplay(ch));}catch(e){console.warn('캐릭터 이미지 표시 실패',e)}const label=slot.displayName||('인자 '+(index+1));return '<div class="card span6" style="box-shadow:none;border:1px solid var(--line);min-width:0"><div style="display:flex;gap:12px;align-items:flex-start"><div style="width:76px;flex:none;text-align:center">'+portrait+'</div><div style="min-width:0;flex:1"><div class="row between" style="gap:8px"><input aria-label="인자 칸 이름" value="'+escapeHtml(label)+'" oninput="updateFactorCompareSlotName('+slot.id+',this.value)" style="font-weight:700;min-width:0;flex:1"><button class="btn" type="button" onclick="removeFactorCompareSlot('+slot.id+')" '+(factorCompareSlots.length<=2?'disabled':'')+'>칸 삭제</button></div><div class="muted" style="font-size:12px;margin-top:8px">'+(slot.files.length?'등록 사진 '+slot.files.length+'장':'아직 사진을 선택하지 않았습니다.')+'</div><div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn primary" type="button" onclick="document.getElementById(\'fcFiles'+slot.id+'\').click()">사진 인식</button><input id="fcFiles'+slot.id+'" type="file" accept="image/*" multiple style="display:none" onchange="updateFactorCompareFiles('+slot.id+',this.files)"><button class="btn" type="button" onclick="openFactorCompareEditor('+slot.id+')">인자 확인 · 수정</button><button class="btn" type="button" onclick="openFactorCompareDetail('+slot.id+')">상세</button><span class="muted" style="font-size:12px">'+slot.records.length+'개 인자</span></div></div></div><div id="fcStatus'+slot.id+'" class="muted" aria-live="polite" style="font-size:12px;margin-top:8px"></div><div class="fc-slot-skills" style="margin-top:12px"><strong style="font-size:13px">획득 가능한 스킬</strong><div style="margin-top:6px">'+factorCompareSkillSummaryHtml(slot)+'</div></div></div>';}).join('');
+ loadFactorCompareSkillIcons();
 }function factorCompareRecordHtml(id,rec,i){const editor='<div class="fc-edit-fields"><input list="fcKnownFactorNames" aria-label="백인자 이름" placeholder="인자 이름 검색" value="'+escapeHtml(rec.name||'')+'" oninput="updateFactorCompareRecordName('+id+','+i+',this.value)"><select aria-label="별 개수" onchange="updateFactorCompareRecordStars('+id+','+i+',this.value)"><option value="0" '+(!rec.stars?'selected':'')+'>별수 확인</option>'+[1,2,3].map(n=>'<option value="'+n+'" '+(rec.stars===n?'selected':'')+'>'+n+'성</option>').join('')+'</select></div>';const display='<div class="fc-record-display"><strong>'+escapeHtml(rec.name||'이름 미인식')+'</strong><span>'+(rec.stars||'?')+'성</span><button class="btn" type="button" onclick="editFactorCompareRecord('+id+','+i+')">수정</button></div>';return '<div class="fc-record '+(rec.needsReview?'needs-review':'')+'">'+(rec.needsReview?editor:display)+'<button class="fc-remove" type="button" aria-label="삭제" onclick="removeFactorCompareRecord('+id+','+i+')">×</button>'+(rec.needsReview?'<small>목록에서 이름을 찾지 못했습니다. 원본과 비교해 주세요.</small>':'<small class="fc-match-label">인게임 백인자 목록 이름 일치</small>')+'</div>';}
 
 function findFactorCompareCharacter(slot){
@@ -1923,16 +1924,59 @@ function detectFactorCompareCharacter(slot,text){
 }
 function openFactorCompareEditor(id){const slot=factorCompareSlots.find(x=>x.id===id),modal=$('factorCompareEditor');if(!slot||!modal)return;modal.dataset.slotId=String(id);$('fcEditorTitle').textContent=(slot.displayName||('인자 '+(factorCompareSlots.indexOf(slot)+1)))+' · 사진 확인 및 수정';$('fcEditorGallery').innerHTML=slot.files.length?slot.files.map((f,i)=>'<figure class="fc-photo"><img alt="인자 원본 사진 '+(i+1)+'" src="'+URL.createObjectURL(f)+'"></figure>').join(''):'<div class="notice">사진을 먼저 추가해 주세요.</div>';$('fcEditorRecords').innerHTML=(slot.records||[]).map((rec,i)=>factorCompareRecordHtml(id,rec,i)).join('');$('fcKnownFactorNames').innerHTML=FACTOR_KNOWN_NAMES.map(n=>'<option value="'+escapeHtml(n)+'"></option>').join('');const diag=$('fcEditorDiagnostics');if(diag)diag.innerHTML='';const learningStatus=$('fcLearningStatus');if(learningStatus)learningStatus.textContent='수정한 인자명은 OCR 원문과 정답만 익명으로 공유 학습에 사용됩니다. 원본 사진은 전송하지 않습니다.';modal.classList.add('open');document.body.classList.add('fc-modal-open');}
 function closeFactorCompareEditor(){const modal=$('factorCompareEditor');if(!modal)return;const slot=factorCompareSlots.find(x=>x.id===Number(modal.dataset.slotId));modal.classList.remove('open');document.body.classList.remove('fc-modal-open');$('fcEditorGallery').querySelectorAll('img').forEach(img=>{const src=img.getAttribute('src');if(src&&src.startsWith('blob:'))URL.revokeObjectURL(src)});$('fcEditorGallery').innerHTML='';renderFactorCompareSlots();renderFactorCompareSummary();persistFactorCompareState();if(slot)saveFactorCompareCorrections(slot).catch(e=>console.warn('공유 학습 저장 실패',e));}
-function factorCompareSkillIcon(name){
- const n=normalizeFactorName(name);
- const file=id=>'https://umamusu.wiki/wiki/Special:Redirect/file/Game_Skill_Icon_'+id+'.png';
- // 인게임에서 사용하는 스킬 아이콘 원본(정사각형)을 효과 계열별로 연결합니다.
- if(/경기장|거리|우마스메|날씨|맑은|흐린|비오는|눈오는|방향|양호|진창|계절|그룹|단독|대항의식|복병|집중마크|심퍼시|야간|교류대상/.test(n))return file('20014');
- if(/견제|긴장|주저|심리전|트릭|방해|속박|위협|압박/.test(n))return file('20011');
- if(/회복|힐|스태미나킵|심호흡|외장탱크|여유|숨고르기/.test(n))return file('10062');
- if(/가속|추진|기어|돌파|급강하|상승기류|직선주파|스프린트/.test(n))return file('20112');
- if(/포지션|위치|전개|작전|코너|추월|빠져나갈|자리|페이스/.test(n))return file('20291');
- return file('10011');
+let factorCompareSkillIconMap={};
+let factorCompareSkillIconLoadPromise=null;
+function factorCompareSkillIcon(name){return factorCompareSkillIconMap[normalizeFactorName(name)]||'';}
+function factorCompareCollectStrings(value,out,depth=0){
+ if(depth>7||value==null)return;
+ if(typeof value==='string'){if(/[가-힣]/.test(value))out.push(value);return;}
+ if(Array.isArray(value)){value.forEach(v=>factorCompareCollectStrings(v,out,depth+1));return;}
+ if(typeof value==='object')Object.values(value).forEach(v=>factorCompareCollectStrings(v,out,depth+1));
+}
+function factorCompareSkillRecords(payload){
+ if(Array.isArray(payload))return payload;
+ if(payload&&typeof payload==='object'){
+  for(const k of ['skills','data','items','results'])if(Array.isArray(payload[k]))return payload[k];
+  return Object.entries(payload).filter(([k,v])=>/^\d+$/.test(k)&&v&&typeof v==='object').map(([id,v])=>({id,...v}));
+ }
+ return [];
+}
+async function loadFactorCompareSkillIcons(){
+ if(factorCompareSkillIconLoadPromise)return factorCompareSkillIconLoadPromise;
+ factorCompareSkillIconLoadPromise=(async()=>{
+  try{
+   const cached=localStorage.getItem('fc-skill-icon-map-v2');
+   if(cached){const parsed=JSON.parse(cached);if(parsed&&typeof parsed==='object')factorCompareSkillIconMap=parsed;}
+   const manifest=await fetch('https://gametora.com/data/manifests/umamusume.json',{cache:'force-cache'}).then(r=>{if(!r.ok)throw Error('GameTora manifest HTTP '+r.status);return r.json();});
+   const skillHash=manifest.skills,koHash=manifest['ko/skills'];
+   if(!skillHash||!koHash)throw Error('GameTora 스킬 데이터 경로를 찾지 못했습니다.');
+   const [rawSkills,koPayload]=await Promise.all([
+    fetch('https://gametora.com/data/umamusume/skills.'+skillHash+'.json',{cache:'force-cache'}).then(r=>{if(!r.ok)throw Error('스킬 데이터 HTTP '+r.status);return r.json();}),
+    fetch('https://gametora.com/data/umamusume/ko/skills.'+koHash+'.json',{cache:'force-cache'}).then(r=>{if(!r.ok)throw Error('한국어 스킬명 HTTP '+r.status);return r.json();})
+   ]);
+   const localizedById=new Map();
+   if(Array.isArray(koPayload))koPayload.forEach(v=>{const id=v?.id??v?.skill_id??v?.skillId;if(id!=null)localizedById.set(String(id),v);});
+   else if(koPayload&&typeof koPayload==='object')Object.entries(koPayload).forEach(([k,v])=>{if(/^\d+$/.test(k))localizedById.set(k,v);});
+   const next={};
+   factorCompareSkillRecords(rawSkills).forEach(skill=>{
+    const id=String(skill.id??skill.skill_id??skill.skillId??'');if(!id)return;
+    const iconId=skill.loc?.en?.iconid??skill.iconid??skill.iconId??skill.icon_id;if(iconId==null)return;
+    const names=[];
+    factorCompareCollectStrings(skill.loc?.ko,names);
+    factorCompareCollectStrings(skill.ko,names);
+    factorCompareCollectStrings(skill.name_ko,names);
+    factorCompareCollectStrings(localizedById.get(id),names);
+    names.forEach(n=>{const key=normalizeFactorName(n);if(key&&n.length<80)next[key]=Number(iconId);});
+   });
+   if(Object.keys(next).length){factorCompareSkillIconMap=next;try{localStorage.setItem('fc-skill-icon-map-v2',JSON.stringify(next));}catch(e){}}
+   document.querySelectorAll('[data-fc-skill-name]').forEach(img=>{
+    const id=factorCompareSkillIcon(img.dataset.fcSkillName);
+    if(id){img.src='https://gametora.com/images/umamusume/skill_icons/utx_ico_skill_'+id+'.png';img.hidden=false;}else img.hidden=true;
+   });
+   console.info('GameTora 스킬 아이콘 이름 대조:',Object.keys(factorCompareSkillIconMap).length,'개 한국어 명칭');
+  }catch(e){console.warn('GameTora 스킬 아이콘 데이터 연결 실패',e);}
+ })();
+ return factorCompareSkillIconLoadPromise;
 }
 function factorCompareSkillSummaryHtml(slot){
  // 계절 각성 인자는 계승 시 대응하는 우마무스메 스킬을 주므로,
@@ -1991,7 +2035,7 @@ function factorCompareSkillSummaryHtml(slot){
   ["아오하루 연소・속",200],["우리가 달리는 여정",200],["언제까지나 건강하게",200]
  ].forEach(([n,p])=>costs[normalizeFactorName(n)]=p);
  const grouped=new Map();distinct.forEach(n=>{const p=costs[normalizeFactorName(n)];if(p){if(!grouped.has(p))grouped.set(p,[]);grouped.get(p).push(n)}});
- return [...grouped.entries()].sort((a,b)=>a[0]-b[0]).map(([p,names])=>'<details class="fc-skill-group"><summary><strong>'+p+'pt</strong><span>'+names.length+'종</span><span class="fc-skill-chevron">⌄</span></summary><div class="fc-skill-items">'+names.sort((a,b)=>a.localeCompare(b,'ko')).map(name=>'<div class="fc-skill-item"><img class="fc-skill-icon" src="'+factorCompareSkillIcon(name)+'" alt="'+escapeHtml(name)+' 스킬 아이콘" loading="lazy" onerror="this.onerror=null;this.src=\'https://umamusu.wiki/wiki/Special:Redirect/file/Game_Skill_Icon_10011.png\'"><span>'+escapeHtml(name)+'</span></div>').join('')+'</div></details>').join('')||'<div class="muted">획득 가능한 스킬이 아직 없습니다.</div>';
+ return [...grouped.entries()].sort((a,b)=>a[0]-b[0]).map(([p,names])=>'<details class="fc-skill-group"><summary><strong>'+p+'pt</strong><span>'+names.length+'종</span><span class="fc-skill-chevron">⌄</span></summary><div class="fc-skill-items">'+names.sort((a,b)=>a.localeCompare(b,'ko')).map(name=>'<div class="fc-skill-item"><img class="fc-skill-icon" data-fc-skill-name="'+escapeHtml(name)+'" src="" alt="'+escapeHtml(name)+' 스킬 아이콘" loading="lazy" hidden><span>'+escapeHtml(name)+'</span></div>').join('')+'</div></details>').join('')||'<div class="muted">획득 가능한 스킬이 아직 없습니다.</div>';
 }
 function renderFactorCompareSummary(){const host=$('factorCompareSummary');if(host)host.innerHTML='<div class="muted">각 인자 세트 안에서 획득 가능한 스킬을 확인해 주세요.</div>';}function editFactorCompareRecord(id,index){const slot=factorCompareSlots.find(x=>x.id===id);if(!slot||!slot.records[index])return;slot.records[index].needsReview=true;$('fcEditorRecords').innerHTML=slot.records.map((rec,i)=>factorCompareRecordHtml(id,rec,i)).join('');}
 function updateFactorCompareFiles(id,files){const slot=factorCompareSlots.find(x=>x.id===id);const selected=Array.from(files||[]);if(!slot||!selected.length)return;slot.files=[...(slot.files||[]),...selected];renderFactorCompareSlots();persistFactorCompareState();recognizeFactorCompareSlot(id);}

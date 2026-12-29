@@ -1281,7 +1281,7 @@ pairList.sort((a,b)=>b.affinityFit-a.affinityFit||b.parentGoalFit-a.parentGoalFi
      continue;
     }
     if(ensureFactorSource(donor,key,new Set(nextSeen))){
-     const stars=Math.min(parentDefaultStars,remain);
+     const stars=Math.min(3,remain);
      addPlannedFactor(donor,key,stars,{aptitudeBoostFor:node.nodeKey});
      remain-=stars;
     }
@@ -1303,7 +1303,7 @@ pairList.sort((a,b)=>b.affinityFit-a.affinityFit||b.parentGoalFit-a.parentGoalFi
   for(const need of needs){
    let remain=need.missing;
    const styleFactor=['front_runner','pace_chaser','late_surger','end_closer'].includes(need.key);
-   const eligible=traineeFactorAssignments.filter(node=>!hasFactorType(node,need.key)&&nodeRank(node.nodeRef,need.key)<6)
+   const eligible=traineeFactorAssignments.filter(node=>!hasFactorType(node,need.key))
     .map(node=>({...node,_sharedG1Potential:previewSharedG1Potential(node,need.key)}))
     .filter(node=>node._sharedG1Potential>=0)
     .sort((a,b)=>{
@@ -1315,7 +1315,7 @@ pairList.sort((a,b)=>b.affinityFit-a.affinityFit||b.parentGoalFit-a.parentGoalFi
    for(const node of eligible){
     if(remain<=0)break;
     if(hasFactorType(node,need.key)||!ensureFactorSource(node.nodeRef,need.key))continue;
-    const stars=Math.min(parentDefaultStars,remain);
+    const stars=Math.min(3,remain);
     node.assignedFactors.push({type:need.key,stars,traineePriority:true});
     remain-=stars;
     addPlannedFactor(node.nodeRef,need.key,stars,{traineePriority:true});

@@ -1980,37 +1980,51 @@ async function loadFactorCompareSkillIcons(){
  if(factorCompareSkillIconLoadPromise)return factorCompareSkillIconLoadPromise;
  factorCompareSkillIconLoadPromise=(async()=>{
   try{
-   const cached=localStorage.getItem('fc-skill-icon-map-v4');
-   if(cached){const parsed=JSON.parse(cached);if(parsed&&typeof parsed==='object'){factorCompareSkillIconMap=parsed.icons||parsed;factorCompareSkillCostMap=parsed.costs||{};}}
+   const cacheKey='fc-skill-map-v5';
+   const cached=localStorage.getItem(cacheKey);
+   if(cached){
+    const parsed=JSON.parse(cached);
+    if(parsed&&typeof parsed==='object'){
+     factorCompareSkillIconMap=parsed.icons||{};
+     factorCompareSkillCostMap=parsed.costs||{};
+    }
+   }
    const manifest=await fetch('https://gametora.com/data/manifests/umamusume.json',{cache:'force-cache'}).then(r=>{if(!r.ok)throw Error('GameTora manifest HTTP '+r.status);return r.json();});
-   const skillHash=manifest.skills,koHash=manifest['ko/skills'];
-   if(!skillHash||!koHash)throw Error('GameTora 스킬 데이터 경로를 찾지 못했습니다.');
-   const [rawSkills,koPayload]=await Promise.all([
-    fetch('https://gametora.com/data/umamusume/skills.'+skillHash+'.json',{cache:'force-cache'}).then(r=>{if(!r.ok)throw Error('스킬 데이터 HTTP '+r.status);return r.json();}),
+   const koHash=manifest['ko/skills'];
+   if(!koHash)throw Error('한국어 스킬명 데이터 경로를 찾지 못했습니다.');
+   const [normalizedSkills,koPayload]=await Promise.all([
+    fetch('https://raw.githubusercontent.com/thdabezt/uma-course-skill-ranker/main/data/normalized/skills.json',{cache:'force-cache'}).then(r=>{if(!r.ok)throw Error('스킬 메타 데이터 HTTP '+r.status);return r.json();}),
     fetch('https://gametora.com/data/umamusume/ko/skills.'+koHash+'.json',{cache:'force-cache'}).then(r=>{if(!r.ok)throw Error('한국어 스킬명 HTTP '+r.status);return r.json();})
    ]);
    const localizedById=new Map();
-   if(Array.isArray(koPayload))koPayload.forEach((v,i)=>{const id=v?.id??v?.skill_id??v?.skillId;localizedById.set(String(id??i),v);});
-   else if(koPayload&&typeof koPayload==='object'){
-    const nested=factorCompareSkillRecords(koPayload);
-    if(nested.length)nested.forEach((v,i)=>{const id=v?.id??v?.skill_id??v?.skillId;localizedById.set(String(id??i),v);});
-    Object.entries(koPayload).forEach(([k,v])=>{if(/^\d+$/.test(k))localizedById.set(k,v);});
+   if(Array.isArray(koPayload)){
+    koPayload.forEach((v,i)=>{const id=v?.id??v?.skill_id??v?.skillId;localizedById.set(String(id??i),v);});
+   }else if(koPayload&&typeof koPayload==='object'){
+    Object.entries(koPayload).forEach(([id,value])=>{if(/^\d+$/.test(id))localizedById.set(id,value);});
    }
-   const next={},nextCosts={};
-   factorCompareSkillRecords(rawSkills).forEach((skill,index)=>{
-    const id=String(skill.id??skill.skill_id??skill.skillId??index);
-    const iconId=skill.loc?.en?.iconid??skill.iconid??skill.iconId??skill.icon_id;if(iconId==null)return;
-    const localized=localizedById.get(id)??localizedById.get(String(index));
-    const names=factorCompareExtractSkillNames(skill,localized);
-    const cost=factorCompareExtractSkillCost(skill);
-    names.forEach(n=>{
-     const key=normalizeFactorName(n);
+   const nextIcons={},nextCosts={};
+   const skills=Array.isArray(normalizedSkills)?normalizedSkills:factorCompareSkillRecords(normalizedSkills);
+   skills.forEach(skill=>{
+    const id=String(skill.id??skill.skill_id??skill.skillId??'');
+    if(!id)return;
+    const localized=localizedById.get(id);
+    if(localized==null)return;
+    const names=factorCompareExtractSkillNames({},localized);
+    const iconId=skill.iconId??skill.icon_id??skill.iconid;
+    const rawCost=skill.baseCost??skill.base_cost??skill.skillPointCost??skill.skill_point_cost;
+    const cost=Number(rawCost);
+    names.forEach(name=>{
+     const key=normalizeFactorName(name);
      if(!key)return;
-     next[key]=Number(iconId);
-     if(cost)nextCosts[key]=cost;
+     if(iconId!=null&&Number(iconId)>0)nextIcons[key]=Number(iconId);
+     if(Number.isFinite(cost)&&cost>0&&cost<1000)nextCosts[key]=cost;
     });
    });
-   if(Object.keys(next).length){factorCompareSkillIconMap=next;factorCompareSkillCostMap=nextCosts;try{localStorage.setItem('fc-skill-icon-map-v4',JSON.stringify({icons:next,costs:nextCosts}));}catch(e){}}
+   if(Object.keys(nextIcons).length){
+    factorCompareSkillIconMap=nextIcons;
+    factorCompareSkillCostMap=nextCosts;
+    try{localStorage.setItem(cacheKey,JSON.stringify({icons:nextIcons,costs:nextCosts}));}catch(e){}
+   }
    document.querySelectorAll('[data-fc-skill-name]').forEach(img=>{
     const id=factorCompareSkillIcon(img.dataset.fcSkillName);
     const placeholder=img.parentElement.querySelector('.fc-skill-icon-placeholder');
@@ -2018,15 +2032,21 @@ async function loadFactorCompareSkillIcons(){
     img.onerror=()=>{img.hidden=true;img.removeAttribute('src');if(placeholder)placeholder.hidden=false;};
     if(id){
      img.hidden=true;
-     img.src='https://static.inven.co.kr/image_2011/site_image/uma/skillicon/skillicon_'+id+'.png';
+     img.src='https://gametora.com/images/umamusume/skill_icons/utx_ico_skill_'+id+'.png';
      if(img.complete&&img.naturalWidth>0){img.hidden=false;if(placeholder)placeholder.hidden=true;}
     }else{
      img.hidden=true;img.removeAttribute('src');if(placeholder)placeholder.hidden=false;
     }
    });
-   console.info('GameTora 아이콘 ID + 인벤 아이콘/비용 대조:',Object.keys(factorCompareSkillIconMap).length,'개 아이콘 명칭 /',Object.keys(factorCompareSkillCostMap).length,'개 비용 명칭');
+   console.info('스킬 DB 대조 완료:',Object.keys(factorCompareSkillIconMap).length,'개 한국어 아이콘 명칭 /',Object.keys(factorCompareSkillCostMap).length,'개 한국어 비용 명칭');
    if(Object.keys(nextCosts).length)renderFactorCompareSlots();
-  }catch(e){console.warn('GameTora 스킬 아이콘 데이터 연결 실패',e);}
+  }catch(e){
+   console.warn('스킬 DB 연결 실패',e);
+   document.querySelectorAll('[data-fc-skill-name]').forEach(img=>{
+    const id=factorCompareSkillIcon(img.dataset.fcSkillName);
+    if(id)img.src='https://gametora.com/images/umamusume/skill_icons/utx_ico_skill_'+id+'.png';
+   });
+  }
  })();
  return factorCompareSkillIconLoadPromise;
 }

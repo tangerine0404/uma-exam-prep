@@ -1006,7 +1006,7 @@ function runAutoRecommendationCore(){
   const common=G1_RACES.filter(ev=>nodeCanRaceEvent(a,ev)&&nodeCanRaceEvent(b,ev));
   const byTurn=new Map();
   common.forEach(ev=>{const turn=Number(ev.turn);const current=byTurn.get(turn);if(!current||raceFactorExpectedSkillPointValue([ev.name])>raceFactorExpectedSkillPointValue([current.name]))byTurn.set(turn,ev);});
-  return [...byTurn.values()].map(ev=>ev.name);
+  return [...new Set([...byTurn.values()].map(ev=>ev.name))];
  };
  const makeBranch=(rootId,rootTargets)=>{
   const root=byId.get(rootId),parentRaceKeys=[...new Set(G1_RACES.filter(ev=>baseCanRaceEvent(root,ev)===true).flatMap(ev=>[ev.surface==='Dirt'?'dirt':'turf',({Sprint:'sprint',Mile:'mile',Medium:'medium',Long:'long'})[ev.distance]]))],keys=['turf','dirt','sprint','mile','medium','long'];
@@ -1045,7 +1045,9 @@ function runAutoRecommendationCore(){
       const aptitudeOverall=aptitudeKeys.reduce((sum,k)=>sum+rankValue(ch.aptitude?.[k]),0);
       const lineageOverlap=[...pathUsed].filter(other=>Number(other)!==id&&Number(other)!==Number(trainee.charId)).reduce((sum,other)=>sum+scorePair(other,id),0);
       // 공통 G1은 같은 턴에 열리는 다른 레이스도 각각 집계합니다.
-      const sharedCareerG1=new Set(G1_RACES.filter(ev=>baseCanRaceEvent(parentCh,ev)===true&&characterCanRunRaceName(ch,ev.name)&&parentPotentialRank(parentCh,ev.surface==='Dirt'?'dirt':'turf')>=3&&parentPotentialRank(parentCh,({Sprint:'sprint',Mile:'mile',Medium:'medium',Long:'long'})[ev.distance])>=3&&parentPotentialRank(ch,ev.surface==='Dirt'?'dirt':'turf')>=3&&parentPotentialRank(ch,({Sprint:'sprint',Mile:'mile',Medium:'medium',Long:'long'})[ev.distance])>=3).map(ev=>Number(ev.turn))).size;
+      const sharedCareerEvents=G1_RACES.filter(ev=>baseCanRaceEvent(parentCh,ev)===true&&characterCanRunRaceName(ch,ev.name)&&parentPotentialRank(parentCh,ev.surface==='Dirt'?'dirt':'turf')>=3&&parentPotentialRank(parentCh,({Sprint:'sprint',Mile:'mile',Medium:'medium',Long:'long'})[ev.distance])>=3&&parentPotentialRank(ch,ev.surface==='Dirt'?'dirt':'turf')>=3&&parentPotentialRank(ch,({Sprint:'sprint',Mile:'mile',Medium:'medium',Long:'long'})[ev.distance])>=3);
+      const sharedByTurn=new Map();sharedCareerEvents.forEach(ev=>{const turn=Number(ev.turn),old=sharedByTurn.get(turn);if(!old||raceFactorExpectedSkillPointValue([ev.name])>raceFactorExpectedSkillPointValue([old.name]))sharedByTurn.set(turn,ev);});
+      const sharedCareerG1=new Set([...sharedByTurn.values()].map(ev=>ev.name)).size;
       const stageBonus=depth===1?18:depth===2?10:depth===3?4:1;
       // 실제로 인자를 배정할 수 있는 세대만 인자 기여도를 반영하고, 각 수령자-부모-조부모의 인접 3자 상성과 공통 G1을 평가합니다.
       const factorScore=Math.min(300,factorDonorPotential)*20+Math.min(300,parentFactorPotential)*5+Math.min(300,grandparentFactorPotential)*5+goalStars*stageBonus+canReceive*stageBonus;
@@ -1083,6 +1085,7 @@ function runAutoRecommendationCore(){
   const objectives=nodes.map(node=>CAREER_OBJECTIVES[node?.ch?.baseName]||[]);
   const turns=[...new Set([...G1_RACES.map(ev=>Number(ev.turn)),...objectives.flatMap(list=>list.map(o=>Number(o.turn)))])].sort((a,b)=>a-b);
   const aptitudeFor=(node,ev)=>nodeRank(node,ev.surface==='Dirt'?'dirt':'turf')+nodeRank(node,({Sprint:'sprint',Mile:'mile',Medium:'medium',Long:'long'})[ev.distance]);
+  const usedRaceNames=nodes.map(()=>new Set()),sharedRaceNames=edges.map(()=>new Set());
   for(const turn of turns){
    const options=nodes.map((node,index)=>{
     const objective=objectives[index].find(o=>Number(o.turn)===turn);
@@ -1090,6 +1093,7 @@ function runAutoRecommendationCore(){
     let eligible=G1_RACES.filter(ev=>Number(ev.turn)===turn&&nodeCanRaceEvent(node,ev));
     if(goalOptions.length)eligible=eligible.filter(ev=>goalOptions.some(x=>x.name===ev.name&&Number(x.turn??objective.turn)===turn));
     else if(objective)eligible=[];
+    else eligible=eligible.filter(ev=>!usedRaceNames[index].has(ev.name));
     if(!objective)eligible=[null,...eligible];
     if(!eligible.length)eligible=[null];
     return eligible;
@@ -1098,7 +1102,7 @@ function runAutoRecommendationCore(){
    const chosen=Array(nodes.length).fill(null);
    const visit=(index,hintValue,raceCount,aptitudeTotal)=>{
     if(index===nodes.length){
-     const shared=edges.reduce((sum,[a,b])=>sum+(chosen[a]&&chosen[b]&&chosen[a].name===chosen[b].name?1:0),0);
+     const shared=edges.reduce((sum,[a,b],edgeIndex)=>sum+(chosen[a]&&chosen[b]&&chosen[a].name===chosen[b].name&&!sharedRaceNames[edgeIndex].has(chosen[a].name)?1:0),0);
      const candidate={shared,hintValue,raceCount,aptitudeTotal,names:chosen.map(ev=>ev?.name||'')};
      if(!best||candidate.shared>best.shared||candidate.shared===best.shared&&(candidate.hintValue>best.hintValue||candidate.hintValue===best.hintValue&&(candidate.raceCount>best.raceCount||candidate.raceCount===best.raceCount&&(candidate.aptitudeTotal>best.aptitudeTotal||candidate.aptitudeTotal===best.aptitudeTotal&&candidate.names.join('|')<best.names.join('|')))))best={...candidate,chosen:[...chosen]};
      return;
@@ -1110,13 +1114,14 @@ function runAutoRecommendationCore(){
     chosen[index]=null;
    };
    visit(0,0,0,0);
-   (best?.chosen||chosen).forEach((ev,index)=>{if(ev)schedules[index].push({...ev,rotationType:objectives[index].some(o=>Number(o.turn)===turn&&(o.options||[]).some(x=>x.grade==='G1'&&x.name===ev.name))?'goal':'additional'});});
+   (best?.chosen||chosen).forEach((ev,index)=>{if(ev){schedules[index].push({...ev,rotationType:objectives[index].some(o=>Number(o.turn)===turn&&(o.options||[]).some(x=>x.grade==='G1'&&x.name===ev.name))?'goal':'additional'});usedRaceNames[index].add(ev.name);}});
+   edges.forEach(([a,b],edgeIndex)=>{const left=(best?.chosen||chosen)[a],right=(best?.chosen||chosen)[b];if(left&&right&&left.name===right.name)sharedRaceNames[edgeIndex].add(left.name);});
   }
   return new Map(nodes.map((node,index)=>[node.nodeKey,schedules[index]]));
  };
  const actualSharedG1=(rotationA,rotationB)=>{
   const byTurn=new Map((rotationB||[]).map(ev=>[Number(ev.turn),ev]));
-  return (rotationA||[]).filter(ev=>byTurn.get(Number(ev.turn))?.name===ev.name).map(ev=>ev.name);
+  return [...new Set((rotationA||[]).filter(ev=>byTurn.get(Number(ev.turn))?.name===ev.name).map(ev=>ev.name))];
  };
  const parentCareerStats=(node,rotationOverride=null)=>{
   const ch=node?.ch,objectives=CAREER_OBJECTIVES[ch?.baseName]||[],required=objectives.filter(o=>(o.options||[]).some(x=>x.grade==='G1'));

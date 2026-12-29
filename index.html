@@ -2008,9 +2008,12 @@ async function recognizeFactorCompareSlot(id){
    // 캐릭터 이름은 백인자 타일 OCR과 별도로 원본 스크린샷에서 판독한다.
    try{const headerCrop=document.createElement('canvas');const headerX=Math.floor(img.naturalWidth*.32),headerY=0;headerCrop.width=Math.max(1,Math.floor(img.naturalWidth*.48));headerCrop.height=Math.max(1,Math.floor(img.naturalHeight*.28));const hctx=headerCrop.getContext('2d');hctx.fillStyle='#fff';hctx.fillRect(0,0,headerCrop.width,headerCrop.height);hctx.drawImage(img,headerX,headerY,headerCrop.width,headerCrop.height,0,0,headerCrop.width,headerCrop.height);const headerRead=await worker.recognize(headerCrop);const headerText=String(headerRead.data.text||'');detectFactorCompareCharacter(slot,headerText);lastRaw+='\n[캐릭터 이름 고정영역 OCR · 중앙 오른쪽 32~80%×상단 28%] '+headerText.replace(/\s+/g,' ').trim().slice(0,500);}catch(e){lastRaw+='\n[캐릭터 이름 OCR 오류] '+String(e&&e.message||e);}
    const info=detectFactorCompareTiles(img);lastInfo=info;
-   const allTiles=info.tiles.filter(t=>!t.cut),tiles=allTiles;
+   // 별 타일의 배경색으로 인자 종류를 구분하고, 백인자만 OCR/등록한다.
+   const allTiles=info.tiles.filter(t=>!t.cut);
+   const tiles=allTiles.filter(t=>t.kind==='white');
+   const ignoredColored=allTiles.length-tiles.length;
    totalDetected+=allTiles.length;totalWhite+=tiles.length;lastTiles=tiles;
-   lastRaw+='\n===== 사진 '+(f+1)+' / 전체 '+slot.files.length+'장 · 검출 '+allTiles.length+'개 · 백인자 '+tiles.length+'개 =====';
+   lastRaw+='\n===== 사진 '+(f+1)+' / 전체 '+slot.files.length+'장 · 전체 인자 영역 '+allTiles.length+'개 · 백인자 '+tiles.length+'개 · 청/적/녹인자 제외 '+ignoredColored+'개 =====';
    for(let n=0;n<tiles.length;n++){
     const tile=tiles[n],tileNo=totalProcessed+1;
     if(status)status.textContent='백인자 OCR '+tileNo+'/'+(totalWhite)+' · 사진 '+(f+1)+'/'+slot.files.length;

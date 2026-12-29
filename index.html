@@ -1913,7 +1913,10 @@ function factorCompareSkillSummaryHtml(slot){
   '봄 각성':'봄 우마무스메○',
   '여름 각성':'여름 우마무스메○',
   '가을 각성':'가을 우마무스메○',
-  '겨울 각성':'겨울 우마무스메○'
+  '겨울 각성':'겨울 우마무스메○',
+  // 레이스 인자 계승 보상도 대응 스킬 인자와 동일한 종류로 집계
+  '전 일본 주니어 우준':'야간○',
+  '카시와 기념':'후나바시 경기장○'
  };
  const rewardByFactor=new Map(Object.entries(factorSkillRewards).map(([factor,skill])=>[normalizeFactorName(factor),skill]));
  const distinct=new Map();

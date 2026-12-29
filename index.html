@@ -1955,17 +1955,21 @@ async function loadFactorCompareSkillIcons(){
     fetch('https://gametora.com/data/umamusume/ko/skills.'+koHash+'.json',{cache:'force-cache'}).then(r=>{if(!r.ok)throw Error('한국어 스킬명 HTTP '+r.status);return r.json();})
    ]);
    const localizedById=new Map();
-   if(Array.isArray(koPayload))koPayload.forEach(v=>{const id=v?.id??v?.skill_id??v?.skillId;if(id!=null)localizedById.set(String(id),v);});
-   else if(koPayload&&typeof koPayload==='object')Object.entries(koPayload).forEach(([k,v])=>{if(/^\d+$/.test(k))localizedById.set(k,v);});
+   if(Array.isArray(koPayload))koPayload.forEach((v,i)=>{const id=v?.id??v?.skill_id??v?.skillId;localizedById.set(String(id??i),v);});
+   else if(koPayload&&typeof koPayload==='object'){
+    const nested=factorCompareSkillRecords(koPayload);
+    if(nested.length)nested.forEach((v,i)=>{const id=v?.id??v?.skill_id??v?.skillId;localizedById.set(String(id??i),v);});
+    Object.entries(koPayload).forEach(([k,v])=>{if(/^\d+$/.test(k))localizedById.set(k,v);});
+   }
    const next={};
-   factorCompareSkillRecords(rawSkills).forEach(skill=>{
-    const id=String(skill.id??skill.skill_id??skill.skillId??'');if(!id)return;
+   factorCompareSkillRecords(rawSkills).forEach((skill,index)=>{
+    const id=String(skill.id??skill.skill_id??skill.skillId??index);
     const iconId=skill.loc?.en?.iconid??skill.iconid??skill.iconId??skill.icon_id;if(iconId==null)return;
     const names=[];
     factorCompareCollectStrings(skill.loc?.ko,names);
     factorCompareCollectStrings(skill.ko,names);
     factorCompareCollectStrings(skill.name_ko,names);
-    factorCompareCollectStrings(localizedById.get(id),names);
+    factorCompareCollectStrings(localizedById.get(id)??localizedById.get(String(index)),names);
     names.forEach(n=>{const key=normalizeFactorName(n);if(key&&n.length<80)next[key]=Number(iconId);});
    });
    if(Object.keys(next).length){factorCompareSkillIconMap=next;try{localStorage.setItem('fc-skill-icon-map-v2',JSON.stringify(next));}catch(e){}}

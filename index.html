@@ -1002,11 +1002,8 @@ function runAutoRecommendationCore(){
  targetNames=[0,1].map(i=>potentialParentRaceNames(byId.get(Number(fixedParentIds[i]||0))));
 
  const sharedG1=(a,b)=>{
-  // 한 턴에는 한 레이스만 출전할 수 있으므로, 공통 G1도 턴마다 최대 1개만 계산합니다.
-  const common=G1_RACES.filter(ev=>nodeCanRaceEvent(a,ev)&&nodeCanRaceEvent(b,ev));
-  const byTurn=new Map();
-  common.forEach(ev=>{const turn=Number(ev.turn);const current=byTurn.get(turn);if(!current||raceFactorExpectedSkillPointValue([ev.name])>raceFactorExpectedSkillPointValue([current.name]))byTurn.set(turn,ev);});
-  return [...new Set([...byTurn.values()].map(ev=>ev.name))];
+  // 후보 압축용 이론 공통 G1 목록입니다. 최종 점수는 전체 로테이션을 조정한 뒤 계산합니다.
+  return [...new Set(G1_RACES.filter(ev=>nodeCanRaceEvent(a,ev)&&nodeCanRaceEvent(b,ev)).map(ev=>ev.name))];
  };
  const makeBranch=(rootId,rootTargets)=>{
   const root=byId.get(rootId),parentRaceKeys=[...new Set(G1_RACES.filter(ev=>baseCanRaceEvent(root,ev)===true).flatMap(ev=>[ev.surface==='Dirt'?'dirt':'turf',({Sprint:'sprint',Mile:'mile',Medium:'medium',Long:'long'})[ev.distance]]))],keys=['turf','dirt','sprint','mile','medium','long'];
@@ -1046,8 +1043,7 @@ function runAutoRecommendationCore(){
       const lineageOverlap=[...pathUsed].filter(other=>Number(other)!==id&&Number(other)!==Number(trainee.charId)).reduce((sum,other)=>sum+scorePair(other,id),0);
       // 공통 G1은 같은 턴에 열리는 다른 레이스도 각각 집계합니다.
       const sharedCareerEvents=G1_RACES.filter(ev=>baseCanRaceEvent(parentCh,ev)===true&&characterCanRunRaceName(ch,ev.name)&&parentPotentialRank(parentCh,ev.surface==='Dirt'?'dirt':'turf')>=3&&parentPotentialRank(parentCh,({Sprint:'sprint',Mile:'mile',Medium:'medium',Long:'long'})[ev.distance])>=3&&parentPotentialRank(ch,ev.surface==='Dirt'?'dirt':'turf')>=3&&parentPotentialRank(ch,({Sprint:'sprint',Mile:'mile',Medium:'medium',Long:'long'})[ev.distance])>=3);
-      const sharedByTurn=new Map();sharedCareerEvents.forEach(ev=>{const turn=Number(ev.turn),old=sharedByTurn.get(turn);if(!old||raceFactorExpectedSkillPointValue([ev.name])>raceFactorExpectedSkillPointValue([old.name]))sharedByTurn.set(turn,ev);});
-      const sharedCareerG1=new Set([...sharedByTurn.values()].map(ev=>ev.name)).size;
+      const sharedCareerG1=new Set(sharedCareerEvents.map(ev=>ev.name)).size;
       const stageBonus=depth===1?18:depth===2?10:depth===3?4:1;
       // 실제로 인자를 배정할 수 있는 세대만 인자 기여도를 반영하고, 각 수령자-부모-조부모의 인접 3자 상성과 공통 G1을 평가합니다.
       const factorScore=Math.min(300,factorDonorPotential)*20+Math.min(300,parentFactorPotential)*5+Math.min(300,grandparentFactorPotential)*5+goalStars*stageBonus+canReceive*stageBonus;
@@ -1081,47 +1077,56 @@ function runAutoRecommendationCore(){
   return {rootId,root,children,node,aptitudePlan,parentNeeds,parentFactorAssignments,covered:0,missing:0,relation,targetNames:branchNames};
  };
  const optimizeLineageRotations=nodes=>{
-  const edges=[[0,1],[0,2],[0,3],[1,4],[1,5]],schedules=nodes.map(()=>[]);
+  const edges=[[0,1],[0,2],[0,3],[1,4],[1,5]];
   const objectives=nodes.map(node=>CAREER_OBJECTIVES[node?.ch?.baseName]||[]);
-  const turns=[...new Set([...G1_RACES.map(ev=>Number(ev.turn)),...objectives.flatMap(list=>list.map(o=>Number(o.turn)))])].sort((a,b)=>a-b);
-  const aptitudeFor=(node,ev)=>nodeRank(node,ev.surface==='Dirt'?'dirt':'turf')+nodeRank(node,({Sprint:'sprint',Mile:'mile',Medium:'medium',Long:'long'})[ev.distance]);
-  const usedRaceNames=nodes.map(()=>new Set()),sharedRaceNames=edges.map(()=>new Set());
-  for(const turn of turns){
-   const options=nodes.map((node,index)=>{
-    const objective=objectives[index].find(o=>Number(o.turn)===turn);
-    const goalOptions=(objective?.options||[]).filter(x=>x.grade==='G1');
-    let eligible=G1_RACES.filter(ev=>Number(ev.turn)===turn&&nodeCanRaceEvent(node,ev));
-    if(goalOptions.length)eligible=eligible.filter(ev=>goalOptions.some(x=>x.name===ev.name&&Number(x.turn??objective.turn)===turn));
-    else if(objective)eligible=[];
-    else eligible=eligible.filter(ev=>!usedRaceNames[index].has(ev.name));
-    if(!objective)eligible=[null,...eligible];
-    if(!eligible.length)eligible=[null];
-    return eligible;
+  const configs=nodes.map((node,index)=>{
+   const mandatoryTurns=new Set(objectives[index].map(o=>Number(o.turn)));
+   const goalOptionsByTurn=new Map();
+   objectives[index].forEach(o=>{
+    const options=(o.options||[]).filter(x=>x.grade==='G1');
+    if(options.length)goalOptionsByTurn.set(Number(o.turn),G1_RACES.filter(ev=>Number(ev.turn)===Number(o.turn)&&options.some(x=>x.name===ev.name&&Number(x.turn??o.turn)===Number(ev.turn))&&nodeCanRaceEvent(node,ev)));
    });
-   let best=null;
-   const chosen=Array(nodes.length).fill(null);
-   const visit=(index,hintValue,raceCount,aptitudeTotal)=>{
-    if(index===nodes.length){
-     const shared=edges.reduce((sum,[a,b],edgeIndex)=>sum+(chosen[a]&&chosen[b]&&chosen[a].name===chosen[b].name&&!sharedRaceNames[edgeIndex].has(chosen[a].name)?1:0),0);
-     const candidate={shared,hintValue,raceCount,aptitudeTotal,names:chosen.map(ev=>ev?.name||'')};
-     if(!best||candidate.shared>best.shared||candidate.shared===best.shared&&(candidate.hintValue>best.hintValue||candidate.hintValue===best.hintValue&&(candidate.raceCount>best.raceCount||candidate.raceCount===best.raceCount&&(candidate.aptitudeTotal>best.aptitudeTotal||candidate.aptitudeTotal===best.aptitudeTotal&&candidate.names.join('|')<best.names.join('|')))))best={...candidate,chosen:[...chosen]};
-     return;
-    }
-    for(const ev of options[index]){
-     chosen[index]=ev;
-     visit(index+1,hintValue+(ev?raceFactorExpectedSkillPointValue([ev.name]):0),raceCount+(ev?1:0),aptitudeTotal+(ev?aptitudeFor(nodes[index],ev):0));
-    }
-    chosen[index]=null;
-   };
-   visit(0,0,0,0);
-   (best?.chosen||chosen).forEach((ev,index)=>{if(ev){schedules[index].push({...ev,rotationType:objectives[index].some(o=>Number(o.turn)===turn&&(o.options||[]).some(x=>x.grade==='G1'&&x.name===ev.name))?'goal':'additional'});usedRaceNames[index].add(ev.name);}});
-   edges.forEach(([a,b],edgeIndex)=>{const left=(best?.chosen||chosen)[a],right=(best?.chosen||chosen)[b];if(left&&right&&left.name===right.name)sharedRaceNames[edgeIndex].add(left.name);});
+   const optionalEvents=G1_RACES.filter(ev=>!mandatoryTurns.has(Number(ev.turn))&&nodeCanRaceEvent(node,ev));
+   return {mandatoryTurns,goalOptionsByTurn,optionalEvents};
+  });
+  const schedules=nodes.map(()=>new Map());
+  const aptitudeFor=(node,ev)=>nodeRank(node,ev.surface==='Dirt'?'dirt':'turf')+nodeRank(node,({Sprint:'sprint',Mile:'mile',Medium:'medium',Long:'long'})[ev.distance]);
+  const signature=map=>[...map.entries()].sort((a,b)=>a[0]-b[0]).map(([turn,ev])=>turn+':'+ev.name).join('|');
+  const chooseSchedule=index=>{
+   const node=nodes[index],config=configs[index],neighbors=edges.filter(([a,b])=>a===index||b===index).map(([a,b])=>a===index?b:a);
+   const neighborRaceNames=neighbors.map(i=>new Set([...schedules[i].values()].map(ev=>ev.name)));
+   const matchScore=ev=>neighborRaceNames.reduce((sum,set)=>sum+(set.has(ev.name)?1:0),0);
+   const compare=(a,b)=>matchScore(b)-matchScore(a)||raceFactorExpectedSkillPointValue([b.name])-raceFactorExpectedSkillPointValue([a.name])||aptitudeFor(node,b)-aptitudeFor(node,a)||a.name.localeCompare(b.name)||Number(a.turn)-Number(b.turn);
+   const next=new Map(),usedNames=new Set();
+   // G1 육성 목표는 반드시 우선 배정합니다. 같은 턴에 선택지가 여럿이면 다른 혈통과 겹치는 레이스를 택합니다.
+   for(const [turn,options] of [...config.goalOptionsByTurn.entries()].sort((a,b)=>a[0]-b[0])){
+    const selected=[...options].sort(compare)[0];
+    if(selected){next.set(turn,{...selected,rotationType:'goal'});usedNames.add(selected.name);}
+   }
+   // 목표가 없는 턴에는 공통 G1, 70pt 스킬 힌트, 높은 적성 순으로 한 종씩 배정합니다.
+   const optional=[...config.optionalEvents].sort(compare);
+   for(const ev of optional){
+    const turn=Number(ev.turn);
+    if(next.has(turn)||usedNames.has(ev.name))continue;
+    next.set(turn,{...ev,rotationType:'additional'});usedNames.add(ev.name);
+   }
+   return next;
+  };
+  for(let i=0;i<nodes.length;i++)schedules[i]=chooseSchedule(i);
+  // 각 캐릭터의 로테이션을 번갈아 개선해 다섯 상성 연결선의 공통 G1을 함께 늘립니다.
+  for(let pass=0;pass<8;pass++){
+   let changed=false;
+   for(let i=0;i<nodes.length;i++){
+    const next=chooseSchedule(i);
+    if(signature(next)!==signature(schedules[i])){schedules[i]=next;changed=true;}
+   }
+   if(!changed)break;
   }
-  return new Map(nodes.map((node,index)=>[node.nodeKey,schedules[index]]));
+  return new Map(nodes.map((node,index)=>[node.nodeKey,[...schedules[index].values()].sort((a,b)=>Number(a.turn)-Number(b.turn))]));
  };
  const actualSharedG1=(rotationA,rotationB)=>{
-  const byTurn=new Map((rotationB||[]).map(ev=>[Number(ev.turn),ev]));
-  return [...new Set((rotationA||[]).filter(ev=>byTurn.get(Number(ev.turn))?.name===ev.name).map(ev=>ev.name))];
+  const namesB=new Set((rotationB||[]).map(ev=>ev.name));
+  return [...new Set((rotationA||[]).map(ev=>ev.name).filter(name=>namesB.has(name)))];
  };
  const parentCareerStats=(node,rotationOverride=null)=>{
   const ch=node?.ch,objectives=CAREER_OBJECTIVES[ch?.baseName]||[],required=objectives.filter(o=>(o.options||[]).some(x=>x.grade==='G1'));

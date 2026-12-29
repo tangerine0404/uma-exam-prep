@@ -1026,7 +1026,9 @@ function runAutoRecommendationCore(){
   const g1Types=new Set(G1_RACES.filter(ev=>nodeCanRaceEvent(node,ev)).map(ev=>ev.name)).size;
   const mandatoryTurns=new Set(objectives.flatMap(o=>(o.options||[]).map(x=>Number(x.turn??o.turn))));
   const additional=new Set(G1_RACES.filter(ev=>!mandatoryTurns.has(Number(ev.turn))&&baseCanRaceEvent(ch,ev)===true&&nodeCanRaceEvent(node,ev)).map(ev=>Number(ev.turn))).size;
-  const races=G1_RACES.filter(ev=>nodeCanRaceEvent(node,ev)).sort((a,b)=>Number(a.turn)-Number(b.turn));\n  const additionalRaces=races.filter(ev=>!mandatoryTurns.has(Number(ev.turn))).length;\n  return {covered,total:required.length,additional,g1Types,races,additionalRaces};
+  const races=G1_RACES.filter(ev=>nodeCanRaceEvent(node,ev)).sort((a,b)=>Number(a.turn)-Number(b.turn));
+  const additionalRaces=races.filter(ev=>!mandatoryTurns.has(Number(ev.turn))).length;
+  return {covered,total:required.length,additional,g1Types,races,additionalRaces};
  };
  const traineeFactorNeeds=aptitudeKeys.filter(key=>key!=='dirt').map(key=>{const from=rankValue(trainee.aptitude?.[key]),target=traineeGoals[key]?Math.max(from,traineeTargetRank(key)):from;return {key,need:traineeGoals[key]?starsForRaise(from,target):0};}).filter(x=>x.need>0);
  const traineeFactorDonorValue=ch=>traineeFactorNeeds.reduce((sum,need)=>{

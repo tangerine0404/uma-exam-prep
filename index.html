@@ -1907,16 +1907,22 @@ function detectFactorCompareCharacter(slot,text){
 function openFactorCompareEditor(id){const slot=factorCompareSlots.find(x=>x.id===id),modal=$('factorCompareEditor');if(!slot||!modal)return;modal.dataset.slotId=String(id);$('fcEditorTitle').textContent=(slot.displayName||('인자 '+(factorCompareSlots.indexOf(slot)+1)))+' · 사진 확인 및 수정';$('fcEditorGallery').innerHTML=slot.files.length?slot.files.map((f,i)=>'<figure class="fc-photo"><img alt="인자 원본 사진 '+(i+1)+'" src="'+URL.createObjectURL(f)+'"></figure>').join(''):'<div class="notice">사진을 먼저 추가해 주세요.</div>';$('fcEditorRecords').innerHTML=(slot.records||[]).map((rec,i)=>factorCompareRecordHtml(id,rec,i)).join('');$('fcKnownFactorNames').innerHTML=FACTOR_KNOWN_NAMES.map(n=>'<option value="'+escapeHtml(n)+'"></option>').join('');const diag=$('fcEditorDiagnostics');if(diag)diag.innerHTML='';const learningStatus=$('fcLearningStatus');if(learningStatus)learningStatus.textContent='수정한 인자명은 OCR 원문과 정답만 익명으로 공유 학습에 사용됩니다. 원본 사진은 전송하지 않습니다.';modal.classList.add('open');document.body.classList.add('fc-modal-open');}
 function closeFactorCompareEditor(){const modal=$('factorCompareEditor');if(!modal)return;const slot=factorCompareSlots.find(x=>x.id===Number(modal.dataset.slotId));modal.classList.remove('open');document.body.classList.remove('fc-modal-open');$('fcEditorGallery').querySelectorAll('img').forEach(img=>{const src=img.getAttribute('src');if(src&&src.startsWith('blob:'))URL.revokeObjectURL(src)});$('fcEditorGallery').innerHTML='';renderFactorCompareSlots();renderFactorCompareSummary();persistFactorCompareState();if(slot)saveFactorCompareCorrections(slot).catch(e=>console.warn('공유 학습 저장 실패',e));}
 function factorCompareSkillSummaryHtml(slot){
- const distinct=new Map();(slot.records||[]).forEach(r=>{const n=matchKnownFactorName(r.name);if(n&&!distinct.has(normalizeFactorName(n)))distinct.set(normalizeFactorName(n),n)});
- // 계절 각성은 계승 발동 시 해당 계절의 우마무스메 스킬 힌트를 지급합니다.
+ // 계절 각성 인자는 계승 시 대응하는 우마무스메 스킬을 주므로,
+ // 각성 인자와 스킬을 별도 종류로 세지 않고 같은 스킬 항목으로 통합합니다.
  const factorSkillRewards={
   '봄 각성':'봄 우마무스메○',
   '여름 각성':'여름 우마무스메○',
   '가을 각성':'가을 우마무스메○',
   '겨울 각성':'겨울 우마무스메○'
  };
- Object.entries(factorSkillRewards).forEach(([factor,skill])=>{
-  if(distinct.has(normalizeFactorName(factor)))distinct.set(normalizeFactorName(skill),skill);
+ const rewardByFactor=new Map(Object.entries(factorSkillRewards).map(([factor,skill])=>[normalizeFactorName(factor),skill]));
+ const distinct=new Map();
+ (slot.records||[]).forEach(r=>{
+  const n=matchKnownFactorName(r.name);
+  if(!n)return;
+  const display=rewardByFactor.get(normalizeFactorName(n))||n;
+  const key=normalizeFactorName(display);
+  if(!distinct.has(key))distinct.set(key,display);
  });
  const costs={};[["시계(우) 방향○",90],["반시계(좌) 방향○",90],["도쿄 경기장○",90],["나카야마 경기장○",90],["한신 경기장○",90],["교토 경기장○",90],["츄쿄 경기장○",90],["삿포로 경기장○",90],["하코다테 경기장○",90],["후쿠시마 경기장○",90],["니이가타 경기장○",90],["코쿠라 경기장○",90],["근간거리○",90],["비근간거리○",90],["양호한 경기장○",90],["진창길○",90],["봄 우마무스메○",90],["여름 우마무스메○",90],["가을 우마무스메○",90],["겨울 우마무스메○",90],["맑은 날○",90],["흐린 날○",90],["비 오는 날○",90],["눈 오는 날○",90],["안쪽 그룹 능숙○",90],["바깥쪽 그룹 능숙○",90],["단독○",90],["대항 의식○",90],["집중 마크○",90],["복병○",90],["코너 달인○",180],["코너 가속○",180],["코너 회복○",170],["직선 달인",170],["직선 가속",170],["직선 회복",170],["집중력",140],["포지션 센스",120],["페이스 업",170],["페이스 킵",170],["뒤처지기 방지",150],["임기응변",120],["뒷심",170],["앞장서기",120],["빠른 걸음",180],["굳히기 준비",180],["스태미나 킵",180],["좋은 위치 뒤따르기",180],["빠져나갈 준비",180],["위치 선정 밀어붙이기",180],["추월 확정 태세",180],["외곽 추월 준비",180],["후방 대기",180],["뛰어난 작전",180],["직선 주파",180],["스프린트 기어",160],["상황 파악",160],["바짝 붙기",160],["적극책",160],["전개 살피기",160],["상승기류",160],["전도유망",160],["템포 업",160],["물고 늘어지기",160],["심호흡",160],["안쪽 코너 여포",160],["외장 탱크",160],["트릭(앞)",140],["트릭(뒤)",140],["도주 심리전",130],["선행 심리전",130],["선입 심리전",130],["추입 심리전",130],["도주 견제",130],["도주 긴장",130],["도주 주저",130],["선행 견제",130],["선행 긴장",130],["선행 주저",130],["선입 견제",130],["선입 긴장",130],["선입 주저",130],["추입 견제",130],["추입 긴장",130],["추입 주저",130],
   ["고독한 늑대",70],["심퍼시",70],["가와사키 경기장○",70],["교류 대상경주○",70],["야간○",70],["후나바시 경기장○",70],

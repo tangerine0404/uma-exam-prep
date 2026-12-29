@@ -1861,36 +1861,36 @@ async function loadFactorCompareImage(file){
 }
 /* 게임 화면의 노란 별 픽셀을 찾아 별 묶음 단위로 인자 타일을 분리합니다. */
 function detectFactorCompareTiles(img){
- const scale=img.naturalWidth<1000?Math.min(3,1500/img.naturalWidth):Math.min(1.5,1800/img.naturalWidth);
- const W=Math.round(img.naturalWidth*scale),H=Math.round(img.naturalHeight*scale),canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
+ const scale=img.naturalWidth<900?Math.min(4,1200/img.naturalWidth):1,W=Math.round(img.naturalWidth*scale),H=Math.round(img.naturalHeight*scale),canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
  const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(img,0,0,W,H);
  const data=ctx.getImageData(0,0,W,H).data,mask=new Uint8Array(W*H);
- for(let p=0,i=0;p<W*H;p++,i+=4){const r=data[i],g=data[i+1],b=data[i+2];if(r>220&&g>180&&b<150&&r-b>95)mask[p]=1}
+ for(let p=0,i=0;p<W*H;p++,i+=4){const r=data[i],g=data[i+1],b=data[i+2];if(r>225&&g>190&&b<140&&r-b>110)mask[p]=1}
  const seen=new Uint8Array(W*H),stack=new Int32Array(W*H),blobs=[];
  for(let p=0;p<W*H;p++){if(!mask[p]||seen[p])continue;let top=0;stack[top++]=p;seen[p]=1;let count=0,x0=W,x1=0,y0=H,y1=0;
   while(top){const q=stack[--top],x=q%W,y=(q-x)/W;count++;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
    const ns=[q-1,q+1,q-W,q+W];for(let k=0;k<4;k++){const n=ns[k];if((k===0&&x===0)||(k===1&&x===W-1)||(k===2&&y===0)||(k===3&&y===H-1))continue;if(mask[n]&&!seen[n]){seen[n]=1;stack[top++]=n}}}
-  const w=x1-x0+1,h=y1-y0+1,density=count/(w*h);if(w>=7&&h>=7&&w/h>.72&&w/h<1.38&&density>.32&&density<.82)blobs.push({x:(x0+x1)/2,y:(y0+y1)/2,w,h});
+  const w=x1-x0+1,h=y1-y0+1,density=count/(w*h);if(w>=10&&h>=10&&w/h>.75&&w/h<1.35&&density>.35&&density<.62)blobs.push({x:(x0+x1)/2,y:(y0+y1)/2,w});
  }
- if(!blobs.length)return{tiles:[],canvas,data,W,H};
- const widths=blobs.map(b=>b.w).sort((a,b)=>a-b),med=widths[widths.length>>1];
- const stars=blobs.filter(b=>Math.abs(b.w-med)<med*.25).sort((a,b)=>a.y-b.y||a.x-b.x),rows=[];
- for(const b of stars){const row=rows[rows.length-1];if(row&&Math.abs(row[0].y-b.y)<med*.55)row.push(b);else rows.push([b])}
- const groups=[];for(const row of rows){row.sort((a,b)=>a.x-b.x);let group=[row[0]];const flush=()=>groups.push({first:group[0],last:group[group.length-1],stars:Math.min(3,group.length)});for(const b of row.slice(1)){if(b.x-group[group.length-1].x<med*1.9)group.push(b);else{flush();group=[b]}}flush()}
- const gaps=[];for(let i=1;i<groups.length;i++){const d=groups[i].first.x-groups[i-1].first.x;if(d>med*8&&d<med*32)gaps.push(d)}gaps.sort((a,b)=>a-b);const half=(gaps.length?gaps[gaps.length>>1]:med*15)*.48;
- const tiles=groups.map(g=>{const cx=g.first.x,cy=g.first.y,x0=Math.max(0,Math.floor(cx-half)),x1=Math.max(x0+10,Math.floor(cx-med*.8)),y0=Math.max(0,Math.floor(cy-med*2.0)),y1=Math.min(H,Math.floor(cy+med*.55));
-  let rr=0,gg=0,bb=0,n=0;for(let y=y0;y<y1;y+=3)for(let x=Math.max(x0,Math.floor((x0+x1)/2));x<x1;x+=3){const i=(y*W+x)*4;rr+=data[i];gg+=data[i+1];bb+=data[i+2];n++}
-  const av=[rr/(n||1),gg/(n||1),bb/(n||1)],sat=Math.max(...av)-Math.min(...av),kind=sat<34?'white':(av[2]>av[0]?'blue':(av[0]>av[1]+55?'pink':'green'));
-  return{box:[x0,y0,x1,y1],stars:g.stars,kind,cut:cy-med*2<0};
+ if(!blobs.length)return{tiles:[],data,W,H};
+ const ws=blobs.map(x=>x.w).sort((a,b)=>a-b),med=ws[ws.length>>1],P=med*1.3,stars=blobs.filter(x=>Math.abs(x.w-med)<med*.2).sort((a,b)=>a.y-b.y||a.x-b.x),rows=[];
+ for(const v of stars){const row=rows[rows.length-1];if(row&&Math.abs(row[0].y-v.y)<med*.5)row.push(v);else rows.push([v])}
+ const groups=[];for(const row of rows){row.sort((a,b)=>a.x-b.x);let g=[row[0]];const flush=()=>groups.push({x0:g[0].x,y:g[0].y,stars:Math.min(3,g.length)});for(const v of row.slice(1)){if(v.x-g[g.length-1].x<P*1.4)g.push(v);else{flush();g=[v]}}flush()}
+ const gaps=[];const byRow=new Map();for(const t of groups){const k=Math.round(t.y/med);if(!byRow.has(k))byRow.set(k,[]);byRow.get(k).push(t.x0)}
+ for(const xs of byRow.values()){xs.sort((a,b)=>a-b);for(let i=1;i<xs.length;i++)gaps.push(xs[i]-xs[i-1])}
+ gaps.sort((a,b)=>a-b);const gap=gaps.length?gaps[gaps.length>>1]:0,half=gap>med*10&&gap<med*30?(gap-med*.5)/2:med*7.5;
+ const tiles=groups.map(t=>{const cx=t.x0+P,by0=Math.max(0,Math.floor(t.y-1.55*P)),by1=Math.min(H,Math.floor(t.y-.35*P)),bx0=Math.max(0,Math.floor(cx-half+med*2)),bx1=Math.min(W,Math.floor(cx+half-med*.5));
+  let sum=[0,0,0],n=0;for(let y=by0;y<by1;y+=2)for(let x=Math.max(bx0,Math.floor(cx));x<bx1;x+=2){const i=(y*W+x)*4;sum[0]+=data[i];sum[1]+=data[i+1];sum[2]+=data[i+2];n++}
+  const av=sum.map(x=>x/(n||1)),sat=Math.max(...av)-Math.min(...av),kind=sat<25?'white':(av[2]>av[0]?'blue':(av[0]>av[1]+60?'pink':'green'));
+  return{box:[bx0,by0,bx1,by1],stars:t.stars,kind,cut:t.y-1.55*P<0};
  });
- return{tiles,canvas,data,W,H,med};
+ return{tiles,data,W,H,med};
 }
-function cropFactorCompareTile(info,t){
- const [x0,y0,x1,y1]=t.box,w=x1-x0,h=y1-y0;if(w<8||h<8)return null;
- const out=document.createElement('canvas');out.width=w*3+30;out.height=h*3+30;const g=out.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,out.width,out.height);
+function cropFactorCompareTile(info,t,threshold){
+ const[x0,y0,x1,y1]=t.box,w=x1-x0,h=y1-y0;if(w<4||h<4)return null;
+ const out=document.createElement('canvas');out.width=w*2+60;out.height=h*2+60;const g=out.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,out.width,out.height);
  const temp=document.createElement('canvas');temp.width=w;temp.height=h;const tg=temp.getContext('2d'),id=tg.createImageData(w,h);
- for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=((y0+y)*info.W+x0+x)*4,o=(y*w+x)*4,r=info.data[i],gg=info.data[i+1],b=info.data[i+2];const ink=t.kind==='white'?((r+gg+b)/3<165&&r-b>18):(Math.min(r,gg,b)>195&&Math.max(r,gg,b)-Math.min(r,gg,b)<85);const v=ink?0:255;id.data[o]=id.data[o+1]=id.data[o+2]=v;id.data[o+3]=255}
- tg.putImageData(id,0,0);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(temp,15,15,w*3,h*3);return out;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=((y0+y)*info.W+x0+x)*4,o=(y*w+x)*4,r=info.data[i],gg=info.data[i+1],b=info.data[i+2];const ink=t.kind==='white'?((r+gg+b)/3<threshold&&r-b>25):(Math.min(r,gg,b)>(threshold>=120?230:200));const v=ink?0:255;id.data[o]=id.data[o+1]=id.data[o+2]=v;id.data[o+3]=255}
+ tg.putImageData(id,0,0);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(temp,30,30,w*2,h*2);return out;
 }
 async function recognizeFactorCompareSlot(id){
  const slot=factorCompareSlots.find(x=>x.id===id),status=$('fcStatus'+id);
@@ -1907,11 +1907,12 @@ async function recognizeFactorCompareSlot(id){
    const tiles=info.tiles.filter(t=>t.kind==='white'&&!t.cut);
    for(let n=0;n<tiles.length;n++){
     const tile=tiles[n];if(status)status.textContent='백인자 '+(results.length+1)+'개째 인식 중…';
-    const crop=cropFactorCompareTile(info,tile);if(!crop)continue;
-    const rec=await worker.recognize(crop),raw=String(rec.data.text||'').replace(/[|¦]/g,' ').replace(/\s+/g,' ').trim();
-    const parsed=parseFactorCompareLines([{text:raw,confidence:rec.data.confidence||0}]);
-    const best=parsed.sort((a,b)=>b.name.length-a.name.length)[0];
-    if(best)results.push({...best,stars:tile.stars,needsReview:(rec.data.confidence||0)<62,confidence:rec.data.confidence||0,sourceLine:raw});
+    let best=null;
+    for(const threshold of [150,120,90]){const crop=cropFactorCompareTile(info,tile,threshold);if(!crop)continue;
+     const rec=await worker.recognize(crop),raw=String(rec.data.text||'').replace(/[|¦]/g,' ').replace(/\s+/g,' ').trim(),parsed=parseFactorCompareLines([{text:raw,confidence:rec.data.confidence||0}]);
+     const candidate=parsed.sort((a,b)=>b.name.length-a.name.length)[0];if(candidate&&(!best||(rec.data.confidence||0)>best.confidence))best={...candidate,confidence:rec.data.confidence||0,raw};
+    }
+    if(best)results.push({name:best.name,stars:tile.stars,needsReview:best.confidence<62,confidence:best.confidence,sourceLine:best.raw});
    }
   }
   await worker.terminate();worker=null;

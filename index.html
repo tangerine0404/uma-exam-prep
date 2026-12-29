@@ -1774,14 +1774,14 @@ function factorCompareSourceAptitudes(){
 }
 function renderFactorCompareAptitudes(){
  const host=$('factorCompareAptitudes');if(!host)return;
- const saved=get('factorCompareAptitudes',null),source=factorCompareSourceAptitudes(),values=saved||source.result;
+ const saved=get('factorCompareAptitudes',null),source=factorCompareSourceAptitudes(),values=get('factorCompareAptitudesCustom',false)&&saved?saved:source.result;
  host.innerHTML=FC_APTITUDE_GROUPS.map(g=>'<div class="card span4" style="box-shadow:none;padding:9px"><strong>'+g.title+'</strong>'+g.items.map(([k,label])=>'<label style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:7px">'+label+'<select data-fc-apt="'+k+'" onchange="saveFactorCompareAptitudes()">'+FC_RANKS.map(rank=>'<option value="'+rank+'" '+(String(values[k]||'G').toUpperCase()===rank?'selected':'')+'>'+rank+'</option>').join('')+'</select></label>').join('')+'</div>').join('');
  $('factorCompareAptitudeSource').textContent='연동 기준: '+source.name+' · 직접 변경한 적성은 이 탭에 별도 저장됩니다.';
 }
 function saveFactorCompareAptitudes(){
- const values={};document.querySelectorAll('[data-fc-apt]').forEach(el=>values[el.dataset.fcApt]=el.value);put('factorCompareAptitudes',values);
+ const values={};document.querySelectorAll('[data-fc-apt]').forEach(el=>values[el.dataset.fcApt]=el.value);put('factorCompareAptitudes',values);put('factorCompareAptitudesCustom',true);
 }
-function syncFactorCompareAptitudes(){put('factorCompareAptitudes',factorCompareSourceAptitudes().result);renderFactorCompareAptitudes();}
+function syncFactorCompareAptitudes(){put('factorCompareAptitudes',factorCompareSourceAptitudes().result);put('factorCompareAptitudesCustom',false);renderFactorCompareAptitudes();}
 
 function initFactorCompareSlots(){
  if(!factorCompareSlots.length){factorCompareSlots=[{id:factorCompareNextId++,character:'',files:[],records:[],raw:''},{id:factorCompareNextId++,character:'',files:[],records:[],raw:''}];}

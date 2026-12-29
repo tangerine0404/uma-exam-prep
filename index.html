@@ -1027,6 +1027,8 @@ function runAutoRecommendationCore(){
  const makeBranch=(rootId,rootTargets)=>{
   const root=byId.get(rootId),parentRaceKeys=[...new Set(G1_RACES.filter(ev=>baseCanRaceEvent(root,ev)===true).flatMap(ev=>[ev.surface==='Dirt'?'dirt':'turf',({Sprint:'sprint',Mile:'mile',Medium:'medium',Long:'long'})[ev.distance]]))],keys=['turf','dirt','sprint','mile','medium','long'];
   const branchNames=targetNames[rootTargets===targets[0]?0:1]||[];
+  // 이 부모가 반드시 확보해야 하는 적성은 조부모뿐 아니라 증조부모 후보를 고를 때도 계속 추적합니다.
+  const rootNeedKeys=mandatoryFactorKeys.filter(k=>rankValue(root.aptitude?.[k])<lineageTargetRank(k));
   const build=(parentId,depth,parentNodeKey,ancestorPath,childId)=>{
    if(depth>3)return [];
    const parentCh=byId.get(parentId),pathUsed=new Set(ancestorPath||[rootId]);
@@ -1042,7 +1044,10 @@ function runAutoRecommendationCore(){
       const careerG1Types=new Set(oneRacePerTurn(G1_RACES.filter(ev=>baseCanRaceEvent(ch,ev)===true)).map(ev=>ev.name)).size;
       const factorDonorPotential=depth===1?traineeFactorDonorValue(ch):0;
       const parentNeedKeys=mandatoryFactorKeys.filter(k=>rankValue(parentCh.aptitude?.[k])<lineageTargetRank(k));
-      const parentFactorPotential=depth<=2?parentNeedKeys.reduce((sum,k)=>{
+      // 증조부모는 자기 부모(조부모)뿐 아니라 최상위 부모의 필수 적성 인자 제공자이기도 합니다.
+      // 따라서 증조부모 후보 점수에 최상위 부모의 더트·장거리 등 부족 적성 공급 가능성도 포함합니다.
+      const parentFactorKeys=depth===2?[...new Set([...parentNeedKeys,...rootNeedKeys])]:parentNeedKeys;
+      const parentFactorPotential=depth<=2?parentFactorKeys.reduce((sum,k)=>{
        const records=inventory.filter(f=>Number(f.charId)===id);
        const ownedStars=records.filter(f=>normalizeFactorType(f.type)===k).reduce((n,f)=>n+Math.min(3,Number(f.stars)||0),0);
        if(ownedStars)return sum+ownedStars*100;
@@ -1054,7 +1059,8 @@ function runAutoRecommendationCore(){
       // 즉, 증조부모가 조부모에게 인자를 공급하고, 조부모가 부모 라인에 인자를 공급하는 연쇄를 함께 고려합니다.
       const ancestorNeedKeys=depth===3?[...new Set([
        ...mandatoryFactorKeys.filter(k=>rankValue(parentCh?.aptitude?.[k])<6),
-       ...(grandparentCh?mandatoryFactorKeys.filter(k=>rankValue(grandparentCh.aptitude?.[k])<6):[])
+       ...(grandparentCh?mandatoryFactorKeys.filter(k=>rankValue(grandparentCh.aptitude?.[k])<6):[]),
+       ...rootNeedKeys
       ])]:[];
       const grandparentFactorPotential=depth===3?ancestorNeedKeys.reduce((sum,k)=>{
        const records=inventory.filter(f=>Number(f.charId)===id);

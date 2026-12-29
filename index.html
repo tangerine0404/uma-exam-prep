@@ -619,8 +619,30 @@ function get(k,d){try{return JSON.parse(localStorage.getItem('prep_'+k))??d}catc
 try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);if('scrollRestoration'in history)history.scrollRestoration='manual'}catch(e){}
 let savedTab='home';try{savedTab=sessionStorage.getItem('prep_activeTab')||localStorage.getItem('prep_activeTab')||'home'}catch(e){savedTab=get('activeTab','home')}
 showTab(savedTab);
-window.addEventListener('pagehide',()=>{const active=document.querySelector('nav button.active')?.dataset.tab||'home';try{localStorage.setItem('prep_activeTab',active);sessionStorage.setItem('prep_activeTab',active)}catch(e){}});
-window.addEventListener('pageshow',()=>window.scrollTo(0,0));
+function saveLastPageState(){
+ try{
+  const active=document.querySelector('nav button.active')?.dataset.tab||'home';
+  localStorage.setItem('prep_activeTab',active);
+  sessionStorage.setItem('prep_activeTab',active);
+  sessionStorage.setItem('prep_scrollY',String(window.scrollY||0));
+ }catch(e){}
+}
+let lastScrollSaveAt=0;
+window.addEventListener('scroll',()=>{
+ const now=Date.now();if(now-lastScrollSaveAt<180)return;lastScrollSaveAt=now;
+ try{sessionStorage.setItem('prep_scrollY',String(window.scrollY||0));}catch(e){}
+},{passive:true});
+document.addEventListener('visibilitychange',()=>{
+ if(document.visibilityState==='hidden'){saveLastPageState();if(typeof persistFactorCompareState==='function')persistFactorCompareState();}
+});
+window.addEventListener('pagehide',()=>{
+ saveLastPageState();
+ if(typeof persistFactorCompareState==='function')persistFactorCompareState();
+});
+window.addEventListener('pageshow',()=>{
+ let y=0;try{y=Math.max(0,Number(sessionStorage.getItem('prep_scrollY'))||0);}catch(e){}
+ requestAnimationFrame(()=>window.scrollTo(0,y));
+});
 function toggleParentLock(i,checked){const locks=get('fixedParents',[false,false]);locks[i]=!!checked;put('fixedParents',locks);}
 function parentCharacterAt(i){const input=document.querySelector('.parentname[data-i="'+i+'"]');return input?(CHARACTER_DATA.find(ch=>String(ch.id)===String(input.dataset.characterId))||findCharacter(input.value)):null;}
 function targetFromParentAptitude(ch){

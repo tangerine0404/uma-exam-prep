@@ -80,12 +80,55 @@ jobs:
                   raise RuntimeError('Downloaded skill evaluation CSV is unexpectedly small')
               csv_path.write_bytes(payload)
               print(f'localized skill evaluation CSV ({len(payload)} bytes)')
+          skills_path = data_dir / 'skills-lite.ko.json'
+          if not skills_path.exists():
+              url = 'https://raw.githubusercontent.com/shiyuzi-ship-it/umamusumedb/main/public/data/skills-lite.ko.json'
+              req = urllib.request.Request(url, headers={'User-Agent':'Mozilla/5.0 uma-exam-prep asset-localizer'})
+              with urllib.request.urlopen(req, timeout=30) as response:
+                  payload = response.read()
+              parsed = json.loads(payload)
+              if not isinstance(parsed, list) or len(parsed) < 500:
+                  raise RuntimeError('Downloaded Korean skill database is incomplete')
+              skills_path.write_bytes(payload)
+              print(f'localized full Korean skill database ({len(payload)} bytes)')
+
+          def download_asset(url, target, min_bytes=1000):
+              target.parent.mkdir(parents=True, exist_ok=True)
+              if target.exists() and target.stat().st_size >= min_bytes:
+                  return
+              req = urllib.request.Request(url, headers={'User-Agent':'Mozilla/5.0 uma-exam-prep asset-localizer'})
+              with urllib.request.urlopen(req, timeout=60) as response:
+                  payload = response.read()
+              if len(payload) < min_bytes:
+                  raise RuntimeError(f'Asset unexpectedly small: {url} ({len(payload)} bytes)')
+              target.write_bytes(payload)
+              print(f'localized {target} ({len(payload)} bytes)')
+
+          vendor = root / 'assets' / 'vendor'
+          download_asset('https://cdn.jsdelivr.net/npm/tesseract.js@6/dist/tesseract.min.js', vendor / 'tesseract.min.js', 10000)
+          download_asset('https://cdn.jsdelivr.net/npm/tesseract.js@6/dist/worker.min.js', vendor / 'tesseract-worker.min.js', 10000)
+          download_asset('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js', vendor / 'supabase.js', 10000)
+
+          core_dir = vendor / 'tesseract-core'
+          core_names = [
+              'tesseract-core.wasm.js', 'tesseract-core.wasm',
+              'tesseract-core-simd.wasm.js', 'tesseract-core-simd.wasm',
+              'tesseract-core-lstm.wasm.js', 'tesseract-core-lstm.wasm',
+              'tesseract-core-simd-lstm.wasm.js', 'tesseract-core-simd-lstm.wasm'
+          ]
+          for name in core_names:
+              minimum = 1000 if name.endswith('.js') else 100000
+              download_asset('https://cdn.jsdelivr.net/npm/tesseract.js-core@6/' + name, core_dir / name, minimum)
+
+          lang_dir = vendor / 'tessdata'
+          download_asset('https://tessdata.projectnaptha.com/4.0.0/kor.traineddata.gz', lang_dir / 'kor.traineddata.gz', 1000000)
+          download_asset('https://tessdata.projectnaptha.com/4.0.0/eng.traineddata.gz', lang_dir / 'eng.traineddata.gz', 1000000)
           PY
       - name: Commit localized assets
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/characters.json data/uma_skills.csv assets/characters
+          git add data/characters.json data/uma_skills.csv data/skills-lite.ko.json assets/characters assets/vendor
           if git diff --cached --quiet; then
             echo "No asset changes to commit"
           else

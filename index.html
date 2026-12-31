@@ -2652,9 +2652,9 @@ async function recognizeFactorCompareSlot(id,filesToProcess){
      const known=matchKnownFactorName(best.name),localLearned=known?null:findLocalFactorCorrection(best.raw),learned=(known||localLearned)?null:findSharedFactorCorrection(best.raw),accepted=known||localLearned||learned||best.name;
      // 한섭에 구현된 일반 스킬은 전부 스킬 인자로 취급한다. 사전 미수록 스킬명도 백인자 인식로 읽혔다면 보존하고, 읽기 신뢰도가 낮은 경우에만 확인 대상으로 둔다.
      const needsReview=best.confidence<55;
-     results.push({name:accepted,originalName:best.name,stars:tile.stars,needsReview,confidence:best.confidence,sourceLine:best.raw,manualEdited:false});
+     results.push({name:accepted,originalName:best.name,stars:tile.stars,needsReview,confidence:best.confidence,sourceLine:best.raw,sourcePhoto:f+1,sourceTile:tileNo,manualEdited:false});
      if(needsReview)lastRaw+='\n[타일 '+tileNo+'] 인식 정확도가 낮아 이름 확인 필요: '+best.name;
-    }else{results.push({name:'',originalName:'',stars:tile.stars,needsReview:true,confidence:0,sourceLine:'',manualEdited:false});lastRaw+='\n[타일 '+tileNo+'] 이름을 인식하지 못했습니다. 수동 입력 필요';}
+    }else{results.push({name:'',originalName:'',stars:tile.stars,needsReview:true,confidence:0,sourceLine:'',sourcePhoto:f+1,sourceTile:tileNo,manualEdited:false});lastRaw+='\n[타일 '+tileNo+'] 이름을 인식하지 못했습니다. 수동 입력 필요';}
     if(tileFailed)failedTiles++;
     // Tesseract.js v6는 v5의 반복 recognize 메모리 누수를 수정했습니다.
     // 공식 권장 방식대로 하나의 worker를 전체 판독에 재사용하고 마지막에 한 번 종료합니다.
@@ -2664,8 +2664,8 @@ async function recognizeFactorCompareSlot(id,filesToProcess){
    lastInfo=null;
   }
   await worker.terminate();worker=null;
-  const seen=new Map();let unreadableIndex=0;
-  for(const rec of results){const key=rec.name?normalizeFactorName(rec.name):'__unreadable_'+(unreadableIndex++);const old=seen.get(key);if(!old||Number(rec.confidence||0)>Number(old.confidence||0))seen.set(key,rec)}
+  const seen=new Map(),dedupeAudit=[];let unreadableIndex=0;
+  for(const rec of results){const key=rec.name?normalizeFactorName(rec.name):'__unreadable_'+(unreadableIndex++);const prev=seen.get(key);if(prev){dedupeAudit.push({name:rec.name||'이름 미인식',firstPhoto:prev.sourcePhoto||'?',firstTile:prev.sourceTile||'?',photo:rec.sourcePhoto||'?',tile:rec.sourceTile||'?',confidence:rec.confidence||0});if(Number(rec.confidence||0)>Number(prev.confidence||0))seen.set(key,rec);}else seen.set(key,rec)}
   slot.records=[...(slot.records||[]),...seen.values()];
   const merged=new Map();let blankIndex=0;slot.records.forEach(rec=>{const key=rec.name?normalizeFactorName(rec.name):'__blank_'+(blankIndex++);const prev=merged.get(key);if(!prev||(rec.manualEdited&&!prev.manualEdited)||!!rec.manualEdited===!!prev.manualEdited&&Number(rec.confidence||0)>Number(prev.confidence||0))merged.set(key,rec)});slot.records=[...merged.values()];
   // 결과 편집창을 먼저 열어 후속 화면 갱신이나 저장 과정에서 문제가 생겨도 결과를 바로 확인할 수 있게 합니다.
@@ -2673,7 +2673,7 @@ async function recognizeFactorCompareSlot(id,filesToProcess){
   const host=$('fcEditorRecords');if(host)host.innerHTML=slot.records.map((rec,i)=>factorCompareRecordHtml(id,rec,i)).join('');
   const review=slot.records.filter(x=>x.needsReview).length,recognized=slot.records.filter(x=>x.name&&!x.needsReview).length,readNames=results.filter(x=>x.name).length;
   setFactorCompareProgress(id,totalDetected+'개 전체 영역 · 백인자 '+totalWhite+'개 · 실제 이름 판독 '+readNames+'개 · 사전 일치 '+recognized+'개 · 확인 필요 '+review+'개 · 인식 오류 '+failedTiles+'개');
-  renderFactorCompareDiagnostics(id,null,lastTiles,lastRaw,'사진별 검출 결과: '+imageStats.map(x=>'사진 '+x.photo+': 전체 '+x.total+'개 / 백인자 '+x.white+'개 / 다른 색 인자 제외 '+x.ignored+'개').join(' · ')+'。합계 백인자 '+totalWhite+'개를 인식 대상으로 처리했습니다.');
+  renderFactorCompareDiagnostics(id,null,lastTiles,lastRaw,'사진별 검출 결과: '+imageStats.map(x=>'사진 '+x.photo+': 전체 '+x.total+'개 / 백인자 '+x.white+'개 / 다른 색 인자 제외 '+x.ignored+'개').join(' · ')+'。합계 백인자 '+totalWhite+'개를 검출했고, OCR 시도 '+results.length+'개 중 '+dedupeAudit.length+'개가 이름 중복으로 합쳐졌습니다.'+(dedupeAudit.length?' 중복 항목: '+dedupeAudit.map(x=>x.name+' (사진 '+x.firstPhoto+' 타일 '+x.firstTile+' ↔ 사진 '+x.photo+' 타일 '+x.tile+')').join(' / '):' 중복 이름 없음.')+' 이름 미인식 '+results.filter(x=>!x.name).length+'개.');
   setFactorCompareProgress(id,'인식 완료 · 결과를 확인해 주세요.');
   try{await persistFactorCompareState();}catch(saveError){console.error('백인자 인식 결과 저장 실패:',saveError);setFactorCompareProgress(id,'인식 완료 · 자동 저장에 실패했습니다. 결과는 편집창에서 확인할 수 있습니다.');}
   try{renderFactorCompareSlots();renderFactorCompareSummary();}catch(renderError){console.error('인식 결과 목록 갱신 실패:',renderError);setFactorCompareProgress(id,'인식 완료 · 결과 편집창에서 확인해 주세요.');}

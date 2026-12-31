@@ -625,6 +625,55 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
 
 
 <script>
+/* 최소 오류 기록: 브라우저 내부 저장 없이 예외만 서버로 전송 */
+(() => {
+ const endpoint='https://gxihxlgamhxtmrufheys.supabase.co/functions/v1/client-error-log';
+ const publicKey='sb_publishable_ODrD6ljrivuVcLwd18Yc-Q_f1gWsyj7';
+ let lastAction='page_load', sent=0;
+ const recent=new Map();
+ document.addEventListener('click',event=>{
+  const el=event.target?.closest?.('button,[role="tab"]');
+  if(!el)return;
+  const tab=el.getAttribute('data-tab')||'';
+  const id=el.id||'';
+  lastAction=(tab?'tab:'+tab:'')+(tab&&id?' ':'')+(id?'control:'+id:'');
+  if(!lastAction)lastAction='button';
+  lastAction=lastAction.slice(0,100);
+ },true);
+ function report(type,error){
+  try{
+   if(sent>=3)return;
+   const message=String(error?.message||error||'unknown').slice(0,500);
+   const signature=type+'|'+message;
+   const now=Date.now();
+   if(now-(recent.get(signature)||0)<60000)return;
+   recent.set(signature,now);
+   sent++;
+   const stack=String(error?.stack||'').slice(0,2500);
+   const payload={
+    error_type:type,
+    message,
+    stack,
+    page:location.pathname.slice(0,120),
+    last_action:lastAction
+   };
+   fetch(endpoint,{
+    method:'POST',
+    headers:{'Content-Type':'application/json','apikey':publicKey},
+    body:JSON.stringify(payload),
+    keepalive:true
+   }).catch(()=>{});
+  }catch(_){}
+ }
+ window.addEventListener('error',event=>{
+  if(event.error||event.message)report('window_error',event.error||event.message);
+ });
+ window.addEventListener('unhandledrejection',event=>{
+  report('unhandled_rejection',event.reason);
+ });
+})();
+</script>
+<script>
 let factorLearningClient=null,factorLearningRows=[],factorLearningSubmitterId=null;
 const $=id=>document.getElementById(id), APTS=['마일','중거리','장거리','잔디','더트'], FACTOR_TYPE_LABELS={turf:'잔디',dirt:'더트',sprint:'단거리',mile:'마일',medium:'중거리',long:'장거리',front_runner:'도주',pace_chaser:'선행',late_surger:'선입',end_closer:'추입'}, FACTOR_TYPE_ALIASES={'잔디':'turf','더트':'dirt','단거리':'sprint','마일':'mile','중거리':'medium','장거리':'long','도주':'front_runner','선행':'pace_chaser','선입':'late_surger','추입':'end_closer','turf':'turf','dirt':'dirt','sprint':'sprint','mile':'mile','medium':'medium','long':'long','front_runner':'front_runner','pace_chaser':'pace_chaser','late_surger':'late_surger','end_closer':'end_closer'}, GOAL_APTS=[['turf','잔디'],['dirt','더트'],['sprint','단거리'],['mile','마일'],['medium','중거리'],['long','장거리'],['front_runner','도주'],['pace_chaser','선행'],['late_surger','선입'],['end_closer','추입']];
 function normalizeFactorType(value){const key=String(value??'').trim().toLowerCase();return FACTOR_TYPE_ALIASES[key]||null;}function factorTypeLabel(value){const key=normalizeFactorType(value);return key?FACTOR_TYPE_LABELS[key]:String(value??'인자');}

@@ -2118,7 +2118,7 @@ function factorCompareSkillSummaryHtml(slot){
   '오사카배':'근간거리○',
   '타카마츠노미야 기념':'츄쿄 경기장○',
   '텐노상 (봄)':'봄 우마무스메○',
-  '카시와 기념':'후나바시 경기장○'
+  '카시와 기념':'야간○'
  };
  const rewardByFactor=new Map(Object.entries(factorSkillRewards).map(([factor,skill])=>[normalizeFactorName(factor),skill]));
  const distinct=new Map();
@@ -2249,7 +2249,7 @@ async function loadFactorCompareEvaluationData(){
     const byEnglish={},byJapanese={};
     evalRows.forEach(row=>{
      if(!row[1])return;
-     const item={baseValue:Number(row[4]),categories:factorCompareRoleCategories(row[9]),rarity:row[0]==='evo'?'evo':row[0]==='gold'?'rare':row[0]==='ius'?'unique':'normal'};
+     const item={baseValue:Number(row[4]),values:{sa:Number(row[5]),bc:Number(row[6]),def:Number(row[7]),g:Number(row[8])},categories:factorCompareRoleCategories(row[9]),rarity:String(row[10])==='1'?'evo':(['gold','ius'].includes(String(row[0]))?'rare':'normal')};
      byEnglish[String(row[1]).trim().toLowerCase()]=item;
      String(row[2]||'').split('|').forEach(alias=>{const k=String(alias).trim();if(k)byJapanese[k]=item;});
     });
@@ -2304,7 +2304,12 @@ function factorCompareRecommendationScore(slot,aptitude){
   const key=normalizeFactorCompareSkillName(item.name),meta=factorCompareSkillEvalMap[key];
   const categories=meta?.categories||factorCompareSkillAptitudeMap[key]||[];
   const stars=Math.max(1,Math.min(3,Number(item.stars)||1));
-  const baseValue=Number(meta?.baseValue),points=Number.isFinite(baseValue)?Math.round(baseValue*factorCompareAptitudeMultiplier(categories,aptitude)):0;
+  const baseValue=Number(meta?.baseValue);
+  const grades=(categories||[]).map(key=>String(aptitude?.[key]||'G').toUpperCase());
+  const grade=grades.length?grades.sort((a,b)=>factorCompareAptitudeRank(b)-factorCompareAptitudeRank(a))[0]:'';
+  const gradeKey=['S','A'].includes(grade)?'sa':['B','C'].includes(grade)?'bc':['D','E','F'].includes(grade)?'def':grade==='G'?'g':'';
+  const selectedValue=gradeKey?Number(meta?.values?.[gradeKey]):baseValue;
+  const points=Number.isFinite(selectedValue)?Math.round(selectedValue):0;
   const rarity=meta?.rarity||'normal',bonus=rarity==='evo'?1500:rarity==='rare'?1200:rarity==='normal'?400:0;
   const costKey=normalizeFactorCompareSkillName(String(item.name||'').replace(/◎/g,'○'));
   const rawCost=Number(factorCompareSkillCostMap[costKey]||factorCompareSkillCostMap[key]||0);

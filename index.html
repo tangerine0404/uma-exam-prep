@@ -2194,7 +2194,9 @@ async function loadFactorCompareSkillIcons(){
     img.onload=()=>{img.hidden=false;img.style.visibility="visible";};
     img.onerror=()=>{img.hidden=true;img.style.display="none";img.removeAttribute('src');};
     if(id){
-     img.hidden=true;
+     img.hidden=false;
+     img.style.visibility='hidden';
+     img.loading='eager';
      img.src='./assets/skill-icons/'+id+'.webp';
      if(img.complete&&img.naturalWidth>0){img.hidden=false;img.style.visibility="visible";}
     }else{

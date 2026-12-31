@@ -626,7 +626,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
 </div></section>
 
 </main><footer>기능시험 준비실 · 점수 경쟁 준비 도구 · 데이터는 이 기기의 브라우저에 저장됩니다.</footer>
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@6/dist/tesseract.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 
 <script>
@@ -2569,14 +2569,8 @@ async function recognizeFactorCompareSlot(id){
      if(needsReview)lastRaw+='\n[타일 '+tileNo+'] 인식 정확도가 낮아 이름 확인 필요: '+best.name;
     }else{results.push({name:'',originalName:'',stars:tile.stars,needsReview:true,confidence:0,sourceLine:'',manualEdited:false});lastRaw+='\n[타일 '+tileNo+'] 이름을 인식하지 못했습니다. 수동 입력 필요';}
     if(tileFailed)failedTiles++;
-    // Tesseract.js의 반복 recognize 호출이 WASM/렌더러 메모리를 계속 키우지 않도록
-    // 백인자 4개마다 worker를 완전히 종료하고 새 worker로 교체합니다.
-    if(totalProcessed%4===0){
-     await worker.terminate();worker=null;
-     await new Promise(resolve=>setTimeout(resolve,0));
-     worker=await Tesseract.createWorker('kor+eng');
-     try{await worker.setParameters({tessedit_pageseg_mode:'7',preserve_interword_spaces:'1'});}catch(_){}
-    }
+    // Tesseract.js v6는 v5의 반복 recognize 메모리 누수를 수정했습니다.
+    // 공식 권장 방식대로 하나의 worker를 전체 판독에 재사용하고 마지막에 한 번 종료합니다.
     await new Promise(resolve=>setTimeout(resolve,0));
    }
    info.data=null;

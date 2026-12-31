@@ -2113,7 +2113,7 @@ async function loadFactorCompareSkillIcons(){
      factorCompareSkillRarityMap=parsed.rarities||{};
     }
    }
-   const response=await fetch('./data/skill-icons-map.ko.json',{cache:'no-cache'});
+   const response=await fetch('./data/skill-icons-map.ko.json');
    if(!response.ok)throw Error('한국어 스킬 DB HTTP '+response.status);
    const records=await response.json();
    const nextIcons={},nextCosts={},nextRarities={};
@@ -2314,7 +2314,7 @@ async function loadFactorCompareEvaluationData(){
     const cacheKey='fc-skill-map-eval-v3';
     try{const c=JSON.parse(localStorage.getItem(cacheKey)||'null');if(c?.evaluations){factorCompareSkillEvalMap=c.evaluations;factorCompareSkillAptitudeMap=c.aptitudes||{};}}catch(_){}
     const [skillResponse,evalResponse]=await Promise.all([
-     fetch('./data/skills-lite.ko.json',{cache:'no-cache'}),
+     fetch('./data/skills-lite.ko.json'),
      fetch('./data/uma_skills.csv',{cache:'no-cache'})
     ]);
     if(!skillResponse.ok||!evalResponse.ok)throw Error('스킬 평가 데이터 원본을 불러오지 못했습니다.');

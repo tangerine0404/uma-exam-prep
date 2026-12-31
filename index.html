@@ -1771,7 +1771,7 @@ async function loadCharacterData(){
    const el=document.querySelector('.parentapt[data-i="'+i+'"]');
    el.innerHTML=parentCardMarkup(chosen);
   });
-  applyParentAptitudeDefaults();renderChecks();
+  applyParentAptitudeDefaults();renderChecks();renderFactorCompareSlots();
   document.querySelectorAll('.gpname').forEach(x=>{
    const saved=savedPedigree.gp?.[Number(x.dataset.i)];
    const chosen=findCharacter(x.value)||CHARACTER_DATA.find(ch=>String(ch.id)===String(canonicalCharacterId(saved?.id)));

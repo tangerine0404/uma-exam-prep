@@ -2549,16 +2549,23 @@ async function recognizeFactorCompareSlot(id){
     const tile=tiles[n],tileNo=totalProcessed+1;
     setFactorCompareProgress(id,'백인자 인식 중 '+tileNo+'/'+(totalWhite)+' · 사진 '+(f+1)+'/'+slot.files.length);
     let best=null,tileFailed=false;
-    const variants=[{threshold:180,mode:'binary'},{threshold:120,mode:'binary'},{threshold:0,mode:'gray'}];
+    // 첫 판독에서 사전 일치 + 높은 신뢰도가 나오면 추가 OCR을 생략해 누적 메모리를 줄입니다.
+    const variants=[{threshold:180,mode:'binary'},{threshold:0,mode:'gray'}];
     for(const variant of variants){
+     let crop=null,rec=null;
      try{
-      const crop=cropFactorCompareTile(info,tile,variant.threshold,variant.mode);if(!crop)continue;
-      let rec;try{rec=await worker.recognize(crop);}finally{crop.width=0;crop.height=0;}const raw=String(rec.data.text||'').replace(/[|¦]/g,' ').replace(/\s+/g,' ').trim();
-      const parsed=parseFactorCompareLines([{text:raw,confidence:rec.data.confidence||0}]);
+      crop=cropFactorCompareTile(info,tile,variant.threshold,variant.mode);if(!crop)continue;
+      rec=await worker.recognize(crop);
+      const confidence=Number(rec?.data?.confidence)||0;
+      const raw=String(rec?.data?.text||'').replace(/[|¦]/g,' ').replace(/\s+/g,' ').trim();
+      const parsed=parseFactorCompareLines([{text:raw,confidence}]);
       lastRaw+='\n[타일 '+tileNo+' / '+variant.mode+(variant.mode==='binary'?' '+variant.threshold:'')+'] '+raw;
       const candidate=parsed.map(x=>({...x,name:canonicalFactorOcrName(x.name)})).sort((a,b)=>{const ak=matchKnownFactorName(a.name)?1:0,bk=matchKnownFactorName(b.name)?1:0;return bk-ak||b.name.length-a.name.length})[0];
-      if(candidate){const known=matchKnownFactorName(candidate.name),bestKnown=best&&matchKnownFactorName(best.name);if(!best||(known&&!bestKnown)||(!!known===!!bestKnown&&(rec.data.confidence||0)>best.confidence))best={...candidate,confidence:rec.data.confidence||0,raw};}
+      if(candidate){const known=matchKnownFactorName(candidate.name),bestKnown=best&&matchKnownFactorName(best.name);if(!best||(known&&!bestKnown)||(!!known===!!bestKnown&&confidence>best.confidence))best={...candidate,confidence,raw};}
+      // 알려진 스킬명이 충분히 높은 신뢰도로 읽혔으면 두 번째 OCR은 필요 없습니다.
+      if(candidate&&matchKnownFactorName(candidate.name)&&confidence>=78)break;
      }catch(e){tileFailed=true;lastRaw+='\n[타일 '+tileNo+' / '+variant.mode+'] 인식 오류: '+String(e&&e.message||e);}
+     finally{if(crop){crop.width=0;crop.height=0;}crop=null;rec=null;}
     }
     totalProcessed++;
     if(best){

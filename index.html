@@ -2618,10 +2618,10 @@ async function recognizeFactorCompareSlot(id,filesToProcess){
    const tiles=allTiles.filter(t=>t.kind==='white');
    const ignoredColored=allTiles.length-tiles.length;
    totalDetected+=allTiles.length;totalWhite+=tiles.length;lastTiles=tiles;imageStats.push({photo:f+1,total:allTiles.length,white:tiles.length,ignored:ignoredColored});
-   lastRaw+='\n===== 사진 '+(f+1)+' / 전체 '+slot.files.length+'장 · 전체 인자 영역 '+allTiles.length+'개 · 백인자 '+tiles.length+'개 · 청/적/녹인자 제외 '+ignoredColored+'개 =====';
+   lastRaw+='\n===== 사진 '+(f+1)+' / 전체 '+sourceFiles.length+'장 · 전체 인자 영역 '+allTiles.length+'개 · 백인자 '+tiles.length+'개 · 청/적/녹인자 제외 '+ignoredColored+'개 =====';
    for(let n=0;n<tiles.length;n++){
     const tile=tiles[n],tileNo=totalProcessed+1;
-    setFactorCompareProgress(id,'백인자 인식 중 '+tileNo+'/'+(totalWhite)+' · 사진 '+(f+1)+'/'+slot.files.length);
+    setFactorCompareProgress(id,'백인자 인식 중 '+tileNo+'/'+(totalWhite)+' · 사진 '+(f+1)+'/'+sourceFiles.length);
     let best=null,tileFailed=false;
     // 첫 판독에서 사전 일치 + 높은 신뢰도가 나오면 추가 OCR을 생략해 누적 메모리를 줄입니다.
     const variants=[{threshold:180,mode:'binary'},{threshold:0,mode:'gray'}];

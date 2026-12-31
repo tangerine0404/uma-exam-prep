@@ -2148,90 +2148,175 @@ function factorCompareSkillSummaryHtml(slot){
  return known+(unknown.length?renderGroup('비용 미확인',unknown):'')||'<div class="muted">획득 가능한 스킬이 아직 없습니다.</div>';
 }
 
+
 const FC_RECOMMEND_RACE_REWARDS={
  '전 일본 주니어 우준':'야간○','벚꽃상':'한신 경기장○','사츠키상':'나카야마 경기장○','오크스':'도쿄 경기장○','일본 더비':'도쿄 경기장○','야스다 기념':'도쿄 경기장○','타카라즈카 기념':'여름 우마무스메○','JD 더비':'오이 경기장○','스프린터스 S':'근간거리○','마일 CS 남부배':'모리오카 경기장○','국화상':'교토 경기장○','추화상':'교토 경기장○','텐노상 (가을)':'가을 우마무스메○','엘리자베스 여왕배':'비근간거리○','재팬컵':'도쿄 경기장○','마일 CS':'근간거리○','챔피언스컵':'츄쿄 경기장○','아리마 기념':'나카야마 경기장○','도쿄 대상전':'오이 경기장○','가와사키 기념':'가와사키 경기장○','페브러리 S':'겨울 우마무스메○','오사카배':'근간거리○','타카마츠노미야 기념':'츄쿄 경기장○','텐노상 (봄)':'봄 우마무스메○','카시와 기념':'후나바시 경기장○'
 };
-const FC_HINT_DISTRIBUTION={
- 1:[.5862,.2759,.0690,.0345,.0345],
- 2:[.1754,.3509,.3684,.0702,.0351],
- 3:[.25,.1667,.0833,.3333,.1667]
+const FC_RECOMMEND_NO_SKILL_RACES=new Set(['NHK 마일컵','빅토리아 마일','한신 JF','아사히배 FS','호프풀 S','JBCL 클래식','JBC 스프린트','JBC 클래식'].map(normalizeFactorName));
+const FC_RECOMMEND_PARAMETER_FACTORS=new Set(['연전연승','동쪽의 웅','서쪽의 영웅','여행자','전 계급 제패','퍼펙트 크라운','퍼펙트 티아라','신문사','일 년의 계획은','SSS','SMS','S2000','별에게 소원을','주얼리','아가씨','태양계','노 브레이크','뷰뷰','피카피카','나간 곳 승부','산악소녀','전천후','기획상','책략가','우마무스메여 대지를 품어라','대폐활량','동분서주','마음의 계승자','무책임','건투','실전형','이도류','포기하지 않는 마음','신뢰의 증표','자유자재','SMILE','리프레시','균형 중시','반골 정신','잭팟'].map(normalizeFactorName));
+const FACTOR_COMPARE_HINT_LEVEL_PROBABILITIES={
+ 1:[0,.5862,.2759,.0690,.0345,.0345],
+ 2:[0,.1754,.3509,.3684,.0702,.0351],
+ 3:[0,.2500,.1667,.0833,.3333,.1667]
 };
-function factorCompareExpectedHintDiscount(stars){
- const discounts=[0,.10,.20,.30,.35,.40],dist=FC_HINT_DISTRIBUTION[Math.max(1,Math.min(3,Number(stars)||1))];
- return dist.reduce((sum,p,i)=>sum+p*discounts[i+1],0);
+const FACTOR_COMPARE_HINT_DISCOUNTS=[0,.1,.2,.3,.35,.4];
+let factorCompareSkillEvalMap={},factorCompareSkillAptitudeMap={},factorCompareEvalLoadPromise=null;
+function factorCompareParseCsvLine(line){
+ const out=[];let value='',quoted=false;
+ for(let i=0;i<line.length;i++){const ch=line[i];if(ch==='"'&&line[i+1]==='"'){value+='"';i++;}else if(ch==='"')quoted=!quoted;else if(ch===','&&!quoted){out.push(value);value='';}else value+=ch;}out.push(value);return out;
 }
-function factorCompareRecommendationTarget(name){
- const known=matchKnownFactorName(name)||String(name||'').trim();
- const key=normalizeFactorName(known);
- const race=Object.keys(FC_RECOMMEND_RACE_REWARDS).find(x=>normalizeFactorName(x)===key);
- if(race)return {factor:known,skill:FC_RECOMMEND_RACE_REWARDS[race],kind:'레이스 인자',probabilityBase:.01*Number(1)};
- const season={
-  '봄 각성':'봄 우마무스메○','여름 각성':'여름 우마무스메○',
-  '가을 각성':'가을 우마무스메○','겨울 각성':'겨울 우마무스메○'
- };
- const seasonKey=Object.keys(season).find(x=>normalizeFactorName(x)===key);
- if(seasonKey)return {factor:known,skill:season[seasonKey],kind:'시나리오·각성 인자',probabilityBase:.03};
- const skillKey=normalizeFactorCompareSkillName(known);
- if(factorCompareSkillRarityMap[skillKey]||factorCompareSkillCostMap[skillKey])
-  return {factor:known,skill:known,kind:'스킬 인자',probabilityBase:.03};
- return {factor:known,skill:'',kind:/시나리오|각성|점화|진수/.test(known)?'시나리오·기타 인자':'기타 인자',probabilityBase:0};
+function factorCompareRoleCategories(role){
+ const map={Turf:'turf',Dirt:'dirt',Sprint:'sprint',Mile:'mile',Medium:'medium',Long:'long',Front:'front_runner',Pace:'pace_chaser',Late:'late_surger',End:'end_closer'};
+ return String(role||'').split('/').map(x=>map[x.trim()]).filter(Boolean);
 }
-function factorCompareSkillExamScore(name){
- const rarity=factorCompareSkillRarityMap[normalizeFactorCompareSkillName(name)];
- if(rarity==='gold')return 1200;
- if(rarity==='normal')return 400;
- if(rarity==='evolution')return 1500;
- return 0;
+function factorCompareSkillAptitudeConditions(skill){
+ const result=[],distanceMap={sprint:'sprint',mile:'mile',medium:'medium',long:'long'},styleMap={escape:'front_runner',lead:'pace_chaser',between:'late_surger',chase:'end_closer'};
+ if(distanceMap[skill.distance])result.push(distanceMap[skill.distance]);
+ if(styleMap[skill.style])result.push(styleMap[skill.style]);
+ const effect=String(skill.effect||'');
+ if(/＜\s*잔디\s*＞|<\s*잔디\s*>/.test(effect))result.push('turf');
+ if(/＜\s*더트\s*＞|<\s*더트\s*>/.test(effect))result.push('dirt');
+ return [...new Set(result)];
 }
-function factorCompareScorePerSP(){
- const costs=Object.entries(factorCompareSkillCostMap||{}),vals=[];
- costs.forEach(([key,cost])=>{
-  const rarity=factorCompareSkillRarityMap[key];
-  const score=rarity==='gold'?1200:rarity==='normal'?400:rarity==='evolution'?1500:0;
-  if(score&&Number(cost)>0)vals.push(score/Number(cost));
+function factorCompareAptitudeGroup(key){
+ if(key==='turf'||key==='dirt')return 'surface';
+ if(['sprint','mile','medium','long'].includes(key))return 'distance';
+ if(['front_runner','pace_chaser','late_surger','end_closer'].includes(key))return 'style';
+ return key;
+}
+function factorCompareAptitudeRank(grade){return ({G:0,F:1,E:2,D:3,C:4,B:5,A:6,S:7})[String(grade||'G').toUpperCase()]||0;}
+function factorCompareAptitudeMultiplierForGrade(grade){
+ const g=String(grade||'G').toUpperCase();
+ return ['S','A'].includes(g)?1.1:['B','C'].includes(g)?.9:['D','E','F'].includes(g)?.8:.7;
+}
+function factorCompareAptitudeMultiplier(categories,aptitude){
+ const bestByGroup={};
+ (categories||[]).forEach(key=>{
+  if(key==='turf'||key==='dirt')return;
+  const group=factorCompareAptitudeGroup(key),grade=String(aptitude?.[key]||'G').toUpperCase();
+  if(!bestByGroup[group]||factorCompareAptitudeRank(grade)>factorCompareAptitudeRank(bestByGroup[group]))bestByGroup[group]=grade;
  });
- return vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:2.8;
+ return Object.values(bestByGroup).reduce((total,grade)=>total*factorCompareAptitudeMultiplierForGrade(grade),1);
 }
-function factorCompareRecommendationRows(){
- const all=[];
- factorCompareSlots.forEach((slot,slotIndex)=>(slot.records||[]).forEach((rec,recordIndex)=>{
-  const stars=Math.max(1,Math.min(3,Number(rec.stars)||1));
-  const target=factorCompareRecommendationTarget(rec.name);
-  all.push({...target,slotId:slot.id,slotName:slot.displayName||('인자 '+(slotIndex+1)),slotIndex,recordIndex,stars});
- }));
- const scorePerSP=factorCompareScorePerSP();
- return all.map(row=>{
-  if(!row.skill)return {...row,examScore:0,expectedHintDiscount:0,expectedSP:0,expectedValue:0,probability:0,unscored:true};
-  const skillKey=normalizeFactorCompareSkillName(row.skill);
-  const cost=Number(factorCompareSkillCostMap[skillKey])||0;
-  const examScore=factorCompareSkillExamScore(row.skill);
-  const expectedHintDiscount=factorCompareExpectedHintDiscount(row.stars);
-  const p=row.probabilityBase?1-Math.pow(1-row.probabilityBase*row.stars,2):0;
-  const existing=all.filter(x=>x!==row&&normalizeFactorCompareSkillName(x.skill)===skillKey&&x.probabilityBase>0)
-    .reduce((v,x)=>1-(1-v)*(1-(1-Math.pow(1-x.probabilityBase*x.stars,2))),0);
-  const marginalProbability=p*(1-existing);
-  const expectedSP=cost*expectedHintDiscount;
-  const expectedValue=marginalProbability*(examScore+expectedSP*scorePerSP);
-  return {...row,cost,examScore,expectedHintDiscount,expectedSP,probability:p,marginalProbability,expectedValue};
- }).sort((a,b)=>b.expectedValue-a.expectedValue||b.stars-a.stars||a.slotIndex-b.slotIndex);
-}
-function openFactorCompareRecommendations(){
- const modal=$('factorCompareRecommendations');if(!modal)return;
- modal.classList.add('open');document.body.classList.add('fc-modal-open');
- const host=$('fcRecommendList'),summary=$('fcRecommendSummary');
- if(!factorCompareSkillCostMap||!Object.keys(factorCompareSkillCostMap).length){
-  if(host)host.innerHTML='<div class="notice">스킬 데이터가 아직 준비되지 않았습니다. 잠시 후 다시 열어 주세요.</div>';
-  loadFactorCompareSkillIcons().then(()=>{if(modal.classList.contains('open'))renderFactorCompareRecommendations();});
-  return;
+async function loadFactorCompareEvaluationData(){
+ if(!factorCompareEvalLoadPromise){
+  factorCompareEvalLoadPromise=(async()=>{
+   try{
+    const cacheKey='fc-skill-map-eval-v1';
+    try{const c=JSON.parse(localStorage.getItem(cacheKey)||'null');if(c?.evaluations){factorCompareSkillEvalMap=c.evaluations;factorCompareSkillAptitudeMap=c.aptitudes||{};}}catch(_){}
+    const [skillResponse,evalResponse]=await Promise.all([
+     fetch('https://raw.githubusercontent.com/shiyuzi-ship-it/umamusumedb/main/public/data/skills-lite.ko.json',{cache:'no-cache'}),
+     fetch('https://raw.githubusercontent.com/daftuyda/UmaTools/main/public/assets/uma_skills.csv',{cache:'no-cache'})
+    ]);
+    if(!skillResponse.ok||!evalResponse.ok)throw Error('스킬 평가 데이터 원본을 불러오지 못했습니다.');
+    const records=factorCompareSkillRecords(await skillResponse.json());
+    const evalRows=(await evalResponse.text()).split(/\r?\n/).filter(Boolean).slice(1).map(factorCompareParseCsvLine);
+    const byEnglish={},byJapanese={};
+    evalRows.forEach(row=>{
+     if(!row[1])return;
+     const item={baseValue:Number(row[4]),categories:factorCompareRoleCategories(row[9]),rarity:row[0]==='evo'?'evo':row[0]==='gold'?'rare':row[0]==='ius'?'unique':'normal'};
+     byEnglish[String(row[1]).trim().toLowerCase()]=item;
+     String(row[2]||'').split('|').forEach(alias=>{const k=String(alias).trim();if(k)byJapanese[k]=item;});
+    });
+    const evaluations={},aptitudes={};
+    records.forEach(skill=>{
+     const names=factorCompareExtractSkillNames(skill,skill.name),conditions=factorCompareSkillAptitudeConditions(skill);
+     const meta=byEnglish[String(skill.name_en||'').trim().toLowerCase()]||byJapanese[String(skill.name_jp||'').trim()]||null;
+     names.forEach(name=>{
+      const key=normalizeFactorCompareSkillName(name);if(!key)return;
+      aptitudes[key]=meta?meta.categories:conditions;
+      if(meta&&Number.isFinite(meta.baseValue))evaluations[key]=meta;
+     });
+    });
+    factorCompareSkillEvalMap=evaluations;factorCompareSkillAptitudeMap=aptitudes;
+    try{localStorage.setItem(cacheKey,JSON.stringify({evaluations,aptitudes}));}catch(_){}
+   }catch(e){console.warn('기능시험 스킬 평가 데이터 로드 실패',e);throw e;}
+  })();
  }
- renderFactorCompareRecommendations();
+ return factorCompareEvalLoadPromise;
 }
-function renderFactorCompareRecommendations(){
- const host=$('fcRecommendList'),summary=$('fcRecommendSummary');if(!host)return;
- const rows=factorCompareRecommendationRows(),ranked=rows.filter(x=>!x.unscored&&x.expectedValue>0),unknown=rows.filter(x=>x.unscored);
- if(summary)summary.textContent='등록 백인자 '+rows.length+'개 · 점수 효과 계산 가능 '+ranked.length+'개 · 효과 데이터 확인 필요 '+unknown.length+'개';
- host.innerHTML=ranked.length?ranked.map((r,i)=>'<div class="card" style="padding:11px;margin:8px 0;box-shadow:none;border:1px solid var(--line)"><div class="row between" style="gap:8px;align-items:flex-start"><div style="min-width:0"><strong>'+(i+1)+'위 · '+escapeHtml(r.factor)+'</strong><div class="muted" style="font-size:12px">'+escapeHtml(r.slotName)+' · '+r.kind+' · '+r.stars+'성</div></div><strong style="white-space:nowrap;color:#1676b5">'+r.expectedValue.toFixed(2)+'점 기대 기여</strong></div><div class="muted" style="font-size:12px;margin-top:6px">계승 대상: '+escapeHtml(r.skill)+' · 2회 계승 기회 기준 확률 '+(r.probability*100).toFixed(2)+'% · 기대 힌트 할인 '+(r.expectedHintDiscount*100).toFixed(1)+'% · SP 절약 기대 '+r.expectedSP.toFixed(1)+'pt</div><div class="muted" style="font-size:11px;margin-top:4px">스킬 시험 점수 '+r.examScore+'점과 절약 SP의 평균 점수 환산치를 반영했습니다. 중복 보유 스킬은 추가 기여도를 감算했습니다.</div></div>').join(''):'<div class="notice">아직 평가 가능한 백인자가 없습니다. 사진을 등록하고 인자 이름과 별 개수를 확인해 주세요.</div>';
- if(unknown.length)host.innerHTML+='<details class="fc-skill-group" style="margin-top:12px"><summary><strong>효과 데이터 확인 필요</strong><span>'+unknown.length+'개</span><span class="fc-skill-chevron">⌄</span></summary><div class="fc-skill-items" style="display:block">'+unknown.map(r=>'<div class="fc-skill-item"><span>'+escapeHtml(r.factor)+' · '+r.stars+'성 · '+r.kind+'</span></div>').join('')+'</div></details>';
+function factorCompareRecommendationSignature(){
+ const aptitude={};FC_APTITUDE_GROUPS.forEach(g=>g.items.forEach(([k])=>{aptitude[k]=String(document.querySelector('[data-fc-apt="'+k+'"]')?.value||get('factorCompareAptitudes',{})[k]||factorCompareSourceAptitudes().result[k]||'G').toUpperCase();}));
+ const sets=factorCompareSlots.map(slot=>({id:slot.id,records:(slot.records||[]).map(r=>({name:normalizeFactorName(matchKnownFactorName(r.name)||r.name),stars:Number(r.stars)||0})).filter(r=>r.name).sort((a,b)=>a.name.localeCompare(b.name)||a.stars-b.stars)}));
+ return {signature:JSON.stringify({sets,aptitude}),aptitude,sets};
+}
+function factorCompareRecommendationSkillNames(slot){
+ const out=new Map();
+ (slot.records||[]).forEach(r=>{
+  const name=matchKnownFactorName(r.name);if(!name)return;
+  const key=normalizeFactorName(name);
+  if(FC_RECOMMEND_NO_SKILL_RACES.has(key)||FC_RECOMMEND_PARAMETER_FACTORS.has(key))return;
+  const raceName=Object.keys(FC_RECOMMEND_RACE_REWARDS).find(x=>normalizeFactorName(x)===key);
+  const season={'봄 각성':'봄 우마무스메○','여름 각성':'여름 우마무스메○','가을 각성':'가을 우마무스메○','겨울 각성':'겨울 우마무스메○'};
+  const seasonName=Object.keys(season).find(x=>normalizeFactorName(x)===key);
+  const skill=raceName?FC_RECOMMEND_RACE_REWARDS[raceName]:seasonName?season[seasonName]:name;
+  const skey=normalizeFactorCompareSkillName(skill),stars=Math.max(1,Math.min(3,Number(r.stars)||1));
+  const kind=raceName?'race':seasonName?'scenario':'skill';
+  if(!out.has(skey))out.set(skey,{name:skill,stars,factor:name,kind});
+  else if(stars>out.get(skey).stars){out.get(skey).stars=stars;out.get(skey).factor=name;out.get(skey).kind=kind;}
+ });
+ return [...out.values()];
+}
+function factorCompareExpectedHint(stars){
+ const probabilities=FACTOR_COMPARE_HINT_LEVEL_PROBABILITIES[Math.max(1,Math.min(3,Number(stars)||1))];
+ let expectedLevel=0;for(let lv=1;lv<=5;lv++)expectedLevel+=lv*probabilities[lv];
+ return {probabilities,expectedLevel};
+}
+function factorCompareRecommendationScore(slot,aptitude){
+ const skills=factorCompareRecommendationSkillNames(slot);
+ let score=0,matched=0,details=[],unscored=0;
+ skills.forEach(item=>{
+  const key=normalizeFactorCompareSkillName(item.name),meta=factorCompareSkillEvalMap[key];
+  const categories=meta?.categories||factorCompareSkillAptitudeMap[key]||[];
+  const stars=Math.max(1,Math.min(3,Number(item.stars)||1));
+  const baseValue=Number(meta?.baseValue),points=Number.isFinite(baseValue)?Math.round(baseValue*factorCompareAptitudeMultiplier(categories,aptitude)):0;
+  const rarity=meta?.rarity||'normal',bonus=rarity==='evo'?1500:rarity==='rare'?1200:rarity==='normal'?400:0;
+  const costKey=normalizeFactorCompareSkillName(String(item.name||'').replace(/◎/g,'○'));
+  const rawCost=Number(factorCompareSkillCostMap[costKey]||factorCompareSkillCostMap[key]||0);
+  if(!points||!rawCost){unscored++;return;}
+  const hint=factorCompareExpectedHint(stars);
+  let expectedCost=0,conditionalEfficiency=0;
+  for(let lv=1;lv<=5;lv++){
+   const probability=hint.probabilities[lv],cost=Math.max(1,Math.floor(rawCost*(1-FACTOR_COMPARE_HINT_DISCOUNTS[lv])));
+   expectedCost+=probability*cost;
+   conditionalEfficiency+=probability*((points+bonus)/cost);
+  }
+  const baseChance=(item.kind==='race'?.01:.03)*stars;
+  const inheritChance=1-Math.pow(1-baseChance,2);
+  const weightedEfficiency=inheritChance*conditionalEfficiency;
+  score+=weightedEfficiency;
+  if(categories.length)matched++;
+  details.push({name:item.name,stars,points,bonus,rawCost,expectedCost,expectedLevel:hint.expectedLevel,inheritChance,efficiency:conditionalEfficiency,weightedEfficiency,categories,kind:item.kind});
+ });
+ const parameterFactors=(slot.records||[]).filter(r=>FC_RECOMMEND_PARAMETER_FACTORS.has(normalizeFactorName(matchKnownFactorName(r.name)||r.name))).length;
+ return {score,skills:skills.length,matched,factorCount:(slot.records||[]).length,details:details.sort((a,b)=>b.weightedEfficiency-a.weightedEfficiency).slice(0,8),unscored,parameterFactors};
+}
+function calculateFactorCompareRecommendations(data){
+ return factorCompareSlots.map((slot,index)=>{
+  const result=factorCompareRecommendationScore(slot,data.aptitude),ch=findFactorCompareCharacter(slot);
+  return {id:slot.id,name:slot.displayName||('인자 '+(index+1)),character:ch?characterDisplay(ch):(slot.characterName||'캐릭터 미확인'),...result};
+ }).sort((a,b)=>b.score-a.score||b.matched-a.matched||b.skills-a.skills);
+}
+async function openFactorCompareRecommendations(){
+ const modal=$('factorCompareRecommendations'),host=$('fcRecommendList');if(!modal||!host)return;
+ modal.classList.add('open');document.body.classList.add('fc-modal-open');
+ host.innerHTML='<div class="muted">스킬 평가점·힌트 분포 데이터를 확인하고 있습니다...</div>';
+ try{
+  await Promise.all([loadFactorCompareSkillIcons(),loadFactorCompareEvaluationData()]);
+  const data=factorCompareRecommendationSignature();let cached=null;
+  try{cached=JSON.parse(localStorage.getItem('fc-factor-recommendation-cache-v3')||'null');}catch(_){}
+  const reused=!!(cached&&cached.signature===data.signature&&Array.isArray(cached.results));
+  const results=reused?cached.results.map(r=>{const slot=factorCompareSlots.find(x=>x.id===r.id),ch=slot?findFactorCompareCharacter(slot):null;return slot?{...r,name:slot.displayName||r.name,character:ch?characterDisplay(ch):(slot.characterName||'캐릭터 미확인')}:r;}):calculateFactorCompareRecommendations(data);
+  if(!reused)try{localStorage.setItem('fc-factor-recommendation-cache-v3',JSON.stringify({signature:data.signature,results,savedAt:Date.now()}));}catch(_){}
+  const aptitudeText=FC_APTITUDE_GROUPS.flatMap(g=>g.items.map(([k,label])=>label+' '+data.aptitude[k])).join(' · ');
+  $('fcRecommendTitle').textContent='기능시험 백인자 추천 순위';
+  const summary=$('fcRecommendSummary');
+  if(summary)summary.textContent=(reused?'저장된 추천 결과 · ':'새로 계산 · ')+aptitudeText;
+  host.innerHTML='<div class="notice" style="margin-bottom:10px">각 인자 세트가 주는 스킬의 기본 평가점에 대상 적성 보정을 적용하고 기능시험 추가점수(노멀 400 / 레어 1,200 / 진화 1,500)를 더한 뒤, 별수별 힌트 Lv 확률에 따른 실제 필요 SP로 나눈 효율을 계승 확률로 가중했습니다. 스킬 백인자 계승 확률은 상성 0 기준 ★1/2/3당 3%/6%/9%, 레이스 인자는 1%/2%/3%로 두 번의 계승 판정을 계산한 참고값입니다. 공식 확정 확률은 아닙니다.</div>'+(results.length?results.map((r,i)=>'<div class="card" style="margin:8px 0;padding:13px;box-shadow:none;border:1px solid var(--line)"><div class="row between" style="gap:10px;align-items:flex-start"><div style="min-width:0"><strong>'+(i+1)+'위 · '+escapeHtml(r.name)+'</strong><div class="muted" style="font-size:12px">'+escapeHtml(r.character)+' · 백인자 '+r.factorCount+'개 · 스킬 '+r.skills+'종</div></div><strong style="font-size:20px;color:#0878bd;white-space:nowrap">'+r.score.toFixed(2)+'</strong></div><div class="muted" style="font-size:12px;margin-top:7px">'+(r.details.length?r.details.map(x=>escapeHtml(x.name)+' ('+x.stars+'성 · 기대 힌트 Lv '+x.expectedLevel.toFixed(2)+' · 계승 '+(x.inheritChance*100).toFixed(2)+'%)').join(' / '):'평가점·비용이 확인된 스킬이 없습니다.')+'</div>'+(r.parameterFactors?'<div class="muted" style="font-size:11px;margin-top:5px">랜덤 파라미터 상승 인자 '+r.parameterFactors+'개는 별도 보유 효과로 표시했으며, 점수 임계치에 따라 달라져 추천 점수에는 임의 환산하지 않았습니다.</div>':'')+(r.unscored?'<div class="muted" style="font-size:11px;margin-top:4px">평가점 또는 SP 데이터 미확인 스킬 '+r.unscored+'종은 점수에서 제외했습니다.</div>':'')+'</div>').join(''):'<div class="notice">추천할 인자 세트가 없습니다. 사진을 등록하고 인자 이름과 별 개수를 확인해 주세요.</div>');
+ }catch(e){
+  host.innerHTML='<div class="notice">추천 계산에 필요한 스킬 평가 데이터를 불러오지 못했습니다. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.</div>';
+  console.warn('백인자 추천 계산 실패',e);
+ }
 }
 function closeFactorCompareRecommendations(){
  const modal=$('factorCompareRecommendations');if(modal)modal.classList.remove('open');

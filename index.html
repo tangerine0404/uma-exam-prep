@@ -2028,7 +2028,7 @@ async function loadFactorCompareSkillIcons(){
  if(factorCompareSkillIconLoadPromise)return factorCompareSkillIconLoadPromise;
  factorCompareSkillIconLoadPromise=(async()=>{
   try{
-   const cacheKey='fc-skill-map-v6';
+   const cacheKey='fc-skill-map-v7-local-icons';
    const cached=localStorage.getItem(cacheKey);
    if(cached){
     const parsed=JSON.parse(cached);
@@ -2068,7 +2068,7 @@ async function loadFactorCompareSkillIcons(){
     img.onerror=()=>{img.hidden=true;img.removeAttribute('src');if(placeholder)placeholder.hidden=false;};
     if(id){
      img.hidden=true;
-     img.src='https://gametora.com/images/umamusume/skill_icons/utx_ico_skill_'+id+'.png';
+     img.src='assets/skill-icons/'+id+'.webp';
      if(img.complete&&img.naturalWidth>0){img.hidden=false;if(placeholder)placeholder.hidden=true;}
     }else{
      img.hidden=true;img.removeAttribute('src');if(placeholder)placeholder.hidden=false;
@@ -2079,7 +2079,7 @@ async function loadFactorCompareSkillIcons(){
    console.warn('한국어 스킬 DB 연결 실패',e);
    document.querySelectorAll('[data-fc-skill-name]').forEach(img=>{
     const id=factorCompareSkillIcon(img.dataset.fcSkillName);
-    if(id)img.src='https://gametora.com/images/umamusume/skill_icons/utx_ico_skill_'+id+'.png';
+    if(id)img.src='assets/skill-icons/'+id+'.webp';
    });
   }
  })();
@@ -2124,7 +2124,7 @@ function factorCompareSkillSummaryHtml(slot){
  const distinct=new Map();
  (slot.records||[]).forEach(r=>{
   const n=matchKnownFactorName(r.name);
-  if(!n)return;
+  if(!n||FC_RECOMMEND_PARAMETER_FACTORS.has(normalizeFactorName(n)))return;
   const display=rewardByFactor.get(normalizeFactorName(n))||n;
   const key=normalizeFactorCompareSkillName(display);
   if(!distinct.has(key))distinct.set(key,display);

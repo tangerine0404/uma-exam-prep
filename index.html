@@ -2520,21 +2520,22 @@ async function recognizeFactorCompareSlot(id){
    const info=detectFactorCompareTiles(img);lastInfo=info;
    try{
     const all=info.tiles.filter(t=>!t.cut);
-    const firstY=all.length?Math.min(...all.map(t=>t.box[1]))/info.H*img.naturalHeight:img.naturalHeight*.42;
-    const headerH=Math.max(img.naturalHeight*.14,Math.min(img.naturalHeight*.55,Math.floor(firstY)));
+    // 헤더도 별 타일 검출에 사용한 축소 이미지 기준으로 OCR합니다.
+    // 원본 해상도에 4배 확대하면 모바일에서 수십~수백 MB 캔버스가 생겨 탭이 종료될 수 있습니다.
+    const headerHScaled=Math.max(1,Math.min(info.H,Math.floor(all.length?Math.min(...all.map(t=>t.box[1])):info.H*.42)));
     const headerReads=[];
     for(const psm of ['6','11','7']){
      try{await worker.setParameters({tessedit_pageseg_mode:psm,preserve_interword_spaces:'1'});}catch(_){}
      for(const threshold of [0,225,190]){
-      const crop=document.createElement('canvas');crop.width=img.naturalWidth*4;crop.height=Math.max(1,Math.floor(headerH))*4;
-      const cx=crop.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,crop.width,crop.height);cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';cx.drawImage(img,0,0,img.naturalWidth,Math.floor(headerH),0,0,crop.width,crop.height);
+      const crop=document.createElement('canvas');crop.width=info.W*2;crop.height=headerHScaled*2;
+      const cx=crop.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,crop.width,crop.height);cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';cx.drawImage(img,0,0,img.naturalWidth,Math.floor(headerHScaled/info.H*img.naturalHeight),0,0,crop.width,crop.height);
       if(threshold){const px=cx.getImageData(0,0,crop.width,crop.height),d=px.data;for(let p=0;p<d.length;p+=4){const gray=d[p]*.299+d[p+1]*.587+d[p+2]*.114;const v=gray>threshold?255:0;d[p]=d[p+1]=d[p+2]=v;}cx.putImageData(px,0,0);}
       let read;try{read=await worker.recognize(crop);}finally{crop.width=0;crop.height=0;}const raw=String(read.data.text||'');headerReads.push(raw);
       if(detectFactorCompareCharacter(slot,raw))break;
      }
      if(slot.characterId)break;
     }
-    lastRaw+='\n[캐릭터 이름 백인자 인식 · 첫 인자 타일 위쪽 흰색 영역 '+Math.round(headerH/img.naturalHeight*100)+'%] '+headerReads.join(' / ').replace(/\s+/g,' ').trim().slice(0,1200);
+    lastRaw+='\n[캐릭터 이름 백인자 인식 · 첫 인자 타일 위쪽 흰색 영역 '+Math.round(headerHScaled/info.H*100)+'%] '+headerReads.join(' / ').replace(/\s+/g,' ').trim().slice(0,1200);
    }catch(e){lastRaw+='\n[캐릭터 이름 인식 오류] '+String(e&&e.message||e);}
    try{await worker.setParameters({tessedit_pageseg_mode:'7',preserve_interword_spaces:'1'});}catch(_){}
    // 별 타일의 배경색으로 인자 종류를 구분하고, 백인자만 백인자 인식/등록한다.

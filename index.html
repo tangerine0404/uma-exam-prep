@@ -821,8 +821,8 @@ function findCharacter(value){
  const v=(value||'').trim();
  return CHARACTER_DATA.find(ch=>characterDisplay(ch)===v || ch.name===v || (ch.name+' ('+characterOutfitLabel(ch)+')')===v || (ch.name+' '+characterOutfitLabel(ch))===v || ch.id===Number(v))||CHARACTER_DATA.find(ch=>String(ch.searchName||'').toLocaleLowerCase().includes(v.toLocaleLowerCase()))||null;
 }
-function imageProxy(src){return src?'https://images.weserv.nl/?url='+encodeURIComponent(String(src).replace('https://','').replace('http://','')):'';}
-function imageTag(ch,cls,alt){if(!ch?.image)return '';const src=escapeHtml(imageProxy(ch.image)),original=escapeHtml(ch.image);return '<img class="'+cls+'" src="'+src+'" data-original="'+original+'" alt="'+escapeHtml(alt||characterDisplay(ch))+'" loading="lazy" referrerpolicy="no-referrer" onerror="if(this.dataset.original&&this.src!==this.dataset.original){this.src=this.dataset.original;this.dataset.original=\'\';}else{this.style.display=\'none\';}">';}
+function imageProxy(src){return src?String(src):'';}
+function imageTag(ch,cls,alt){if(!ch?.image)return '';const src=escapeHtml(imageProxy(ch.image));return '<img class="'+cls+'" src="'+src+'" alt="'+escapeHtml(alt||characterDisplay(ch))+'" loading="lazy" onerror="this.style.display=\'none\'">';}
 function renderBlueprintRoot(ch){const host=$('blueprintTraineePortrait'),name=$('blueprintTraineeName');if(name)name.textContent=ch?characterDisplay(ch):'육성 캐릭터를 먼저 선택해 주세요';if(host)host.innerHTML=imageTag(ch,'blueprint-trainee-image',characterDisplay(ch));}
 function lineageAdjustedAptitude(ch){if(!ch)return null;const p=get('pedigree',{}),node=(p.factorAssignments||[]).find(x=>Number(x.id)===Number(ch.charId));return node?.adjustedAptitude||null;}
 function parentCardMarkup(ch){if(!ch)return '캐릭터를 선택하면 적성이 표시됩니다.';return aptitudeMarkup(ch,lineageAdjustedAptitude(ch))+lineageFactorMarkup(ch);}
@@ -2315,7 +2315,7 @@ async function loadFactorCompareEvaluationData(){
     try{const c=JSON.parse(localStorage.getItem(cacheKey)||'null');if(c?.evaluations){factorCompareSkillEvalMap=c.evaluations;factorCompareSkillAptitudeMap=c.aptitudes||{};}}catch(_){}
     const [skillResponse,evalResponse]=await Promise.all([
      fetch('https://raw.githubusercontent.com/shiyuzi-ship-it/umamusumedb/main/public/data/skills-lite.ko.json',{cache:'no-cache'}),
-     fetch('https://raw.githubusercontent.com/daftuyda/UmaTools/main/public/assets/uma_skills.csv',{cache:'no-cache'})
+     fetch('./data/uma_skills.csv',{cache:'no-cache'})
     ]);
     if(!skillResponse.ok||!evalResponse.ok)throw Error('스킬 평가 데이터 원본을 불러오지 못했습니다.');
     const records=factorCompareSkillRecords(await skillResponse.json());

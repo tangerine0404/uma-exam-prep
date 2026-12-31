@@ -2512,7 +2512,7 @@ function cropFactorCompareTile(info,t,threshold,mode='binary'){
 function renderFactorCompareDiagnostics(id,info,tiles,rawText,errorText){const host=$('fcEditorDiagnostics');if(!host)return;host.innerHTML='<div class="notice" style="margin-top:10px"><strong>인식 진단</strong><p>'+escapeHtml(errorText)+'</p><p>검출된 인자 영역: '+(tiles||[]).length+'개</p><details><summary>백인자 인식 원문 보기</summary><pre style="white-space:pre-wrap;max-height:220px;overflow:auto">'+escapeHtml(rawText||'(백인자 인식 원문 없음)')+'</pre></details></div>';}
 function setFactorCompareProgress(id,message){const slot=factorCompareSlots.find(x=>x.id===id);if(slot)slot.processingStatus=String(message||'');const status=$('fcStatus'+id);if(status)status.textContent=String(message||'');}
 async function recognizeFactorCompareSlot(id){
- try{await ensureFactorCompareTesseract();}catch(e){setFactorCompareProgress(id,'백인자 인식 엔진을 불러오지 못했습니다.');return;}
+ try{await Promise.all([ensureFactorCompareTesseract(),ensureFactorLearningClient()]);}catch(e){setFactorCompareProgress(id,'인식/공유 학습 모듈을 불러오지 못했습니다.');return;}
  const slot=factorCompareSlots.find(x=>x.id===id),status=$('fcStatus'+id);
  if(!slot||!slot.files.length){if(status)status.textContent='먼저 사진을 선택해 주세요.';return}
  if(!window.Tesseract){setFactorCompareProgress(id,'인식 엔진을 불러오지 못했습니다. 페이지를 새로고침해 주세요.');return}
@@ -2629,13 +2629,27 @@ const FACTOR_LEARNING_URL='https://gxihxlgamhxtmrufheys.supabase.co';
 const FACTOR_LEARNING_KEY='sb_publishable_ODrD6ljrivuVcLwd18Yc-Q_f1gWsyj7';
 
 function getFactorLearningSubmitterId(){if(factorLearningSubmitterId)return factorLearningSubmitterId;try{factorLearningSubmitterId=localStorage.getItem('umaFactorLearningClientId');if(!factorLearningSubmitterId){factorLearningSubmitterId=crypto.randomUUID();localStorage.setItem('umaFactorLearningClientId',factorLearningSubmitterId);}}catch(e){factorLearningSubmitterId=crypto.randomUUID?crypto.randomUUID():String(Date.now())+'-'+Math.random().toString(36).slice(2)}return factorLearningSubmitterId;}
-function initFactorLearning(){
- try{
-  if(!window.supabase?.createClient)return;
+let factorLearningLoadPromise=null;
+async function ensureFactorLearningClient(){
+ if(factorLearningClient)return factorLearningClient;
+ if(factorLearningLoadPromise)return factorLearningLoadPromise;
+ factorLearningLoadPromise=(async()=>{
+  if(!window.supabase?.createClient){
+   await new Promise((resolve,reject)=>{
+    const script=document.createElement('script');
+    script.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
+    script.onload=resolve;script.onerror=()=>reject(new Error('공유 학습 연결 모듈 로드 실패'));
+    document.head.appendChild(script);
+   });
+  }
+  if(!window.supabase?.createClient)throw new Error('공유 학습 연결 모듈을 사용할 수 없습니다.');
   factorLearningClient=window.supabase.createClient(FACTOR_LEARNING_URL,FACTOR_LEARNING_KEY);
-  refreshFactorLearning();
- }catch(e){console.warn('공유 인식 학습 초기화 실패',e)}
+  await refreshFactorLearning();
+  return factorLearningClient;
+ })().catch(error=>{factorLearningLoadPromise=null;throw error;});
+ return factorLearningLoadPromise;
 }
+function initFactorLearning(){/* 공유 학습 연결은 백인자 인식/수정 시점에 지연 초기화합니다. */}
 async function refreshFactorLearning(){
  if(!factorLearningClient)return;
  const {data,error}=await factorLearningClient.from('factor_ocr_corrections').select('ocr_text,corrected_name,stars,submitter_id').limit(5000);
@@ -2655,7 +2669,8 @@ function findSharedFactorCorrection(raw){
  return ranked.length&&ranked[0][1]>=2&&(ranked.length===1||ranked[0][1]>ranked[1][1])?ranked[0][0]:null;
 }
 async function saveFactorCompareCorrections(slot){
- if(!factorLearningClient||!slot)return;
+ if(!slot)return;
+ try{await ensureFactorLearningClient();}catch(e){console.warn('공유 학습 초기화 실패',e);return;}
  const pending=(slot.records||[]).filter(rec=>rec.manualEdited&&!rec.learningSubmitted&&rec.sourceLine&&rec.stars>=1&&rec.stars<=3&&FACTOR_KNOWN_NAMES.some(n=>normalizeFactorName(n)===normalizeFactorName(rec.name)));
  if(!pending.length)return;
  const rows=pending.map(rec=>({ocr_text:String(rec.sourceLine).trim().slice(0,120),corrected_name:FACTOR_KNOWN_NAMES.find(n=>normalizeFactorName(n)===normalizeFactorName(rec.name)),stars:rec.stars,submitter_id:getFactorLearningSubmitterId()}));

@@ -548,7 +548,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
 <header><small>UMAMUSUME · TRAINER SKILL EXAM</small><h1>기능시험 준비실</h1><p>프리 과정 고점 갱신 · 스코어 보너스 관리 · 시나리오 자동 전환</p></header>
 <main>
 <nav id="nav">
-<button data-tab="home" class="active">홈</button><button data-tab="owned">보유 캐릭터</button><button data-tab="factors">보유 인자</button><button data-tab="factorCompare">백인자 비교</button>
+<button data-tab="home" class="active">홈</button><button data-tab="factorCompare">백인자 비교</button>
 </nav>
 <section id="home" class="tab">
 <div class="grid">
@@ -582,14 +582,8 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
 </div>
 <div class="card span12"><h2>추천 엔진 상태</h2><div class="tree"><div class="node"><strong>조부모 A</strong><span class="muted">라인의 부모 후보</span></div><div class="node"><strong>조부모 B</strong><span class="muted">라인의 부모 후보</span></div><div class="node"><strong>조부모 C</strong><span class="muted">스골의 부모 후보</span></div><div class="node"><strong>조부모 D</strong><span class="muted">스골의 부모 후보</span></div></div><div class="notice">추천 점수는 기본 상성 + 라인별 공통 G1 출전 가능 후보(+3점/레이스)를 먼저 반영하고, 그다음 적인자 보정 가능성과 적성 적합도를 평가합니다. 캐릭터별 필수 레이스 일정이 등록된 경우 같은 턴의 출전 충돌을 검사합니다. 실제 G1 우승 이력은 아직 반영하지 않습니다.</div></div>
 </div></section>
-<section id="owned" class="tab hidden"><div class="grid">
-<div class="card span12" id="ownedManager">
-<div class="row between"><div><h2>보유 캐릭터 등록</h2><p class="muted">캐릭터 카드를 눌러 보유/미보유를 전환하세요. 미보유 캐릭터는 어둡게 표시됩니다.</p></div><strong id="ownedCount" class="pill">보유 0 / 전체 0명</strong></div>
-<div class="row" style="margin:12px 0"><button class="btn primary" type="button" onclick="setAllOwned(true)">전체 선택 · 모두 보유</button><button class="btn" type="button" onclick="setAllOwned(false)">전체 해제 · 모두 미보유</button></div>
-<input id="ownedSearch" autocomplete="off" placeholder="캐릭터 이름 검색" aria-label="캐릭터 이름 검색">
-<div id="ownedGrid" class="owned-character-grid" style="margin-top:12px"></div>
-</div></div></section>
-<section id="factors" class="tab hidden"><div class="grid"><div class="card span12" id="factorManager"><h2>보유 인자 등록</h2><p class="muted">인자 보유 화면을 캡처해 올리면 백인자 인식로 캐릭터·인자 종류·별수를 읽어 등록 후보를 만듭니다. 인식 결과는 저장 전에 확인·수정할 수 있습니다.</p><label for="factorScreenshot">인자 스크린샷</label><input id="factorScreenshot" type="file" accept="image/*" multiple><div class="row" style="margin-top:8px"><button class="btn primary" type="button" onclick="readFactorScreenshots()">이미지 읽고 인자 등록</button><label class="check"><input id="useOwnedFactors" type="checkbox" checked onchange="saveFactorSettings()"> 최적 세팅에서 보유 인자 활용</label></div><div id="factorOcrStatus" class="muted" style="margin-top:8px"></div><div id="factorOcrPreview" style="margin-top:10px"></div><h3 style="margin-top:18px">등록된 보유 인자</h3><p class="muted">활용 단계는 해당 인자를 어느 세대의 인자작에 사용할지 지정합니다. 사용 완료 체크 시 다른 단계에 중복 배정하지 않습니다.</p><div id="factorInventoryList"></div></div></div></section>
+
+
 <section id="factorCompare" class="tab hidden"><div class="grid">
 <div class="card span12">
 <h2>백인자 비교</h2>
@@ -2733,7 +2727,7 @@ function addFactorCompareRecord(id){const slot=factorCompareSlots.find(x=>x.id==
 function updateFactorCompareRecordName(id,index,value){const slot=factorCompareSlots.find(x=>x.id===id);if(slot&&slot.records[index]){const rec=slot.records[index];rec.name=value;const known=matchKnownFactorName(value);if(known){rec.name=known;rec.needsReview=false;if(rec.sourceLine)saveLocalFactorCorrection(rec.sourceLine,known);}rec.manualEdited=normalizeFactorName(rec.name)!==normalizeFactorName(rec.originalName||'');persistFactorCompareState();}}
 function updateFactorCompareRecordStars(id,index,value){const slot=factorCompareSlots.find(x=>x.id===id);if(slot&&slot.records[index]){slot.records[index].stars=Number(value);persistFactorCompareState();}}
 function removeFactorCompareRecord(id,index){const slot=factorCompareSlots.find(x=>x.id===id);if(!slot)return;slot.records.splice(index,1);$('fcEditorRecords').innerHTML=slot.records.map((rec,i)=>factorCompareRecordHtml(id,rec,i)).join('');persistFactorCompareState();}
-renderFactorCompareSummary();renderChecks();renderGrand();loadCharacterData().then(()=>{renderChecks();renderOwnedCharacters();$('ownedSearch').addEventListener('input',renderOwnedCharacters);syncStayGoldParent();renderFactorCompareAptitudes()});renderLists();renderFactorInventory();initFactorSettings();initFactorCompareSlots();renderFactorCompareAptitudes();renderScenarioSchedule();syncStayGoldParent();
+renderFactorCompareSummary();renderChecks();renderGrand();loadCharacterData().then(()=>{renderChecks();syncStayGoldParent();renderFactorCompareAptitudes()});renderLists();renderFactorInventory();initFactorSettings();initFactorCompareSlots();renderFactorCompareAptitudes();renderScenarioSchedule();syncStayGoldParent();
 
 
 const FACTOR_LEARNING_URL='https://gxihxlgamhxtmrufheys.supabase.co';

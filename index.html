@@ -591,9 +591,19 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
  <div id="factorCompareAptitudes" class="grid"></div>
  <div id="factorCompareAptitudeSource" class="muted" style="font-size:11px;margin-top:8px"></div>
 </div>
-<div class="row between" style="margin:10px 0;gap:8px;flex-wrap:wrap"><div class="muted">기본 등록 칸 2개 · 사진과 인식 결과는 이 기기에 저장됩니다.</div><div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn" type="button" onclick="openFactorCompareSaveLoad()">세이브 / 로드</button><button class="btn" type="button" onclick="resetAllFactorCompare()">인자 전체 초기화</button><button class="btn primary" type="button" onclick="addFactorCompareSlot()">+ 칸 추가</button></div></div>
+<div class="row between" style="margin:10px 0;gap:8px;flex-wrap:wrap"><div class="muted">기본 등록 칸 2개 · 사진과 인식 결과는 이 기기에 저장됩니다.</div><div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn primary" type="button" onclick="openFactorCompareRecommendations()">인자 추천</button><button class="btn" type="button" onclick="openFactorCompareSaveLoad()">세이브 / 로드</button><button class="btn" type="button" onclick="resetAllFactorCompare()">인자 전체 초기화</button><button class="btn primary" type="button" onclick="addFactorCompareSlot()">+ 칸 추가</button></div></div>
 <div id="factorCompareSlots" class="grid"><div class="card span6" style="box-shadow:none;border:1px solid var(--line);min-width:0"><div style="display:flex;gap:12px;align-items:flex-start"><div class="fc-slot-character-empty">캐릭터</div><div style="min-width:0;flex:1"><strong>인자 1</strong><div class="muted" style="font-size:12px;margin-top:8px">아직 사진을 선택하지 않았습니다.</div><button class="btn primary" type="button" onclick="document.getElementById('fcFiles1').click()">사진 인식</button><input id="fcFiles1" type="file" accept="image/*" multiple style="display:none" onchange="updateFactorCompareFiles(1,this.files)"></div></div></div><div class="card span6" style="box-shadow:none;border:1px solid var(--line);min-width:0"><div style="display:flex;gap:12px;align-items:flex-start"><div class="fc-slot-character-empty">캐릭터</div><div style="min-width:0;flex:1"><strong>인자 2</strong><div class="muted" style="font-size:12px;margin-top:8px">아직 사진을 선택하지 않았습니다.</div><button class="btn primary" type="button" onclick="document.getElementById('fcFiles2').click()">사진 인식</button><input id="fcFiles2" type="file" accept="image/*" multiple style="display:none" onchange="updateFactorCompareFiles(2,this.files)"></div></div></div></div><div class="card" style="margin-top:14px"><h3 style="margin:0 0 8px">획득 가능한 스킬</h3><div id="factorCompareSummary" class="muted">사진을 등록하고 수정 완료를 누르면 포인트별 스킬 종류 수를 표시합니다.</div></div>
 </div></div></section>
+<div id="factorCompareRecommendations" class="fc-modal" aria-modal="true" role="dialog" aria-labelledby="fcRecommendTitle">
+ <div class="fc-modal-panel" style="max-width:860px;height:min(90vh,850px)">
+  <div class="fc-modal-head"><div><h2 id="fcRecommendTitle">기능시험 백인자 추천</h2><p>등록된 백인자만 평가합니다. 적성·부모/조부모 상성은 계산하지 않습니다.</p></div><button class="btn" type="button" onclick="closeFactorCompareRecommendations()">닫기</button></div>
+  <div class="fc-modal-body" style="display:block;overflow:auto;padding:14px">
+   <div class="notice" style="margin-bottom:12px">계승 확률과 힌트 레벨은 커뮤니티 실측 기반 추정치입니다. 스킬의 시험 점수와 힌트로 절약되는 SP를 함께 반영하며, 같은 스킬을 주는 중복 인자는 추가 기여도를 낮춰 계산합니다.</div>
+   <div id="fcRecommendSummary" class="muted" style="margin-bottom:10px"></div>
+   <div id="fcRecommendList"></div>
+  </div>
+ </div>
+</div>
 <section id="inventory" class="tab hidden"><div class="grid">
 <div class="card span6"><h2>서포트 카드 메모</h2><label>카드명 / 돌파 단계</label><input id="cardInput" placeholder="예: 카드명 3돌"><button class="btn" style="margin-top:8px" onclick="addList('cards','cardInput','cardList')">추가</button><ul id="cardList"></ul></div>
 
@@ -1985,6 +1995,7 @@ function openFactorCompareEditor(id){const slot=factorCompareSlots.find(x=>x.id=
 function closeFactorCompareEditor(){const modal=$('factorCompareEditor');if(!modal)return;const slot=factorCompareSlots.find(x=>x.id===Number(modal.dataset.slotId));modal.classList.remove('open');document.body.classList.remove('fc-modal-open');$('fcEditorGallery').querySelectorAll('img').forEach(img=>{const src=img.getAttribute('src');if(src&&src.startsWith('blob:'))URL.revokeObjectURL(src)});$('fcEditorGallery').innerHTML='';renderFactorCompareSlots();renderFactorCompareSummary();persistFactorCompareState();if(slot)saveFactorCompareCorrections(slot).catch(e=>console.warn('공유 학습 저장 실패',e));}
 let factorCompareSkillIconMap={};
 let factorCompareSkillCostMap={};
+let factorCompareSkillRarityMap={};
 let factorCompareSkillIconLoadPromise=null;
 function factorCompareSkillIcon(name){return factorCompareSkillIconMap[normalizeFactorCompareSkillName(name)]||'';}
 function factorCompareExtractSkillCost(skill){
@@ -2024,12 +2035,13 @@ async function loadFactorCompareSkillIcons(){
     if(parsed&&typeof parsed==='object'){
      factorCompareSkillIconMap=parsed.icons||{};
      factorCompareSkillCostMap=parsed.costs||{};
+     factorCompareSkillRarityMap=parsed.rarities||{};
     }
    }
    const response=await fetch('https://raw.githubusercontent.com/shiyuzi-ship-it/umamusumedb/main/public/data/skills-lite.ko.json',{cache:'no-cache'});
    if(!response.ok)throw Error('한국어 스킬 DB HTTP '+response.status);
    const records=await response.json();
-   const nextIcons={},nextCosts={};
+   const nextIcons={},nextCosts={},nextRarities={};
    records.forEach(skill=>{
     if(!skill||!skill.name)return;
     const key=normalizeFactorCompareSkillName(skill.name);
@@ -2038,13 +2050,15 @@ async function loadFactorCompareSkillIcons(){
     const iconId=skill.icon_id??(iconMatch?Number(iconMatch[1]):null);
     if(iconId!=null&&Number(iconId)>0)nextIcons[key]=Number(iconId);
     const cost=Number(skill.cost);
+    if(skill.rarity)nextRarities[key]=skill.rarity;
     const isDoubleCircle=/◎/.test(String(skill.name||''));
     if(Number.isFinite(cost)&&cost>0&&cost<1000&&(!isDoubleCircle||!nextCosts[key]))nextCosts[key]=cost;
    });
    if(Object.keys(nextIcons).length){
     factorCompareSkillIconMap=nextIcons;
     factorCompareSkillCostMap=nextCosts;
-    try{localStorage.setItem(cacheKey,JSON.stringify({icons:nextIcons,costs:nextCosts}));}catch(e){}
+    factorCompareSkillRarityMap=nextRarities;
+    try{localStorage.setItem(cacheKey,JSON.stringify({icons:nextIcons,costs:nextCosts,rarities:nextRarities}));}catch(e){}
    }
    if(Object.keys(nextCosts).length)renderFactorCompareSlots();
    document.querySelectorAll('[data-fc-skill-name]').forEach(img=>{
@@ -2133,6 +2147,97 @@ function factorCompareSkillSummaryHtml(slot){
  const known=[...grouped.entries()].sort((a,b)=>a[0]-b[0]).map(([p,names])=>renderGroup(p+'pt',names)).join('');
  return known+(unknown.length?renderGroup('비용 미확인',unknown):'')||'<div class="muted">획득 가능한 스킬이 아직 없습니다.</div>';
 }
+
+const FC_RECOMMEND_RACE_REWARDS={
+ '전 일본 주니어 우준':'야간○','벚꽃상':'한신 경기장○','사츠키상':'나카야마 경기장○','오크스':'도쿄 경기장○','일본 더비':'도쿄 경기장○','야스다 기념':'도쿄 경기장○','타카라즈카 기념':'여름 우마무스메○','JD 더비':'오이 경기장○','스프린터스 S':'근간거리○','마일 CS 남부배':'모리오카 경기장○','국화상':'교토 경기장○','추화상':'교토 경기장○','텐노상 (가을)':'가을 우마무스메○','엘리자베스 여왕배':'비근간거리○','재팬컵':'도쿄 경기장○','마일 CS':'근간거리○','챔피언스컵':'츄쿄 경기장○','아리마 기념':'나카야마 경기장○','도쿄 대상전':'오이 경기장○','가와사키 기념':'가와사키 경기장○','페브러리 S':'겨울 우마무스메○','오사카배':'근간거리○','타카마츠노미야 기념':'츄쿄 경기장○','텐노상 (봄)':'봄 우마무스메○','카시와 기념':'후나바시 경기장○'
+};
+const FC_HINT_DISTRIBUTION={
+ 1:[.5862,.2759,.0690,.0345,.0345],
+ 2:[.1754,.3509,.3684,.0702,.0351],
+ 3:[.25,.1667,.0833,.3333,.1667]
+};
+function factorCompareExpectedHintDiscount(stars){
+ const discounts=[0,.10,.20,.30,.35,.40],dist=FC_HINT_DISTRIBUTION[Math.max(1,Math.min(3,Number(stars)||1))];
+ return dist.reduce((sum,p,i)=>sum+p*discounts[i+1],0);
+}
+function factorCompareRecommendationTarget(name){
+ const known=matchKnownFactorName(name)||String(name||'').trim();
+ const key=normalizeFactorName(known);
+ const race=Object.keys(FC_RECOMMEND_RACE_REWARDS).find(x=>normalizeFactorName(x)===key);
+ if(race)return {factor:known,skill:FC_RECOMMEND_RACE_REWARDS[race],kind:'레이스 인자',probabilityBase:.01*Number(1)};
+ const season={
+  '봄 각성':'봄 우마무스메○','여름 각성':'여름 우마무스메○',
+  '가을 각성':'가을 우마무스메○','겨울 각성':'겨울 우마무스메○'
+ };
+ const seasonKey=Object.keys(season).find(x=>normalizeFactorName(x)===key);
+ if(seasonKey)return {factor:known,skill:season[seasonKey],kind:'시나리오·각성 인자',probabilityBase:.03};
+ const skillKey=normalizeFactorCompareSkillName(known);
+ if(factorCompareSkillRarityMap[skillKey]||factorCompareSkillCostMap[skillKey])
+  return {factor:known,skill:known,kind:'스킬 인자',probabilityBase:.03};
+ return {factor:known,skill:'',kind:/시나리오|각성|점화|진수/.test(known)?'시나리오·기타 인자':'기타 인자',probabilityBase:0};
+}
+function factorCompareSkillExamScore(name){
+ const rarity=factorCompareSkillRarityMap[normalizeFactorCompareSkillName(name)];
+ if(rarity==='gold')return 1200;
+ if(rarity==='normal')return 400;
+ if(rarity==='evolution')return 1500;
+ return 0;
+}
+function factorCompareScorePerSP(){
+ const costs=Object.entries(factorCompareSkillCostMap||{}),vals=[];
+ costs.forEach(([key,cost])=>{
+  const rarity=factorCompareSkillRarityMap[key];
+  const score=rarity==='gold'?1200:rarity==='normal'?400:rarity==='evolution'?1500:0;
+  if(score&&Number(cost)>0)vals.push(score/Number(cost));
+ });
+ return vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:2.8;
+}
+function factorCompareRecommendationRows(){
+ const all=[];
+ factorCompareSlots.forEach((slot,slotIndex)=>(slot.records||[]).forEach((rec,recordIndex)=>{
+  const stars=Math.max(1,Math.min(3,Number(rec.stars)||1));
+  const target=factorCompareRecommendationTarget(rec.name);
+  all.push({...target,slotId:slot.id,slotName:slot.displayName||('인자 '+(slotIndex+1)),slotIndex,recordIndex,stars});
+ }));
+ const scorePerSP=factorCompareScorePerSP();
+ return all.map(row=>{
+  if(!row.skill)return {...row,examScore:0,expectedHintDiscount:0,expectedSP:0,expectedValue:0,probability:0,unscored:true};
+  const skillKey=normalizeFactorCompareSkillName(row.skill);
+  const cost=Number(factorCompareSkillCostMap[skillKey])||0;
+  const examScore=factorCompareSkillExamScore(row.skill);
+  const expectedHintDiscount=factorCompareExpectedHintDiscount(row.stars);
+  const p=row.probabilityBase?1-Math.pow(1-row.probabilityBase*row.stars,2):0;
+  const existing=all.filter(x=>x!==row&&normalizeFactorCompareSkillName(x.skill)===skillKey&&x.probabilityBase>0)
+    .reduce((v,x)=>1-(1-v)*(1-(1-Math.pow(1-x.probabilityBase*x.stars,2))),0);
+  const marginalProbability=p*(1-existing);
+  const expectedSP=cost*expectedHintDiscount;
+  const expectedValue=marginalProbability*(examScore+expectedSP*scorePerSP);
+  return {...row,cost,examScore,expectedHintDiscount,expectedSP,probability:p,marginalProbability,expectedValue};
+ }).sort((a,b)=>b.expectedValue-a.expectedValue||b.stars-a.stars||a.slotIndex-b.slotIndex);
+}
+function openFactorCompareRecommendations(){
+ const modal=$('factorCompareRecommendations');if(!modal)return;
+ modal.classList.add('open');document.body.classList.add('fc-modal-open');
+ const host=$('fcRecommendList'),summary=$('fcRecommendSummary');
+ if(!factorCompareSkillCostMap||!Object.keys(factorCompareSkillCostMap).length){
+  if(host)host.innerHTML='<div class="notice">스킬 데이터가 아직 준비되지 않았습니다. 잠시 후 다시 열어 주세요.</div>';
+  loadFactorCompareSkillIcons().then(()=>{if(modal.classList.contains('open'))renderFactorCompareRecommendations();});
+  return;
+ }
+ renderFactorCompareRecommendations();
+}
+function renderFactorCompareRecommendations(){
+ const host=$('fcRecommendList'),summary=$('fcRecommendSummary');if(!host)return;
+ const rows=factorCompareRecommendationRows(),ranked=rows.filter(x=>!x.unscored&&x.expectedValue>0),unknown=rows.filter(x=>x.unscored);
+ if(summary)summary.textContent='등록 백인자 '+rows.length+'개 · 점수 효과 계산 가능 '+ranked.length+'개 · 효과 데이터 확인 필요 '+unknown.length+'개';
+ host.innerHTML=ranked.length?ranked.map((r,i)=>'<div class="card" style="padding:11px;margin:8px 0;box-shadow:none;border:1px solid var(--line)"><div class="row between" style="gap:8px;align-items:flex-start"><div style="min-width:0"><strong>'+(i+1)+'위 · '+escapeHtml(r.factor)+'</strong><div class="muted" style="font-size:12px">'+escapeHtml(r.slotName)+' · '+r.kind+' · '+r.stars+'성</div></div><strong style="white-space:nowrap;color:#1676b5">'+r.expectedValue.toFixed(2)+'점 기대 기여</strong></div><div class="muted" style="font-size:12px;margin-top:6px">계승 대상: '+escapeHtml(r.skill)+' · 2회 계승 기회 기준 확률 '+(r.probability*100).toFixed(2)+'% · 기대 힌트 할인 '+(r.expectedHintDiscount*100).toFixed(1)+'% · SP 절약 기대 '+r.expectedSP.toFixed(1)+'pt</div><div class="muted" style="font-size:11px;margin-top:4px">스킬 시험 점수 '+r.examScore+'점과 절약 SP의 평균 점수 환산치를 반영했습니다. 중복 보유 스킬은 추가 기여도를 감算했습니다.</div></div>').join(''):'<div class="notice">아직 평가 가능한 백인자가 없습니다. 사진을 등록하고 인자 이름과 별 개수를 확인해 주세요.</div>';
+ if(unknown.length)host.innerHTML+='<details class="fc-skill-group" style="margin-top:12px"><summary><strong>효과 데이터 확인 필요</strong><span>'+unknown.length+'개</span><span class="fc-skill-chevron">⌄</span></summary><div class="fc-skill-items" style="display:block">'+unknown.map(r=>'<div class="fc-skill-item"><span>'+escapeHtml(r.factor)+' · '+r.stars+'성 · '+r.kind+'</span></div>').join('')+'</div></details>';
+}
+function closeFactorCompareRecommendations(){
+ const modal=$('factorCompareRecommendations');if(modal)modal.classList.remove('open');
+ if(!$('factorCompareEditor')?.classList.contains('open')&&!$('factorCompareDetail')?.classList.contains('open')&&!$('factorCompareSaveLoad')?.classList.contains('open'))document.body.classList.remove('fc-modal-open');
+}
+
 function renderFactorCompareSummary(){const host=$('factorCompareSummary');if(host)host.innerHTML='<div class="muted">각 인자 세트 안에서 획득 가능한 스킬을 확인해 주세요.</div>';}function editFactorCompareRecord(id,index){const slot=factorCompareSlots.find(x=>x.id===id);if(!slot||!slot.records[index])return;slot.records[index].needsReview=true;$('fcEditorRecords').innerHTML=slot.records.map((rec,i)=>factorCompareRecordHtml(id,rec,i)).join('');}
 function updateFactorCompareFiles(id,files){const slot=factorCompareSlots.find(x=>x.id===id);const selected=Array.from(files||[]);if(!slot||!selected.length)return;slot.files=[...(slot.files||[]),...selected];renderFactorCompareSlots();persistFactorCompareState();recognizeFactorCompareSlot(id);}
 function parseFactorCompareLines(raw){

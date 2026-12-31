@@ -1841,7 +1841,11 @@ const FC_APTITUDE_GROUPS=[{title:'거리',items:[['sprint','단거리'],['mile',
 const FC_RANKS=['G','F','E','D','C','B','A'];
 function factorCompareSelectedCharacter(){
  const selected=get('factorCompareTargetCharacterId','');
- if(selected)return CHARACTER_DATA.find(x=>String(x.charId??x.id)===String(selected))||null;
+ if(selected){
+  const exact=CHARACTER_DATA.find(x=>Number(x.id)===Number(selected));
+  if(exact)return exact;
+  return CHARACTER_DATA.find(x=>Number(x.charId)===Number(selected))||null;
+ }
  const p=get('pedigree',{});
  return CHARACTER_DATA.find(x=>Number(x.id)===Number(p.traineeId))||CHARACTER_DATA.find(x=>Number(x.charId)===Number(p.traineeId))||null;
 }
@@ -1851,11 +1855,17 @@ function openFactorCompareCharacterPicker(){
  const search=$('fcCharacterSearch');if(search){search.value='';renderFactorCompareCharacterGrid();setTimeout(()=>search.focus(),60);}
 }
 function closeFactorCompareCharacterPicker(){$('fcCharacterPickerModal')?.classList.remove('open');}
+function selectFactorCompareCharacterCard(button){
+ const value=button?.dataset?.characterId;
+ if(!value)return;
+ changeFactorCompareTargetCharacter(value);
+ closeFactorCompareCharacterPicker();
+}
 function renderFactorCompareCharacterGrid(){
  const host=$('fcCharacterPickerGrid');if(!host)return;
  const q=String($('fcCharacterSearch')?.value||'').trim().toLocaleLowerCase(),current=factorCompareSelectedCharacter(),selected=Number(current?.id);
  const items=factorCompareCharacterChoices().filter(ch=>[ch.name,characterOutfitLabel(ch)].some(v=>String(v||'').toLocaleLowerCase().includes(q)));
- host.innerHTML=items.map(ch=>'<button type="button" class="fc-picker-card '+(Number(ch.id)===selected?'selected':'')+'" aria-pressed="'+(Number(ch.id)===selected)+'" onclick="changeFactorCompareTargetCharacter(\\''+Number(ch.id)+'\\');closeFactorCompareCharacterPicker()">'+(ch.image?'<img src="'+escapeHtml(imageProxy(ch.image))+'" alt="" loading="lazy">':'<div class="owned-character-noimage">이미지 없음</div>')+'<strong>'+escapeHtml(ch.name)+'</strong><small>'+escapeHtml(characterOutfitLabel(ch)||'기본 승부복')+'</small>'+(ch.krReleased===false?'<small class="kr-unreleased-label">한섭 미출시</small>':'')+'</button>').join('')||'<div class="muted" style="grid-column:1/-1;text-align:center;padding:24px">검색 결과가 없습니다.</div>';
+ host.innerHTML=items.map(ch=>'<button type="button" class="fc-picker-card '+(Number(ch.id)===selected?'selected':'')+'" aria-pressed="'+(Number(ch.id)===selected)+'" data-character-id="'+Number(ch.id)+'" onclick="selectFactorCompareCharacterCard(this)">'+(ch.image?'<img src="'+escapeHtml(imageProxy(ch.image))+'" alt="" loading="lazy">':'<div class="owned-character-noimage">이미지 없음</div>')+'<strong>'+escapeHtml(ch.name)+'</strong><small>'+escapeHtml(characterOutfitLabel(ch)||'기본 승부복')+'</small>'+(ch.krReleased===false?'<small class="kr-unreleased-label">한섭 미출시</small>':'')+'</button>').join('')||'<div class="muted" style="grid-column:1/-1;text-align:center;padding:24px">검색 결과가 없습니다.</div>';
 }
 function renderFactorCompareCharacterSelect(){}
 function changeFactorCompareTargetCharacter(value){

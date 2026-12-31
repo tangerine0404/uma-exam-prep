@@ -1910,59 +1910,76 @@ const FACTOR_COMPARE_DB='uma-factor-compare-v1';
 let factorCompareStateRestored=false;
 function openFactorCompareDb(){return new Promise((resolve,reject)=>{const req=indexedDB.open(FACTOR_COMPARE_DB,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('state'))req.result.createObjectStore('state')};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
 let factorComparePersistQueue=Promise.resolve();
+let factorCompareRestorePromise=Promise.resolve();
+const FACTOR_COMPARE_LOCAL_KEY='uma-factor-compare-results-v2';
+function factorCompareResultSnapshot(){
+ return {nextId:factorCompareNextId,slots:factorCompareSlots.map(slot=>({
+  id:slot.id,displayName:slot.displayName||'',characterId:slot.characterId||null,
+  records:(slot.records||[]).map(rec=>({
+   name:String(rec.name||''),originalName:String(rec.originalName||''),stars:Number(rec.stars)||0,
+   needsReview:!!rec.needsReview,confidence:Number(rec.confidence)||0,
+   sourceLine:String(rec.sourceLine||''),manualEdited:!!rec.manualEdited
+  }))
+ }))};
+}
 function persistFactorCompareState(){
- // IndexedDB 복원이 끝나기 전에는 초기 빈 배열이 기존 데이터를 덮어쓰지 않도록 합니다.
- if(!factorCompareStateRestored)return factorComparePersistQueue;
- const snapshot=()=>({nextId:factorCompareNextId,slots:factorCompareSlots.map(slot=>({...slot,files:(slot.files||[]).map(file=>({name:file.name||'image',type:file.type||'image/png',blob:file instanceof Blob?file:null}))}))});
- factorComparePersistQueue=factorComparePersistQueue.catch(()=>{}).then(async()=>{let db;try{db=await openFactorCompareDb();const payload=snapshot();await new Promise((resolve,reject)=>{const tx=db.transaction('state','readwrite');tx.objectStore('state').put(payload,'main');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});}catch(e){console.warn('인자 데이터 저장 실패',e)}finally{if(db)db.close()}});
+ if(!factorCompareStateRestored)return factorCompareRestorePromise.then(()=>persistFactorCompareState());
+ const payload=factorCompareResultSnapshot();
+ // 실제 인식 결과만 로컬 저장소에 동기 기록합니다. 원본 사진 Blob은 저장하지 않습니다.
+ try{localStorage.setItem(FACTOR_COMPARE_LOCAL_KEY,JSON.stringify(payload));}
+ catch(e){console.error('인자 인식 결과 로컬 저장 실패',e);const host=$('factorCompareSlots');if(host){const n=document.createElement('div');n.className='notice';n.textContent='인식 결과 저장에 실패했습니다. 브라우저 저장 공간을 확인해 주세요.';host.prepend(n);}return Promise.reject(e);}
+ factorComparePersistQueue=factorComparePersistQueue.catch(()=>{}).then(async()=>{
+  let db;try{db=await openFactorCompareDb();await new Promise((resolve,reject)=>{const tx=db.transaction('state','readwrite');tx.objectStore('state').put(payload,'main');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});}
+  catch(e){console.warn('인자 결과 IndexedDB 보조 저장 실패(로컬 저장은 완료됨)',e);}
+  finally{if(db)db.close();}
+ });
  return factorComparePersistQueue;
 }
 async function restoreFactorCompareState(){
  const host=$('factorCompareSlots');
- if(host)host.innerHTML='<div class="notice">저장된 인자 데이터를 불러오는 중입니다. 잠시만 기다려 주세요.</div>';
+ if(host)host.innerHTML='<div class="notice">저장된 인식 결과를 불러오는 중입니다.</div>';
+ let data=null;
  try{
-  const db=await openFactorCompareDb();
-  let data;
+  const local=localStorage.getItem(FACTOR_COMPARE_LOCAL_KEY);
+  if(local)data=JSON.parse(local);
+ }catch(e){console.warn('로컬 인자 결과 복원 실패',e);}
+ if(!data){
   try{
-   data=await new Promise((resolve,reject)=>{
-    const req=db.transaction('state','readonly').objectStore('state').get('main');
-    req.onsuccess=()=>resolve(req.result);
-    req.onerror=()=>reject(req.error);
-   });
-  }finally{db.close();}
-  if(data&&Array.isArray(data.slots)&&data.slots.length){
-   factorCompareNextId=Number(data.nextId)||1;
-   factorCompareSlots=data.slots.map(slot=>({...slot,
-    records:(slot.records||[]).map(rec=>{
-     const fixed=canonicalFactorOcrName(rec.name);
-     if(fixed!==String(rec.name||''))return {...rec,name:fixed,needsReview:false,manualEdited:true};
-     return rec;
-    }),
-    files:(slot.files||[]).filter(x=>x.blob).map(x=>new File([x.blob],x.name,{type:x.type||'image/png'}))
-   }));
-  }
-  if(!factorCompareSlots.length)factorCompareSlots=[{id:factorCompareNextId++,files:[],records:[]},{id:factorCompareNextId++,files:[],records:[]}];
-  while(factorCompareSlots.length<2)factorCompareSlots.push({id:factorCompareNextId++,files:[],records:[]});
-  factorCompareStateRestored=true;
-  renderFactorCompareSlots();
-  renderFactorCompareSummary();
- }catch(e){
-  console.warn('저장된 인자 데이터 복원 실패',e);
-  if(host)host.innerHTML='<div class="notice">저장된 인자를 불러오지 못했습니다. 기존 데이터가 덮어써지지 않도록 자동 저장을 중지했습니다. 페이지를 닫지 말고 다시 새로고침해 주세요.</div>';
+   const db=await openFactorCompareDb();
+   try{data=await new Promise((resolve,reject)=>{const req=db.transaction('state','readonly').objectStore('state').get('main');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
+   finally{db.close();}
+  }catch(e){console.warn('IndexedDB 인자 결과 복원 실패',e);}
  }
+ if(data&&Array.isArray(data.slots)&&data.slots.length){
+  factorCompareNextId=Number(data.nextId)||1;
+  factorCompareSlots=data.slots.map(slot=>({
+   id:Number(slot.id)||factorCompareNextId++,displayName:slot.displayName||'',characterId:slot.characterId||null,
+   files:[],records:(slot.records||[]).map(rec=>{
+    const fixed=canonicalFactorOcrName(rec.name);
+    return fixed!==String(rec.name||'')?{...rec,name:fixed,needsReview:false,manualEdited:true}:rec;
+   })
+  }));
+ }else if(!Array.isArray(factorCompareSlots)||!factorCompareSlots.length){
+  factorCompareSlots=[{id:factorCompareNextId++,files:[],records:[]},{id:factorCompareNextId++,files:[],records:[]}];
+ }
+ while(factorCompareSlots.length<2)factorCompareSlots.push({id:factorCompareNextId++,files:[],records:[]});
+ factorCompareStateRestored=true;
+ renderFactorCompareSlots();
+ renderFactorCompareSummary();
+ // 구버전 IndexedDB 데이터도 사진 없이 인식 결과만 새 저장 방식으로 이전합니다.
+ if(data&&!localStorage.getItem(FACTOR_COMPARE_LOCAL_KEY))await persistFactorCompareState();
 }
-
 const FACTOR_COMPARE_SAVE_PREFIX='save-';
-function factorCompareSnapshot(){return {nextId:factorCompareNextId,slots:factorCompareSlots.map(slot=>({...slot,files:(slot.files||[]).map(file=>({name:file.name||'image',type:file.type||'image/png',blob:file instanceof Blob?file:null}))}))};}
+function factorCompareSnapshot(){return factorCompareResultSnapshot();}
 async function getFactorCompareSaveMeta(){const db=await openFactorCompareDb();try{return await new Promise((resolve,reject)=>{const req=db.transaction('state','readonly').objectStore('state').get('save-meta');req.onsuccess=()=>resolve(req.result||{});req.onerror=()=>reject(req.error)});}finally{db.close();}}
 async function putFactorCompareDb(key,value){const db=await openFactorCompareDb();try{await new Promise((resolve,reject)=>{const tx=db.transaction('state','readwrite');tx.objectStore('state').put(value,key);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});}finally{db.close();}}
 async function openFactorCompareSaveLoad(){const modal=$('factorCompareSaveLoad');if(!modal)return;modal.classList.add('open');document.body.classList.add('fc-modal-open');await renderFactorCompareSaveLoad();}
 function closeFactorCompareSaveLoad(){const modal=$('factorCompareSaveLoad');if(modal)modal.classList.remove('open');if(!$('factorCompareEditor')?.classList.contains('open')&&!$('factorCompareDetail')?.classList.contains('open'))document.body.classList.remove('fc-modal-open');}
 async function renderFactorCompareSaveLoad(){const host=$('fcSaveLoadList');if(!host)return;const meta=await getFactorCompareSaveMeta();host.innerHTML=Array.from({length:10},(_,i)=>{const n=i+1,name=meta[n]||('세이브 '+n);return '<div class="card" style="padding:12px;box-shadow:none"><div class="row between" style="gap:8px;flex-wrap:wrap"><strong>세이브 '+n+'</strong><span class="muted" id="fcSaveStamp'+n+'">'+(meta[n+'-date']||'저장된 데이터 없음')+'</span></div><div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><input id="fcSaveName'+n+'" aria-label="세이브 '+n+' 이름" value="'+escapeHtml(name)+'" placeholder="세이브 이름" style="flex:1;min-width:150px"><button class="btn primary" type="button" onclick="saveFactorCompareSnapshot('+n+')">세이브</button><button class="btn" type="button" onclick="loadFactorCompareSnapshot('+n+')">로드</button></div></div>';}).join('');}
 async function saveFactorCompareSnapshot(n){const name=$('fcSaveName'+n)?.value.trim()||('세이브 '+n);await persistFactorCompareState();const snapshot=factorCompareSnapshot();const meta=await getFactorCompareSaveMeta();meta[n]=name;meta[n+'-date']=new Date().toLocaleString('ko-KR');await putFactorCompareDb(FACTOR_COMPARE_SAVE_PREFIX+n,snapshot);await putFactorCompareDb('save-meta',meta);await renderFactorCompareSaveLoad();const stamp=$('fcSaveStamp'+n);if(stamp)stamp.textContent=meta[n+'-date'];}
-async function loadFactorCompareSnapshot(n){if(!confirm('세이브 '+n+'의 내용으로 현재 등록된 모든 인자를 바꿀까요?'))return;const db=await openFactorCompareDb();let data;try{data=await new Promise((resolve,reject)=>{const req=db.transaction('state','readonly').objectStore('state').get(FACTOR_COMPARE_SAVE_PREFIX+n);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});}finally{db.close();}if(!data||!Array.isArray(data.slots)){alert('이 세이브 칸에는 저장된 데이터가 없습니다.');return;}factorCompareNextId=Number(data.nextId)||1;factorCompareSlots=data.slots.map(slot=>({...slot,files:(slot.files||[]).filter(x=>x.blob).map(x=>new File([x.blob],x.name,{type:x.type||'image/png'}))}));while(factorCompareSlots.length<2)factorCompareSlots.push({id:factorCompareNextId++,files:[],records:[]});await persistFactorCompareState();renderFactorCompareSlots();renderFactorCompareSummary();closeFactorCompareSaveLoad();}
+async function loadFactorCompareSnapshot(n){if(!confirm('세이브 '+n+'의 내용으로 현재 등록된 모든 인자를 바꿀까요?'))return;const db=await openFactorCompareDb();let data;try{data=await new Promise((resolve,reject)=>{const req=db.transaction('state','readonly').objectStore('state').get(FACTOR_COMPARE_SAVE_PREFIX+n);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});}finally{db.close();}if(!data||!Array.isArray(data.slots)){alert('이 세이브 칸에는 저장된 데이터가 없습니다.');return;}factorCompareNextId=Number(data.nextId)||1;factorCompareSlots=data.slots.map(slot=>({...slot,files:[],records:(slot.records||[])}));while(factorCompareSlots.length<2)factorCompareSlots.push({id:factorCompareNextId++,files:[],records:[]});await persistFactorCompareState();renderFactorCompareSlots();renderFactorCompareSummary();closeFactorCompareSaveLoad();}
 
-function initFactorCompareSlots(){factorCompareStateRestored=false;if(!Array.isArray(factorCompareSlots))factorCompareSlots=[];while(factorCompareSlots.length<2)factorCompareSlots.push({id:factorCompareNextId++,files:[],records:[]});restoreFactorCompareState().catch(e=>console.warn('인자 칸 복원 실패',e));}
+function initFactorCompareSlots(){factorCompareStateRestored=false;if(!Array.isArray(factorCompareSlots))factorCompareSlots=[];while(factorCompareSlots.length<2)factorCompareSlots.push({id:factorCompareNextId++,files:[],records:[]});factorCompareRestorePromise=restoreFactorCompareState().catch(e=>{console.error('인자 결과 복원 실패',e);const host=$('factorCompareSlots');if(host)host.innerHTML='<div class="notice">인자 인식 결과를 불러오지 못했습니다. 저장 데이터는 자동 삭제하지 않았습니다.</div>';});}
 async function resetAllFactorCompare(){if(!confirm('등록한 모든 사진과 인식된 백인자 데이터를 삭제할까요? 이 작업은 되돌릴 수 없습니다.'))return;factorCompareSlots=[{id:factorCompareNextId++,files:[],records:[]},{id:factorCompareNextId++,files:[],records:[]}];await persistFactorCompareState();renderFactorCompareSlots();renderFactorCompareSummary();const editor=$('factorCompareEditor');if(editor)editor.classList.remove('open');const detail=$('factorCompareDetail');if(detail)detail.classList.remove('open');document.body.classList.remove('fc-modal-open');}
 
 const FACTOR_KNOWN_NAMES = ("시계(우) 방향○|반시계(좌) 방향○|도쿄 경기장○|나카야마 경기장○|한신 경기장○|교토 경기장○|츄쿄 경기장○|삿포로 경기장○|하코다테 경기장○|후쿠시마 경기장○|니이가타 경기장○|코쿠라 경기장○|근간거리○|비근간거리○|양호한 경기장○|진창길○|봄 우마무스메○|여름 우마무스메○|가을 우마무스메○|겨울 우마무스메○|맑은 날○|흐린 날○|비 오는 날○|눈 오는 날○|안쪽 그룹 능숙○|바깥쪽 그룹 능숙○|단독○|대항 의식○|집중 마크○|복병○|코너 달인○|코너 가속○|코너 회복○|직선 달인|직선 가속|직선 회복|집중력|방패막이|포지션 센스|페이스 업|페이스 킵|마군 속 냉정|뒤처지기 방지|임기응변|뒷심|앞장서기|빠른 걸음|굳히기 준비|스태미나 킵|좋은 위치 뒤따르기|빠져나갈 준비|위치 선정 밀어붙이기|추월 확정 태세|외곽 추월 준비|후방 대기|뛰어난 작전|직선 주파|스프린트 기어|상황 파악|바짝 붙기|적극책|전개 살피기|상승기류|전도유망|템포 업|물고 늘어지기|심호흡|안쪽 코너 여포|외장 탱크|트릭(앞)|트릭(뒤)|도주 심리전|선행 심리전|선입 심리전|추입 심리전|도주 견제|도주 긴장|도주 주저|선행 견제|선행 긴장|선행 주저|선입 견제|선입 긴장|선입 주저|추입 견제|추입 긴장|추입 주저|오이 경기장○|단거리 직선○|단거리 코너○|큰 리드|선후책|작전 준비|후방 못박기|앞지르기 금지|마일 직선○|마일 코너○|기어 시프트|액셀러레이션|오기|스피드 이터|포석|중거리 직선○|중거리 코너○|호크아이|천둥 번개 스텝|경쾌한 스텝|속박|속삭임|장거리 직선○|장거리 코너○|리드 킵|능숙한 패스|추격|스태미나 이터|눈속임|도주 직선○|도주 코너○|위험 회피|선두 프라이드|기세로 밀어붙이기|두 번째 화살|리스타트|선행 직선○|선행 코너○|교묘한 스텝|직활강|영양 보급|새 출발|교란|교묘한 스텝|선입 직선○|선입 코너○|근면한 태도|십만 마력|짧은 휴식|독해력|날카로운 눈빛|추입 직선○|추입 코너○|간파|하굣길의 즐거움|냉정|책사|시선|도주의 요령○|선행의 요령○|선입의 요령○|추입의 요령○|럭키 세븐|스리 세븐|등산가|우마무스메 애호가|터다지기|꼬리 올리기|쥐어짜기|심퍼시|고독한 늑대|슬립 스트림|장난은 끝이야!|레커멘드|앞줄 겨냥|조용한 호흡|남김 없이|정면 승부|모래 먼지 적응|노력의 결과|이른 작전|수상한 작전|가벼운 발걸음|마이페이스|원 찬스|투쟁심|기합충분|두려워하지 않는 마음|기백을 담아서|풀 스로틀|자제심|내리막 달인|빈틈 없음|가와사키 경기장○|후나바시 경기장○|모리오카 경기장○|야간○|작은 회전○|교류 대상경주○|좋은 징조|만회하기|쏜살같이|또렷한 생각|모래 샤워○|의욕은 충분|급부상|능숙한 파고들기|흙장난○|흙먼지|압박감|공세|타개책|안간힘|한달음|향상심|죽기살기|확실한 발걸음|모험심|폭발하는 다리|끈질기게 버티기|달려들기|진가 발휘|추입력|무모함|상식 파괴|단아한 발걸음|중압감|쾌속|록 온|한눈팔지 않고|서두르기|이그니션|넘치는 정열|진출 개시|한 걸음부터|자신감|치밀어 오르는 열|들뜬 마음|텐션 상승|제일 먼저|탐구심|회심의 한 걸음|굴하지 않는 마음|롱샹 경기장○|품행방정|한결같이 전진|승리를 향해|정확히 노려서|중반 달인|초반 달인|대단원|망설임 없음|두 번째 수단|모래 털기|단번에 앞지르기|급발진|혼신의 발걸음|끓어오르는 피|부동심|추력 충분|무너뜨리기|미련 없음|그림자 밟기|소름 끼치게|파이오니어|들끓는 마음|기회를 붙잡아|비약의 예감|직선 코스○|농간|순발력|바람을 가르고|올곧은 한 걸음|가슴의 고동|흔들림 없는 신념|무이|무삼|있는 힘껏|더트 직선○|더트 코너○|정면 돌파|더욱 높은 곳으로|결정타|극기심|날것의 정열|앞뒤 가리지 않고|능숙한 페이스 조절|모순된 마음|눈으로도 쫓을 수 없는|마음 내키는 대로|어그레시브|들뜬 발걸음|단서|급습|각오를 굳히고|선봉대장|열광적|빛이 비치는 곳으로|달려 내려가기|사전 준비|접근하는 발소리|하이 피치|한 걸음씩 앞으로|되받아치기|도주 확정 태세|파천황|순풍을 타고서|착실히 거듭하여|자신을 믿고|약동|약동하는 발걸음|동경을 넘어서|연전연승|동쪽의 웅|서쪽의 영웅|여행자|전 계급 제패|퍼펙트 크라운|퍼펙트 티아라|신문사|일 년의 계획은|SSS|SMS|S2000|별에게 소원을|주얼리|아가씨|태양계|노 브레이크|뷰뷰|피카피카|나간 곳 승부|산악소녀|전천후|기획상|책략가|우마무스메여 대지를 품어라|대폐활량|동분서주|마음의 계승자|무책임|건투|실전형|이도류|포기하지 않는 마음|신뢰의 증표|자유자재|SMILE|리프레시|균형 중시|반골 정신|잭팟|우회전의 각성|좌회전의 각성|봄 각성|여름 각성|가을 각성|겨울 각성|스피드의 각성|스태미나의 각성|파워의 각성|근성의 각성|지능의 각성|터닝 포인트|빼어난 한 걸음|넘쳐흐르는 투지|양보할 수 없는 한 걸음|불꽃 튀기며|비할 바 없는|패기 충만|언뜻 보인 빛|등용문|발길 가는 대로|스텝 업|분투|아오하루 점화・속|아오하루 점화・체|아오하루 점화・역|아오하루 점화・근|아오하루 점화・지|기라성|꿈꾸는 도중|레이스의 진수・속|레이스의 진수・체|레이스의 진수・역|레이스의 진수・근|레이스의 진수・지|레이스의 진수・심|앞만 바라보며|햇살의 가호|바다의 가호|땅의 가호|마음을 짊어지고|버닝 소울|언제까지나 건강하게|꿈을 재생시키는 방법|시대를 바꾸는 자|애슬리트 정신|요리의 극의|페브러리 S|타카마츠노미야 기념|오사카배|벚꽃상|사츠키상|텐노상 (봄)|NHK 마일컵|빅토리아 마일|오크스|일본 더비|야스다 기념|타카라즈카 기념|스프린터스 S|추화상|국화상|텐노상 (가을)|엘리자베스 여왕배|마일 CS|재팬컵|챔피언스컵|한신 JF|아사히배 FS|아리마 기념|호프풀 S|제왕상|JD 더비|JBCL 클래식|JBC 스프린트|JBC 클래식|도쿄 대상전|마일 CS 남부배|카시와 기념|전 일본 주니어 우준|가와사키 기념|개선문상|URA 시나리오|아오하루배 시나리오|클라이맥스 시나리오|그랜드 라이브 시나리오|그랜드 마스터즈 시나리오|L’Arc 시나리오|U.A.F. 시나리오・스피어|U.A.F. 시나리오・파이트|U.A.F. 시나리오・프리|풍식제 시나리오・당근|풍식제 시나리오・마늘|풍식제 시나리오・감자|풍식제 시나리오・고추|풍식제 시나리오・딸기|메카 우마무스메 시나리오・SPD|메카 우마무스메 시나리오・STM|메카 우마무스메 시나리오・POW|메카 우마무스메 시나리오・GUTS|메카 우마무스메 시나리오・WIT|Legends 시나리오").split('|');
@@ -2190,7 +2207,7 @@ function factorCompareSkillSummaryHtml(slot){
  distinct.forEach(n=>{const key=normalizeFactorCompareSkillName(n),p=factorCompareSkillCostMap[key]||costs[key];if(p){if(!grouped.has(p))grouped.set(p,[]);grouped.get(p).push(n);}else unknown.push(n);});
  const renderGroup=(label,names)=>'<details class="fc-skill-group"><summary><strong>'+label+'</strong><span>'+names.length+'종</span><span class="fc-skill-chevron">⌄</span></summary><div class="fc-skill-items">'+names.sort((a,b)=>a.localeCompare(b,'ko')).map(name=>'<div class="fc-skill-item"><img class="fc-skill-icon" data-fc-skill-name="'+escapeHtml(name)+'" src="" alt="" loading="lazy" hidden><span class="fc-skill-icon-placeholder" data-fc-skill-placeholder="'+escapeHtml(name)+'" aria-label="아이콘 정보 없음"></span><span>'+escapeHtml(name)+'</span></div>').join('')+'</div></details>';
  const known=[...grouped.entries()].sort((a,b)=>a[0]-b[0]).map(([p,names])=>renderGroup(p+'pt',names)).join('');
- return known+(unknown.length?renderGroup('비용 미확인',unknown):'')||'<div class="muted">획득 가능한 스킬이 아직 없습니다.</div>';
+ const total=distinct.size;const groups=known+(unknown.length?renderGroup('비용 미확인',unknown):'');return '<div style="font-weight:700;margin-bottom:8px">획득 가능한 스킬 총 '+total+'종</div>'+(groups||'<div class="muted">획득 가능한 스킬이 아직 없습니다.</div>');
 }
 
 

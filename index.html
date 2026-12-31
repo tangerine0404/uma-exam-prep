@@ -1803,8 +1803,8 @@ function ensureFactorCompareTesseract(){
  return factorCompareTesseractLoadPromise;
 }
 async function readFactorScreenshots(){
- try{await ensureFactorCompareTesseract();}catch(e){status.textContent='백인자 인식 엔진을 불러오지 못했습니다.';return;}
  const files=[...($('factorScreenshot')?.files||[])],status=$('factorOcrStatus'),preview=$('factorOcrPreview');
+ try{await ensureFactorCompareTesseract();}catch(e){status.textContent='백인자 인식 엔진을 불러오지 못했습니다.';return;}
  if(!files.length){status.textContent='먼저 스크린샷을 선택해 주세요.';return;}
  if(!window.Tesseract){status.textContent='백인자 인식 기능을 불러오지 못했습니다. 네트워크 연결을 확인하고 다시 시도해 주세요.';return;}
  status.textContent='이미지에서 글자를 읽고 있습니다. 이미지 수에 따라 시간이 걸릴 수 있습니다.';

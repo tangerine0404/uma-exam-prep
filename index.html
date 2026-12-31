@@ -2219,6 +2219,13 @@ async function loadFactorCompareSkillIcons(){
  })();
  return factorCompareSkillIconLoadPromise;
 }
+function toggleAllFactorCompareSkillGroups(button){
+ const host=button&&button.closest('.fc-skill-summary');if(!host)return;
+ const groups=[...host.querySelectorAll('.fc-skill-group')];if(!groups.length)return;
+ const expand=!groups.every(group=>group.open);
+ groups.forEach(group=>group.open=expand);
+ button.textContent=expand?'전체 접기':'전체 펼치기';
+}
 function factorCompareSkillSummaryHtml(slot){
  // 계절 각성 인자는 계승 시 대응하는 우마무스메 스킬을 주므로,
  // 각성 인자와 스킬을 별도 종류로 세지 않고 같은 스킬 항목으로 통합합니다.
@@ -2285,7 +2292,7 @@ function factorCompareSkillSummaryHtml(slot){
  distinct.forEach(n=>{const key=normalizeFactorCompareSkillName(n),p=factorCompareSkillCostMap[key]||costs[key];if(p){if(!grouped.has(p))grouped.set(p,[]);grouped.get(p).push(n);}else unknown.push(n);});
  const renderGroup=(label,names)=>'<details class="fc-skill-group"><summary><strong>'+label+'</strong><span>'+names.length+'종</span><span class="fc-skill-chevron">⌄</span></summary><div class="fc-skill-items">'+names.sort((a,b)=>{const ka=normalizeFactorCompareSkillName(a),kb=normalizeFactorCompareSkillName(b);const ia=factorCompareSkillOrderMap[ka],ib=factorCompareSkillOrderMap[kb];if(Number.isFinite(ia)&&Number.isFinite(ib))return ia-ib;if(Number.isFinite(ia))return -1;if(Number.isFinite(ib))return 1;return a.localeCompare(b,'ko');}).map(name=>'<div class="fc-skill-item"><img class="fc-skill-icon" data-fc-skill-name="'+escapeHtml(name)+'" src="" alt="" style="visibility:hidden"><span>'+escapeHtml(name)+'</span></div>').join('')+'</div></details>';
  const known=[...grouped.entries()].sort((a,b)=>a[0]-b[0]).map(([p,names])=>renderGroup(p+'pt',names)).join('');
- const total=distinct.size;const groups=known+(unknown.length?renderGroup('비용 미확인',unknown):'');return '<div style="font-weight:700;margin-bottom:8px">획득 가능한 스킬 총 '+total+'종</div>'+(groups||'<div class="muted">획득 가능한 스킬이 아직 없습니다.</div>');
+ const total=distinct.size;const groups=known+(unknown.length?renderGroup('비용 미확인',unknown):'');return '<div class="fc-skill-summary"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px"><strong style="font-size:13px">획득 가능한 스킬 총 '+total+'종</strong>'+(groups?'<button type="button" class="secondary" style="padding:6px 10px;font-size:12px;white-space:nowrap" onclick="toggleAllFactorCompareSkillGroups(this)">전체 펼치기</button>':'')+'</div>'+(groups||'<div class="muted">획득 가능한 스킬이 아직 없습니다.</div>')+'</div>';
 }
 
 

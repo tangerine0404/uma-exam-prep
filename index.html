@@ -653,12 +653,9 @@ window.addEventListener('scroll',()=>{
  try{sessionStorage.setItem('prep_scrollY',String(window.scrollY||0));}catch(e){}
 },{passive:true});
 document.addEventListener('visibilitychange',()=>{
- if(document.visibilityState==='hidden'){saveLastPageState();if(typeof persistFactorCompareState==='function')persistFactorCompareState();}
+ if(document.visibilityState==='hidden')saveLastPageState();
 });
-window.addEventListener('pagehide',()=>{
- saveLastPageState();
- if(typeof persistFactorCompareState==='function')persistFactorCompareState();
-});
+window.addEventListener('pagehide',saveLastPageState);
 window.addEventListener('pageshow',()=>{
  let y=0;try{y=Math.max(0,Number(sessionStorage.getItem('prep_scrollY'))||0);}catch(e){}
  requestAnimationFrame(()=>window.scrollTo(0,y));
@@ -2440,7 +2437,7 @@ function closeFactorCompareRecommendations(){
  if(!$('factorCompareEditor')?.classList.contains('open')&&!$('factorCompareDetail')?.classList.contains('open')&&!$('factorCompareSaveLoad')?.classList.contains('open'))document.body.classList.remove('fc-modal-open');
 }
 
-function renderFactorCompareSummary(){const host=$('factorCompareSummary');if(host)host.innerHTML='<div class="muted">각 인자 세트 안에서 획득 가능한 스킬을 확인해 주세요.</div>';}function editFactorCompareRecord(id,index){const slot=factorCompareSlots.find(x=>x.id===id);if(!slot||!slot.records[index])return;slot.records[index].needsReview=true;$('fcEditorRecords').innerHTML=slot.records.map((rec,i)=>factorCompareRecordHtml(id,rec,i)).join('');}
+function renderFactorCompareSummary(){const host=$('factorCompareSummary');if(host)host.innerHTML='<div class="muted">각 인자 세트 안에서 획득 가능한 스킬을 확인해 주세요.</div>';}function editFactorCompareRecord(id,index){const slot=factorCompareSlots.find(x=>x.id===id);if(!slot||!slot.records[index])return;slot.records[index].needsReview=true;$('fcEditorRecords').innerHTML=slot.records.map((rec,i)=>factorCompareRecordHtml(id,rec,i)).join('');persistFactorCompareState();}
 async function updateFactorCompareFiles(id,files){const selected=Array.from(files||[]);if(!selected.length)return;const input=$('fcFiles'+id);try{if(!factorCompareStateRestored)await factorCompareRestorePromise;}catch(e){console.error('인자 데이터 복원 대기 실패',e);setFactorCompareProgress(id,'저장된 인자 칸을 불러오지 못했습니다. 페이지를 새로고침한 뒤 다시 시도해 주세요.');return;}const slot=factorCompareSlots.find(x=>x.id===id);if(!slot)return;slot.files=[...(slot.files||[]),...selected];renderFactorCompareSlots();if(input)input.value='';recognizeFactorCompareSlot(id);}
 function parseFactorCompareLines(raw){
  const ignored=/^(인자|인자 목록|백인자|계승|상세|닫기|확인|취소|뒤로|메뉴|검색|육성|캐릭터|스킬|레이스|잔디|더트|단거리|마일|중거리|장거리|도주|선행|선입|추입)$/;

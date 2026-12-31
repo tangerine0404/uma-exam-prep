@@ -2459,15 +2459,17 @@ async function loadFactorCompareImage(file){
 }
 /* 게임 화면의 노란 별 픽셀을 찾아 별 묶음 단위로 인자 타일을 분리합니다. */
 function detectFactorCompareTiles(img){
- const scale=img.naturalWidth<900?Math.min(4,1200/img.naturalWidth):1,W=Math.round(img.naturalWidth*scale),H=Math.round(img.naturalHeight*scale),canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
+ // 모바일에서 거대한 캔버스와 픽셀 배열이 메인 스레드를 막지 않도록 입력을 최대 1000×1600으로 제한합니다.
+ const scale=Math.min(1,1000/img.naturalWidth,1600/img.naturalHeight),W=Math.max(1,Math.round(img.naturalWidth*scale)),H=Math.max(1,Math.round(img.naturalHeight*scale)),canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
  const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(img,0,0,W,H);
  const data=ctx.getImageData(0,0,W,H).data,mask=new Uint8Array(W*H);
  for(let p=0,i=0;p<W*H;p++,i+=4){const r=data[i],g=data[i+1],b=data[i+2];if(r>225&&g>190&&b<140&&r-b>110)mask[p]=1}
  const seen=new Uint8Array(W*H),stack=new Int32Array(W*H),blobs=[];
  for(let p=0;p<W*H;p++){if(!mask[p]||seen[p])continue;let top=0;stack[top++]=p;seen[p]=1;let count=0,x0=W,x1=0,y0=H,y1=0;
   while(top){const q=stack[--top],x=q%W,y=(q-x)/W;count++;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
-   const ns=[q-1,q+1,q-W,q+W];for(let k=0;k<4;k++){const n=ns[k];if((k===0&&x===0)||(k===1&&x===W-1)||(k===2&&y===0)||(k===3&&y===H-1))continue;if(mask[n]&&!seen[n]){seen[n]=1;stack[top++]=n}}}
-  const w=x1-x0+1,h=y1-y0+1,density=count/(w*h);if(w>=10&&h>=10&&w/h>.75&&w/h<1.35&&density>.35&&density<.62)blobs.push({x:(x0+x1)/2,y:(y0+y1)/2,w});
+   let n;if(x>0){n=q-1;if(mask[n]&&!seen[n]){seen[n]=1;stack[top++]=n}}if(x+1<W){n=q+1;if(mask[n]&&!seen[n]){seen[n]=1;stack[top++]=n}}if(y>0){n=q-W;if(mask[n]&&!seen[n]){seen[n]=1;stack[top++]=n}}if(y+1<H){n=q+W;if(mask[n]&&!seen[n]){seen[n]=1;stack[top++]=n}}
+  }
+  const w=x1-x0+1,h=y1-y0+1,density=count/(w*h);if(w>=8&&h>=8&&w/h>.75&&w/h<1.35&&density>.35&&density<.62)blobs.push({x:(x0+x1)/2,y:(y0+y1)/2,w});
  }
  if(!blobs.length)return{tiles:[],data,W,H};
  const ws=blobs.map(x=>x.w).sort((a,b)=>a-b),med=ws[ws.length>>1],P=med*1.3,stars=blobs.filter(x=>Math.abs(x.w-med)<med*.2).sort((a,b)=>a.y-b.y||a.x-b.x),rows=[];
@@ -2511,6 +2513,9 @@ async function recognizeFactorCompareSlot(id){
   for(let f=0;f<slot.files.length;f++){
    setFactorCompareProgress(id,'사진 '+(f+1)+'/'+slot.files.length+' · 인자 영역 검출 중…');
    const img=await loadFactorCompareImage(slot.files[f]);
+   setFactorCompareProgress(id,'사진 '+(f+1)+'/'+slot.files.length+' · 화면 처리 준비 중…');
+   // 브라우저가 진행 상태를 먼저 그릴 수 있도록 무거운 픽셀 분석 직전에 한 프레임 양보합니다.
+   await new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)));
    // 먼저 별 타일 위치를 검출한 뒤, 그 위쪽의 흰색 이름 헤더 전체를 잘라냅니다.
    const info=detectFactorCompareTiles(img);lastInfo=info;
    try{

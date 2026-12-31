@@ -2103,7 +2103,7 @@ async function loadFactorCompareSkillIcons(){
  if(factorCompareSkillIconLoadPromise)return factorCompareSkillIconLoadPromise;
  factorCompareSkillIconLoadPromise=(async()=>{
   try{
-   const cacheKey='fc-skill-map-v7-local-icons';
+   const cacheKey='fc-skill-map-v8-local-icons';
    const cached=localStorage.getItem(cacheKey);
    if(cached){
     const parsed=JSON.parse(cached);
@@ -2113,7 +2113,7 @@ async function loadFactorCompareSkillIcons(){
      factorCompareSkillRarityMap=parsed.rarities||{};
     }
    }
-   const response=await fetch('https://raw.githubusercontent.com/shiyuzi-ship-it/umamusumedb/main/public/data/skills-lite.ko.json',{cache:'no-cache'});
+   const response=await fetch('./data/skill-icons-map.ko.json',{cache:'no-cache'});
    if(!response.ok)throw Error('한국어 스킬 DB HTTP '+response.status);
    const records=await response.json();
    const nextIcons={},nextCosts={},nextRarities={};

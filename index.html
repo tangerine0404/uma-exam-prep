@@ -2550,7 +2550,26 @@ function detectFactorCompareTiles(img){
   const w=x1-x0+1,h=y1-y0+1,density=count/(w*h);if(w>=8&&h>=8&&w/h>.75&&w/h<1.35&&density>.35&&density<.62)blobs.push({x:(x0+x1)/2,y:(y0+y1)/2,w});
  }
  if(!blobs.length){canvas.width=0;canvas.height=0;return{tiles:[],data,W,H};}
- const ws=blobs.map(x=>x.w).sort((a,b)=>a-b),med=ws[ws.length>>1],P=med*1.3,stars=blobs.filter(x=>Math.abs(x.w-med)<med*.2).sort((a,b)=>a.y-b.y||a.x-b.x),rows=[];
+ const ws=blobs.map(x=>x.w).sort((a,b)=>a-b),med=ws[ws.length>>1],P=med*1.3;
+ let stars=blobs.filter(x=>Math.abs(x.w-med)<med*.2).sort((a,b)=>a.y-b.y||a.x-b.x);
+ // 1차 색상 조건에서 놓친 별을 같은 가로줄에서 보완 검출합니다.
+ // 기존 별과 겹치는 후보는 제외하고, 별 크기/비율 및 기존 별 행과의 정렬이 맞는 후보만 추가합니다.
+ const strictStars=stars.slice(),strictRows=strictStars.map(x=>x.y);
+ for(let p=0,i=0;p<W*H;p++,i+=4){const r=data[i],g=data[i+1],b=data[i+2];mask[p]=(r>195&&g>150&&b<175&&r-b>55)?1:0;}
+ seen.fill(0);
+ const relaxed=[];
+ for(let p=0;p<W*H;p++){if(!mask[p]||seen[p])continue;let top=0;stack[top++]=p;seen[p]=1;let count=0,x0=W,x1=0,y0=H,y1=0;
+  while(top){const q=stack[--top],x=q%W,y=(q-x)/W;count++;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
+   let n;if(x>0){n=q-1;if(mask[n]&&!seen[n]){seen[n]=1;stack[top++]=n}}if(x+1<W){n=q+1;if(mask[n]&&!seen[n]){seen[n]=1;stack[top++]=n}}if(y>0){n=q-W;if(mask[n]&&!seen[n]){seen[n]=1;stack[top++]=n}}if(y+1<H){n=q+W;if(mask[n]&&!seen[n]){seen[n]=1;stack[top++]=n}}
+  }
+  const w=x1-x0+1,h=y1-y0+1,density=count/(w*h),ratio=w/h,cy=(y0+y1)/2,cx=(x0+x1)/2;
+  if(w<Math.max(6,med*.65)||w>med*1.4||h<Math.max(6,med*.65)||h>med*1.4||ratio<.65||ratio>1.4||density<.12||density>.82)continue;
+  if(!strictRows.some(y=>Math.abs(y-cy)<med*.65))continue;
+  if(strictStars.some(v=>Math.hypot(v.x-cx,v.y-cy)<med*.65))continue;
+  relaxed.push({x:cx,y:cy,w});
+ }
+ stars=stars.concat(relaxed).sort((a,b)=>a.y-b.y||a.x-b.x);
+ const rows=[];
  for(const v of stars){const row=rows[rows.length-1];if(row&&Math.abs(row[0].y-v.y)<med*.5)row.push(v);else rows.push([v])}
  const groups=[];for(const row of rows){row.sort((a,b)=>a.x-b.x);let g=[row[0]];const flush=()=>groups.push({x0:g[0].x,y:g[0].y,stars:Math.min(3,g.length)});for(const v of row.slice(1)){if(v.x-g[g.length-1].x<P*1.4)g.push(v);else{flush();g=[v]}}flush()}
  const gaps=[];const byRow=new Map();for(const t of groups){const k=Math.round(t.y/med);if(!byRow.has(k))byRow.set(k,[]);byRow.get(k).push(t.x0)}

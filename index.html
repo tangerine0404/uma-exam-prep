@@ -2119,7 +2119,7 @@ function detectFactorCompareCharacter(slot,text){
  if(best&&bestScore>=.78&&(bestScore===1||bestScore-second>=.06)){slot.characterId=Number(best.id);slot.characterName=characterDisplay(best);return true;}
  return false;
 }
-function openFactorCompareEditor(id){const slot=factorCompareSlots.find(x=>x.id===id),modal=$('factorCompareEditor');if(!slot||!modal)return;modal.dataset.slotId=String(id);$('fcEditorTitle').textContent=(slot.displayName||('인자 '+(factorCompareSlots.indexOf(slot)+1)))+' · 사진 확인 및 수정';$('fcEditorGallery').innerHTML=slot.files.length?'<div class="notice">사진 '+slot.files.length+'장 판독 완료 · 원본 사진은 편집 중 유지되며, 수정 완료를 누르면 삭제됩니다.</div>':'<div class="notice">사진을 먼저 추가해 주세요.</div>';$('fcEditorRecords').innerHTML=(slot.records||[]).map((rec,i)=>factorCompareRecordHtml(id,rec,i)).join('');$('fcKnownFactorNames').innerHTML=FACTOR_KNOWN_NAMES.map(n=>'<option value="'+escapeHtml(n)+'"></option>').join('');const diag=$('fcEditorDiagnostics');if(diag)diag.innerHTML='';const learningStatus=$('fcLearningStatus');if(learningStatus)learningStatus.textContent='수정한 인자명은 백인자 인식 원문과 정답만 익명으로 공유 학습에 사용됩니다. 원본 사진은 전송하지 않습니다.';modal.classList.add('open');document.body.classList.add('fc-modal-open');}
+function openFactorCompareEditor(id){const slot=factorCompareSlots.find(x=>x.id===id),modal=$('factorCompareEditor');if(!slot||!modal)return;modal.dataset.slotId=String(id);$('fcEditorTitle').textContent=(slot.displayName||('인자 '+(factorCompareSlots.indexOf(slot)+1)))+' · 사진 확인 및 수정';const gallery=$('fcEditorGallery');gallery.querySelectorAll('img').forEach(img=>{const src=img.getAttribute('src');if(src&&src.startsWith('blob:'))URL.revokeObjectURL(src)});gallery.innerHTML=slot.files.length?'<div class="notice">사진 '+slot.files.length+'장 판독 완료 · 사진별 인자 검출 결과와 원본을 아래에서 확인할 수 있습니다.</div>'+slot.files.map((file,index)=>{const src=URL.createObjectURL(file);return '<figure style="margin:10px 0;padding:8px;border:1px solid var(--line);border-radius:10px"><figcaption style="font-size:12px;margin-bottom:6px">원본 사진 '+(index+1)+' / '+slot.files.length+' · '+escapeHtml(file.name||'스크린샷')+'</figcaption><img src="'+src+'" alt="인자 인식 원본 사진 '+(index+1)+'" style="display:block;width:100%;max-height:340px;object-fit:contain;background:#111;border-radius:6px"></figure>';}).join(''):'<div class="notice">사진을 먼저 추가해 주세요.</div>';$('fcEditorRecords').innerHTML=(slot.records||[]).map((rec,i)=>factorCompareRecordHtml(id,rec,i)).join('');$('fcKnownFactorNames').innerHTML=FACTOR_KNOWN_NAMES.map(n=>'<option value="'+escapeHtml(n)+'"></option>').join('');const diag=$('fcEditorDiagnostics');if(diag)diag.innerHTML='';const learningStatus=$('fcLearningStatus');if(learningStatus)learningStatus.textContent='수정한 인자명은 백인자 인식 원문과 정답만 익명으로 공유 학습에 사용됩니다. 원본 사진은 전송하지 않습니다.';modal.classList.add('open');document.body.classList.add('fc-modal-open');}
 function closeFactorCompareEditor(){const modal=$('factorCompareEditor');if(!modal)return;const slot=factorCompareSlots.find(x=>x.id===Number(modal.dataset.slotId));modal.classList.remove('open');document.body.classList.remove('fc-modal-open');$('fcEditorGallery').querySelectorAll('img').forEach(img=>{const src=img.getAttribute('src');if(src&&src.startsWith('blob:'))URL.revokeObjectURL(src)});$('fcEditorGallery').innerHTML='';renderFactorCompareSlots();renderFactorCompareSummary();persistFactorCompareState();if(slot)saveFactorCompareCorrections(slot).catch(e=>console.warn('공유 학습 저장 실패',e));}
 async function finishFactorCompareEditing(){const modal=$('factorCompareEditor');if(!modal)return;const slot=factorCompareSlots.find(x=>x.id===Number(modal.dataset.slotId));if(!slot){closeFactorCompareEditor();return;}const buttons=modal.querySelectorAll('button');buttons.forEach(b=>b.disabled=true);try{await persistFactorCompareState();slot.files=[];modal.classList.remove('open');document.body.classList.remove('fc-modal-open');$('fcEditorGallery').querySelectorAll('img').forEach(img=>{const src=img.getAttribute('src');if(src&&src.startsWith('blob:'))URL.revokeObjectURL(src)});$('fcEditorGallery').innerHTML='';renderFactorCompareSlots();renderFactorCompareSummary();saveFactorCompareCorrections(slot).catch(e=>console.warn('공유 학습 저장 실패',e));}catch(e){console.error('수정 완료 저장 실패:',e);const status=$('fcLearningStatus');if(status)status.textContent='저장에 실패해 사진을 유지했습니다. 다시 시도해 주세요.';}finally{buttons.forEach(b=>b.disabled=false);}}
 let factorCompareSkillIconMap={};
@@ -2500,7 +2500,8 @@ function closeFactorCompareRecommendations(){
 }
 
 function renderFactorCompareSummary(){const host=$('factorCompareSummary');if(host)host.innerHTML='<div class="muted">각 인자 세트 안에서 획득 가능한 스킬을 확인해 주세요.</div>';}function editFactorCompareRecord(id,index){const slot=factorCompareSlots.find(x=>x.id===id);if(!slot||!slot.records[index])return;slot.records[index].needsReview=true;$('fcEditorRecords').innerHTML=slot.records.map((rec,i)=>factorCompareRecordHtml(id,rec,i)).join('');persistFactorCompareState();}
-async function updateFactorCompareFiles(id,files){const selected=Array.from(files||[]);if(!selected.length)return;const input=$('fcFiles'+id);try{if(!factorCompareStateRestored)await factorCompareRestorePromise;}catch(e){console.error('인자 데이터 복원 대기 실패',e);setFactorCompareProgress(id,'저장된 인자 칸을 불러오지 못했습니다. 페이지를 새로고침한 뒤 다시 시도해 주세요.');return;}const slot=factorCompareSlots.find(x=>x.id===id);if(!slot)return;slot.files=[...(slot.files||[]),...selected];renderFactorCompareSlots();if(input)input.value='';recognizeFactorCompareSlot(id);}
+const factorCompareRecognitionQueues={};
+async function updateFactorCompareFiles(id,files){const selected=Array.from(files||[]);if(!selected.length)return;const input=$('fcFiles'+id);try{if(!factorCompareStateRestored)await factorCompareRestorePromise;}catch(e){console.error('인자 데이터 복원 대기 실패',e);setFactorCompareProgress(id,'저장된 인자 칸을 불러오지 못했습니다. 페이지를 새로고침한 뒤 다시 시도해 주세요.');return;}const slot=factorCompareSlots.find(x=>x.id===id);if(!slot)return;slot.files=[...(slot.files||[]),...selected];renderFactorCompareSlots();if(input)input.value='';const previous=factorCompareRecognitionQueues[id]||Promise.resolve();const next=previous.catch(()=>{}).then(()=>recognizeFactorCompareSlot(id,selected));factorCompareRecognitionQueues[id]=next;try{await next;}finally{if(factorCompareRecognitionQueues[id]===next)delete factorCompareRecognitionQueues[id];}}
 function parseFactorCompareLines(raw){
  const ignored=/^(인자|인자 목록|백인자|계승|상세|닫기|확인|취소|뒤로|메뉴|검색|육성|캐릭터|스킬|레이스|잔디|더트|단거리|마일|중거리|장거리|도주|선행|선입|추입)$/;
  const lines=Array.isArray(raw)?raw:String(raw||'').split(/\r?\n+/).map(text=>({text,confidence:0})),out=[];
@@ -2570,24 +2571,24 @@ function cropFactorCompareTile(info,t,threshold,mode='binary'){
 }
 function renderFactorCompareDiagnostics(id,info,tiles,rawText,errorText){const host=$('fcEditorDiagnostics');if(!host)return;host.innerHTML='<div class="notice" style="margin-top:10px"><strong>인식 진단</strong><p>'+escapeHtml(errorText)+'</p><p>검출된 인자 영역: '+(tiles||[]).length+'개</p><details><summary>백인자 인식 원문 보기</summary><pre style="white-space:pre-wrap;max-height:220px;overflow:auto">'+escapeHtml(rawText||'(백인자 인식 원문 없음)')+'</pre></details></div>';}
 function setFactorCompareProgress(id,message){const slot=factorCompareSlots.find(x=>x.id===id);if(slot)slot.processingStatus=String(message||'');const status=$('fcStatus'+id);if(status)status.textContent=String(message||'');}
-async function recognizeFactorCompareSlot(id){
+async function recognizeFactorCompareSlot(id,filesToProcess){
  try{await ensureFactorCompareTesseract();}catch(e){console.error('백인자 인식 엔진 로드 실패:',e);setFactorCompareProgress(id,'백인자 인식 엔진을 불러오지 못했습니다: '+String(e&&e.message||e));return;}
  // 공유 학습 데이터는 인식 시작 시 불러오지 않습니다. OCR과 대용량 DB 요청이 겹쳐 모바일 메모리가 부족해지는 것을 방지합니다.
- const slot=factorCompareSlots.find(x=>x.id===id),status=$('fcStatus'+id);
- if(!slot||!slot.files.length){if(status)status.textContent='먼저 사진을 선택해 주세요.';return}
+ const slot=factorCompareSlots.find(x=>x.id===id),status=$('fcStatus'+id),sourceFiles=Array.isArray(filesToProcess)?filesToProcess.slice():(slot?.files||[]).slice();
+ if(!slot||!sourceFiles.length){if(status)status.textContent='먼저 사진을 선택해 주세요.';return}
  if(!window.Tesseract){setFactorCompareProgress(id,'인식 엔진을 불러오지 못했습니다. 페이지를 새로고침해 주세요.');return}
  setFactorCompareProgress(id,'인자 영역 전체를 확인하고 있습니다…');
  // 이전 백인자 인식에서 잘못 지정된 캐릭터가 남지 않도록 새 사진을 판독하기 전에 초기화합니다.
- slot.characterId=null;slot.characterName='';
- let worker,lastInfo=null,lastTiles=[],lastRaw='',totalDetected=0,totalWhite=0,totalProcessed=0,failedTiles=0;
+ if(!slot.characterId&&!slot.characterName){slot.characterId=null;slot.characterName='';}
+ let worker,lastInfo=null,lastTiles=[],lastRaw='',totalDetected=0,totalWhite=0,totalProcessed=0,failedTiles=0;const imageStats=[];
  try{
   worker=await Tesseract.createWorker('kor+eng',undefined,{workerPath:'./assets/vendor/tesseract-worker.min.js',corePath:'./assets/vendor/tesseract-core',langPath:'./assets/vendor/tessdata',gzip:true});
   try{await worker.setParameters({tessedit_pageseg_mode:'7',preserve_interword_spaces:'1'});}catch(_){}
   const results=[];
-  for(let f=0;f<slot.files.length;f++){
-   setFactorCompareProgress(id,'사진 '+(f+1)+'/'+slot.files.length+' · 인자 영역 검출 중…');
-   const img=await loadFactorCompareImage(slot.files[f]);
-   setFactorCompareProgress(id,'사진 '+(f+1)+'/'+slot.files.length+' · 화면 처리 준비 중…');
+  for(let f=0;f<sourceFiles.length;f++){
+   setFactorCompareProgress(id,'사진 '+(f+1)+'/'+sourceFiles.length+' · 인자 영역 검출 중…');
+   const img=await loadFactorCompareImage(sourceFiles[f]);
+   setFactorCompareProgress(id,'사진 '+(f+1)+'/'+sourceFiles.length+' · 화면 처리 준비 중…');
    // 브라우저가 진행 상태를 먼저 그릴 수 있도록 무거운 픽셀 분석 직전에 한 프레임 양보합니다.
    await new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)));
    // 먼저 별 타일 위치를 검출한 뒤, 그 위쪽의 흰색 이름 헤더 전체를 잘라냅니다.
@@ -2616,7 +2617,7 @@ async function recognizeFactorCompareSlot(id){
    const allTiles=info.tiles.filter(t=>!t.cut);
    const tiles=allTiles.filter(t=>t.kind==='white');
    const ignoredColored=allTiles.length-tiles.length;
-   totalDetected+=allTiles.length;totalWhite+=tiles.length;lastTiles=tiles;
+   totalDetected+=allTiles.length;totalWhite+=tiles.length;lastTiles=tiles;imageStats.push({photo:f+1,total:allTiles.length,white:tiles.length,ignored:ignoredColored});
    lastRaw+='\n===== 사진 '+(f+1)+' / 전체 '+slot.files.length+'장 · 전체 인자 영역 '+allTiles.length+'개 · 백인자 '+tiles.length+'개 · 청/적/녹인자 제외 '+ignoredColored+'개 =====';
    for(let n=0;n<tiles.length;n++){
     const tile=tiles[n],tileNo=totalProcessed+1;
@@ -2658,7 +2659,7 @@ async function recognizeFactorCompareSlot(id){
   }
   await worker.terminate();worker=null;
   const seen=new Map();let unreadableIndex=0;
-  for(const rec of results){const key=rec.name?rec.name.replace(/\s/g,''):'__unreadable_'+(unreadableIndex++);const old=seen.get(key);if(!old||rec.stars>old.stars)seen.set(key,rec)}
+  for(const rec of results){const key=rec.name?normalizeFactorName(rec.name)+'|'+Number(rec.stars||0):'__unreadable_'+(unreadableIndex++);const old=seen.get(key);if(!old||Number(rec.confidence||0)>Number(old.confidence||0))seen.set(key,rec)}
   slot.records=[...(slot.records||[]),...seen.values()];
   const merged=new Map();let blankIndex=0;slot.records.forEach(rec=>{const key=rec.name?normalizeFactorName(rec.name)+'|'+Number(rec.stars||0):'__blank_'+(blankIndex++);const prev=merged.get(key);if(!prev||Number(rec.confidence||0)>Number(prev.confidence||0))merged.set(key,rec)});slot.records=[...merged.values()];
   // 결과 편집창을 먼저 열어 후속 화면 갱신이나 저장 과정에서 문제가 생겨도 결과를 바로 확인할 수 있게 합니다.
@@ -2666,7 +2667,7 @@ async function recognizeFactorCompareSlot(id){
   const host=$('fcEditorRecords');if(host)host.innerHTML=slot.records.map((rec,i)=>factorCompareRecordHtml(id,rec,i)).join('');
   const review=slot.records.filter(x=>x.needsReview).length,recognized=slot.records.filter(x=>x.name&&!x.needsReview).length,readNames=results.filter(x=>x.name).length;
   setFactorCompareProgress(id,totalDetected+'개 전체 영역 · 백인자 '+totalWhite+'개 · 실제 이름 판독 '+readNames+'개 · 사전 일치 '+recognized+'개 · 확인 필요 '+review+'개 · 인식 오류 '+failedTiles+'개');
-  renderFactorCompareDiagnostics(id,null,lastTiles,lastRaw,'사진에서 별 묶음으로 검출한 백인자 '+totalWhite+'개를 전부 인식 대상으로 계산했습니다. 개별 인식 오류가 있어도 다음 영역 처리를 계속합니다.');
+  renderFactorCompareDiagnostics(id,null,lastTiles,lastRaw,'사진별 검출 결과: '+imageStats.map(x=>'사진 '+x.photo+': 전체 '+x.total+'개 / 백인자 '+x.white+'개 / 다른 색 인자 제외 '+x.ignored+'개').join(' · ')+'。합계 백인자 '+totalWhite+'개를 인식 대상으로 처리했습니다.');
   setFactorCompareProgress(id,'인식 완료 · 결과를 확인해 주세요.');
   try{await persistFactorCompareState();}catch(saveError){console.error('백인자 인식 결과 저장 실패:',saveError);setFactorCompareProgress(id,'인식 완료 · 자동 저장에 실패했습니다. 결과는 편집창에서 확인할 수 있습니다.');}
   try{renderFactorCompareSlots();renderFactorCompareSummary();}catch(renderError){console.error('인식 결과 목록 갱신 실패:',renderError);setFactorCompareProgress(id,'인식 완료 · 결과 편집창에서 확인해 주세요.');}

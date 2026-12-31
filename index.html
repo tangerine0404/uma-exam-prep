@@ -594,8 +594,9 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
 <p class="muted">인자 구성 한 세트당 한 칸을 사용합니다. 같은 캐릭터라도 인자 구성이 다르면 별도 칸에 등록해 주세요. 한 세트의 인자 목록이 보이는 스크린샷을 올리면 여러 인자를 자동으로 읽고, 확인이 필요한 항목만 수정할 수 있습니다.</p>
 <div class="card" style="box-shadow:none;background:#f7fbff;margin:12px 0">
  <div class="row between" style="gap:8px;flex-wrap:wrap"><strong>기능시험 대상 적성</strong></div>
- <p class="muted" style="margin:6px 0 10px">인자작 탭의 본육성 캐릭터와 목표 적성을 기본값으로 가져옵니다. 여기서 바꾼 값은 인자 개체 비교에만 적용됩니다.</p>
- <div id="factorCompareAptitudes" class="grid"></div>
+ <p class="muted" style="margin:6px 0 10px">비교할 기능시험 캐릭터를 직접 선택해 주세요. 선택한 캐릭터의 기본 적성을 불러오며, 아래에서 조정한 목표 적성은 이 탭에만 저장됩니다.</p>
+ <label for="fcTargetCharacter" style="display:block;font-size:13px;font-weight:700;margin:8px 0 5px">기능시험 캐릭터</label><select id="fcTargetCharacter" onchange="changeFactorCompareTargetCharacter(this.value)" style="width:100%;max-width:420px"><option value="">캐릭터 선택</option></select>
+ <div id="factorCompareAptitudes" class="grid" style="margin-top:10px"></div>
  <div id="factorCompareAptitudeSource" class="muted" style="font-size:11px;margin-top:8px"></div>
 </div>
 <div class="row between" style="margin:10px 0;gap:8px;flex-wrap:wrap"><div class="muted">기본 등록 칸 2개 · 사진과 인식 결과는 이 기기에 저장됩니다.</div><div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn primary" type="button" onclick="openFactorCompareRecommendations()">인자 추천</button><button class="btn" type="button" onclick="openFactorCompareSaveLoad()">세이브 / 로드</button><button class="btn" type="button" onclick="resetAllFactorCompare()">인자 전체 초기화</button><button class="btn primary" type="button" onclick="addFactorCompareSlot()">+ 칸 추가</button></div></div>
@@ -1835,17 +1836,35 @@ let factorCompareSlots=[{id:1,files:[],records:[]},{id:2,files:[],records:[]}];
 let factorCompareNextId=3;
 const FC_APTITUDE_GROUPS=[{title:'거리',items:[['sprint','단거리'],['mile','마일'],['medium','중거리'],['long','장거리']]},{title:'각질',items:[['front_runner','도주'],['pace_chaser','선행'],['late_surger','선입'],['end_closer','추입']]}];
 const FC_RANKS=['G','F','E','D','C','B','A'];
+function factorCompareSelectedCharacter(){
+ const selected=get('factorCompareTargetCharacterId','');
+ if(selected)return CHARACTER_DATA.find(x=>String(x.charId??x.id)===String(selected))||null;
+ const p=get('pedigree',{});
+ return CHARACTER_DATA.find(x=>Number(x.id)===Number(p.traineeId))||CHARACTER_DATA.find(x=>Number(x.charId)===Number(p.traineeId))||null;
+}
+function renderFactorCompareCharacterSelect(){
+ const select=$('fcTargetCharacter');if(!select)return;
+ const current=factorCompareSelectedCharacter(),selected=get('factorCompareTargetCharacterId','');
+ const options=CHARACTER_DATA.map(ch=>({id:String(ch.charId??ch.id),name:characterDisplay(ch)})).filter(x=>x.id&&x.name).sort((a,b)=>a.name.localeCompare(b.name,'ko'));
+ select.innerHTML='<option value="">캐릭터 선택</option>'+options.map(x=>'<option value="'+escapeHtml(x.id)+'">'+escapeHtml(x.name)+'</option>').join('');
+ select.value=selected|| (current?String(current.charId??current.id):'');
+}
+function changeFactorCompareTargetCharacter(value){
+ if(value)put('factorCompareTargetCharacterId',String(value));else localStorage.removeItem('prep_factorCompareTargetCharacterId');
+ put('factorCompareAptitudesCustom',false);put('factorCompareAptitudes',null);
+ renderFactorCompareAptitudes();
+}
 function factorCompareSourceAptitudes(){
- const p=get('pedigree',{}),ch=CHARACTER_DATA.find(x=>Number(x.id)===Number(p.traineeId))||CHARACTER_DATA.find(x=>Number(x.charId)===Number(p.traineeId));
- const base={...(ch?.aptitude||p.traineeAptitude||{})};
- const assignment=(p.factorAssignments||[]).find(x=>Number(x.id)===Number(ch?.charId||p.traineeId));
+ const ch=factorCompareSelectedCharacter(),p=get('pedigree',{}),base={...(ch?.aptitude||{})};
+ const assignment=(p.factorAssignments||[]).find(x=>Number(x.id)===Number(ch?.charId||ch?.id));
  const adjusted=assignment?.adjustedAptitude||{};
- const goals=p.goals||{};
+ const goals=Number(ch?.charId||ch?.id)===Number(p.traineeId)?(p.goals||{}):{};
  const result={};FC_APTITUDE_GROUPS.forEach(g=>g.items.forEach(([k])=>{result[k]=String(goals[k]||adjusted[k]||base[k]||'G').toUpperCase();}));
- return {result,ch,name:ch?characterDisplay(ch):(p.trainee||'선택된 본육성 캐릭터 없음')};
+ return {result,ch,name:ch?characterDisplay(ch):'선택된 기능시험 캐릭터 없음'};
 }
 function renderFactorCompareAptitudes(){
  const host=$('factorCompareAptitudes');if(!host)return;
+ renderFactorCompareCharacterSelect();
  const saved=get('factorCompareAptitudes',null),source=factorCompareSourceAptitudes(),values=get('factorCompareAptitudesCustom',false)&&saved?saved:source.result;
  const base=source.ch?.aptitude||get('pedigree',{}).traineeAptitude||{};
  const rankIndex=rank=>{const i=FC_RANKS.indexOf(String(rank||'G').toUpperCase());return i<0?0:i;};
@@ -1856,7 +1875,7 @@ function renderFactorCompareAptitudes(){
   return '<label class="fc-aptitude-item"><span>'+label+'</span><select class="fc-aptitude-rank rank-'+selected+'" data-fc-apt="'+k+'" data-fc-min="'+minimum+'" onchange="saveFactorCompareAptitudes()">'+allowed.map(rank=>'<option value="'+rank+'" '+(selected===rank?'selected':'')+'>'+rank+'</option>').join('')+'</select></label>';
  }).join('')+'</div></div>').join('');
  host.innerHTML='<div class="fc-aptitude-profile"><div class="fc-aptitude-character">'+image+'<strong>'+escapeHtml(source.name)+'</strong></div><div class="fc-aptitude-values">'+groups+'</div></div>';
- $('factorCompareAptitudeSource').textContent='연동 기준: '+source.name+' · 캐릭터 기본 적성보다 낮은 등급은 선택할 수 없습니다. 직접 변경한 적성은 이 탭에 별도 저장됩니다.';
+ $('factorCompareAptitudeSource').textContent='선택 캐릭터: '+source.name+' · 캐릭터 기본 적성보다 낮은 등급은 선택할 수 없습니다. 직접 변경한 적성은 이 탭에 별도 저장됩니다.';
 }
 function saveFactorCompareAptitudes(){
  const values={};document.querySelectorAll('[data-fc-apt]').forEach(el=>{

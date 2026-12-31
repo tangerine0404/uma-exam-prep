@@ -534,7 +534,14 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
 .fc-detail-factor-name{min-width:0;text-align:left;overflow-wrap:anywhere;font-size:13px;color:#263746}
 .fc-detail-factor-stars{flex:none;text-align:right;white-space:nowrap;font-size:14px;letter-spacing:1px;color:#d99a23;font-weight:800}
 @media(max-width:600px){.fc-detail-panel{width:100%;height:100dvh;border-radius:0}.fc-detail-head{padding:10px 12px}.fc-detail-portrait{width:60px;height:60px}.fc-detail-list-wrap{padding:8px}.fc-detail-list{gap:5px}.fc-detail-factor{padding:7px 8px;min-height:40px}.fc-detail-factor-name{font-size:12px}.fc-detail-factor-stars{font-size:12px}}
-.fc-skill-group{border:1px solid var(--line);border-radius:9px;background:#fff;margin:5px 0;overflow:hidden}.fc-skill-group summary{display:flex;align-items:center;gap:10px;list-style:none;cursor:pointer;padding:9px 11px;font-size:13px}.fc-skill-group summary::-webkit-details-marker{display:none}.fc-skill-group summary strong{min-width:42px}.fc-skill-group summary span:nth-child(2){color:var(--muted)}.fc-skill-chevron{margin-left:auto;font-size:17px;transition:transform .15s}.fc-skill-group[open] .fc-skill-chevron{transform:rotate(180deg)}.fc-skill-items{border-top:1px solid var(--line);padding:5px 9px 8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 12px}.fc-skill-item{display:flex;align-items:center;gap:8px;min-width:0;padding:5px 3px;font-size:12px}.fc-skill-icon{width:26px;height:26px;flex:none;display:block;object-fit:contain;border-radius:5px}.fc-skill-icon[hidden],.fc-skill-icon-placeholder[hidden]{display:none!important}.fc-skill-icon-placeholder{width:26px;height:26px;flex:none;display:block;background:#e5e7eb;border:1px solid #d1d5db;border-radius:5px}.fc-skill-item>span:last-child{overflow-wrap:anywhere}@media(max-width:520px){.fc-skill-items{grid-template-columns:1fr}}</style></head>
+.fc-skill-group{border:1px solid var(--line);border-radius:9px;background:#fff;margin:5px 0;overflow:hidden}.fc-skill-group summary{display:flex;align-items:center;gap:10px;list-style:none;cursor:pointer;padding:9px 11px;font-size:13px}.fc-skill-group summary::-webkit-details-marker{display:none}.fc-skill-group summary strong{min-width:42px}.fc-skill-group summary span:nth-child(2){color:var(--muted)}.fc-skill-chevron{margin-left:auto;font-size:17px;transition:transform .15s}.fc-skill-group[open] .fc-skill-chevron{transform:rotate(180deg)}.fc-skill-items{border-top:1px solid var(--line);padding:5px 9px 8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 12px}.fc-skill-item{display:flex;align-items:center;gap:8px;min-width:0;padding:5px 3px;font-size:12px}.fc-skill-icon{width:26px;height:26px;flex:none;display:block;object-fit:contain;border-radius:5px}.fc-skill-icon[hidden],.fc-skill-icon-placeholder[hidden]{display:none!important}.fc-skill-icon-placeholder{width:26px;height:26px;flex:none;display:block;background:#e5e7eb;border:1px solid #d1d5db;border-radius:5px}.fc-skill-item>span:last-child{overflow-wrap:anywhere}@media(max-width:520px){.fc-skill-items{grid-template-columns:1fr}}</style><style id="pedigree-gate-style">
+#nav button.pedigree-locked{background:#e5e7eb!important;color:#9ca3af!important;border-color:#d1d5db!important;cursor:pointer!important;opacity:.78}
+#pedigreeGateOverlay{position:fixed;inset:0;z-index:10050;background:rgba(15,23,42,.48);display:flex;align-items:center;justify-content:center;padding:20px}
+#pedigreeGateDialog{width:min(360px,100%);background:#fff;border-radius:16px;padding:24px 20px;box-shadow:0 18px 60px rgba(0,0,0,.24);text-align:center;color:#1f2937}
+#pedigreeGateDialog p{margin:0 0 18px;font-size:15px;line-height:1.55;font-weight:650}
+#pedigreeGateDialog button{border:0;border-radius:9px;background:#2585c5;color:#fff;padding:10px 24px;font-weight:750;font-size:14px}
+</style>
+</head>
 <body>
 <header><small>UMAMUSUME · TRAINER SKILL EXAM</small><h1>기능시험 준비실</h1><p>프리 과정 고점 갱신 · 스코어 보너스 관리 · 시나리오 자동 전환</p></header>
 <main>
@@ -2571,6 +2578,62 @@ async function saveFactorCompareCorrections(slot){
 }
 
 initFactorLearning();
+
+/* 관리자 기기 전용 인자작 탭 잠금 */
+const PEDIGREE_GATE_URL='https://gxihxlgamhxtmrufheys.supabase.co/functions/v1/uma-device-gate';
+const PEDIGREE_GATE_KEY='sb_publishable_ODrD6ljrivuVcLwd18Yc-Q_f1gWsyj7';
+let pedigreeGateReady=false;
+let pedigreeGateAuthorized=false;
+let pedigreeGateDialog=null;
+function pedigreeDeviceId(){
+ try{
+  let id=localStorage.getItem('umaPedigreeAdminDeviceId')||'';
+  if(!/^[0-9a-f-]{36}$/i.test(id)){
+   id=crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)});
+   localStorage.setItem('umaPedigreeAdminDeviceId',id);
+  }
+  return id;
+ }catch(e){return '';}
+}
+function showPedigreeGateNotice(){
+ if(!pedigreeGateDialog){
+  pedigreeGateDialog=document.createElement('div');
+  pedigreeGateDialog.id='pedigreeGateOverlay';
+  pedigreeGateDialog.innerHTML='<div id="pedigreeGateDialog" role="alertdialog" aria-modal="true" aria-labelledby="pedigreeGateMessage"><p id="pedigreeGateMessage">가계도 자동 배치 기능은 현재 준비 중입니다.</p><button type="button">확인</button></div>';
+  pedigreeGateDialog.addEventListener('click',e=>{if(e.target===pedigreeGateDialog||e.target.closest('button'))pedigreeGateDialog.remove();});
+  document.body.appendChild(pedigreeGateDialog);
+ }else if(!document.body.contains(pedigreeGateDialog))document.body.appendChild(pedigreeGateDialog);
+}
+function setPedigreeGateState(authorized){
+ pedigreeGateReady=true;pedigreeGateAuthorized=!!authorized;
+ const button=document.querySelector('#nav button[data-tab="pedigree"]');
+ if(button){button.classList.toggle('pedigree-locked',!pedigreeGateAuthorized);button.setAttribute('aria-disabled',String(!pedigreeGateAuthorized));}
+ if(!pedigreeGateAuthorized&&document.getElementById('pedigree')&&!document.getElementById('pedigree').classList.contains('hidden'))showTab('home');
+}
+const originalShowTab=showTab;
+showTab=function(id){
+ if(id==='pedigree'&&(!pedigreeGateReady||!pedigreeGateAuthorized)){showPedigreeGateNotice();return originalShowTab('home');}
+ return originalShowTab(id);
+};
+const pedigreeNav=document.getElementById('nav');
+if(pedigreeNav)pedigreeNav.addEventListener('click',e=>{
+ const button=e.target.closest('button[data-tab="pedigree"]');
+ if(!button)return;
+ if(!pedigreeGateReady||!pedigreeGateAuthorized){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();showPedigreeGateNotice();}
+},true);
+async function initializePedigreeGate(){
+ const id=pedigreeDeviceId();
+ if(!id){setPedigreeGateState(false);return;}
+ try{
+  const response=await fetch(PEDIGREE_GATE_URL,{method:'POST',headers:{'Content-Type':'application/json','apikey':PEDIGREE_GATE_KEY},body:JSON.stringify({mode:'check',deviceId:id}),cache:'no-store'});
+  if(!response.ok)throw new Error('gate_http_'+response.status);
+  const result=await response.json();
+  setPedigreeGateState(result.authorized===true&&result.claimed===true);
+ }catch(error){console.warn('인자작 관리자 기기 확인 실패',error);setPedigreeGateState(false);}
+}
+if(typeof savedTab!=='undefined'&&savedTab==='pedigree')originalShowTab('home');
+initializePedigreeGate();
+
 </script>
 <div id="factorCompareEditor" class="fc-modal" aria-modal="true" role="dialog" aria-labelledby="fcEditorTitle"><div class="fc-modal-panel"><div class="fc-modal-head"><div><h2 id="fcEditorTitle">사진 확인 및 인자 수정</h2><p>원본 사진과 인식 결과를 나란히 확인하고, 이름이 틀린 항목만 고쳐 주세요.</p><p id="fcLearningStatus" class="muted" style="font-size:12px">수정한 인자명은 백인자 인식 원문과 정답만 익명으로 공유 학습에 사용됩니다. 원본 사진은 전송하지 않습니다.</p></div><button class="btn" type="button" onclick="closeFactorCompareEditor()">닫기</button></div><div class="fc-modal-body"><section class="fc-gallery" id="fcEditorGallery"></section><section class="fc-record-panel"><div class="row between"><strong>인식된 백인자</strong><button class="btn" type="button" onclick="addFactorCompareRecord(Number(document.getElementById('factorCompareEditor').dataset.slotId))">+ 직접 추가</button></div><datalist id="fcKnownFactorNames"></datalist><div id="fcEditorRecords"></div><div id="fcEditorDiagnostics"></div><div class="row" style="gap:8px;margin-top:12px"><button class="btn primary" type="button" onclick="recognizeFactorCompareSlot(Number(document.getElementById('factorCompareEditor').dataset.slotId))">사진 다시 인식</button><button class="btn" type="button" onclick="closeFactorCompareEditor()">수정 완료</button></div></section></div></div></div><div id="factorCompareDetail" class="fc-modal" aria-modal="true" role="dialog" aria-labelledby="fcDetailCharacterName"><div class="fc-detail-panel"><div class="fc-detail-head"><div class="fc-detail-character"><div id="fcDetailPortrait" class="fc-detail-portrait"></div><div><h2 id="fcDetailCharacterName">캐릭터 인식 안 됨</h2><p id="fcDetailCount">백인자 0개</p></div></div><button class="btn" type="button" onclick="closeFactorCompareDetail()">닫기</button></div><div class="fc-detail-list-wrap"><div id="fcDetailList" class="fc-detail-list"></div></div></div></div><div id="factorCompareSaveLoad" class="fc-modal" aria-modal="true" role="dialog" aria-labelledby="fcSaveLoadTitle"><div class="fc-modal-panel" style="max-width:760px;height:min(88vh,820px)"><div class="fc-modal-head"><div><h2 id="fcSaveLoadTitle">백인자 세이브 / 로드</h2><p>현재 등록된 모든 인자 세트와 사진, 인식 결과를 한 번에 저장합니다.</p></div><button class="btn" type="button" onclick="closeFactorCompareSaveLoad()">닫기</button></div><div class="fc-modal-body" style="display:block;overflow:auto;padding:16px"><div class="notice" style="margin-bottom:12px">세이브한 시점의 전체 등록 상태가 저장됩니다. 나중에 로드하면 현재 화면의 인자 등록 내용이 해당 세이브 내용으로 바뀝니다.</div><div id="fcSaveLoadList" style="display:grid;gap:10px"></div></div></div></div></body></html>
 <style>

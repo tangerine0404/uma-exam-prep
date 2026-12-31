@@ -2509,7 +2509,8 @@ function cropFactorCompareTile(info,t,threshold,mode='binary'){
 function renderFactorCompareDiagnostics(id,info,tiles,rawText,errorText){const host=$('fcEditorDiagnostics');if(!host)return;host.innerHTML='<div class="notice" style="margin-top:10px"><strong>인식 진단</strong><p>'+escapeHtml(errorText)+'</p><p>검출된 인자 영역: '+(tiles||[]).length+'개</p><details><summary>백인자 인식 원문 보기</summary><pre style="white-space:pre-wrap;max-height:220px;overflow:auto">'+escapeHtml(rawText||'(백인자 인식 원문 없음)')+'</pre></details></div>';}
 function setFactorCompareProgress(id,message){const slot=factorCompareSlots.find(x=>x.id===id);if(slot)slot.processingStatus=String(message||'');const status=$('fcStatus'+id);if(status)status.textContent=String(message||'');}
 async function recognizeFactorCompareSlot(id){
- try{await Promise.all([ensureFactorCompareTesseract(),ensureFactorLearningClient()]);}catch(e){setFactorCompareProgress(id,'인식/공유 학습 모듈을 불러오지 못했습니다.');return;}
+ try{await ensureFactorCompareTesseract();}catch(e){console.error('백인자 인식 엔진 로드 실패:',e);setFactorCompareProgress(id,'백인자 인식 엔진을 불러오지 못했습니다: '+String(e&&e.message||e));return;}
+ try{await ensureFactorLearningClient();}catch(e){console.warn('공유 학습 연결 실패 — 이번 인식은 공유 학습 없이 진행합니다:',e);factorLearningRows=[];setFactorCompareProgress(id,'공유 학습 연결 실패 · 인식은 계속 진행합니다.');}
  const slot=factorCompareSlots.find(x=>x.id===id),status=$('fcStatus'+id);
  if(!slot||!slot.files.length){if(status)status.textContent='먼저 사진을 선택해 주세요.';return}
  if(!window.Tesseract){setFactorCompareProgress(id,'인식 엔진을 불러오지 못했습니다. 페이지를 새로고침해 주세요.');return}

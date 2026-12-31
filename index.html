@@ -2098,7 +2098,7 @@ function openFactorCompareDetail(id){
  name.textContent=ch?characterDisplay(ch):(slot.characterName||'캐릭터 인식 안 됨');
  const count=$('fcDetailCount');if(count)count.textContent='백인자 '+(slot.records||[]).length+'개';
  const list=$('fcDetailList'),records=slot.records||[];
- list.innerHTML=records.length?records.map(rec=>'<div class="fc-detail-factor"><span class="fc-detail-factor-name">'+escapeHtml(rec.name||'이름 미인식')+'</span><span class="fc-detail-factor-stars">'+(rec.stars?('☆'.repeat(Math.min(3,rec.stars))):'☆')+'</span></div>').join(''):'<div class="muted">등록된 백인자가 없습니다.</div>';
+ list.innerHTML=records.length?records.map(rec=>'<div class="fc-detail-factor"><span class="fc-detail-factor-name">'+escapeHtml(rec.name||'이름 미인식')+'</span><span class="fc-detail-factor-stars">'+(rec.stars?('★'.repeat(Math.min(3,rec.stars))):'별수 미확인')+'</span></div>').join(''):'<div class="muted">등록된 백인자가 없습니다.</div>';
  modal.classList.add('open');document.body.classList.add('fc-modal-open');
 }
 function closeFactorCompareDetail(){const modal=$('factorCompareDetail');if(modal)modal.classList.remove('open');if(!$('factorCompareEditor')?.classList.contains('open'))document.body.classList.remove('fc-modal-open');}
@@ -2659,9 +2659,9 @@ async function recognizeFactorCompareSlot(id,filesToProcess){
   }
   await worker.terminate();worker=null;
   const seen=new Map();let unreadableIndex=0;
-  for(const rec of results){const key=rec.name?normalizeFactorName(rec.name)+'|'+Number(rec.stars||0):'__unreadable_'+(unreadableIndex++);const old=seen.get(key);if(!old||Number(rec.confidence||0)>Number(old.confidence||0))seen.set(key,rec)}
+  for(const rec of results){const key=rec.name?normalizeFactorName(rec.name):'__unreadable_'+(unreadableIndex++);const old=seen.get(key);if(!old||Number(rec.stars||0)>Number(old.stars||0)||(Number(rec.stars||0)===Number(old.stars||0)&&Number(rec.confidence||0)>Number(old.confidence||0)))seen.set(key,rec)}
   slot.records=[...(slot.records||[]),...seen.values()];
-  const merged=new Map();let blankIndex=0;slot.records.forEach(rec=>{const key=rec.name?normalizeFactorName(rec.name)+'|'+Number(rec.stars||0):'__blank_'+(blankIndex++);const prev=merged.get(key);if(!prev||Number(rec.confidence||0)>Number(prev.confidence||0))merged.set(key,rec)});slot.records=[...merged.values()];
+  const merged=new Map();let blankIndex=0;slot.records.forEach(rec=>{const key=rec.name?normalizeFactorName(rec.name):'__blank_'+(blankIndex++);const prev=merged.get(key);if(!prev||Number(rec.stars||0)>Number(prev.stars||0)||(Number(rec.stars||0)===Number(prev.stars||0)&&(rec.manualEdited&&!prev.manualEdited||!!rec.manualEdited===!!prev.manualEdited&&Number(rec.confidence||0)>Number(prev.confidence||0))))merged.set(key,rec)});slot.records=[...merged.values()];
   // 결과 편집창을 먼저 열어 후속 화면 갱신이나 저장 과정에서 문제가 생겨도 결과를 바로 확인할 수 있게 합니다.
   openFactorCompareEditor(id);
   const host=$('fcEditorRecords');if(host)host.innerHTML=slot.records.map((rec,i)=>factorCompareRecordHtml(id,rec,i)).join('');

@@ -1834,7 +1834,7 @@ function confirmFactorOcr(){
 }
 
 function addList(key,input,list){let v=$(input).value.trim();if(!v)return;let a=get(key,[]);a.push(v);put(key,a);$(input).value='';renderLists()}
-function renderLists(){['cards','factors'].forEach((k,i)=>{let id=i?'factorList':'cardList';$(id).innerHTML=get(k,[]).map((x,n)=>`<li>${x} <button onclick="removeList('${k}',${n})">삭제</button></li>`).join('')})}
+function renderLists(){const list=$('factorList');if(!list)return;list.innerHTML=get('factors',[]).map((x,n)=>`<li>${x} <button onclick="removeList('factors',${n})">삭제</button></li>`).join('')}
 function removeList(k,n){let a=get(k,[]);a.splice(n,1);put(k,a);renderLists()}
 function addRecord(){let c=$('recordChar').value.trim(),s=$('recordScore').value;if(!c||!s){alert('대상과 점수를 입력해주세요.');return}let a=get('records',[]);a.unshift({c,s,m:$('recordMemo').value,date:new Date().toLocaleString('ko-KR'),exam:get('exam',{}).name||'현재 시험'});put('records',a);$('recordChar').value='';$('recordScore').value='';$('recordMemo').value='';renderRecords()}
 function renderRecords(){let a=get('records',[]),h=get('archived_exams',[]);$('recordList').innerHTML=(a.length?'<table><tr><th>날짜</th><th>시험</th><th>대상</th><th>점수</th><th>메모</th></tr>'+a.map(x=>`<tr><td>${x.date}</td><td>${x.exam||''}</td><td>${x.c}</td><td>${x.s}</td><td>${x.m||''}</td></tr>`).join('')+'</table>':'아직 저장된 점수 기록이 없습니다.')+(h.length?'<h3 style="margin-top:18px">종료된 시험 보관함</h3>'+h.map(x=>`<div class="node" style="text-align:left;margin:8px 0"><strong>${x.name||'이름 없는 시험'}</strong><div class="muted">종료일: ${x.end||'미입력'} · 보관: ${x.archivedAt||''}</div><div class="muted">보관된 점수 기록: ${(x.records||[]).length}건</div></div>`).join(''):'')}

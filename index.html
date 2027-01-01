@@ -3652,11 +3652,11 @@ initializePedigreeGate();
 .fc-recommend-portrait-empty{width:48px;height:48px;flex:0 0 48px;border-radius:8px;background:#eef3f7;color:#7b8794;display:flex;align-items:center;justify-content:center;font-size:10px;text-align:center}
 
 
-/* Display the already-normalized icon file at its natural aspect ratio. */
+/* Preserve each source icon's own proportions and give the portraits enough room. */
 #teamWinPanel .team-avatar{
  box-sizing:border-box!important;display:block!important;flex:0 0 auto!important;
- width:88px!important;height:auto!important;min-width:0!important;min-height:0!important;
- max-width:88px!important;max-height:none!important;aspect-ratio:auto!important;
+ width:clamp(48px,10vw,76px)!important;height:auto!important;min-width:0!important;
+ max-width:76px!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important;
  padding:0!important;margin:0 auto 5px!important;border:0!important;border-radius:0!important;
  background:transparent!important;box-shadow:none!important;overflow:visible!important;transform:none!important
 }
@@ -3666,12 +3666,10 @@ initializePedigreeGate();
  object-fit:contain!important;object-position:center!important;padding:0!important;border:0!important;
  border-radius:0!important;background:transparent!important;pointer-events:none!important
 }
-#teamCharacterPickerModal .team-picker-card{
- box-sizing:border-box!important;min-width:0!important;overflow:visible!important
-}
+#teamCharacterPickerModal .team-picker-card{box-sizing:border-box!important;min-width:0!important;overflow:visible!important}
 #teamCharacterPickerModal .team-picker-card img{
- display:block!important;flex:0 1 auto!important;width:min(100%,104px)!important;
- height:auto!important;min-width:0!important;max-width:104px!important;min-height:0!important;
+ display:block!important;flex:0 1 auto!important;width:min(100%,112px)!important;
+ height:auto!important;min-width:0!important;max-width:112px!important;min-height:0!important;
  max-height:none!important;aspect-ratio:auto!important;object-fit:contain!important;
  object-position:center!important;margin:0 auto 7px!important;padding:0!important;
  border:0!important;border-radius:0!important;background:transparent!important;pointer-events:none!important

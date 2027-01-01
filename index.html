@@ -538,13 +538,8 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
 #teamWinPanel .team-distance h3{text-align:center;margin:0 0 8px;padding:7px 2px;border-radius:6px;background:linear-gradient(90deg,#17628b,#2388ae);color:#fff;font-size:clamp(10px,2.4vw,14px);text-shadow:0 1px 2px #00334c}
 #teamWinPanel .team-member{text-align:center;padding:7px 1px 9px;border-bottom:1px solid #a8cbd9}
 #teamWinPanel .team-member:last-of-type{border-bottom:0}
-#teamWinPanel .team-avatar{position:relative;display:flex;width:100%;max-width:94px;aspect-ratio:1;margin:0 auto 5px;align-items:center;justify-content:center;overflow:hidden;border:0;border-radius:0;background:transparent;box-shadow:none;cursor:pointer;padding:0}
-#teamWinPanel .team-avatar:after{content:"";position:absolute;inset:auto 3px 3px auto;width:9px;height:9px;border-radius:50%;background:#18a34a;border:2px solid #fff}
-#teamWinPanel .team-avatar img{width:100%;height:100%;object-fit:contain;border-radius:0}
-#teamWinPanel .team-avatar .empty{height:100%;width:100%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#987b38;background:radial-gradient(circle,#fff9dc,#f3d87b)}
 #teamWinPanel .team-distance h3{background:linear-gradient(110deg,#5cbf08,#8cdb24 78%,#65c80b);color:#fff;font-size:clamp(12px,2.7vw,17px);padding:8px 2px}
 #teamWinPanel .team-member{position:relative}
-#teamWinPanel .team-member:not(:last-of-type):after{content:"";display:block;width:0;height:0;margin:7px auto 0;border-left:8px solid transparent;border-right:8px solid transparent;border-top:10px solid #a98c6c;filter:drop-shadow(0 1px 0 #fff)}
 #teamWinPanel .member-runner-number{font-size:9px;color:#8a6a31;font-weight:900;margin-bottom:2px}
 #teamCharacterPickerModal .team-picker-actions{padding:10px 14px;background:#e3f2f8;border-top:1px solid #b7d2df;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 #teamCharacterPickerModal .team-picker-actions button{border:1px solid #a9c7d4;border-radius:8px;padding:9px 13px;background:#fff;color:#17465d;font-weight:800}
@@ -577,11 +572,10 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
 #teamCharacterPickerModal .team-picker-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px;overflow:auto;align-content:start;padding:12px}
 #teamCharacterPickerModal .team-picker-card{min-width:0;padding:7px 5px;border:1px solid #b5d0dc;border-radius:9px;background:#fff;color:#163e53;text-align:center;cursor:pointer}
 #teamCharacterPickerModal .team-picker-card:active{transform:scale(.98)}
-#teamCharacterPickerModal .team-picker-card img{display:block;width:100%;height:94px;object-fit:contain;margin-bottom:5px}
 #teamCharacterPickerModal .team-picker-card strong{display:block;font-size:11px;overflow-wrap:anywhere}
 #teamCharacterPickerModal .team-picker-card small{display:block;color:#668493;font-size:9px;margin-top:3px}
 #teamCharacterPickerModal .team-picker-card.selected{border:2px solid #e0a92d;background:#fff8dc;padding:6px}
-@media(max-width:560px){#teamWinPanel .team-distance-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}#teamWinPanel .team-distance{padding:4px 2px}#teamWinPanel .team-member{padding:5px 0}#teamWinPanel .team-stat-card{padding:9px}#teamWinPanel .team-inputs{gap:3px}#teamWinPanel .member-inputs{gap:2px}#teamWinPanel .member-inputs input{padding:4px 0;font-size:9px}#teamWinPanel .team-avatar{border-width:2px;border-radius:7px}#teamWinPanel .team-avatar:after{font-size:8px;padding:1px 3px}#teamCharacterPickerModal{padding:0}#teamCharacterPickerModal .team-picker-panel{height:100dvh;border-radius:0}}
+@media(max-width:560px){#teamWinPanel .team-distance-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}#teamWinPanel .team-distance{padding:4px 2px}#teamWinPanel .team-member{padding:5px 0}#teamWinPanel .team-stat-card{padding:9px}#teamWinPanel .team-inputs{gap:3px}#teamWinPanel .member-inputs{gap:2px}#teamWinPanel .member-inputs input{padding:4px 0;font-size:9px}#teamCharacterPickerModal{padding:0}#teamCharacterPickerModal .team-picker-panel{height:100dvh;border-radius:0}}
 
 
 
@@ -643,17 +637,6 @@ input[type=checkbox]{accent-color:#9bd43b}
 #teamWinPanel .member-inputs input{border-color:#d9dde1}
 #teamCharacterPickerModal .team-runner-card{border-color:#dfe2e5;color:#30343a}
 #teamCharacterPickerModal .team-runner-card small{color:#737b84}
-
-/* Unified character-art rendering: preserve the original full icon canvas ratio everywhere in Team Stadium. */
-#teamWinPanel .team-avatar{
- box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;
- flex:0 1 auto!important;width:clamp(40px,14vw,62px)!important;height:auto!important;
- min-width:0!important;max-width:100%!important;min-height:0!important;max-height:none!important;
- aspect-ratio:auto!important;overflow:visible!important;margin:0 auto 2px!important;padding:0!important;
- border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important
-}
-#teamWinPanel .team-avatar:after,
-#teamWinPanel .team-member:not(:last-of-type):after{content:none!important;display:none!important}
 #teamWinPanel .team-character-art,
 #teamCharacterPickerModal .team-character-art{
  display:block!important;width:100%!important;height:auto!important;
@@ -753,10 +736,6 @@ main .fixed-parent-image,main .trainee-portrait,main .parent-portrait{background
 #teamWinPanel .team-distance{min-width:0!important;background:#fff!important;border:1px solid #dfe2e5!important;box-shadow:0 2px 7px #30343a0a!important;padding:7px 5px!important}
 #teamWinPanel .team-distance h3{background:linear-gradient(110deg,#9bd43b,#bce86b)!important;color:#30451b!important;text-shadow:none!important;border-radius:7px}
 #teamWinPanel .team-member{border-bottom:1px solid #e5e7e9!important}
-#teamWinPanel .team-member:not(:last-of-type):after{border-top-color:#a6c96d!important}
-#teamWinPanel .team-avatar{max-width:100px!important;width:100%!important;border:1px solid #e7e9eb!important;border-radius:8px!important;background:#f7f8f9!important}
-#teamWinPanel .team-avatar img{object-fit:contain!important}
-#teamWinPanel .team-avatar .empty{background:#f2f4f5!important;color:#77818a!important}
 #teamWinPanel .member-runner-number{color:#65717b!important}
 #teamWinPanel .member-rate{color:#65951e!important}
 #teamWinPanel .member-record{color:#737b84!important}
@@ -779,7 +758,6 @@ main .fixed-parent-image,main .trainee-portrait,main .parent-portrait{background
 @media(max-width:560px){
  #teamWinPanel .team-distance-grid{display:flex!important;overflow-x:auto!important;overscroll-behavior-x:contain;scroll-snap-type:x proximity;padding:2px 1px 10px}
  #teamWinPanel .team-distance{flex:0 0 132px;width:132px;scroll-snap-align:start;padding:7px 5px!important}
- #teamWinPanel .team-avatar{max-width:100px!important}
  #teamWinPanel .team-board{padding:10px!important}
  #teamWinPanel .team-stats-top{gap:7px!important}
 }
@@ -794,13 +772,6 @@ main .fixed-parent-image,main .trainee-portrait,main .parent-portrait{background
 #teamWinPanel .team-distance h3{font-size:15px!important;padding:9px 4px!important;margin-bottom:9px!important}
 #teamWinPanel .team-distance-entries{display:flex;flex-direction:column;flex:1}
 #teamWinPanel .team-member{padding:9px 2px 10px!important}
-#teamWinPanel .team-avatar{
- width:88px!important;height:88px!important;min-width:88px!important;max-width:88px!important;
- aspect-ratio:1/1!important;flex:0 0 88px!important;overflow:hidden!important;
- border:1px solid #e1e5e8!important;border-radius:10px!important;background:#f7f8f9!important;
-}
-#teamWinPanel .team-avatar:after{display:none!important}
-#teamWinPanel .team-avatar img{display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;object-position:center!important}
 #teamWinPanel .member-runner-number{font-size:11px!important;margin-bottom:5px!important}
 #teamWinPanel .member-rate{font-size:17px!important;font-weight:850!important}
 #teamWinPanel .member-record{font-size:11px!important}
@@ -815,15 +786,9 @@ main .fixed-parent-image,main .trainee-portrait,main .parent-portrait{background
 #teamWinPanel .team-note{margin-top:14px!important;padding:10px 12px!important;border-radius:8px!important;background:#f7f8f9!important;border:1px solid #e5e7e9!important}
 #teamCharacterPickerModal .team-picker-grid{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))!important;gap:10px!important}
 #teamCharacterPickerModal .team-picker-card{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;min-width:0!important;padding:9px 7px!important}
-#teamCharacterPickerModal .team-picker-card img{
- display:block!important;width:100%!important;height:auto!important;aspect-ratio:1/1!important;max-width:104px!important;
- object-fit:contain!important;object-position:center!important;background:#f7f8f9!important;border:1px solid #e6e9eb!important;
- border-radius:9px!important;margin:0 auto 7px!important
-}
 #teamCharacterPickerModal .team-picker-card strong{width:100%!important;min-height:2.4em!important;display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important}
 @media(max-width:560px){
  #teamWinPanel .team-distance{flex:0 0 158px!important;width:158px!important}
- #teamWinPanel .team-avatar{width:92px!important;height:92px!important;min-width:92px!important;max-width:92px!important;flex-basis:92px!important}
  #teamWinPanel .team-board-head{align-items:flex-start!important}
  #teamWinPanel .team-stats-top{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 }
@@ -853,17 +818,9 @@ main .fixed-parent-image,main .trainee-portrait,main .parent-portrait{background
  padding:6px 0!important;margin:0 0 5px!important;white-space:nowrap!important
 }
 #teamWinPanel .team-member{padding:5px 0 6px!important}
-#teamWinPanel .team-avatar{
- width:clamp(38px,13vw,56px)!important;height:clamp(38px,13vw,56px)!important;
- min-width:0!important;max-width:none!important;flex:0 0 auto!important;
- margin-bottom:3px!important;border-radius:6px!important
-}
-#teamWinPanel .team-avatar:after{display:none!important}
-#teamWinPanel .team-avatar img{width:100%!important;height:100%!important;object-fit:contain!important}
 #teamWinPanel .member-runner-number{font-size:9px!important;margin:0 0 2px!important}
 #teamWinPanel .member-rate{font-size:clamp(11px,3.2vw,14px)!important;line-height:1.15!important}
 #teamWinPanel .member-record{font-size:8px!important;line-height:1.2!important;white-space:nowrap!important}
-#teamWinPanel .team-member:not(:last-of-type):after{margin:3px auto 0!important;border-left-width:5px!important;border-right-width:5px!important;border-top-width:5px!important}
 #teamWinPanel .distance-total{
  margin-top:4px!important;padding:5px 1px!important;gap:1px!important;
  background:#f7f8f9!important;border:1px solid #e3e6e8!important
@@ -875,17 +832,11 @@ main .fixed-parent-image,main .trainee-portrait,main .parent-portrait{background
 @media(max-width:560px){
  #teamWinPanel .team-distance-grid{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important}
  #teamWinPanel .team-distance{flex:initial!important;width:auto!important}
- #teamWinPanel .team-avatar{width:clamp(36px,12vw,48px)!important;height:clamp(36px,12vw,48px)!important}
 }
 
 
 #teamWinPanel .team-photo-entry{margin-top:12px;padding:12px;border:1px solid #dfe2e5;border-radius:12px;background:#fff}#teamWinPanel .team-photo-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:9px}#teamWinPanel .team-photo-button{display:inline-flex;margin:0 0 8px;padding:9px 13px}#teamWinPanel #teamPhotoStatus{font-size:12px;line-height:1.5}#teamWinPanel .team-photo-review{margin-top:10px;padding:10px;border:1px solid #e2c77d;border-radius:10px;background:#fffaf0;color:#39434a}#teamWinPanel .team-photo-row{display:grid;grid-template-columns:minmax(0,1fr) 82px;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid #eee5cf;font-size:12px}#teamWinPanel .team-photo-row select{padding:6px;font-size:12px}#teamWinPanel .team-photo-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}#teamWinPanel .team-photo-warning{color:#936414;font-size:11px;margin-top:6px}
 #teamWinPanel .team-inputs,#teamWinPanel .member-inputs{display:none!important}
-
-/* Use the repository's complete local character artwork at its native aspect ratio. */
-#teamWinPanel .team-avatar{width:88px!important;height:auto!important;min-height:0!important;aspect-ratio:auto!important;flex:0 0 auto!important;overflow:visible!important;padding:0!important}
-#teamWinPanel .team-avatar img{display:block!important;width:auto!important;height:auto!important;max-width:100%!important;max-height:104px!important;aspect-ratio:auto!important;object-fit:contain!important;object-position:center!important}
-#teamCharacterPickerModal .team-picker-card img{display:block!important;width:auto!important;height:auto!important;max-width:100%!important;max-height:104px!important;aspect-ratio:auto!important;object-fit:contain!important;object-position:center!important;margin:0 auto 7px!important}
 </style>
 </head>
 <body>
@@ -3682,36 +3633,8 @@ initializePedigreeGate();
 
 .fc-recommend-portrait{display:block;width:48px!important;height:48px!important;max-width:48px;object-fit:contain;object-position:center;flex:none;border-radius:8px;background:#eef3f7}
 .fc-recommend-portrait-empty{width:48px;height:48px;flex:0 0 48px;border-radius:8px;background:#eef3f7;color:#7b8794;display:flex;align-items:center;justify-content:center;font-size:10px;text-align:center}
-
-
-/* Keep team lineup portraits inside their five-column slots; only the stored canvas is normalized. */
-#teamWinPanel .team-avatar{box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;flex:0 1 auto!important;width:clamp(36px,12vw,56px)!important;height:clamp(36px,12vw,56px)!important;min-width:0!important;max-width:56px!important;min-height:0!important;max-height:56px!important;aspect-ratio:1/1!important;padding:0!important;margin:0 auto 5px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;overflow:hidden!important;transform:none!important}
-#teamWinPanel .team-avatar img{display:block!important;flex:0 1 auto!important;width:auto!important;height:auto!important;min-width:0!important;max-width:100%!important;min-height:0!important;max-height:100%!important;aspect-ratio:auto!important;object-fit:contain!important;object-position:center!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;pointer-events:none!important}
 #teamCharacterPickerModal .team-picker-card{box-sizing:border-box!important;min-width:0!important;overflow:hidden!important}
-#teamCharacterPickerModal .team-picker-card img{display:block!important;flex:0 1 auto!important;width:auto!important;height:auto!important;min-width:0!important;max-width:100%!important;min-height:0!important;max-height:104px!important;aspect-ratio:auto!important;object-fit:contain!important;object-position:center!important;margin:0 auto 7px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;pointer-events:none!important}
-
-
-/* Render source outfit icons at their native aspect ratio. The ears intentionally extend above the square silver frame. */
-#teamWinPanel .team-avatar{
- box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;
- flex:0 0 auto!important;width:clamp(36px,12vw,56px)!important;height:auto!important;
- min-width:0!important;max-width:56px!important;min-height:0!important;max-height:none!important;
- aspect-ratio:auto!important;overflow:visible!important;padding:0!important;margin:0 auto 5px!important;
- border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;transform:none!important
-}
-#teamWinPanel .team-avatar img{
- display:block!important;flex:0 0 auto!important;width:100%!important;height:auto!important;
- min-width:0!important;min-height:0!important;max-width:100%!important;max-height:none!important;
- aspect-ratio:auto!important;object-fit:contain!important;object-position:center!important;
- padding:0!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important
-}
 #teamCharacterPickerModal .team-picker-card{box-sizing:border-box!important;min-width:0!important;overflow:visible!important}
-#teamCharacterPickerModal .team-picker-card img{
- display:block!important;flex:0 0 auto!important;width:100%!important;height:auto!important;
- min-width:0!important;min-height:0!important;max-width:100%!important;max-height:none!important;
- aspect-ratio:auto!important;object-fit:contain!important;object-position:center!important;
- margin:0 auto 7px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important
-}
 
 
 
@@ -3720,9 +3643,6 @@ initializePedigreeGate();
 #teamWinPanel .team-distance{min-width:0!important;padding:3px 1px!important}
 #teamWinPanel .team-distance h3{margin:0 0 4px!important;padding:5px 1px!important}
 #teamWinPanel .team-member{padding:3px 0 4px!important}
-#teamWinPanel .team-member:not(:last-of-type):after,#teamWinPanel .team-avatar:after{content:none!important;display:none!important}
-#teamWinPanel .team-avatar{display:flex!important;align-items:center!important;justify-content:center!important;width:clamp(40px,14vw,62px)!important;height:auto!important;min-width:0!important;max-width:100%!important;min-height:0!important;max-height:none!important;flex:0 1 auto!important;aspect-ratio:auto!important;overflow:visible!important;margin:0 auto 2px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
-#teamWinPanel .team-avatar img{display:block!important;width:100%!important;height:auto!important;min-width:0!important;min-height:0!important;max-width:100%!important;max-height:none!important;aspect-ratio:auto!important;object-fit:contain!important;object-position:center!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important}
 #teamWinPanel .team-board{padding:7px!important}
 #teamWinPanel .team-stats-top{gap:5px!important;margin-bottom:7px!important}
 #teamWinPanel .team-stat-card{padding:7px!important}
@@ -3730,5 +3650,4 @@ initializePedigreeGate();
 #teamWinPanel .team-note{margin-top:5px!important;padding:5px 6px!important}
 #teamCharacterPickerModal .team-picker-grid{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))!important;gap:5px!important;padding:6px!important}
 #teamCharacterPickerModal .team-picker-card{min-width:0!important;padding:4px 3px!important;overflow:visible!important}
-#teamCharacterPickerModal .team-picker-card img{display:block!important;width:100%!important;height:auto!important;min-width:0!important;min-height:0!important;max-width:110px!important;max-height:none!important;aspect-ratio:auto!important;object-fit:contain!important;object-position:center!important;margin:0 auto 3px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important}
 </style>

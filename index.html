@@ -868,7 +868,7 @@ main .fixed-parent-image,main .trainee-portrait,main .parent-portrait{background
 <div class="team-stat-card"><small>최근 100경기 승률</small><strong id="teamLastRate">—</strong><div id="teamLastRecord" class="muted" style="font-size:11px">0승 0패</div><div class="team-inputs"><label>승<input id="teamLastWins" type="number" min="0" max="100" step="1" value="0"></label><label>패<input id="teamLastLosses" type="number" min="0" max="100" step="1" value="0"></label></div></div>
 </div>
 <div id="teamWinDistances" class="team-distance-grid"></div>
-<div class="team-photo-entry"><div class="team-photo-head"><strong>경기 결과 사진 등록</strong><span class="muted">스크린샷에서 캐릭터와 착순을 읽습니다.</span></div><select id="teamPhotoMode" aria-label="사진 처리 방식" style="max-width:150px;margin:0 8px 8px 0"><option value="result">경기 결과 기록</option><option value="roster">현재 거리 편성 등록</option></select><select id="teamPhotoDistance" aria-label="경기 거리" style="max-width:150px;margin:0 8px 8px 0"><option value="">경기 거리 선택</option><option value="0">단거리</option><option value="1">마일</option><option value="2">중거리</option><option value="3">장거리</option><option value="4">더트</option></select><label class="btn primary team-photo-button" for="teamResultPhoto">결과 스크린샷 선택</label><input id="teamResultPhoto" type="file" accept="image/*" hidden><div id="teamPhotoStatus" class="muted" role="status">사진을 올리면 자동으로 인식하고, 불확실한 항목은 확인을 요청합니다.</div><div id="teamPhotoReview" class="team-photo-review" hidden></div></div>
+<div class="team-photo-entry"><div class="team-photo-head"><strong>경기 결과 사진 등록</strong><span class="muted">스크린샷에서 캐릭터와 착순을 읽습니다.</span></div><select id="teamPhotoMode" aria-label="사진 처리 방식" style="max-width:150px;margin:0 8px 8px 0"><option value="result">경기 결과 기록</option><option value="roster">전체 15명 편성 등록</option></select><select id="teamPhotoDistance" aria-label="경기 거리" style="max-width:150px;margin:0 8px 8px 0"><option value="">경기 거리 선택</option><option value="0">단거리</option><option value="1">마일</option><option value="2">중거리</option><option value="3">장거리</option><option value="4">더트</option></select><label class="btn primary team-photo-button" for="teamResultPhoto">결과 스크린샷 선택</label><input id="teamResultPhoto" type="file" accept="image/*" hidden><div id="teamPhotoStatus" class="muted" role="status">사진을 올리면 자동으로 인식하고, 불확실한 항목은 확인을 요청합니다.</div><div id="teamPhotoReview" class="team-photo-review" hidden></div></div>
 <p class="team-note">사진에서 현재 편성된 주자 3명과 착순을 읽습니다. 확인 전에는 기존 기록을 변경하지 않습니다.</p>
 </div>
 </div>
@@ -1087,56 +1087,114 @@ $('teamCharacterPickerModal').addEventListener('click',e=>{if(e.target.id==='tea
 $('teamWinDistances').addEventListener('click',e=>{const button=e.target.closest('[data-team-win-pick]');if(button)openTeamCharacterPicker(button.dataset.teamWinPick)});
 $('teamWinDistances').addEventListener('change',e=>{const input=e.target.closest('input[data-team-runner]');if(input){const runner=teamWinData.runners[input.dataset.teamRunner];if(runner){runner[input.dataset.teamRunnerField]=teamWinCount(input.value);saveTeamWin();renderTeamWin()}}});
 
-/* Screenshot OCR for Team Stadium. Existing records change only after user confirmation. */
-let teamPhotoDraft=null,teamPhotoWorkerPromise=null;
+/* Team Stadium photo registration: OCR names + portrait-template comparison. */
+let teamPhotoDraft=null,teamPhotoWorkerPromise=null,teamPhotoPortraitCache=new Map();
 function teamPhotoStatus(v){const el=$('teamPhotoStatus');if(el)el.textContent=v}
+function teamPhotoModeUI(){const mode=$('teamPhotoMode')?.value||'result',distance=$('teamPhotoDistance');if(distance)distance.style.display=mode==='roster'?'none':'';const label=document.querySelector('label[for="teamResultPhoto"]');if(label)label.textContent=mode==='roster'?'전체 편성 스크린샷 선택':'경기 결과 스크린샷 선택';}
 async function teamPhotoWorker(){
  if(teamPhotoWorkerPromise)return teamPhotoWorkerPromise;
  teamPhotoWorkerPromise=(async()=>{if(!window.Tesseract)await new Promise((ok,no)=>{const x=document.createElement('script');x.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';x.onload=ok;x.onerror=()=>no(new Error('문자 인식 모듈을 불러오지 못했습니다.'));document.head.appendChild(x)});return Tesseract.createWorker('kor+eng')})();
  try{return await teamPhotoWorkerPromise}catch(e){teamPhotoWorkerPromise=null;throw e}
 }
-function teamPhotoNorm(v){return String(v||'').toLowerCase().replace(/[\s·ㆍ.,()（）［］【】「」『』]/g,'')}
+function teamPhotoNorm(v){return String(v||'').toLowerCase().replace(/[\s·ㆍ.,()（）［］【】「」『』\[\]]/g,'')}
 function teamPhotoRank(v){const m=String(v||'').match(/(?:^|\s)(1[0-2]|[1-9])\s*(?:착|위|등|位|着)/)||String(v||'').match(/(?:^|\s)(1[0-2]|[1-9])\s*[.．、)]/);return m?Number(m[1]):null}
-function teamPhotoCharacter(line){
- const n=teamPhotoNorm(line),found=uniqueCharacterRoster().filter(ch=>[ch.name,characterDisplay(ch),characterOutfitLabel(ch)].some(v=>{const k=teamPhotoNorm(v);return k.length>=2&&n.includes(k)}));
- return found.length===1?found[0]:null;
+function teamPhotoCandidates(line){
+ const n=teamPhotoNorm(line);
+ return uniqueCharacterRoster().filter(ch=>{
+  const outfit=teamPhotoNorm(characterOutfitLabel(ch)),name=teamPhotoNorm(ch.name);
+  return (outfit.length>=2&&n.includes(outfit))||(name.length>=2&&n.includes(name));
+ });
 }
-function teamPhotoParse(text){
- const lines=String(text||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean),out=[];
- lines.forEach((line,i)=>{const ch=teamPhotoCharacter(line);if(!ch||out.some(x=>x.characterId===Number(ch.id)))return;const rank=teamPhotoRank(line)||(i?teamPhotoRank(lines[i-1]):null)||(i+1<lines.length?teamPhotoRank(lines[i+1]):null);out.push({characterId:Number(ch.id),name:characterDisplay(ch),rank,source:line})});
- return out;
+function teamPhotoDhash(canvas){
+ const c=document.createElement('canvas');c.width=9;c.height=8;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(canvas,0,0,9,8);
+ const d=x.getImageData(0,0,9,8).data;let bits='';
+ for(let y=0;y<8;y++)for(let i=0;i<8;i++){const a=(d[(y*9+i)*4]*.299+d[(y*9+i)*4+1]*.587+d[(y*9+i)*4+2]*.114),b=(d[(y*9+i+1)*4]*.299+d[(y*9+i+1)*4+1]*.587+d[(y*9+i+1)*4+2]*.114);bits+=a>b?'1':'0'}
+ return bits;
+}
+function teamPhotoDistanceHash(a,b){let n=0;for(let i=0;i<Math.min(a.length,b.length);i++)if(a[i]!==b[i])n++;return n}
+async function teamPhotoIconHash(ch){
+ const id=Number(ch.id);if(teamPhotoPortraitCache.has(id))return teamPhotoPortraitCache.get(id);
+ const promise=new Promise(resolve=>{
+  const img=new Image();img.crossOrigin='anonymous';
+  img.onload=()=>{try{const c=document.createElement('canvas');c.width=96;c.height=96;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,96,96);resolve(teamPhotoDhash(c))}catch(e){resolve(null)}};
+  img.onerror=()=>resolve(null);img.src='https://assets.uma.moe/en/art/umas/'+id+'/icon.webp';
+ });
+ teamPhotoPortraitCache.set(id,promise);return promise;
+}
+async function teamPhotoMatchPortrait(bitmap,line,candidates){
+ if(!line?.bbox||!candidates.length)return {character:null,confidence:0};
+ const box=line.bbox,W=bitmap.width,H=bitmap.height,lh=Math.max(12,box.y1-box.y0),sizes=[lh*2.4,lh*3.2,lh*4.2,lh*5.2].map(x=>Math.max(40,Math.min(190,Math.round(x))));
+ const crops=[];
+ for(const size of [...new Set(sizes)])for(const [x,y] of [[box.x0-size,box.y0+(lh-size)/2],[box.x1,box.y0+(lh-size)/2],[box.x0-size/2,box.y0-size],[box.x0-size/2,box.y1],[box.x0-size,box.y0-size/2],[box.x1-size/2,box.y0-size/2]]){
+  const sx=Math.max(0,Math.min(W-size,x)),sy=Math.max(0,Math.min(H-size,y));
+  if(sx+size<=W&&sy+size<=H){const c=document.createElement('canvas');c.width=96;c.height=96;c.getContext('2d').drawImage(bitmap,sx,sy,size,size,0,0,96,96);crops.push(teamPhotoDhash(c))}
+ }
+ if(!crops.length)return {character:null,confidence:0};
+ const scored=[];
+ for(const ch of candidates){const hash=await teamPhotoIconHash(ch);if(!hash)continue;const distance=Math.min(...crops.map(c=>teamPhotoDistanceHash(c,hash)));scored.push({ch,distance})}
+ scored.sort((a,b)=>a.distance-b.distance);
+ if(!scored.length)return {character:null,confidence:0};
+ const best=scored[0],gap=scored[1]?scored[1].distance-best.distance:64;
+ return best.distance<=13&&gap>=3?{character:best.ch,confidence:Math.max(0,1-best.distance/64)}:{character:null,confidence:Math.max(0,1-best.distance/64),best:best.ch};
 }
 function teamPhotoRenderReview(){
- const host=$('teamPhotoReview'),rows=teamPhotoDraft.rows;host.hidden=false;
- if(teamPhotoDraft.mode==='roster'){
-  host.innerHTML='<strong>편성 인식 결과 확인</strong><p class="muted">선택한 거리의 3개 슬롯에 아래 캐릭터를 순서대로 등록합니다. 기존 편성은 확인 후에만 교체됩니다.</p>'+rows.map((r,i)=>'<div class="team-photo-row"><span><strong>'+(i+1)+'번 주자 · '+escapeHtml(r.name)+'</strong><small style="display:block;color:#8a6a27">'+escapeHtml(r.source)+'</small></span><span>등록 예정</span></div>').join('')+'<div class="team-photo-actions"><button class="btn primary" id="teamPhotoSave" type="button">이 편성으로 교체</button><button class="btn" id="teamPhotoCancel" type="button">취소</button></div>';
+ const host=$('teamPhotoReview'),draft=teamPhotoDraft;host.hidden=false;
+ if(draft.mode==='roster'){
+  host.innerHTML='<strong>전체 편성 인식 결과 확인</strong><p class="muted">단거리부터 더트까지 5개 거리, 총 15명입니다. 사진에서 읽은 이름과 초상화 비교 결과를 확인해 주세요. 불확실한 칸만 선택해 주시면 됩니다.</p>'+
+  ['단거리','마일','중거리','장거리','더트'].map((d,di)=>'<section style="padding:8px 0;border-bottom:1px solid #eee"><strong>'+d+'</strong>'+[0,1,2].map(j=>{const i=di*3+j,r=draft.rows[i],ch=r.character;return '<div class="team-photo-row"><span><strong>'+(j+1)+'번 · '+(ch?escapeHtml(characterDisplay(ch)):'확인 필요')+'</strong><small style="display:block;color:'+(ch?'#38744b':'#a16b16')+'">'+escapeHtml(r.source||'이름/초상화 인식 실패')+' · '+escapeHtml(r.imageNote||'')+'</small></span>'+(ch?'<button type="button" class="btn" data-photo-edit="'+i+'">변경</button>':'<select data-photo-choice="'+i+'"><option value="">캐릭터 선택</option>'+uniqueCharacterRoster().map(c=>'<option value="'+c.id+'">'+escapeHtml(characterDisplay(c))+'</option>').join('')+'</select>')+'</div>'}).join('')+'</section>').join('')+
+  '<div class="team-photo-warning">'+draft.rows.filter(r=>!r.character).length+'칸을 확인해야 합니다. 사진에서 읽은 이름이 맞더라도 초상화가 일치하지 않으면 자동 확정하지 않습니다.</div><div class="team-photo-actions"><button class="btn primary" id="teamPhotoSave" type="button" '+(draft.rows.some(r=>!r.character)?'disabled':'')+'>15명 전체 편성 저장</button><button class="btn" id="teamPhotoCancel" type="button">취소</button></div>';
   return;
  }
- host.innerHTML='<strong>인식 결과 확인</strong><p class="muted">각 캐릭터의 착순을 확인해 주세요. 세 명이 모두 확인되어야 팀 승패와 개인 기록을 함께 저장합니다.</p>'+rows.map((r,i)=>'<div class="team-photo-row"><span><strong>'+escapeHtml(r.name)+'</strong><small style="display:block;color:#8a6a27">'+escapeHtml(r.source)+'</small></span><select data-photo-rank="'+i+'"><option value="">확인 필요</option>'+Array.from({length:12},(_,n)=>'<option value="'+(n+1)+'" '+(r.rank===n+1?'selected':'')+'>'+(n+1)+'등</option>').join('')+'</select></div>').join('')+'<div class="team-photo-warning">3명 모두 인식했습니다. 착순을 확인해 주세요.</div><div class="team-photo-actions"><button class="btn primary" id="teamPhotoSave" type="button">확인하고 저장</button><button class="btn" id="teamPhotoCancel" type="button">취소</button></div>';
+ const rows=draft.rows;
+ host.innerHTML='<strong>경기 결과 인식 결과 확인</strong><p class="muted">각 캐릭터의 착순을 확인해 주세요.</p>'+rows.map((r,i)=>'<div class="team-photo-row"><span><strong>'+escapeHtml(r.name)+'</strong><small style="display:block;color:#8a6a27">'+escapeHtml(r.source)+'</small></span><select data-photo-rank="'+i+'"><option value="">확인 필요</option>'+Array.from({length:12},(_,n)=>'<option value="'+(n+1)+'" '+(r.rank===n+1?'selected':'')+'>'+(n+1)+'등</option>').join('')+'</select></div>').join('')+'<div class="team-photo-actions"><button class="btn primary" id="teamPhotoSave" type="button">확인하고 저장</button><button class="btn" id="teamPhotoCancel" type="button">취소</button></div>';
 }
 async function teamPhotoRead(file){
- if(!file)return;teamPhotoDraft=null;$('teamPhotoReview').hidden=true;teamPhotoStatus('사진의 글자를 읽고 있습니다. 처음에는 인식 모듈을 불러오느라 시간이 걸릴 수 있습니다.');
+ if(!file)return;teamPhotoDraft=null;$('teamPhotoReview').hidden=true;const mode=$('teamPhotoMode')?.value||'result';
+ teamPhotoStatus(mode==='roster'?'전체 15개 슬롯을 찾고 캐릭터 이름·초상화를 대조하고 있습니다.':'사진의 글자를 읽고 있습니다.');
  try{
-  const w=await teamPhotoWorker(),res=await w.recognize(file),all=teamPhotoParse(res.data.text),mode=$('teamPhotoMode')?.value||'result';
-  const distanceIndex=Number($('teamPhotoDistance')?.value);if(!Number.isInteger(distanceIndex)||distanceIndex<0||distanceIndex>4){teamPhotoStatus('먼저 경기 거리를 선택해 주세요.');return}
-  const active=new Set(Array.from({length:3},(_,i)=>teamRunnerForSlot(distanceIndex*3+i)).filter(Boolean).map(r=>Number(r.characterId)));
-  const rows=mode==='roster'?all:all.filter(x=>active.has(x.characterId));
-  if(rows.length!==3){
-   $('teamPhotoReview').hidden=false;
-   $('teamPhotoReview').innerHTML='<strong>인식이 불충분합니다</strong><p class="muted">'+(mode==='roster'?'사진에서 캐릭터 3명을 모두 확인하지 못했습니다.':'현재 편성된 주자 3명을 모두 찾지 못했습니다.')+' 기록이나 편성은 변경하지 않았습니다.</p><details><summary>인식된 문자 확인</summary><pre style="white-space:pre-wrap;font-size:11px;max-height:180px;overflow:auto">'+escapeHtml(res.data.text||'인식된 글자가 없습니다.')+'</pre></details>';
-   teamPhotoStatus('캐릭터 '+rows.length+'/3명만 인식했습니다. 더 선명한 사진을 올려 주세요.');return;
+  const worker=await teamPhotoWorker(),res=await worker.recognize(file);
+  if(mode==='roster'){
+   const bitmap=await createImageBitmap(file),lines=(res.data.lines||[]).filter(l=>String(l.text||'').trim()),rows=[];
+   for(const line of lines){
+    const candidates=teamPhotoCandidates(line.text);if(!candidates.length)continue;
+    const matched=await teamPhotoMatchPortrait(bitmap,line,candidates);
+    const ch=matched.character||(candidates.length===1?candidates[0]:null);
+    rows.push({character:ch,characterId:ch?Number(ch.id):null,source:String(line.text).trim(),imageNote:matched.character?'초상화 일치':(candidates.length===1?'이름으로 확인':'초상화 판별 필요'),candidates});
+   }
+   bitmap.close?.();
+   const slots=Array.from({length:15},(_,i)=>rows[i]||{character:null,characterId:null,source:'인식된 항목 없음',imageNote:'확인 필요',candidates:[]});
+   teamPhotoDraft={rows:slots,mode};teamPhotoRenderReview();
+   const count=slots.filter(x=>x.character).length;
+   teamPhotoStatus('15칸 중 '+count+'칸을 인식했습니다. 나머지 칸은 확인을 요청합니다. 초상화 자동 대조가 안 된 경우 임의로 등록하지 않습니다.');
+   return;
   }
-  teamPhotoDraft={rows,mode,distanceIndex};teamPhotoRenderReview();teamPhotoStatus('캐릭터 3명을 인식했습니다. '+(mode==='roster'?'편성 내용을 확인해 주세요.':'착순을 확인해 주세요.')+' 문자 인식 신뢰도 '+Math.round(res.data.confidence||0)+'%.');
+  const distanceIndex=Number($('teamPhotoDistance')?.value);
+  if(!Number.isInteger(distanceIndex)||distanceIndex<0||distanceIndex>4){teamPhotoStatus('먼저 경기 거리를 선택해 주세요.');return}
+  const active=new Set(Array.from({length:3},(_,i)=>teamRunnerForSlot(distanceIndex*3+i)).filter(Boolean).map(r=>Number(r.characterId)));
+  const rows=(res.data.lines||[]).map(l=>({line:l,ch:teamPhotoCandidates(l.text).find(c=>active.has(Number(c.id)))})).filter(x=>x.ch).map(x=>({characterId:Number(x.ch.id),name:characterDisplay(x.ch),rank:teamPhotoRank(x.line.text),source:x.line.text}));
+  if(rows.length!==3){$('teamPhotoReview').hidden=false;$('teamPhotoReview').innerHTML='<strong>인식이 불충분합니다</strong><p class="muted">현재 거리의 편성 주자 3명을 모두 찾지 못했습니다. 기록은 저장하지 않았습니다.</p><details><summary>인식된 문자 확인</summary><pre style="white-space:pre-wrap;font-size:11px;max-height:180px;overflow:auto">'+escapeHtml(res.data.text||'인식된 글자가 없습니다.')+'</pre></details>';teamPhotoStatus('주자 '+rows.length+'/3명만 인식했습니다.');return}
+  teamPhotoDraft={rows,mode,distanceIndex};teamPhotoRenderReview();teamPhotoStatus('주자 3명을 인식했습니다. 착순을 확인해 주세요.');
  }catch(e){console.error(e);teamPhotoStatus(e.message||'사진을 읽지 못했습니다.')}
 }
+$('teamPhotoMode')?.addEventListener('change',teamPhotoModeUI);teamPhotoModeUI();
 $('teamResultPhoto')?.addEventListener('change',e=>teamPhotoRead(e.target.files?.[0]));
+$('teamPhotoReview')?.addEventListener('change',e=>{
+ const index=Number(e.target.dataset.photoChoice);if(!Number.isInteger(index)||!teamPhotoDraft||teamPhotoDraft.mode!=='roster')return;
+ const ch=uniqueCharacterRoster().find(x=>Number(x.id)===Number(e.target.value));teamPhotoDraft.rows[index].character=ch||null;teamPhotoDraft.rows[index].characterId=ch?Number(ch.id):null;teamPhotoRenderReview();
+});
 $('teamPhotoReview')?.addEventListener('click',e=>{
- if(e.target.id==='teamPhotoCancel'){teamPhotoDraft=null;$('teamPhotoReview').hidden=true;teamPhotoStatus('취소했습니다. 기존 기록은 그대로입니다.');return}
+ if(e.target.id==='teamPhotoCancel'){teamPhotoDraft=null;$('teamPhotoReview').hidden=true;teamPhotoStatus('취소했습니다. 기존 편성과 기록은 그대로입니다.');return}
+ if(e.target.dataset.photoEdit!==undefined&&teamPhotoDraft?.mode==='roster'){
+  const i=Number(e.target.dataset.photoEdit),host=$('teamPhotoReview'),r=teamPhotoDraft.rows[i],wrap=e.target.parentElement;
+  wrap.innerHTML='<span><strong>'+(i%3+1)+'번 · 캐릭터 선택</strong></span><select data-photo-choice="'+i+'"><option value="">캐릭터 선택</option>'+uniqueCharacterRoster().map(c=>'<option value="'+c.id+'" '+(Number(c.id)===Number(r.characterId)?'selected':'')+'>'+escapeHtml(characterDisplay(c))+'</option>').join('')+'</select>';return;
+ }
  if(e.target.id!=='teamPhotoSave'||!teamPhotoDraft)return;
  if(teamPhotoDraft.mode==='roster'){
-  const start=teamPhotoDraft.distanceIndex*3;
-  teamPhotoDraft.rows.forEach((row,i)=>{const runner=createTeamRunner(row.characterId);teamWinData.members[start+i]={runnerId:runner.id}});
-  saveTeamWin();teamPhotoDraft=null;$('teamPhotoReview').hidden=true;renderTeamWin();teamPhotoStatus('선택한 거리의 3명 편성을 교체했습니다. 기존 주자 기록은 삭제하지 않았습니다.');return;
+  if(teamPhotoDraft.rows.length!==15||teamPhotoDraft.rows.some(r=>!r.character)){teamPhotoStatus('15개 슬롯을 모두 확인해 주세요.');return}
+  const ids=teamPhotoDraft.rows.map(r=>Number(r.character.id));
+  const oldMembers=teamWinData.members.slice(),newMembers=[];
+  teamPhotoDraft.rows.forEach((r,i)=>{const runner=createTeamRunner(r.character.id);newMembers.push({runnerId:runner.id})});
+  teamWinData.members=newMembers;saveTeamWin();teamPhotoDraft=null;$('teamPhotoReview').hidden=true;renderTeamWin();teamPhotoStatus('단거리부터 더트까지 15명 전체 편성을 등록했습니다. 이전 주자의 누적 기록은 보존했습니다.');return;
  }
  const ranks=Array.from($('teamPhotoReview').querySelectorAll('[data-photo-rank]')).map(x=>Number(x.value)||null);
  if(ranks.some(x=>!x)||new Set(ranks).size!==3){teamPhotoStatus('세 주자의 착순을 서로 다르게 모두 확인해 주세요.');return}

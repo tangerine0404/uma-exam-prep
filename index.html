@@ -3652,20 +3652,19 @@ initializePedigreeGate();
 .fc-recommend-portrait-empty{width:48px;height:48px;flex:0 0 48px;border-radius:8px;background:#eef3f7;color:#7b8794;display:flex;align-items:center;justify-content:center;font-size:10px;text-align:center}
 
 
-/* Match the near-square silver frame in the in-game icon reference (frame W:H ≈ 0.985). */
+/* Display the already-normalized icon file at its natural aspect ratio. */
 #teamWinPanel .team-avatar{
  box-sizing:border-box!important;display:block!important;flex:0 0 auto!important;
- width:88px!important;height:89.3px!important;min-width:88px!important;min-height:89.3px!important;
- max-width:88px!important;max-height:89.3px!important;aspect-ratio:0.985!important;
+ width:88px!important;height:auto!important;min-width:0!important;min-height:0!important;
+ max-width:88px!important;max-height:none!important;aspect-ratio:auto!important;
  padding:0!important;margin:0 auto 5px!important;border:0!important;border-radius:0!important;
  background:transparent!important;box-shadow:none!important;overflow:visible!important;transform:none!important
 }
 #teamWinPanel .team-avatar img{
- display:block!important;width:88px!important;height:89.3px!important;min-width:88px!important;
- max-width:88px!important;min-height:89.3px!important;max-height:89.3px!important;
- aspect-ratio:0.985!important;object-fit:fill!important;object-position:center!important;
- padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;
- pointer-events:none!important
+ display:block!important;width:100%!important;height:auto!important;min-width:0!important;
+ max-width:100%!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important;
+ object-fit:contain!important;object-position:center!important;padding:0!important;border:0!important;
+ border-radius:0!important;background:transparent!important;pointer-events:none!important
 }
 #teamCharacterPickerModal .team-picker-card{
  box-sizing:border-box!important;min-width:0!important;overflow:visible!important
@@ -3673,7 +3672,7 @@ initializePedigreeGate();
 #teamCharacterPickerModal .team-picker-card img{
  display:block!important;flex:0 1 auto!important;width:min(100%,104px)!important;
  height:auto!important;min-width:0!important;max-width:104px!important;min-height:0!important;
- max-height:none!important;aspect-ratio:0.985!important;object-fit:fill!important;
+ max-height:none!important;aspect-ratio:auto!important;object-fit:contain!important;
  object-position:center!important;margin:0 auto 7px!important;padding:0!important;
  border:0!important;border-radius:0!important;background:transparent!important;pointer-events:none!important
 }

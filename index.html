@@ -114,7 +114,6 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
 .parentapt .aptitude-list{gap:4px}
 .parentapt .aptitude-chip{padding:3px 5px;gap:4px;font-size:10px}
 .parentapt .aptitude-rank{min-width:19px;height:19px;font-size:11px}
-.trainee-portrait,.parent-portrait{object-fit:contain;object-position:center;background:#f4f9fd}
 @media(max-width:700px){.aptitude-group{grid-template-columns:46px minmax(0,1fr);gap:5px}.parentapt .aptitude-group{grid-template-columns:31px minmax(0,1fr);gap:4px}.aptitude-chip{padding:3px 5px;gap:4px;font-size:11px}.aptitude-rank{min-width:21px;height:21px;font-size:12px}}
 /* Correct one-line-per-category aptitude layout for parent and grandparent cards */
 .parentapt .aptitude-group{display:grid !important;grid-template-columns:34px minmax(0,1fr) !important;align-items:center;gap:5px;padding-top:5px}
@@ -122,7 +121,6 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
 .parentapt .aptitude-list{display:flex;flex-wrap:nowrap;min-width:0;gap:4px;overflow-x:auto;overscroll-behavior-x:contain;padding:2px 1px 4px}
 .parentapt .aptitude-chip{display:inline-flex;flex:none;white-space:nowrap;gap:4px;padding:3px 5px;font-size:10px}
 .parentapt .aptitude-rank{min-width:19px;height:19px;font-size:11px}
-.trainee-portrait,.parent-portrait{object-fit:contain !important;object-position:center;background:#f4f9fd}
 #factorCompareAptitudes{display:block;grid-template-columns:minmax(0,1fr)}
 .fc-aptitude-profile{display:flex;align-items:stretch;gap:14px;min-width:0}
 .fc-character-image-picker{display:block;padding:0;border:0;background:transparent;cursor:pointer;border-radius:10px}.fc-character-image-picker:focus-visible{outline:3px solid #1d9bf0;outline-offset:3px}.fc-aptitude-character{flex:0 0 112px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;font-size:12px;min-width:0}
@@ -140,7 +138,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
 .fc-aptitude-item select.rank-E{color:#7653ad;background:#f4efff;border-color:#a78bd4}
 .fc-aptitude-item select.rank-F{color:#77718b;background:#eeedf3;border-color:#aaa5ba}
 .fc-aptitude-item select.rank-G{color:#65717d;background:#f0f2f4;border-color:#a8b0b8}
-@media(max-width:520px){.fc-aptitude-profile{gap:8px}.fc-aptitude-character{flex-basis:82px;font-size:10px}.fc-aptitude-portrait,.fc-aptitude-empty{width:68px;height:88px}.fc-aptitude-group{gap:5px}.fc-aptitude-group>strong{flex-basis:34px;font-size:11px}.fc-aptitude-items{gap:5px}.fc-aptitude-item{font-size:10px;gap:3px}.fc-aptitude-item select{width:48px;padding:4px}}
+@media(max-width:520px){.fc-aptitude-profile{gap:8px}.fc-aptitude-character{flex-basis:82px;font-size:10px}.fc-aptitude-group{gap:5px}.fc-aptitude-group>strong{flex-basis:34px;font-size:11px}.fc-aptitude-items{gap:5px}.fc-aptitude-item{font-size:10px;gap:3px}.fc-aptitude-item select{width:48px;padding:4px}}
 @media(max-width:700px){.parentapt .aptitude-group{grid-template-columns:31px minmax(0,1fr) !important;gap:4px}.parentapt .aptitude-chip{padding:3px 5px;font-size:10px}}
 
 
@@ -638,21 +636,7 @@ input[type=checkbox]{accent-color:#9bd43b}
  border:0!important;border-radius:0!important;background:transparent!important;
  box-shadow:none!important;outline-offset:2px;line-height:0;cursor:pointer
 }
-#teamWinPanel .team-avatar img.team-character-art{
- display:block!important;width:auto!important;height:58px!important;
- min-width:0!important;min-height:0!important;max-width:100%!important;max-height:58px!important;
- aspect-ratio:auto!important;object-fit:contain!important;object-position:center!important;
- margin:0 auto!important;padding:0!important;border:0!important;border-radius:0!important;
- background:transparent!important;box-shadow:none!important
-}
 #teamCharacterPickerModal .team-picker-card{box-sizing:border-box!important;min-width:0!important;overflow:hidden!important}
-#teamCharacterPickerModal .team-picker-card img.team-picker-art{
- display:block!important;width:auto!important;height:78px!important;
- min-width:0!important;min-height:0!important;max-width:100%!important;max-height:78px!important;
- aspect-ratio:auto!important;object-fit:contain!important;object-position:center!important;
- margin:0 auto 4px!important;padding:0!important;border:0!important;border-radius:0!important;
- background:transparent!important;box-shadow:none!important
-}
 #teamWinPanel .team-distance-grid{gap:3px!important;padding:0!important}
 #teamWinPanel .team-distance{padding:3px 1px!important}
 #teamWinPanel .team-distance h3{margin:0 0 4px!important;padding:5px 1px!important}
@@ -756,7 +740,6 @@ main .suggestion-item:hover,main .suggestion-item:active{background:#f1f8e6!impo
 #teamCharacterPickerModal .team-picker-search{background:#f1f2f3!important;border-bottom:1px solid #dfe2e5!important}
 #teamCharacterPickerModal .team-picker-card,#teamCharacterPickerModal .team-runner-card{background:#fff!important;border-color:#dfe2e5!important;color:#30343a!important}
 #teamCharacterPickerModal .team-picker-card.selected{background:#f1f8e6!important;border:2px solid #9bd43b!important}
-#teamCharacterPickerModal .team-picker-card small,#teamCharacterPickerModal .team-runner-card small{color:#737b84!important}
 #teamCharacterPickerModal .team-picker-actions{background:#f1f2f3!important;border-top:1px solid #dfe2e5!important}
 #teamCharacterPickerModal .team-picker-actions .primary{background:#a7dc4b!important;border-color:#91c936!important;color:#30451b!important}
 @media(max-width:560px){
@@ -1056,7 +1039,7 @@ function renderTeamWin(){
    const total=runners.reduce((acc,r)=>{if(r){acc.w+=teamWinCount(r.wins);acc.l+=teamWinCount(r.losses)}return acc},{w:0,l:0});
    const cards=runners.map((r,j)=>{
     const idx=d*3+j,ch=r?CHARACTER_DATA.find(x=>Number(x.id)===Number(r.characterId)):null;
-    const iconPath=ch?characterIconPath(ch):'';const src=ch?'<img class="character-art team-character-art" src="'+iconPath+'" alt="'+escapeHtml(characterDisplay(ch))+'" loading="lazy" decoding="async" onerror="this.style.display=\'none\';this.parentElement.classList.add(\'portrait-unavailable\')">':'<div class="empty">캐릭터<br>선택</div>';this.src=\''+fallback+'\'}else{this.style.display=\'none\';this.parentElement.classList.add(\'portrait-unavailable\')}">':'<div class="empty">캐릭터<br>선택</div>';
+    const iconPath=ch?characterIconPath(ch):'';const src=ch?'<img class="character-art team-character-art" src="'+iconPath+'" alt="'+escapeHtml(characterDisplay(ch))+'" loading="lazy" decoding="async" onerror="this.style.display=\'none\';this.parentElement.classList.add(\'portrait-unavailable\')">':'<div class="empty">캐릭터<br>선택</div>';
     return '<article class="team-member"><div class="member-runner-number">'+(r?'주자 '+r.number:'')+'</div><button type="button" class="team-avatar" data-team-win-pick="'+idx+'" aria-label="캐릭터 선택">'+src+'</button><div class="member-rate">'+(r?teamWinRate(teamWinCount(r.wins),teamWinCount(r.losses)):'—')+'</div><div class="member-record">'+(r?teamWinCount(r.wins)+'승 '+teamWinCount(r.losses)+'패':'미편성')+'</div>'+(r?'<div class="member-inputs"><label>승<input type="number" min="0" step="1" value="'+teamWinCount(r.wins)+'" data-team-runner="'+escapeHtml(r.id)+'" data-team-runner-field="wins"></label><label>패<input type="number" min="0" step="1" value="'+teamWinCount(r.losses)+'" data-team-runner="'+escapeHtml(r.id)+'" data-team-runner-field="losses"></label></div>':'')+'</article>';
    }).join('');
    return '<section class="team-distance"><h3>'+distance+'</h3><div class="team-distance-entries">'+cards+'</div><div class="distance-total"><small class="distance-total-label">거리 합산 승률</small><strong>'+teamWinRate(total.w,total.l)+'</strong><small>'+total.w+'승 '+total.l+'패</small></div></section>';
@@ -3652,38 +3635,29 @@ initializePedigreeGate();
 #teamWinPanel .team-note{margin-top:5px!important;padding:5px 6px!important}
 #teamCharacterPickerModal .team-picker-grid{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))!important;gap:5px!important;padding:6px!important}
 #teamCharacterPickerModal .team-picker-card{min-width:0!important;padding:4px 3px!important;overflow:visible!important}
-/* Final portrait rules: display the original WebP at its natural aspect ratio. */
-#teamWinPanel .team-avatar img.team-character-art{
- width:auto!important;height:auto!important;max-width:100%!important;max-height:58px!important;
- aspect-ratio:auto!important;object-fit:contain!important;flex:none!important;
-}
 #teamCharacterPickerModal .team-picker-card{
  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;
  gap:3px!important;min-width:0!important;overflow:hidden!important;text-align:center!important;
 }
-#teamCharacterPickerModal .team-picker-card img.team-picker-art{
- display:block!important;width:auto!important;height:auto!important;max-width:100%!important;max-height:78px!important;
- aspect-ratio:auto!important;object-fit:contain!important;flex:none!important;margin:0 auto 2px!important;
-}
 #teamCharacterPickerModal .team-picker-head h2{font-size:18px!important;line-height:1.25!important;margin:0!important}
 #teamCharacterPickerModal .team-picker-head p{font-size:11px!important;line-height:1.4!important;margin:4px 0 0!important}
 .owned-character-art,.fc-picker-art{display:block;width:auto!important;height:auto!important;max-width:100%!important;max-height:88px!important;object-fit:contain!important;margin:0 auto 5px!important}
+#teamWinPanel .team-avatar{height:62px!important}
+.lineage-image-wrap{display:flex;align-items:center;justify-content:center;overflow:hidden}
+.fc-aptitude-empty{width:68px;height:88px}
+#teamCharacterPickerModal .team-picker-card{
+ display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;
+ gap:3px!important;min-width:0!important;overflow:hidden!important;text-align:center!important;
+}
 
-/* Character artwork: one rule set, natural source ratio, no crop or stretching. */
-img.character-art,
-img.fixed-parent-image,
-img.trainee-portrait,
-img.parent-portrait,
-img.fc-aptitude-portrait,
-img.fc-slot-character-image,
-img.fc-detail-character-image,
-img.fc-recommend-portrait,
-#teamWinPanel img.team-character-art,
-#teamCharacterPickerModal img.team-picker-art,
-.blueprint-root-portrait img {
+/* Unified character artwork rules: original source ratio, never stretch or crop. */
+img.character-art,img.fixed-parent-image,img.trainee-portrait,img.parent-portrait,
+img.fc-aptitude-portrait,img.fc-slot-character-image,img.fc-detail-character-image,
+img.fc-recommend-portrait,#teamWinPanel img.team-character-art,
+#teamCharacterPickerModal img.team-picker-art,.blueprint-root-portrait img{
  display:block!important;width:auto!important;height:auto!important;
  max-width:100%!important;max-height:100%!important;aspect-ratio:auto!important;
- object-fit:contain!important;object-position:center!important;flex:none;
+ object-fit:contain!important;object-position:center!important;flex:none!important;
 }
 .fixed-parent-head .fixed-parent-image{max-height:100px!important}
 .character-profile-head .trainee-portrait{max-height:88px!important}
@@ -3718,4 +3692,5 @@ img.fc-recommend-portrait,
  margin:0!important;padding:0!important;font-size:9px!important;line-height:1.3!important;
  white-space:normal!important;overflow-wrap:anywhere!important;
 }
+#teamCharacterPickerModal .team-runner-card small{color:#737b84!important}
 </style>

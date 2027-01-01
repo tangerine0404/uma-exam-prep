@@ -3658,26 +3658,27 @@ initializePedigreeGate();
 #teamCharacterPickerModal .team-picker-card{box-sizing:border-box!important;min-width:0!important;overflow:hidden!important}
 #teamCharacterPickerModal .team-picker-card img{display:block!important;flex:0 1 auto!important;width:auto!important;height:auto!important;min-width:0!important;max-width:100%!important;min-height:0!important;max-height:104px!important;aspect-ratio:auto!important;object-fit:contain!important;object-position:center!important;margin:0 auto 7px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;pointer-events:none!important}
 
-/* Final image sizing fix: preserve each source icon's proportions and give lazy images a real box. */
+
+/* Render source outfit icons at their native aspect ratio. The ears intentionally extend above the square silver frame. */
 #teamWinPanel .team-avatar{
  box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;
- flex:0 1 auto!important;width:clamp(36px,12vw,56px)!important;height:clamp(36px,12vw,56px)!important;
- min-width:0!important;max-width:56px!important;min-height:0!important;max-height:56px!important;
- aspect-ratio:1/1!important;overflow:hidden!important;padding:0!important;margin:0 auto 5px!important;
+ flex:0 0 auto!important;width:clamp(36px,12vw,56px)!important;height:auto!important;
+ min-width:0!important;max-width:56px!important;min-height:0!important;max-height:none!important;
+ aspect-ratio:auto!important;overflow:visible!important;padding:0!important;margin:0 auto 5px!important;
  border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;transform:none!important
 }
 #teamWinPanel .team-avatar img{
- display:block!important;flex:0 0 auto!important;width:100%!important;height:100%!important;
- min-width:0!important;min-height:0!important;max-width:100%!important;max-height:100%!important;
+ display:block!important;flex:0 0 auto!important;width:100%!important;height:auto!important;
+ min-width:0!important;min-height:0!important;max-width:100%!important;max-height:none!important;
  aspect-ratio:auto!important;object-fit:contain!important;object-position:center!important;
- padding:0!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;
+ padding:0!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important
 }
 #teamCharacterPickerModal .team-picker-card{box-sizing:border-box!important;min-width:0!important;overflow:visible!important}
 #teamCharacterPickerModal .team-picker-card img{
- display:block!important;flex:0 0 auto!important;width:100%!important;height:104px!important;
- min-width:0!important;min-height:0!important;max-width:100%!important;max-height:104px!important;
- aspect-ratio:1/1!important;object-fit:contain!important;object-position:center!important;
- margin:0 auto 7px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;
+ display:block!important;flex:0 0 auto!important;width:100%!important;height:auto!important;
+ min-width:0!important;min-height:0!important;max-width:100%!important;max-height:none!important;
+ aspect-ratio:auto!important;object-fit:contain!important;object-position:center!important;
+ margin:0 auto 7px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important
 }
 
 </style>

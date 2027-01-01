@@ -772,6 +772,25 @@ let factorLearningClient=null,factorLearningRows=[],factorLearningSubmitterId=nu
 const $=id=>document.getElementById(id), APTS=['마일','중거리','장거리','잔디','더트'], FACTOR_TYPE_LABELS={turf:'잔디',dirt:'더트',sprint:'단거리',mile:'마일',medium:'중거리',long:'장거리',front_runner:'도주',pace_chaser:'선행',late_surger:'선입',end_closer:'추입'}, FACTOR_TYPE_ALIASES={'잔디':'turf','더트':'dirt','단거리':'sprint','마일':'mile','중거리':'medium','장거리':'long','도주':'front_runner','선행':'pace_chaser','선입':'late_surger','추입':'end_closer','turf':'turf','dirt':'dirt','sprint':'sprint','mile':'mile','medium':'medium','long':'long','front_runner':'front_runner','pace_chaser':'pace_chaser','late_surger':'late_surger','end_closer':'end_closer'}, GOAL_APTS=[['turf','잔디'],['dirt','더트'],['sprint','단거리'],['mile','마일'],['medium','중거리'],['long','장거리'],['front_runner','도주'],['pace_chaser','선행'],['late_surger','선입'],['end_closer','추입']];
 function normalizeFactorType(value){const key=String(value??'').trim().toLowerCase();return FACTOR_TYPE_ALIASES[key]||null;}function factorTypeLabel(value){const key=normalizeFactorType(value);return key?FACTOR_TYPE_LABELS[key]:String(value??'인자');}
 
+/* Keep primary navigation independent from optional Team Stadium initialization. */
+(function(){
+ const nav=document.getElementById('nav');
+ const activate=id=>{
+  const target=document.getElementById(id);
+  if(!target||!target.classList.contains('tab'))id='home';
+  document.querySelectorAll('.tab').forEach(el=>el.classList.toggle('hidden',el.id!==id));
+  document.querySelectorAll('#nav button[data-tab]').forEach(btn=>btn.classList.toggle('active',btn.dataset.tab===id));
+  try{localStorage.setItem('prep_activeTab',id);sessionStorage.setItem('prep_activeTab',id)}catch(e){}
+ };
+ if(nav)nav.addEventListener('click',event=>{
+  const btn=event.target.closest('button[data-tab]');
+  if(btn)activate(btn.dataset.tab);
+ });
+ let saved='home';
+ try{saved=sessionStorage.getItem('prep_activeTab')||localStorage.getItem('prep_activeTab')||'home'}catch(e){}
+ activate(saved);
+})();
+ 
 /* Team Stadium win-rate data */
 const TEAM_WIN_KEY='prep_teamWinStats_v1';
 const TEAM_WIN_DISTANCES=['단거리','마일','중거리','장거리','더트'];

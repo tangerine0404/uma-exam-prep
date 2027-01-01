@@ -3655,16 +3655,16 @@ initializePedigreeGate();
 /* Team character artwork: preserve the original icon proportions and built-in frame. */
 #teamWinPanel .team-avatar{
  box-sizing:border-box!important;display:flex!important;flex:0 0 auto!important;
- width:min(100%,94px)!important;height:auto!important;aspect-ratio:1/1!important;
+ width:min(100%,94px)!important;height:auto!important;aspect-ratio:auto!important;
  min-width:0!important;min-height:0!important;padding:0!important;margin:0 auto 5px!important;
  border:0!important;border-radius:0!important;background:transparent!important;
- box-shadow:none!important;overflow:hidden!important;transform:none!important
+ box-shadow:none!important;overflow:visible!important;transform:none!important
 }
 #teamWinPanel .team-avatar:active{transform:none!important}
 #teamWinPanel .team-avatar img{
- display:block!important;flex:0 0 auto!important;width:100%!important;height:100%!important;
- min-width:0!important;min-height:0!important;max-width:100%!important;max-height:100%!important;
- aspect-ratio:1/1!important;object-fit:contain!important;object-position:center!important;
+ display:block!important;flex:0 0 auto!important;width:auto!important;height:auto!important;
+ min-width:0!important;min-height:0!important;max-width:100%!important;max-height:104px!important;
+ aspect-ratio:auto!important;object-fit:contain!important;object-position:center!important;
  padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;
  pointer-events:none!important
 }
@@ -3672,8 +3672,8 @@ initializePedigreeGate();
 #teamCharacterPickerModal .team-picker-card.portrait-unavailable{background:#f1f3f5!important}
 #teamCharacterPickerModal .team-picker-card{min-width:0!important}
 #teamCharacterPickerModal .team-picker-card img{
- display:block!important;width:100%!important;height:auto!important;aspect-ratio:1/1!important;
- min-width:0!important;max-width:100%!important;max-height:none!important;flex:none!important;
+ display:block!important;width:auto!important;height:auto!important;aspect-ratio:auto!important;
+ min-width:0!important;max-width:100%!important;max-height:104px!important;flex:none!important;margin:0 auto 7px!important;
  object-fit:contain!important;object-position:center!important;
  padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;
  pointer-events:none!important

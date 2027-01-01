@@ -18,10 +18,11 @@ jobs:
           node-version: 20
       - name: Install image metadata reader
         run: npm install --no-save --no-package-lock sharp
-      - name: Download exact outfit-specific silver-frame icons without changing source dimensions
+      - name: Download and fit exact outfit-specific icons to the silver-frame canvas without distortion
         run: |
           node --input-type=module <<'NODE'
           import fs from 'node:fs/promises';
+          import sharp from 'sharp';
           const characters = JSON.parse(await fs.readFile('data/characters.json', 'utf8'));
           await fs.mkdir('assets/character-icons', { recursive: true });
           let downloaded = 0, failed = [];
@@ -41,7 +42,13 @@ jobs:
                 } catch {}
               }
               if (!bytes) { failed.push(id); return; }
-              await fs.writeFile(outputPath, bytes);
+              const meta = await sharp(bytes).metadata();
+              if (!meta.width || !meta.height) { failed.push(id); return; }
+              const fitted = await sharp(bytes)
+                .resize({ width: meta.width, height: Math.round(meta.width / 0.985), fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 }, position: 'centre' })
+                .webp({ lossless: true })
+                .toBuffer();
+              await fs.writeFile(outputPath, fitted);
               downloaded++;
             }));
           }
@@ -60,7 +67,7 @@ jobs:
               const bytes = await fs.readFile(`assets/character-icons/${Number(ch.id)}.webp`);
               if (bytes.length < 1000 || bytes.toString('ascii', 0, 4) !== 'RIFF' || bytes.toString('ascii', 8, 12) !== 'WEBP') { missing.push(ch.id); continue; }
               const meta = await sharp(bytes).metadata();
-              if (meta.format !== 'webp' || !meta.width || !meta.height) missing.push(`${ch.id} (invalid image metadata)`);
+              if (meta.format !== 'webp' || !meta.width || !meta.height || meta.height !== Math.round(meta.width / 0.985)) missing.push(`${ch.id} (invalid silver-frame canvas ratio)`);
             } catch { missing.push(ch.id); }
           }
           console.log(`Verified ${characters.length - missing.length}/${characters.length} outfit icons`);

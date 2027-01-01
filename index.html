@@ -670,6 +670,40 @@ input[type=checkbox]{accent-color:#9bd43b}
 #teamCharacterPickerModal .team-picker-grid{gap:5px!important;padding:6px!important}
 #teamCharacterPickerModal .team-picker-card{padding:4px 3px!important}
 
+
+/* Final character image safeguard: never stretch source artwork to fill a frame. */
+img.character-art,
+img.fixed-parent-image,
+img.trainee-portrait,
+img.parent-portrait,
+img.fc-aptitude-portrait,
+img.fc-slot-character-image,
+img.fc-detail-character-image,
+img.fc-recommend-portrait,
+#teamWinPanel img.team-character-art,
+#teamCharacterPickerModal img.team-picker-art,
+.blueprint-root-portrait img{
+ width:auto!important;
+ height:auto!important;
+ max-width:100%!important;
+ max-height:100%!important;
+ aspect-ratio:auto!important;
+ object-fit:contain!important;
+ object-position:center!important;
+ flex:0 0 auto!important;
+ align-self:center!important;
+}
+#teamWinPanel .team-avatar-frame,
+#teamCharacterPickerModal .team-picker-image-frame{
+ display:flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ min-width:0!important;
+ overflow:hidden!important;
+}
+#teamWinPanel .team-avatar-frame{width:100%!important;height:100%!important}
+#teamCharacterPickerModal .team-picker-image-frame{width:100%!important;height:88px!important}
+
 </style>
 <style>
  .fc-character-picker-item.selected{border:2px solid #1d9bf0;background:#eff8ff;padding:6px}

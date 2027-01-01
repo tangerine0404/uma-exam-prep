@@ -525,6 +525,27 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
 #teamWinPanel .team-inputs{display:flex;gap:7px;margin-top:8px}
 #teamWinPanel .team-inputs label{flex:1;font-size:10px;color:#d3eaf5}
 #teamWinPanel input[type=number]{width:100%;min-width:0;padding:6px;border:1px solid #8bbbd0;border-radius:6px;background:#f8fcff;color:#12364c;font:inherit;font-size:12px}
+
+#teamWinPanel .team-placement-panel{margin:12px 0;padding:12px;border:1px solid #78b4ce;border-radius:10px;background:linear-gradient(180deg,#e8f5fa,#d4eaf3);color:#17465d}
+#teamWinPanel .team-placement-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#teamWinPanel .team-placement-head strong{font-size:15px;color:#17465d}
+#teamWinPanel .team-placement-head .btn{padding:7px 11px;border:1px solid #8bbbd0;border-radius:7px;background:#fff;color:#17465d;font-weight:800}
+#teamWinPanel .team-placement-help{margin:5px 0 10px;font-size:11px;color:#527486}
+#teamWinPanel .team-placement-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#teamWinPanel .team-placement-item{min-width:0;border:1px solid #a9cbd9;border-radius:8px;background:#f8fcff;overflow:hidden}
+#teamWinPanel .team-placement-item summary{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;cursor:pointer;list-style:none;color:#17465d;font-size:12px;font-weight:800}
+#teamWinPanel .team-placement-item summary::-webkit-details-marker{display:none}
+#teamWinPanel .team-placement-item summary:after{content:'＋';flex:none;color:#26799a}
+#teamWinPanel .team-placement-item[open] summary:after{content:'－'}
+#teamWinPanel .team-placement-item summary span:first-child{min-width:0;overflow-wrap:anywhere}
+#teamWinPanel .team-placement-total{flex:none;color:#26799a;font-size:11px}
+#teamWinPanel .team-placement-counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:0 8px 9px}
+#teamWinPanel .team-placement-count{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 2px;border-radius:6px;background:#e8f4f9}
+#teamWinPanel .team-placement-count small{font-size:10px;color:#557587}
+#teamWinPanel .team-placement-count strong{font-size:12px;color:#145778;font-variant-numeric:tabular-nums}
+#teamWinPanel .team-placement-empty{grid-column:1/-1;margin:0;padding:12px;text-align:center;color:#527486;font-size:12px}
+@media(max-width:560px){#teamWinPanel .team-placement-list{grid-template-columns:minmax(0,1fr)}}
+
 #teamWinPanel .team-distance-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 #teamWinPanel .team-distance{min-width:0;border:1px solid #78b4ce;border-radius:10px;padding:7px 5px;background:linear-gradient(180deg,#e9f6fb,#cfe7f1);box-shadow:0 4px 9px #001b3038}
 #teamWinPanel .team-distance h3{text-align:center;margin:0 0 8px;padding:7px 2px;border-radius:6px;background:linear-gradient(90deg,#17628b,#2388ae);color:#fff;font-size:clamp(10px,2.4vw,14px);text-shadow:0 1px 2px #00334c}
@@ -832,6 +853,14 @@ main .suggestion-item:hover,main .suggestion-item:active{background:#f1f8e6!impo
 <div class="team-stat-card"><small>최근 100경기 승률</small><strong id="teamLastRate">—</strong><div id="teamLastRecord" class="muted" style="font-size:11px">0승 0패</div><div class="team-inputs"><label>승<input id="teamLastWins" type="number" min="0" max="100" step="1" value="0"></label><label>패<input id="teamLastLosses" type="number" min="0" max="100" step="1" value="0"></label></div></div>
 </div>
 <div id="teamWinDistances" class="team-distance-grid"></div>
+<div class="team-placement-panel">
+ <div class="team-placement-head">
+  <strong>캐릭터별 착순 기록</strong>
+  <button type="button" class="btn" id="teamPlacementToggleAll" onclick="toggleAllTeamPlacementStats()">전체 펼치기</button>
+ </div>
+ <p class="team-placement-help">캐릭터를 누르면 1착부터 그 외까지 누적 횟수를 확인할 수 있습니다.</p>
+ <div id="teamPlacementStats" class="team-placement-list"><p class="muted">기록을 불러오는 중입니다.</p></div>
+</div>
 <div class="team-photo-entry"><div class="team-photo-head"><strong>팀 편성 관리</strong><span class="muted">단거리부터 더트까지 5개 거리, 총 15명의 편성을 등록합니다.</span></div><button class="btn primary team-photo-button" id="teamRosterPhotoButton" type="button">전체 15명 편성 사진 등록</button></div>
 <div class="team-photo-entry"><div class="team-photo-head"><strong>경기 결과 기록</strong><span class="muted">경기 결과 스크린샷에서 실제 출전 캐릭터와 개별 착순을 읽습니다.</span></div><select id="teamPhotoMode" aria-label="사진 처리 방식" hidden><option value="result">경기 결과 기록</option><option value="roster">전체 15명 편성 등록</option></select><select id="teamPhotoDistance" aria-label="경기 거리" style="max-width:150px;margin:0 8px 8px 0"><option value="">경기 거리 선택</option><option value="0">단거리</option><option value="1">마일</option><option value="2">중거리</option><option value="3">장거리</option><option value="4">더트</option></select><button class="btn primary team-photo-button" id="teamResultPhotoButton" type="button">경기 결과 사진 등록</button><input id="teamResultPhoto" type="file" accept="image/*" hidden></div>
 <div id="teamPhotoStatus" class="muted" role="status">사진을 올리면 자동으로 인식하고, 불확실한 항목은 확인을 요청합니다.</div><div id="teamPhotoReview" class="team-photo-review" hidden></div>
@@ -1013,6 +1042,50 @@ function teamRunnersForCharacter(characterId){return Object.values(teamWinData.r
 function saveTeamWin(){try{localStorage.setItem(TEAM_WIN_KEY,JSON.stringify(teamWinData))}catch(e){alert('저장 공간이 부족합니다.')}}
 function createTeamRunner(characterId){const list=teamRunnersForCharacter(characterId),number=list.reduce((n,r)=>Math.max(n,Number(r.number)||0),0)+1,id='tw-'+characterId+'-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,6);const runner={id,characterId:Number(characterId),number,wins:0,losses:0,lastWins:0,lastLosses:0};teamWinData.runners[id]=runner;return runner}
 function assignTeamRunner(index,runnerId){teamWinData.members[index]={runnerId};saveTeamWin();closeTeamCharacterPicker();renderTeamWin()}
+function renderTeamPlacementStats(){
+ const host=$('teamPlacementStats');
+ if(!host)return;
+ const countsByCharacter=new Map();
+ const matches=Array.isArray(teamWinData.matches)?teamWinData.matches:[];
+ matches.forEach(match=>{
+  (Array.isArray(match?.placements)?match.placements:[]).forEach(place=>{
+   const id=Number(place?.characterId);
+   if(!Number.isFinite(id)||id<=0)return;
+   if(!countsByCharacter.has(id))countsByCharacter.set(id,{counts:Array(7).fill(0),total:0});
+   const item=countsByCharacter.get(id),rank=Number(place.rank);
+   const index=Number.isInteger(rank)&&rank>=1&&rank<=6?rank-1:6;
+   item.counts[index]++;item.total++;
+  });
+ });
+ const entries=Array.from(countsByCharacter.entries()).sort((a,b)=>{
+  if(b[1].total!==a[1].total)return b[1].total-a[1].total;
+  const ca=CHARACTER_DATA.find(ch=>Number(ch.id)===a[0]),cb=CHARACTER_DATA.find(ch=>Number(ch.id)===b[0]);
+  return (ca?characterDisplay(ca):String(a[0])).localeCompare(cb?characterDisplay(cb):String(b[0]),'ko');
+ });
+ if(!entries.length){
+  host.innerHTML='<p class="team-placement-empty">아직 저장된 경기 결과가 없습니다.</p>';
+ }else{
+  host.innerHTML=entries.map(([id,item])=>{
+   const ch=CHARACTER_DATA.find(c=>Number(c.id)===id);
+   const name=ch?characterDisplay(ch):'캐릭터 정보 없음 (ID '+id+')';
+   const labels=['1착','2착','3착','4착','5착','6착','그 외'];
+   const cells=labels.map((label,index)=>'<div class="team-placement-count"><small>'+label+'</small><strong>'+item.counts[index]+'회</strong></div>').join('');
+   return '<details class="team-placement-item"><summary><span>'+escapeHtml(name)+'</span><span class="team-placement-total">총 '+item.total+'회</span></summary><div class="team-placement-counts">'+cells+'</div></details>';
+  }).join('');
+ }
+ const toggle=$('teamPlacementToggleAll');
+ if(toggle)toggle.textContent='전체 펼치기';
+}
+function toggleAllTeamPlacementStats(){
+ const host=$('teamPlacementStats');
+ if(!host)return;
+ const items=Array.from(host.querySelectorAll('details.team-placement-item'));
+ if(!items.length)return;
+ const shouldExpand=items.some(item=>!item.open);
+ items.forEach(item=>{item.open=shouldExpand});
+ const toggle=$('teamPlacementToggleAll');
+ if(toggle)toggle.textContent=shouldExpand?'전체 접기':'전체 펼치기';
+}
 function renderTeamWin(){
  const tw=teamWinData.total||{wins:0,losses:0},tl=teamWinData.last||{wins:0,losses:0};
  $('teamTotalRate').textContent=teamWinRate(teamWinCount(tw.wins),teamWinCount(tw.losses));
@@ -1021,6 +1094,7 @@ function renderTeamWin(){
  $('teamLastRecord').textContent=teamWinCount(tl.wins)+'승 '+teamWinCount(tl.losses)+'패';
  $('teamTotalWins').value=tw.wins;$('teamTotalLosses').value=tw.losses;$('teamLastWins').value=tl.wins;$('teamLastLosses').value=tl.losses;
  const host=$('teamWinDistances');
+ renderTeamPlacementStats();
  try{
   if(!Array.isArray(teamWinData.members))teamWinData.members=[];
   if(!teamWinData.runners||typeof teamWinData.runners!=='object')teamWinData.runners={};

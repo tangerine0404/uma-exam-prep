@@ -868,7 +868,7 @@ main .fixed-parent-image,main .trainee-portrait,main .parent-portrait{background
 <div class="team-stat-card"><small>최근 100경기 승률</small><strong id="teamLastRate">—</strong><div id="teamLastRecord" class="muted" style="font-size:11px">0승 0패</div><div class="team-inputs"><label>승<input id="teamLastWins" type="number" min="0" max="100" step="1" value="0"></label><label>패<input id="teamLastLosses" type="number" min="0" max="100" step="1" value="0"></label></div></div>
 </div>
 <div id="teamWinDistances" class="team-distance-grid"></div>
-<div class="team-photo-entry"><div class="team-photo-head"><strong>경기 결과 사진 등록</strong><span class="muted">스크린샷에서 캐릭터와 착순을 읽습니다.</span></div><select id="teamPhotoMode" aria-label="사진 처리 방식" style="max-width:150px;margin:0 8px 8px 0"><option value="result">경기 결과 기록</option><option value="roster">전체 15명 편성 등록</option></select><select id="teamPhotoDistance" aria-label="경기 거리" style="max-width:150px;margin:0 8px 8px 0"><option value="">경기 거리 선택</option><option value="0">단거리</option><option value="1">마일</option><option value="2">중거리</option><option value="3">장거리</option><option value="4">더트</option></select><label class="btn primary team-photo-button" for="teamResultPhoto">결과 스크린샷 선택</label><input id="teamResultPhoto" type="file" accept="image/*" hidden><div id="teamPhotoStatus" class="muted" role="status">사진을 올리면 자동으로 인식하고, 불확실한 항목은 확인을 요청합니다.</div><div id="teamPhotoReview" class="team-photo-review" hidden></div></div>
+<div class="team-photo-entry"><div class="team-photo-head"><strong>경기 결과 사진 등록</strong><span class="muted">스크린샷에서 캐릭터와 착순을 읽습니다.</span></div><select id="teamPhotoMode" aria-label="사진 처리 방식" hidden><option value="result">경기 결과 기록</option><option value="roster">전체 15명 편성 등록</option></select><select id="teamPhotoDistance" aria-label="경기 거리" style="max-width:150px;margin:0 8px 8px 0"><option value="">경기 거리 선택</option><option value="0">단거리</option><option value="1">마일</option><option value="2">중거리</option><option value="3">장거리</option><option value="4">더트</option></select><button class="btn primary team-photo-button" id="teamResultPhotoButton" type="button">경기 결과 사진 등록</button><button class="btn team-photo-button" id="teamRosterPhotoButton" type="button">전체 15명 편성 사진 등록</button><input id="teamResultPhoto" type="file" accept="image/*" hidden><div id="teamPhotoStatus" class="muted" role="status">사진을 올리면 자동으로 인식하고, 불확실한 항목은 확인을 요청합니다.</div><div id="teamPhotoReview" class="team-photo-review" hidden></div></div>
 <p class="team-note">사진에서 현재 편성된 주자 3명과 착순을 읽습니다. 확인 전에는 기존 기록을 변경하지 않습니다.</p>
 </div>
 </div>
@@ -1180,6 +1180,8 @@ async function teamPhotoRead(file){
  }catch(e){console.error(e);teamPhotoStatus(e.message||'사진을 읽지 못했습니다.')}
 }
 $('teamPhotoMode')?.addEventListener('change',teamPhotoModeUI);teamPhotoModeUI();
+$('teamResultPhotoButton')?.addEventListener('click',()=>{ $('teamPhotoMode').value='result';teamPhotoModeUI();$('teamResultPhoto').click() });
+$('teamRosterPhotoButton')?.addEventListener('click',()=>{ $('teamPhotoMode').value='roster';teamPhotoModeUI();$('teamResultPhoto').click() });
 $('teamResultPhoto')?.addEventListener('change',e=>teamPhotoRead(e.target.files?.[0]));
 $('teamPhotoReview')?.addEventListener('change',e=>{
  const index=Number(e.target.dataset.photoChoice);if(!Number.isInteger(index)||!teamPhotoDraft||teamPhotoDraft.mode!=='roster')return;

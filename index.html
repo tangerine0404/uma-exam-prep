@@ -742,12 +742,7 @@ main .suggestion-item:hover,main .suggestion-item:active{background:#f1f8e6!impo
 #teamCharacterPickerModal .team-picker-card.selected{background:#f1f8e6!important;border:2px solid #9bd43b!important}
 #teamCharacterPickerModal .team-picker-actions{background:#f1f2f3!important;border-top:1px solid #dfe2e5!important}
 #teamCharacterPickerModal .team-picker-actions .primary{background:#a7dc4b!important;border-color:#91c936!important;color:#30451b!important}
-@media(max-width:560px){
- #teamWinPanel .team-distance-grid{display:flex!important;overflow-x:auto!important;overscroll-behavior-x:contain;scroll-snap-type:x proximity;padding:2px 1px 10px}
- #teamWinPanel .team-distance{flex:0 0 132px;width:132px;scroll-snap-align:start;padding:7px 5px!important}
- #teamWinPanel .team-board{padding:10px!important}
- #teamWinPanel .team-stats-top{gap:7px!important}
-}
+/* Removed obsolete mobile horizontal-scroll layout. */
 
 /* Team Stadium clarity and consistent character portrait sizing */
 #teamWinPanel .team-board-head{align-items:flex-end!important}
@@ -771,13 +766,8 @@ main .suggestion-item:hover,main .suggestion-item:active{background:#f1f8e6!impo
 #teamWinPanel .distance-total strong{font-size:19px!important;line-height:1.25!important;color:#638f22!important}
 #teamWinPanel .distance-total small:last-child{font-size:10px!important;color:#68765b!important}
 #teamWinPanel .team-note{margin-top:14px!important;padding:10px 12px!important;border-radius:8px!important;background:#f7f8f9!important;border:1px solid #e5e7e9!important}
-#teamCharacterPickerModal .team-picker-grid{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))!important;gap:10px!important}
-#teamCharacterPickerModal .team-picker-card{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;min-width:0!important;padding:9px 7px!important}
-@media(max-width:560px){
- #teamWinPanel .team-distance{flex:0 0 158px!important;width:158px!important}
- #teamWinPanel .team-board-head{align-items:flex-start!important}
- #teamWinPanel .team-stats-top{grid-template-columns:repeat(2,minmax(0,1fr))!important}
-}
+/* Picker sizing is defined once in the final layout block below. */
+@media(max-width:560px){#teamWinPanel .team-board-head{align-items:flex-start!important}#teamWinPanel .team-stats-top{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 
 
 /* Compact team lineup: show all five distances at once, especially on phones */

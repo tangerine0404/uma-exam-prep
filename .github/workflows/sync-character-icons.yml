@@ -1,0 +1,54 @@
+name: Sync character silver-frame icons
+on:
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "data/characters.json"
+      - ".github/workflows/sync-character-icons.yml"
+permissions:
+  contents: write
+jobs:
+  download-icons:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Download official in-game icons
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs/promises';
+          const characters = JSON.parse(await fs.readFile('data/characters.json', 'utf8'));
+          await fs.mkdir('assets/character-icons', { recursive: true });
+          let ok = 0, failed = [];
+          for (let i = 0; i < characters.length; i += 6) {
+            await Promise.all(characters.slice(i, i + 6).map(async ch => {
+              const id = Number(ch.id);
+              const url = `https://assets.uma.moe/en/art/umas/${id}/icon.webp`;
+              try {
+                const response = await fetch(url);
+                if (!response.ok) throw new Error(String(response.status));
+                const bytes = Buffer.from(await response.arrayBuffer());
+                if (bytes.length < 1000 || bytes[0] !== 0x52 || bytes[1] !== 0x49 || bytes[2] !== 0x46 || bytes[3] !== 0x46) throw new Error('not a WebP');
+                await fs.writeFile(`assets/character-icons/${id}.webp`, bytes);
+                ok++;
+              } catch (error) { failed.push({ id, error: String(error) }); }
+            }));
+          }
+          console.log(`Downloaded ${ok}/${characters.length} icons`);
+          if (failed.length) console.log('Unavailable icons:', JSON.stringify(failed));
+          if (!ok) throw new Error('No official icons could be downloaded');
+          NODE
+      - name: Commit downloaded icons
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/character-icons
+          if git diff --cached --quiet; then
+            echo "No icon changes"
+          else
+            git commit -m "Add official silver-frame character icons"
+            git push
+          fi

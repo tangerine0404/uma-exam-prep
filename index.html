@@ -846,6 +846,8 @@ main .fixed-parent-image,main .trainee-portrait,main .parent-portrait{background
  #teamWinPanel .team-avatar{width:clamp(36px,12vw,48px)!important;height:clamp(36px,12vw,48px)!important}
 }
 
+
+#teamWinPanel .team-photo-entry{margin-top:12px;padding:12px;border:1px solid #dfe2e5;border-radius:12px;background:#fff}#teamWinPanel .team-photo-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:9px}#teamWinPanel .team-photo-button{display:inline-flex;margin:0 0 8px;padding:9px 13px}#teamWinPanel #teamPhotoStatus{font-size:12px;line-height:1.5}#teamWinPanel .team-photo-review{margin-top:10px;padding:10px;border:1px solid #e2c77d;border-radius:10px;background:#fffaf0;color:#39434a}#teamWinPanel .team-photo-row{display:grid;grid-template-columns:minmax(0,1fr) 82px;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid #eee5cf;font-size:12px}#teamWinPanel .team-photo-row select{padding:6px;font-size:12px}#teamWinPanel .team-photo-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}#teamWinPanel .team-photo-warning{color:#936414;font-size:11px;margin-top:6px}
 </style>
 </head>
 <body>
@@ -865,7 +867,8 @@ main .fixed-parent-image,main .trainee-portrait,main .parent-portrait{background
 <div class="team-stat-card"><small>최근 100경기 승률</small><strong id="teamLastRate">—</strong><div id="teamLastRecord" class="muted" style="font-size:11px">0승 0패</div><div class="team-inputs"><label>승<input id="teamLastWins" type="number" min="0" max="100" step="1" value="0"></label><label>패<input id="teamLastLosses" type="number" min="0" max="100" step="1" value="0"></label></div></div>
 </div>
 <div id="teamWinDistances" class="team-distance-grid"></div>
-<p class="team-note">캐릭터 슬롯을 눌러 편성할 우마무스메를 선택하세요. 승·패 기록은 직접 입력하며, 누적 기록과 최근 100경기 기록은 별도로 저장됩니다. 거리별 승률은 해당 거리의 3명 기록을 합산합니다.</p>
+<div class="team-photo-entry"><div class="team-photo-head"><strong>경기 결과 사진 등록</strong><span class="muted">스크린샷에서 캐릭터와 착순을 읽습니다.</span></div><label class="btn primary team-photo-button" for="teamResultPhoto">결과 스크린샷 선택</label><input id="teamResultPhoto" type="file" accept="image/*" hidden><div id="teamPhotoStatus" class="muted" role="status">사진을 올리면 자동으로 인식하고, 불확실한 항목은 확인을 요청합니다.</div><div id="teamPhotoReview" class="team-photo-review" hidden></div></div>
+<p class="team-note">사진에서 현재 편성된 주자 3명과 착순을 읽습니다. 확인 전에는 기존 기록을 변경하지 않습니다.</p>
 </div>
 </div>
 </div>
@@ -1082,6 +1085,54 @@ $('teamCharacterPickerModal').addEventListener('click',e=>{if(e.target.id==='tea
 ['teamTotalWins','teamTotalLosses','teamLastWins','teamLastLosses'].forEach(id=>$(id).addEventListener('change',e=>{const last=id.startsWith('teamLast'),field=id.endsWith('Wins')?'wins':'losses';teamWinData[last?'last':'total'][field]=teamWinCount(e.target.value);if(last&&teamWinData.last.wins+teamWinData.last.losses>100)teamWinData.last[field]=Math.max(0,100-teamWinData.last[field==='wins'?'losses':'wins']);saveTeamWin();renderTeamWin()}));
 $('teamWinDistances').addEventListener('click',e=>{const button=e.target.closest('[data-team-win-pick]');if(button)openTeamCharacterPicker(button.dataset.teamWinPick)});
 $('teamWinDistances').addEventListener('change',e=>{const input=e.target.closest('input[data-team-runner]');if(input){const runner=teamWinData.runners[input.dataset.teamRunner];if(runner){runner[input.dataset.teamRunnerField]=teamWinCount(input.value);saveTeamWin();renderTeamWin()}}});
+
+/* Screenshot OCR for Team Stadium. Existing records change only after user confirmation. */
+let teamPhotoDraft=null,teamPhotoWorkerPromise=null;
+function teamPhotoStatus(v){const el=$('teamPhotoStatus');if(el)el.textContent=v}
+async function teamPhotoWorker(){
+ if(teamPhotoWorkerPromise)return teamPhotoWorkerPromise;
+ teamPhotoWorkerPromise=(async()=>{if(!window.Tesseract)await new Promise((ok,no)=>{const x=document.createElement('script');x.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';x.onload=ok;x.onerror=()=>no(new Error('문자 인식 모듈을 불러오지 못했습니다.'));document.head.appendChild(x)});return Tesseract.createWorker('kor+eng')})();
+ try{return await teamPhotoWorkerPromise}catch(e){teamPhotoWorkerPromise=null;throw e}
+}
+function teamPhotoNorm(v){return String(v||'').toLowerCase().replace(/[\\s·ㆍ.,()（）［］【】「」『』]/g,'')}
+function teamPhotoRank(v){const m=String(v||'').match(/(?:^|\\s)(1[0-2]|[1-9])\\s*(?:착|위|등|位|着)/)||String(v||'').match(/(?:^|\\s)(1[0-2]|[1-9])\\s*[.．、)]/);return m?Number(m[1]):null}
+function teamPhotoCharacter(line){
+ const n=teamPhotoNorm(line),found=uniqueCharacterRoster().filter(ch=>[ch.name,characterDisplay(ch),characterOutfitLabel(ch)].some(v=>{const k=teamPhotoNorm(v);return k.length>=2&&n.includes(k)}));
+ return found.length===1?found[0]:null;
+}
+function teamPhotoParse(text){
+ const lines=String(text||'').split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean),out=[];
+ lines.forEach((line,i)=>{const ch=teamPhotoCharacter(line);if(!ch||out.some(x=>x.characterId===Number(ch.id)))return;const rank=teamPhotoRank(line)||(i?teamPhotoRank(lines[i-1]):null)||(i+1<lines.length?teamPhotoRank(lines[i+1]):null);out.push({characterId:Number(ch.id),name:characterDisplay(ch),rank,source:line})});
+ return out;
+}
+function teamPhotoRenderReview(){
+ const host=$('teamPhotoReview'),rows=teamPhotoDraft.rows;host.hidden=false;
+ host.innerHTML='<strong>인식 결과 확인</strong><p class="muted">각 캐릭터의 착순을 확인해 주세요. 세 명이 모두 확인되어야 팀 승패와 개인 기록을 함께 저장합니다.</p>'+rows.map((r,i)=>'<div class="team-photo-row"><span><strong>'+escapeHtml(r.name)+'</strong><small style="display:block;color:#8a6a27">'+escapeHtml(r.source)+'</small></span><select data-photo-rank="'+i+'"><option value="">확인 필요</option>'+Array.from({length:12},(_,n)=>'<option value="'+(n+1)+'" '+(r.rank===n+1?'selected':'')+'>'+(n+1)+'등</option>').join('')+'</select></div>').join('')+'<div class="team-photo-warning">'+(rows.length===3?'3명 모두 인식했습니다. 착순을 확인해 주세요.':'현재 편성 주자 중 '+(3-rows.length)+'명을 찾지 못했습니다. 전체 주자가 확인되기 전에는 저장할 수 없습니다.')+'</div><div class="team-photo-actions"><button class="btn primary" id="teamPhotoSave" type="button" '+(rows.length!==3?'disabled':'')+'>확인하고 저장</button><button class="btn" id="teamPhotoCancel" type="button">취소</button></div>';
+}
+async function teamPhotoRead(file){
+ if(!file)return;teamPhotoDraft=null;$('teamPhotoReview').hidden=true;teamPhotoStatus('사진의 글자를 읽고 있습니다. 처음에는 인식 모듈을 불러오느라 시간이 걸릴 수 있습니다.');
+ try{
+  const w=await teamPhotoWorker(),res=await w.recognize(file),all=teamPhotoParse(res.data.text);
+  const active=new Set(Array.from({length:15},(_,i)=>teamRunnerForSlot(i)).filter(Boolean).map(r=>Number(r.characterId)));
+  const rows=all.filter(x=>active.has(x.characterId));
+  if(rows.length!==3){$('teamPhotoReview').hidden=false;$('teamPhotoReview').innerHTML='<strong>인식이 불충분합니다</strong><p class="muted">현재 편성된 주자 3명을 모두 찾지 못했습니다. 기록은 저장하지 않았습니다.</p><details><summary>인식된 문자 확인</summary><pre style="white-space:pre-wrap;font-size:11px;max-height:180px;overflow:auto">'+escapeHtml(res.data.text||'인식된 글자가 없습니다.')+'</pre></details>';teamPhotoStatus('주자 '+rows.length+'/3명만 인식했습니다. 사진을 더 선명하게 잘라 다시 올려 주세요.');return}
+  teamPhotoDraft={rows};teamPhotoRenderReview();teamPhotoStatus('주자 3명을 인식했습니다. 착순을 확인해 주세요. 문자 인식 신뢰도 '+Math.round(res.data.confidence||0)+'%.');
+ }catch(e){console.error(e);teamPhotoStatus(e.message||'사진을 읽지 못했습니다.')}
+}
+$('teamResultPhoto')?.addEventListener('change',e=>teamPhotoRead(e.target.files?.[0]));
+$('teamPhotoReview')?.addEventListener('click',e=>{
+ if(e.target.id==='teamPhotoCancel'){teamPhotoDraft=null;$('teamPhotoReview').hidden=true;teamPhotoStatus('취소했습니다. 기존 기록은 그대로입니다.');return}
+ if(e.target.id!=='teamPhotoSave'||!teamPhotoDraft)return;
+ const ranks=Array.from($('teamPhotoReview').querySelectorAll('[data-photo-rank]')).map(x=>Number(x.value)||null);
+ if(ranks.some(x=>!x)||new Set(ranks).size!==3){teamPhotoStatus('세 주자의 착순을 서로 다르게 모두 확인해 주세요.');return}
+ const placements=teamPhotoDraft.rows.map((r,i)=>({...r,rank:ranks[i]})),won=placements.some(x=>x.rank===1);
+ for(const p of placements){const runner=Object.values(teamWinData.runners).find(r=>Number(r.characterId)===p.characterId&&teamWinData.members.some(m=>m.runnerId===r.id));if(runner)runner[won?'wins':'losses']=teamWinCount(runner[won?'wins':'losses'])+1}
+ teamWinData.total=teamWinData.total||{wins:0,losses:0};teamWinData.total[won?'wins':'losses']=teamWinCount(teamWinData.total[won?'wins':'losses'])+1;
+ teamWinData.matches=Array.isArray(teamWinData.matches)?teamWinData.matches:[];teamWinData.matches.push({date:new Date().toISOString(),won,placements});if(teamWinData.matches.length>500)teamWinData.matches=teamWinData.matches.slice(-500);
+ const recent=teamWinData.matches.slice(-100);teamWinData.last={wins:recent.filter(x=>x.won).length,losses:recent.filter(x=>!x.won).length};
+ saveTeamWin();teamPhotoDraft=null;$('teamPhotoReview').hidden=true;renderTeamWin();teamPhotoStatus('저장했습니다. '+(won?'팀 승리':'팀 패배')+' · 세 주자의 개별 기록도 반영했습니다.');
+});
+
 function showTab(id){if(!document.getElementById(id)||!document.getElementById(id).classList.contains('tab'))id='home';document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('hidden',x.id!==id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));try{localStorage.setItem('prep_activeTab',id);sessionStorage.setItem('prep_activeTab',id)}catch(e){}}
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
 function get(k,d){try{return JSON.parse(localStorage.getItem('prep_'+k))??d}catch{return d}}function put(k,v){localStorage.setItem('prep_'+k,JSON.stringify(v))}

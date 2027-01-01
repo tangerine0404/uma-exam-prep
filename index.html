@@ -987,8 +987,6 @@ $('teamCharacterPickerModal').addEventListener('click',e=>{if(e.target.id==='tea
 ['teamTotalWins','teamTotalLosses','teamLastWins','teamLastLosses'].forEach(id=>$(id).addEventListener('change',e=>{const last=id.startsWith('teamLast'),field=id.endsWith('Wins')?'wins':'losses';teamWinData[last?'last':'total'][field]=teamWinCount(e.target.value);if(last&&teamWinData.last.wins+teamWinData.last.losses>100)teamWinData.last[field]=Math.max(0,100-teamWinData.last[field==='wins'?'losses':'wins']);saveTeamWin();renderTeamWin()}));
 $('teamWinDistances').addEventListener('click',e=>{const button=e.target.closest('[data-team-win-pick]');if(button)openTeamCharacterPicker(button.dataset.teamWinPick)});
 $('teamWinDistances').addEventListener('change',e=>{const input=e.target.closest('input[data-team-runner]');if(input){const runner=teamWinData.runners[input.dataset.teamRunner];if(runner){runner[input.dataset.teamRunnerField]=teamWinCount(input.value);saveTeamWin();renderTeamWin()}}});
-renderTeamWin();
-
 function showTab(id){if(!document.getElementById(id)||!document.getElementById(id).classList.contains('tab'))id='home';document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('hidden',x.id!==id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));try{localStorage.setItem('prep_activeTab',id);sessionStorage.setItem('prep_activeTab',id)}catch(e){}}
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
 function get(k,d){try{return JSON.parse(localStorage.getItem('prep_'+k))??d}catch{return d}}function put(k,v){localStorage.setItem('prep_'+k,JSON.stringify(v))}
@@ -1168,6 +1166,8 @@ function checkExamPeriod(){
 function saveExam(){let e={name:$('examName').value, start:$('examStart').value, end:$('examEnd').value, course:$('course').value, notes:$('examNotes').value};put('exam',e);checkExamPeriod();alert('시험 정보를 이 브라우저에 저장했습니다.')}
 let CHARACTER_DATA=[];
 let G1_RACES=[],CAREER_OBJECTIVES={};
+// Team Stadium은 캐릭터 데이터 바인딩이 선언된 뒤 최초 렌더링합니다.
+renderTeamWin();
 const APTITUDE_LABELS=[['turf','잔디'],['dirt','더트'],['sprint','단거리'],['mile','마일'],['medium','중거리'],['long','장거리'],['front_runner','도주'],['pace_chaser','선행'],['late_surger','선입'],['end_closer','추입']];
 function characterOutfitLabel(ch){return String(ch.outfitName||ch.outfit||'').replace('[','').replace(']','').trim()}
 function characterDisplay(ch){const outfit=characterOutfitLabel(ch);return outfit?ch.name+' ['+outfit+']':ch.name}
@@ -2074,6 +2074,7 @@ async function loadCharacterData(){
   const savedPedigree=get('pedigree',{});
   if(savedPedigree.trainee){$('trainee').value=savedPedigree.trainee;const savedTrainee=findCharacter(savedPedigree.trainee)||CHARACTER_DATA.find(ch=>String(ch.id)===String(savedPedigree.traineeId));if(savedTrainee)$('trainee').dataset.characterId=savedTrainee.id;}
   renderCharacterOptions();
+  renderTeamWin();
   const selected=findCharacter($('trainee').value)||CHARACTER_DATA.find(ch=>String(ch.id)===String(savedPedigree.traineeId));$('traineeAptitudes').innerHTML=aptitudeMarkup(selected);renderBlueprintRoot(selected);renderGoalAptitudes(selected);
   document.querySelectorAll('.parentname').forEach((x,i)=>{
    const defaults=defaultParentCandidates(); const name=savedPedigree.parents?.[i]?.name||(defaults[i]?characterDisplay(defaults[i]):(i===0?characterDisplay(CHARACTER_DATA.find(ch=>ch.id===110902)):''));

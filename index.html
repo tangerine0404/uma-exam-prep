@@ -1094,8 +1094,8 @@ async function teamPhotoIconHash(ch){
   const img=new Image();let fallback=false;
   const finish=()=>{try{const c=document.createElement('canvas');c.width=96;c.height=96;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,96,96);resolve(teamPhotoDhash(c))}catch(e){resolve(null)}};
   img.onload=finish;
-  img.onerror=()=>{if(!fallback&&ch.image){fallback=true;img.src=ch.image}else resolve(null)};
-  img.src='./assets/character-icons/'+id+'.webp?v=20270102';
+  img.onerror=()=>resolve(null);
+  img.src=characterIconPath(ch)+'?v=20270102';
  });
  teamPhotoPortraitCache.set(id,promise);return promise;
 }

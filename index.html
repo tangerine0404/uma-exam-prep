@@ -1029,7 +1029,7 @@ function renderTeamWin(){
    const total=runners.reduce((acc,r)=>{if(r){acc.w+=teamWinCount(r.wins);acc.l+=teamWinCount(r.losses)}return acc},{w:0,l:0});
    const cards=runners.map((r,j)=>{
     const idx=d*3+j,ch=r?CHARACTER_DATA.find(x=>Number(x.id)===Number(r.characterId)):null;
-    const iconPath=ch?characterIconPath(ch):'';const src=ch?'<img class="character-art team-character-art" src="'+iconPath+'" alt="'+escapeHtml(characterDisplay(ch))+'" loading="lazy" decoding="async" onerror="this.style.display=\'none\';this.parentElement.classList.add(\'portrait-unavailable\')">':'<div class="empty">캐릭터<br>선택</div>';
+    const iconPath=ch?characterIconPath(ch):'';const src=ch?'<span class="team-avatar-frame"><img class="character-art team-character-art" src="'+iconPath+'" alt="'+escapeHtml(characterDisplay(ch))+'" loading="lazy" decoding="async" onerror="this.style.display=\'none\';this.parentElement.classList.add(\'portrait-unavailable\')"></span>':'<span class="team-avatar-frame empty">캐릭터<br>선택</span>';
     return '<article class="team-member"><div class="member-runner-number">'+(r?'주자 '+r.number:'')+'</div><button type="button" class="team-avatar" data-team-win-pick="'+idx+'" aria-label="캐릭터 선택">'+src+'</button><div class="member-rate">'+(r?teamWinRate(teamWinCount(r.wins),teamWinCount(r.losses)):'—')+'</div><div class="member-record">'+(r?teamWinCount(r.wins)+'승 '+teamWinCount(r.losses)+'패':'미편성')+'</div>'+(r?'<div class="member-inputs"><label>승<input type="number" min="0" step="1" value="'+teamWinCount(r.wins)+'" data-team-runner="'+escapeHtml(r.id)+'" data-team-runner-field="wins"></label><label>패<input type="number" min="0" step="1" value="'+teamWinCount(r.losses)+'" data-team-runner="'+escapeHtml(r.id)+'" data-team-runner-field="losses"></label></div>':'')+'</article>';
    }).join('');
    return '<section class="team-distance"><h3>'+distance+'</h3><div class="team-distance-entries">'+cards+'</div><div class="distance-total"><small class="distance-total-label">거리 합산 승률</small><strong>'+teamWinRate(total.w,total.l)+'</strong><small>'+total.w+'승 '+total.l+'패</small></div></section>';
@@ -1043,7 +1043,7 @@ function renderTeamWin(){
 function openTeamCharacterPicker(index){teamWinPickingIndex=Number(index);teamPickerCharacterId=null;teamPickerStage='characters';const modal=$('teamCharacterPickerModal');if(!modal)return;modal.classList.add('open');$('teamCharacterPickerTitle').textContent='출전 캐릭터 선택';const search=$('teamCharacterSearch');if(search){search.value='';search.placeholder='캐릭터 또는 의상 검색';renderTeamCharacterPicker();search.focus()}}
 function closeTeamCharacterPicker(){$('teamCharacterPickerModal')?.classList.remove('open');teamWinPickingIndex=null;teamPickerCharacterId=null}
 function showTeamPickerActions(){const host=$('teamPickerActions');host.hidden=false;if(teamPickerStage==='same')host.innerHTML='<button type="button" data-team-picker-action="back">취소</button><button type="button" class="primary" data-team-picker-action="roster">주자 교체</button>';else if(teamPickerStage==='runners')host.innerHTML='<button type="button" data-team-picker-action="back">캐릭터 목록</button><button type="button" class="primary" data-team-picker-action="new">새 주자 등록</button>';else host.hidden=true}
-function renderTeamCharacterPicker(){const host=$('teamCharacterPickerGrid'),actions=$('teamPickerActions');if(!host)return;const q=String($('teamCharacterSearch')?.value||'').trim().toLocaleLowerCase(),current=teamRunnerForSlot(teamWinPickingIndex),items=uniqueCharacterRoster().filter(ch=>[ch.name,characterOutfitLabel(ch)].some(v=>String(v||'').toLocaleLowerCase().includes(q)));host.className='team-picker-grid';host.innerHTML=items.map(ch=>'<button type="button" class="team-picker-card '+(Number(ch.id)===Number(current?.characterId)?'selected':'')+'" data-team-character-id="'+Number(ch.id)+'">'+'<img class="character-art team-picker-art" src="'+characterIconPath(ch)+'" alt="" loading="lazy" decoding="async" onerror="this.style.display=\'none\';this.parentElement.classList.add(\'portrait-unavailable\')">'+'<strong>'+escapeHtml(ch.name)+'</strong><small>'+escapeHtml(characterOutfitLabel(ch)||'기본 승부복')+'</small>'+(ch.krReleased===false?'<small>한섭 미출시</small>':'')+'</button>').join('')||'<div style="grid-column:1/-1;text-align:center;padding:24px;color:#557386">검색 결과가 없습니다.</div>';$('teamCharacterPickerTitle').textContent='출전 캐릭터 선택';$('teamCharacterSearch').style.display='';actions.hidden=true}
+function renderTeamCharacterPicker(){const host=$('teamCharacterPickerGrid'),actions=$('teamPickerActions');if(!host)return;const q=String($('teamCharacterSearch')?.value||'').trim().toLocaleLowerCase(),current=teamRunnerForSlot(teamWinPickingIndex),items=uniqueCharacterRoster().filter(ch=>[ch.name,characterOutfitLabel(ch)].some(v=>String(v||'').toLocaleLowerCase().includes(q)));host.className='team-picker-grid';host.innerHTML=items.map(ch=>'<button type="button" class="team-picker-card '+(Number(ch.id)===Number(current?.characterId)?'selected':'')+'" data-team-character-id="'+Number(ch.id)+'">'+'<span class="team-picker-image-frame"><img class="character-art team-picker-art" src="'+characterIconPath(ch)+'" alt="" loading="lazy" decoding="async" onerror="this.style.display=\'none\';this.parentElement.classList.add(\'portrait-unavailable\')"></span>'+'<strong>'+escapeHtml(ch.name)+'</strong><small>'+escapeHtml(characterOutfitLabel(ch)||'기본 승부복')+'</small>'+(ch.krReleased===false?'<small>한섭 미출시</small>':'')+'</button>').join('')||'<div style="grid-column:1/-1;text-align:center;padding:24px;color:#557386">검색 결과가 없습니다.</div>';$('teamCharacterPickerTitle').textContent='출전 캐릭터 선택';$('teamCharacterSearch').style.display='';actions.hidden=true}
 function renderTeamRunnerList(characterId){teamPickerCharacterId=Number(characterId);teamPickerStage='runners';const ch=CHARACTER_DATA.find(x=>Number(x.id)===Number(characterId)),host=$('teamCharacterPickerGrid');$('teamCharacterPickerTitle').textContent=(ch?characterDisplay(ch):'캐릭터')+' · 주자 리스트';$('teamCharacterSearch').style.display='none';const list=teamRunnersForCharacter(characterId),active=teamRunnerForSlot(teamWinPickingIndex);host.className='team-runner-list';host.innerHTML=list.map(r=>'<button type="button" class="team-runner-card" data-team-runner-pick="'+escapeHtml(r.id)+'"><span class="runner-no">'+r.number+'</span><span><strong>주자 '+r.number+(active?.id===r.id?' · 현재 편성':'')+'</strong><small>'+teamWinRate(r.wins,r.losses)+'　'+r.wins+'승 '+r.losses+'패'+(r.lastWins+r.lastLosses?' · 최근 '+r.lastWins+'승 '+r.lastLosses+'패':'')+'</small></span></button>').join('')||'<div style="padding:24px;text-align:center;color:#557386">등록된 주자가 없습니다.</div>';showTeamPickerActions()}
 $('teamCharacterPickerGrid').addEventListener('click',e=>{const runnerButton=e.target.closest('[data-team-runner-pick]');if(runnerButton&&teamWinPickingIndex!==null){assignTeamRunner(teamWinPickingIndex,runnerButton.dataset.teamRunnerPick);return}const button=e.target.closest('[data-team-character-id]');if(!button||teamWinPickingIndex===null)return;const id=Number(button.dataset.teamCharacterId),current=teamRunnerForSlot(teamWinPickingIndex);if(current&&Number(current.characterId)===id){teamPickerCharacterId=id;teamPickerStage='same';showTeamPickerActions();return}const list=teamRunnersForCharacter(id);if(!list.length){const runner=createTeamRunner(id);assignTeamRunner(teamWinPickingIndex,runner.id)}else renderTeamRunnerList(id)});
 $('teamPickerActions').addEventListener('click',e=>{const action=e.target.closest('[data-team-picker-action]')?.dataset.teamPickerAction;if(!action)return;if(action==='back'){if(teamPickerStage==='runners'){$('teamCharacterSearch').style.display='';$('teamCharacterSearch').value='';renderTeamCharacterPicker()}else renderTeamCharacterPicker();return}if(action==='roster'){renderTeamRunnerList(teamPickerCharacterId);return}if(action==='new'){const runner=createTeamRunner(teamPickerCharacterId);assignTeamRunner(teamWinPickingIndex,runner.id)}});
@@ -3666,82 +3666,32 @@ img.fc-recommend-portrait,#teamWinPanel img.team-character-art,
 .lineage-image-wrap img.character-art{max-width:100%!important;max-height:100%!important}
 .fc-aptitude-empty{width:68px;height:88px}
 
-/* Team Stadium: five compact columns on every viewport, with no horizontal scrolling. */
-#teamWinPanel .team-distance-grid{
- display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
- width:100%!important;min-width:0!important;gap:clamp(2px,1vw,5px)!important;
- overflow:hidden!important;overscroll-behavior-x:none!important;padding:0!important;
-}
-#teamWinPanel .team-distance{
- display:flex!important;flex-direction:column!important;min-width:0!important;width:auto!important;
- flex:none!important;padding:clamp(2px,1vw,6px)!important;overflow:hidden!important;
-}
-#teamWinPanel .team-distance h3{
- min-width:0!important;padding:5px 1px!important;margin:0 0 4px!important;
- font-size:clamp(9px,2.7vw,14px)!important;line-height:1.2!important;
- white-space:normal!important;overflow-wrap:anywhere!important;
-}
+/* Rebuilt Team Stadium layout: fixed image frames prevent flex/grid distortion. */
+#teamWinPanel .team-distance-grid{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;width:100%!important;min-width:0!important;gap:clamp(2px,1vw,5px)!important;overflow:hidden!important;padding:0!important}
+#teamWinPanel .team-distance{display:flex!important;flex-direction:column!important;min-width:0!important;width:auto!important;flex:none!important;padding:clamp(2px,1vw,5px)!important;overflow:hidden!important}
+#teamWinPanel .team-distance h3{min-width:0!important;padding:5px 1px!important;margin:0 0 4px!important;font-size:clamp(9px,2.7vw,14px)!important;line-height:1.2!important;white-space:normal!important;overflow-wrap:anywhere!important}
 #teamWinPanel .team-distance-entries{display:flex!important;flex-direction:column!important;min-width:0!important}
-#teamWinPanel .team-member{
- min-width:0!important;padding:clamp(3px,1vw,7px) 0!important;overflow:hidden!important;
-}
+#teamWinPanel .team-member{display:flex!important;flex-direction:column!important;align-items:center!important;min-width:0!important;padding:clamp(3px,1vw,7px) 0!important;overflow:hidden!important}
 #teamWinPanel .member-runner-number{font-size:clamp(7px,1.9vw,10px)!important;line-height:1.2!important}
-#teamWinPanel .team-avatar{
- display:flex!important;align-items:center!important;justify-content:center!important;
- width:100%!important;height:clamp(42px,13vw,62px)!important;min-width:0!important;
- padding:0!important;margin:2px auto 4px!important;overflow:hidden!important;
-}
-#teamWinPanel img.team-character-art{
- display:block!important;width:auto!important;height:auto!important;
- max-width:100%!important;max-height:100%!important;object-fit:contain!important;
- aspect-ratio:auto!important;flex:none!important;
-}
-#teamWinPanel .member-rate{
- font-size:clamp(9px,2.7vw,15px)!important;line-height:1.2!important;
- white-space:nowrap!important;
-}
-#teamWinPanel .member-record{
- font-size:clamp(7px,1.8vw,10px)!important;line-height:1.25!important;
- white-space:normal!important;overflow-wrap:anywhere!important;
-}
-#teamWinPanel .member-inputs{grid-template-columns:1fr 1fr!important;gap:2px!important;min-width:0!important}
+#teamWinPanel .team-avatar{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;height:clamp(48px,14vw,66px)!important;min-width:0!important;padding:0!important;margin:2px auto 4px!important;border:0!important;background:transparent!important;overflow:hidden!important;line-height:normal!important}
+#teamWinPanel .team-avatar-frame{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;overflow:hidden!important}
+#teamWinPanel img.team-character-art{display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;object-position:center!important;aspect-ratio:auto!important;flex:none!important}
+#teamWinPanel .member-rate{font-size:clamp(9px,2.7vw,15px)!important;line-height:1.2!important;white-space:nowrap!important}
+#teamWinPanel .member-record{font-size:clamp(7px,1.8vw,10px)!important;line-height:1.25!important;white-space:normal!important;overflow-wrap:anywhere!important}
+#teamWinPanel .member-inputs{display:grid!important;grid-template-columns:1fr 1fr!important;gap:2px!important;min-width:0!important;width:100%!important}
 #teamWinPanel .member-inputs label{font-size:clamp(7px,1.7vw,9px)!important;min-width:0!important}
-#teamWinPanel .member-inputs input{
- box-sizing:border-box!important;width:100%!important;min-width:0!important;
- padding:3px 0!important;font-size:clamp(8px,1.8vw,10px)!important;
-}
+#teamWinPanel .member-inputs input{box-sizing:border-box!important;width:100%!important;min-width:0!important;padding:3px 0!important;font-size:clamp(8px,1.8vw,10px)!important}
 #teamWinPanel .distance-total{min-width:0!important;padding:5px 1px!important;overflow:hidden!important}
-#teamWinPanel .distance-total .distance-total-label,
-#teamWinPanel .distance-total small{font-size:clamp(7px,1.7vw,9px)!important;white-space:normal!important}
+#teamWinPanel .distance-total .distance-total-label,#teamWinPanel .distance-total small{font-size:clamp(7px,1.7vw,9px)!important;white-space:normal!important}
 #teamWinPanel .distance-total strong{font-size:clamp(12px,3.4vw,18px)!important;line-height:1.2!important}
-
-/* Character picker: independent image area and wrapping text; no compressed portraits. */
-#teamCharacterPickerModal .team-picker-grid{
- display:grid!important;grid-template-columns:repeat(auto-fill,minmax(88px,1fr))!important;
- align-content:start!important;gap:7px!important;padding:8px!important;min-width:0!important;
-}
-#teamCharacterPickerModal .team-picker-card{
- box-sizing:border-box!important;display:flex!important;flex-direction:column!important;
- align-items:center!important;justify-content:flex-start!important;gap:4px!important;
- min-width:0!important;min-height:0!important;height:auto!important;padding:7px 4px!important;
- overflow:hidden!important;text-align:center!important;white-space:normal!important;
-}
-#teamCharacterPickerModal img.team-picker-art{
- display:block!important;width:auto!important;height:auto!important;
- max-width:100%!important;max-height:78px!important;aspect-ratio:auto!important;
- object-fit:contain!important;object-position:center!important;flex:none!important;
- margin:0 auto 2px!important;
-}
-#teamCharacterPickerModal .team-picker-card strong,
-#teamCharacterPickerModal .team-picker-card small{
- display:block!important;box-sizing:border-box!important;width:100%!important;
- min-width:0!important;height:auto!important;min-height:0!important;margin:0!important;
- padding:0!important;white-space:normal!important;overflow-wrap:anywhere!important;
- word-break:keep-all!important;text-align:center!important;
-}
-#teamCharacterPickerModal .team-picker-card strong{font-size:11px!important;line-height:1.3!important}
-#teamCharacterPickerModal .team-picker-card small{font-size:9px!important;line-height:1.3!important;color:#737b84!important}
+#teamCharacterPickerModal .team-picker-grid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(88px,1fr))!important;align-content:start!important;gap:7px!important;padding:8px!important;min-width:0!important;min-height:0!important;overflow:auto!important}
+#teamCharacterPickerModal .team-picker-card{box-sizing:border-box!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:4px!important;min-width:0!important;min-height:0!important;height:auto!important;padding:7px 4px!important;overflow:hidden!important;text-align:center!important;white-space:normal!important;line-height:normal!important}
+#teamCharacterPickerModal .team-picker-image-frame{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;height:88px!important;min-width:0!important;flex:none!important;overflow:hidden!important}
+#teamCharacterPickerModal img.team-picker-art{display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;object-position:center!important;aspect-ratio:auto!important;flex:none!important;margin:0!important}
+#teamCharacterPickerModal .team-picker-card strong,#teamCharacterPickerModal .team-picker-card small{display:block!important;position:static!important;box-sizing:border-box!important;flex:none!important;width:100%!important;min-width:0!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:keep-all!important;text-align:center!important;line-height:1.3!important}
+#teamCharacterPickerModal .team-picker-card strong{font-size:11px!important}
+#teamCharacterPickerModal .team-picker-card small{font-size:9px!important;color:#737b84!important}
+#teamCharacterPickerModal .team-picker-card small+small{margin-top:1px!important}
 #teamCharacterPickerModal .team-runner-card{min-width:0!important}
-#teamCharacterPickerModal .team-runner-card strong,
-#teamCharacterPickerModal .team-runner-card small{white-space:normal!important;overflow-wrap:anywhere!important}
+#teamCharacterPickerModal .team-runner-card strong,#teamCharacterPickerModal .team-runner-card small{white-space:normal!important;overflow-wrap:anywhere!important}
 </style>

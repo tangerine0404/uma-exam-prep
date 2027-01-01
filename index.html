@@ -667,6 +667,73 @@ input[type=checkbox]{accent-color:#9bd43b}
 #pedigreeGateDialog p{margin:0 0 18px;font-size:15px;line-height:1.55;font-weight:650}
 #pedigreeGateDialog button{border:0;border-radius:9px;background:#2585c5;color:#fff;padding:10px 24px;font-weight:750;font-size:14px}
 </style>
+<style id="neutral-lime-finish">
+/* Global palette: light neutral surfaces, lively lime header and accents */
+header{background:linear-gradient(115deg,#b8e86b 0%,#c9ed8d 55%,#e1f4bd 100%)!important;border-bottom:1px solid #a9d65c!important}
+header small{color:#527c1c!important}
+header h1{color:#26351d}
+header p{color:#526343!important}
+
+/* Replace stray pale-blue panels with neutral gray/white surfaces */
+main .notice,main .score-rule,main .fixed-parent,main .node,
+main .blueprint-root,main .grandparent-slot,main .lineage-branch,
+main .lineage-generation,main .lineage-expanded-generation,
+main .lineage-view-picker,main .factor-plan{
+ background:#f7f8f9!important;border-color:#e0e3e6!important;color:#394149
+}
+main .notice{color:#56616b!important}
+main .score-rule h3,main .lineage-generation-title{color:#46515a}
+main .score-line{border-bottom-color:#e4e6e8}
+main .target-aptitude.selected{background:#f1f8e6!important;border-color:#9bd43b!important}
+main .suggestion-item:hover,main .suggestion-item:active{background:#f1f8e6!important}
+main .fixed-parent-image,main .trainee-portrait,main .parent-portrait{background:#f2f3f4!important;border-color:#e0e3e6!important}
+
+/* Team Stadium: restore the complete five-distance lineup board */
+#teamWinPanel .card.span12{padding:10px!important;background:#f1f2f3!important;border:1px solid #dfe2e5!important}
+#teamWinPanel .team-board{background:linear-gradient(145deg,#fff,#f2f3f4)!important;border:1px solid #dfe2e5!important;box-shadow:none!important;color:#30343a!important;padding:clamp(12px,2vw,20px)!important}
+#teamWinPanel .team-board-head h2{color:#30343a!important}
+#teamWinPanel .team-board-head small{color:#6b9b25!important}
+#teamWinPanel .team-edit-hint{color:#668c2b!important}
+#teamWinPanel .team-stat-card{background:#fff!important;border:1px solid #e0e3e6!important;box-shadow:0 2px 8px #30343a0a!important}
+#teamWinPanel .team-stat-card small,#teamWinPanel .team-stat-card .muted{color:#737b84!important}
+#teamWinPanel .team-stat-card strong{color:#78ae24!important}
+#teamWinPanel .team-inputs label,#teamWinPanel .member-inputs label{color:#606971!important}
+#teamWinPanel input[type=number]{background:#fff!important;color:#30343a!important;border:1px solid #d9dde1!important}
+#teamWinPanel .team-distance-grid{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:8px!important;min-width:0}
+#teamWinPanel .team-distance{min-width:0!important;background:#fff!important;border:1px solid #dfe2e5!important;box-shadow:0 2px 7px #30343a0a!important;padding:7px 5px!important}
+#teamWinPanel .team-distance h3{background:linear-gradient(110deg,#9bd43b,#bce86b)!important;color:#30451b!important;text-shadow:none!important;border-radius:7px}
+#teamWinPanel .team-member{border-bottom:1px solid #e5e7e9!important}
+#teamWinPanel .team-member:not(:last-of-type):after{border-top-color:#a6c96d!important}
+#teamWinPanel .team-avatar{max-width:100px!important;width:100%!important;border:1px solid #e7e9eb!important;border-radius:8px!important;background:#f7f8f9!important}
+#teamWinPanel .team-avatar img{object-fit:contain!important}
+#teamWinPanel .team-avatar .empty{background:#f2f4f5!important;color:#77818a!important}
+#teamWinPanel .member-runner-number{color:#65717b!important}
+#teamWinPanel .member-rate{color:#65951e!important}
+#teamWinPanel .member-record{color:#737b84!important}
+#teamWinPanel .member-inputs input{border-color:#d9dde1!important}
+#teamWinPanel .distance-total{background:#f2f8e8!important;border:1px solid #dce9c7!important}
+#teamWinPanel .distance-total strong{color:#638f22!important}
+#teamWinPanel .distance-total small{color:#68765b!important}
+#teamWinPanel .team-note{color:#68727b!important}
+#teamWinPanel .team-render-error{background:#fff4f2!important}
+#teamCharacterPickerModal{background:#30343a99!important}
+#teamCharacterPickerModal .team-picker-panel{background:#f7f8f9!important;border:1px solid #dfe2e5!important}
+#teamCharacterPickerModal .team-picker-head{background:linear-gradient(110deg,#a5d94b,#c3e96f)!important;color:#30451b!important}
+#teamCharacterPickerModal .team-picker-head p{color:#526b32!important}
+#teamCharacterPickerModal .team-picker-search{background:#f1f2f3!important;border-bottom:1px solid #dfe2e5!important}
+#teamCharacterPickerModal .team-picker-card,#teamCharacterPickerModal .team-runner-card{background:#fff!important;border-color:#dfe2e5!important;color:#30343a!important}
+#teamCharacterPickerModal .team-picker-card.selected{background:#f1f8e6!important;border:2px solid #9bd43b!important}
+#teamCharacterPickerModal .team-picker-card small,#teamCharacterPickerModal .team-runner-card small{color:#737b84!important}
+#teamCharacterPickerModal .team-picker-actions{background:#f1f2f3!important;border-top:1px solid #dfe2e5!important}
+#teamCharacterPickerModal .team-picker-actions .primary{background:#a7dc4b!important;border-color:#91c936!important;color:#30451b!important}
+@media(max-width:560px){
+ #teamWinPanel .team-distance-grid{display:flex!important;overflow-x:auto!important;overscroll-behavior-x:contain;scroll-snap-type:x proximity;padding:2px 1px 10px}
+ #teamWinPanel .team-distance{flex:0 0 132px;width:132px;scroll-snap-align:start;padding:7px 5px!important}
+ #teamWinPanel .team-avatar{max-width:100px!important}
+ #teamWinPanel .team-board{padding:10px!important}
+ #teamWinPanel .team-stats-top{gap:7px!important}
+}
+</style>
 </head>
 <body>
 <header><small>UMAMUSUME · TRAINER SKILL EXAM</small><h1>기능시험 준비실</h1><p>프리 과정 고점 갱신 · 스코어 보너스 관리 · 시나리오 자동 전환</p></header>

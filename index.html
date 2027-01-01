@@ -3652,29 +3652,27 @@ initializePedigreeGate();
 .fc-recommend-portrait-empty{width:48px;height:48px;flex:0 0 48px;border-radius:8px;background:#eef3f7;color:#7b8794;display:flex;align-items:center;justify-content:center;font-size:10px;text-align:center}
 
 
-/* Keep official square icons inside fixed square viewports. */
+/* Preserve the icon's intrinsic proportions; never crop it to a card square. */
 #teamWinPanel .team-avatar{
- box-sizing:border-box!important;display:flex!important;flex:0 0 auto!important;
- width:clamp(48px,18vw,88px)!important;height:clamp(48px,18vw,88px)!important;
- min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;
- aspect-ratio:1/1!important;padding:0!important;margin:0 auto 5px!important;
- border:0!important;border-radius:0!important;background:transparent!important;
- box-shadow:none!important;overflow:hidden!important;transform:none!important
+ box-sizing:content-box!important;display:block!important;flex:0 0 auto!important;
+ width:88px!important;height:auto!important;min-width:0!important;min-height:0!important;
+ max-width:none!important;max-height:none!important;aspect-ratio:auto!important;
+ padding:0!important;margin:0 auto 5px!important;border:0!important;border-radius:0!important;
+ background:transparent!important;box-shadow:none!important;overflow:visible!important;transform:none!important
 }
 #teamWinPanel .team-avatar img{
- display:block!important;flex:0 0 100%!important;width:100%!important;height:100%!important;
- min-width:100%!important;max-width:100%!important;min-height:100%!important;max-height:100%!important;
- aspect-ratio:1/1!important;object-fit:contain!important;object-position:center!important;
- padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;
- pointer-events:none!important
+ display:block!important;width:100%!important;height:auto!important;min-width:0!important;
+ max-width:100%!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important;
+ object-fit:initial!important;object-position:center!important;padding:0!important;border:0!important;
+ border-radius:0!important;background:transparent!important;pointer-events:none!important
 }
 #teamCharacterPickerModal .team-picker-card{
- box-sizing:border-box!important;min-width:0!important;overflow:hidden!important
+ box-sizing:border-box!important;min-width:0!important;overflow:visible!important
 }
 #teamCharacterPickerModal .team-picker-card img{
- display:block!important;flex:0 0 84px!important;width:84px!important;height:84px!important;
- min-width:84px!important;max-width:84px!important;min-height:84px!important;max-height:84px!important;
- aspect-ratio:1/1!important;object-fit:contain!important;object-position:center!important;
+ display:block!important;flex:0 1 auto!important;width:84px!important;height:auto!important;
+ min-width:0!important;max-width:100%!important;min-height:0!important;max-height:none!important;
+ aspect-ratio:auto!important;object-fit:initial!important;object-position:center!important;
  margin:0 auto 7px!important;padding:0!important;border:0!important;border-radius:0!important;
  background:transparent!important;pointer-events:none!important
 }

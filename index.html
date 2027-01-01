@@ -3681,4 +3681,22 @@ initializePedigreeGate();
  margin:0 auto 7px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important
 }
 
+
+
+/* Final team layout override: preserve the source canvas ratio and remove the decorative down-arrows. */
+#teamWinPanel .team-distance-grid{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:3px!important;padding:0!important;overflow:visible!important}
+#teamWinPanel .team-distance{min-width:0!important;padding:3px 1px!important}
+#teamWinPanel .team-distance h3{margin:0 0 4px!important;padding:5px 1px!important}
+#teamWinPanel .team-member{padding:3px 0 4px!important}
+#teamWinPanel .team-member:not(:last-of-type):after,#teamWinPanel .team-avatar:after{content:none!important;display:none!important}
+#teamWinPanel .team-avatar{display:flex!important;align-items:center!important;justify-content:center!important;width:clamp(40px,14vw,62px)!important;height:auto!important;min-width:0!important;max-width:100%!important;min-height:0!important;max-height:none!important;flex:0 1 auto!important;aspect-ratio:auto!important;overflow:visible!important;margin:0 auto 2px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+#teamWinPanel .team-avatar img{display:block!important;width:100%!important;height:auto!important;min-width:0!important;min-height:0!important;max-width:100%!important;max-height:none!important;aspect-ratio:auto!important;object-fit:contain!important;object-position:center!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important}
+#teamWinPanel .team-board{padding:7px!important}
+#teamWinPanel .team-stats-top{gap:5px!important;margin-bottom:7px!important}
+#teamWinPanel .team-stat-card{padding:7px!important}
+#teamWinPanel .distance-total{margin-top:3px!important;padding:4px 1px!important}
+#teamWinPanel .team-note{margin-top:5px!important;padding:5px 6px!important}
+#teamCharacterPickerModal .team-picker-grid{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))!important;gap:5px!important;padding:6px!important}
+#teamCharacterPickerModal .team-picker-card{min-width:0!important;padding:4px 3px!important;overflow:visible!important}
+#teamCharacterPickerModal .team-picker-card img{display:block!important;width:100%!important;height:auto!important;min-width:0!important;min-height:0!important;max-width:110px!important;max-height:none!important;aspect-ratio:auto!important;object-fit:contain!important;object-position:center!important;margin:0 auto 3px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important}
 </style>

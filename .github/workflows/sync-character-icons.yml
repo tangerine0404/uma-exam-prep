@@ -29,6 +29,8 @@ jobs:
           for (let i = 0; i < characters.length; i += 6) {
             await Promise.all(characters.slice(i, i + 6).map(async ch => {
               const id = Number(ch.id);
+              const outputPath = `assets/character-icons/${id}.webp`;
+              try { await fs.access(outputPath); return; } catch {}
               let bytes = null;
               for (const region of ['en', 'jp']) {
                 try {
@@ -48,7 +50,7 @@ jobs:
                 .resize({ width: metadata.width, height: targetHeight, fit: 'fill' })
                 .webp({ lossless: true })
                 .toBuffer();
-              await fs.writeFile(`assets/character-icons/${id}.webp`, normalized);
+              await fs.writeFile(outputPath, normalized);
               downloaded++;
             }));
           }

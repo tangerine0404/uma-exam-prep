@@ -604,14 +604,16 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
 
 <section id="teamWinPanel" class="tab hidden">
 <div class="grid">
-<div class="card span12">
-<h2>팀 레이스 승률</h2>
+<div class="card span12" style="padding:10px;background:#082e4b;border:0">
+<div class="team-board">
+<div class="team-board-head"><div><small>TEAM STADIUM · RECORD</small><h2>팀 레이스 승률</h2></div><span class="team-edit-hint">편성 · 기록 관리</span></div>
 <div class="team-stats-top">
 <div class="team-stat-card"><small>전체 누적 승률</small><strong id="teamTotalRate">—</strong><div id="teamTotalRecord" class="muted" style="font-size:11px">0승 0패</div><div class="team-inputs"><label>승<input id="teamTotalWins" type="number" min="0" step="1" value="0"></label><label>패<input id="teamTotalLosses" type="number" min="0" step="1" value="0"></label></div></div>
 <div class="team-stat-card"><small>최근 100경기 승률</small><strong id="teamLastRate">—</strong><div id="teamLastRecord" class="muted" style="font-size:11px">0승 0패</div><div class="team-inputs"><label>승<input id="teamLastWins" type="number" min="0" max="100" step="1" value="0"></label><label>패<input id="teamLastLosses" type="number" min="0" max="100" step="1" value="0"></label></div></div>
 </div>
 <div id="teamWinDistances" class="team-distance-grid"></div>
 <p class="team-note">캐릭터 슬롯을 눌러 편성할 우마무스메를 선택하세요. 승·패 기록은 직접 입력하며, 누적 기록과 최근 100경기 기록은 별도로 저장됩니다. 거리별 승률은 해당 거리의 3명 기록을 합산합니다.</p>
+</div>
 </div>
 </div>
 </section>

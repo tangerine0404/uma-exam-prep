@@ -1,9 +1,8 @@
-name: Localize external assets
+name: Localize skill and OCR assets
 on:
   push:
     branches: [main]
     paths:
-      - 'data/characters.json'
       - 'data/uma_skills.csv'
       - '.github/workflows/localize-assets.yml'
   workflow_dispatch:
@@ -16,60 +15,14 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
-      - name: Download character images and skill evaluation data
+      - name: Download skill evaluation data and vendor assets
         run: |
           python3 - <<'PY'
-          import json, os, re, time, urllib.request, urllib.error
+          import json, urllib.request
           from pathlib import Path
 
           root = Path('.')
           data_dir = root / 'data'
-          asset_dir = root / 'assets' / 'characters'
-          asset_dir.mkdir(parents=True, exist_ok=True)
-          chars_path = data_dir / 'characters.json'
-          chars = json.loads(chars_path.read_text(encoding='utf-8'))
-          changed = False
-
-          for index, ch in enumerate(chars):
-              src = str(ch.get('image') or '')
-              if not src:
-                  continue
-              if src.startswith('./assets/characters/'):
-                  local = root / src[2:]
-                  if not local.is_file():
-                      raise RuntimeError(f'Missing already-local image: {src}')
-                  continue
-              if not src.startswith(('https://gametora.com/', 'https://umamusumedb.com/')):
-                  raise RuntimeError(f'Unexpected character image host: {src}')
-              ext = Path(src.split('?', 1)[0]).suffix.lower()
-              if ext not in ('.png', '.webp', '.jpg', '.jpeg'):
-                  ext = '.img'
-              target = asset_dir / f"{int(ch['id'])}{ext}"
-              if not target.exists():
-                  req = urllib.request.Request(src, headers={'User-Agent':'Mozilla/5.0 uma-exam-prep asset-localizer'})
-                  last = None
-                  for attempt in range(3):
-                      try:
-                          with urllib.request.urlopen(req, timeout=30) as response:
-                              content_type = response.headers.get('Content-Type', '')
-                              payload = response.read()
-                          if not content_type.startswith('image/') or len(payload) < 100:
-                              raise RuntimeError(f'Not a valid image ({content_type}, {len(payload)} bytes): {src}')
-                          target.write_bytes(payload)
-                          last = None
-                          break
-                      except Exception as exc:
-                          last = exc
-                          time.sleep(attempt + 1)
-                  if last:
-                      raise RuntimeError(f'Failed to download {src}: {last}')
-              ch['image'] = './assets/characters/' + target.name
-              changed = True
-              print(f'localized {index+1}/{len(chars)}: {target.name} ({target.stat().st_size} bytes)')
-
-          if changed:
-              chars_path.write_text(json.dumps(chars, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
-
           csv_path = data_dir / 'uma_skills.csv'
           if not csv_path.exists():
               url = 'https://raw.githubusercontent.com/daftuyda/UmaTools/main/public/assets/uma_skills.csv'
@@ -80,6 +33,7 @@ jobs:
                   raise RuntimeError('Downloaded skill evaluation CSV is unexpectedly small')
               csv_path.write_bytes(payload)
               print(f'localized skill evaluation CSV ({len(payload)} bytes)')
+
           skills_path = data_dir / 'skills-lite.ko.json'
           if not skills_path.exists():
               url = 'https://raw.githubusercontent.com/shiyuzi-ship-it/umamusumedb/main/public/data/skills-lite.ko.json'
@@ -127,12 +81,12 @@ jobs:
       - name: Commit localized assets
         run: |
           git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/characters.json data/uma_skills.csv data/skills-lite.ko.json assets/characters assets/vendor
+          git config user.email "41898282+users.noreply.github.com"
+          git add data/uma_skills.csv data/skills-lite.ko.json assets/vendor
           if git diff --cached --quiet; then
             echo "No asset changes to commit"
           else
-            git commit -m "Localize character images and skill evaluation data [skip ci]"
+            git commit -m "Localize skill evaluation and OCR assets [skip ci]"
             git pull --rebase origin main
             git push origin main
           fi

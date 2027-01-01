@@ -1070,7 +1070,7 @@ function renderTeamWin(){
    const total=runners.reduce((acc,r)=>{if(r){acc.w+=teamWinCount(r.wins);acc.l+=teamWinCount(r.losses)}return acc},{w:0,l:0});
    const cards=runners.map((r,j)=>{
     const idx=d*3+j,ch=r?CHARACTER_DATA.find(x=>Number(x.id)===Number(r.characterId)):null;
-    const iconPath=ch?'./assets/character-icons/'+Number(ch.id)+'.webp':'';const fallback=ch?escapeHtml(ch.image||''):'';const src=ch?'<img src="'+iconPath+'" alt="'+escapeHtml(characterDisplay(ch))+'" loading="lazy" decoding="async" onerror="if(this.dataset.fallback!==\'1\'&&'+(fallback?'true':'false')+'){this.dataset.fallback=\'1\';this.src=\''+fallback+'\'}else{this.style.display=\'none\';this.parentElement.classList.add(\'portrait-unavailable\')}">':'<div class="empty">캐릭터<br>선택</div>';
+    const iconPath=ch?'./assets/character-icons/'+Number(ch.id)+'.webp?v=20270102':'';const fallback=ch?escapeHtml(ch.image||''):'';const src=ch?'<img src="'+iconPath+'" alt="'+escapeHtml(characterDisplay(ch))+'" loading="lazy" decoding="async" onerror="if(this.dataset.fallback!==\'1\'&&'+(fallback?'true':'false')+'){this.dataset.fallback=\'1\';this.src=\''+fallback+'\'}else{this.style.display=\'none\';this.parentElement.classList.add(\'portrait-unavailable\')}">':'<div class="empty">캐릭터<br>선택</div>';
     return '<article class="team-member"><div class="member-runner-number">'+(r?'주자 '+r.number:'')+'</div><button type="button" class="team-avatar" data-team-win-pick="'+idx+'" aria-label="캐릭터 선택">'+src+'</button><div class="member-rate">'+(r?teamWinRate(teamWinCount(r.wins),teamWinCount(r.losses)):'—')+'</div><div class="member-record">'+(r?teamWinCount(r.wins)+'승 '+teamWinCount(r.losses)+'패':'미편성')+'</div>'+(r?'<div class="member-inputs"><label>승<input type="number" min="0" step="1" value="'+teamWinCount(r.wins)+'" data-team-runner="'+escapeHtml(r.id)+'" data-team-runner-field="wins"></label><label>패<input type="number" min="0" step="1" value="'+teamWinCount(r.losses)+'" data-team-runner="'+escapeHtml(r.id)+'" data-team-runner-field="losses"></label></div>':'')+'</article>';
    }).join('');
    return '<section class="team-distance"><h3>'+distance+'</h3><div class="team-distance-entries">'+cards+'</div><div class="distance-total"><small class="distance-total-label">거리 합산 승률</small><strong>'+teamWinRate(total.w,total.l)+'</strong><small>'+total.w+'승 '+total.l+'패</small></div></section>';
@@ -1126,7 +1126,7 @@ async function teamPhotoIconHash(ch){
   const finish=()=>{try{const c=document.createElement('canvas');c.width=96;c.height=96;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,96,96);resolve(teamPhotoDhash(c))}catch(e){resolve(null)}};
   img.onload=finish;
   img.onerror=()=>{if(!fallback&&ch.image){fallback=true;img.src=ch.image}else resolve(null)};
-  img.src='./assets/character-icons/'+id+'.webp';
+  img.src='./assets/character-icons/'+id+'.webp?v=20270102';
  });
  teamPhotoPortraitCache.set(id,promise);return promise;
 }
@@ -2715,7 +2715,7 @@ function applyFactorCompareSkillIcons(){
   img.onload=()=>{img.hidden=false;img.style.visibility="visible";};
   img.onerror=()=>{img.hidden=true;img.style.display="none";img.removeAttribute('src');};
   if(id){
-   const src='./assets/skill-icons/'+id+'.webp';
+   const src='./assets/skill-icons/'+id+'.webp?v=20270102';
    if(img.getAttribute('src')!==src){
     img.hidden=false;img.style.visibility='hidden';img.loading='eager';img.src=src;
    }else if(img.complete&&img.naturalWidth>0){

@@ -538,10 +538,24 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
 #teamWinPanel .team-distance h3{text-align:center;margin:0 0 8px;padding:7px 2px;border-radius:6px;background:linear-gradient(90deg,#17628b,#2388ae);color:#fff;font-size:clamp(10px,2.4vw,14px);text-shadow:0 1px 2px #00334c}
 #teamWinPanel .team-member{text-align:center;padding:7px 1px 9px;border-bottom:1px solid #a8cbd9}
 #teamWinPanel .team-member:last-of-type{border-bottom:0}
-#teamWinPanel .team-avatar{position:relative;display:flex;width:100%;max-width:94px;aspect-ratio:1;margin:0 auto 5px;align-items:center;justify-content:center;overflow:hidden;border:3px solid #f7fdff;border-radius:10px;background:linear-gradient(145deg,#d5eaf3,#fff);box-shadow:0 2px 6px #174b6538;cursor:pointer}
-#teamWinPanel .team-avatar:after{content:"변경";position:absolute;right:2px;bottom:2px;padding:2px 5px;border-radius:4px;background:#075078df;color:#fff;font-size:9px;font-weight:800}
-#teamWinPanel .team-avatar img{width:100%;height:100%;object-fit:contain}
-#teamWinPanel .team-avatar .empty{height:100%;width:100%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#36718c;background:repeating-linear-gradient(135deg,#e7f3f8,#e7f3f8 7px,#dcecf3 7px,#dcecf3 14px)}
+#teamWinPanel .team-avatar{position:relative;display:flex;width:100%;max-width:94px;aspect-ratio:1;margin:0 auto 5px;align-items:center;justify-content:center;overflow:hidden;border:4px solid #f3d66f;border-radius:50% 50% 42% 42%;background:radial-gradient(circle at 45% 35%,#fff,#f5e9b8 72%,#d7ae45);box-shadow:0 2px 5px #8c682c66,inset 0 0 0 2px #fff8;cursor:pointer}
+#teamWinPanel .team-avatar:after{content:"＋";position:absolute;right:0;bottom:0;padding:1px 5px;border-radius:50%;background:#fff;color:#188d49;border:2px solid #d9b84d;font-size:12px;font-weight:900}
+#teamWinPanel .team-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+#teamWinPanel .team-avatar .empty{height:100%;width:100%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#987b38;background:radial-gradient(circle,#fff9dc,#f3d87b)}
+#teamWinPanel .team-distance h3{background:linear-gradient(110deg,#5cbf08,#8cdb24 78%,#65c80b);color:#fff;font-size:clamp(12px,2.7vw,17px);padding:8px 2px}
+#teamWinPanel .team-member{position:relative}
+#teamWinPanel .team-member:not(:last-of-type):after{content:"";display:block;width:0;height:0;margin:7px auto 0;border-left:8px solid transparent;border-right:8px solid transparent;border-top:10px solid #a98c6c;filter:drop-shadow(0 1px 0 #fff)}
+#teamWinPanel .member-runner-number{font-size:9px;color:#8a6a31;font-weight:900;margin-bottom:2px}
+#teamCharacterPickerModal .team-picker-actions{padding:10px 14px;background:#e3f2f8;border-top:1px solid #b7d2df;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+#teamCharacterPickerModal .team-picker-actions button{border:1px solid #a9c7d4;border-radius:8px;padding:9px 13px;background:#fff;color:#17465d;font-weight:800}
+#teamCharacterPickerModal .team-picker-actions .primary{background:#168b45;color:white;border-color:#168b45}
+#teamCharacterPickerModal .team-runner-card{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #b5d0dc;border-radius:10px;background:#fff;color:#163e53;text-align:left;cursor:pointer}
+#teamCharacterPickerModal .team-runner-card strong{display:block;font-size:14px}
+#teamCharacterPickerModal .team-runner-card small{display:block;color:#668493;font-size:11px;margin-top:4px}
+#teamCharacterPickerModal .team-runner-card .runner-no{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#f8e7a9;color:#76591f;font-weight:900;font-size:18px;flex:none}
+#teamCharacterPickerModal .team-runner-list{display:grid;gap:8px;padding:12px;overflow:auto;align-content:start}
+#teamCharacterPickerModal .team-picker-grid{flex:1}
+#teamCharacterPickerModal .team-picker-actions[hidden]{display:none}
 #teamWinPanel .member-rate{font-weight:900;color:#075078;font-size:clamp(12px,2.7vw,17px);font-variant-numeric:tabular-nums;white-space:nowrap}
 #teamWinPanel .member-record{font-size:clamp(9px,2vw,11px);color:#456879;white-space:nowrap;font-weight:700}
 #teamWinPanel .member-inputs{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin-top:6px}
@@ -623,6 +637,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
   <div class="team-picker-head"><div><h2 id="teamCharacterPickerTitle">출전 캐릭터 선택</h2><p>보유 여부와 관계없이 등록된 캐릭터를 선택할 수 있습니다.</p></div><button type="button" class="btn" onclick="closeTeamCharacterPicker()">닫기</button></div>
   <div class="team-picker-search"><input id="teamCharacterSearch" type="search" autocomplete="off" placeholder="캐릭터 또는 의상 검색" aria-label="캐릭터 또는 의상 검색"></div>
   <div id="teamCharacterPickerGrid" class="team-picker-grid"></div>
+  <div id="teamPickerActions" class="team-picker-actions" hidden></div>
  </div>
 </div>
 <section id="home" class="tab">
@@ -760,54 +775,32 @@ function normalizeFactorType(value){const key=String(value??'').trim().toLowerCa
 /* Team Stadium win-rate data */
 const TEAM_WIN_KEY='prep_teamWinStats_v1';
 const TEAM_WIN_DISTANCES=['단거리','마일','중거리','장거리','더트'];
-const teamWinEmpty=()=>({total:{wins:0,losses:0},last:{wins:0,losses:0},members:Array.from({length:15},()=>({wins:0,losses:0,lastWins:0,lastLosses:0,image:'',characterId:null}))});
-let teamWinData=teamWinEmpty(),teamWinPickingIndex=null;
-try{const raw=JSON.parse(localStorage.getItem(TEAM_WIN_KEY)||'null');if(raw){teamWinData={...teamWinEmpty(),...raw,total:{...teamWinEmpty().total,...raw.total},last:{...teamWinEmpty().last,...raw.last},members:Array.from({length:15},(_,i)=>({...teamWinEmpty().members[i],...(raw.members?.[i]||{})}))}}}catch(e){}
+const teamWinEmpty=()=>({total:{wins:0,losses:0},last:{wins:0,losses:0},members:Array.from({length:15},()=>({runnerId:null})),runners:{}});
+let teamWinData=teamWinEmpty(),teamWinPickingIndex=null,teamPickerCharacterId=null,teamPickerStage='characters';
 const teamWinCount=v=>Math.max(0,Math.floor(Number(v)||0));
+try{const raw=JSON.parse(localStorage.getItem(TEAM_WIN_KEY)||'null');if(raw){teamWinData={...teamWinEmpty(),...raw,total:{...teamWinEmpty().total,...raw.total},last:{...teamWinEmpty().last,...raw.last},members:Array.from({length:15},(_,i)=>({...teamWinEmpty().members[i],...(raw.members?.[i]||{})})),runners:{...(raw.runners||{})}};teamWinData.members.forEach((m,i)=>{if(!m.runnerId&&m.characterId){const charId=Number(m.characterId),n=Object.values(teamWinData.runners).filter(x=>Number(x.characterId)===charId).length+1,id='tw-'+charId+'-'+n+'-'+i;teamWinData.runners[id]={id,characterId:charId,number:n,wins:teamWinCount(m.wins),losses:teamWinCount(m.losses),lastWins:teamWinCount(m.lastWins),lastLosses:teamWinCount(m.lastLosses)};m.runnerId=id}})}}catch(e){}
 const teamWinRate=(w,l)=>w+l?(w/(w+l)*100).toFixed(1)+'%':'—';
-function saveTeamWin(){try{localStorage.setItem(TEAM_WIN_KEY,JSON.stringify(teamWinData))}catch(e){alert('저장 공간이 부족합니다.')}} 
+function teamRunnerForSlot(index){const id=teamWinData.members[index]?.runnerId;return id?teamWinData.runners[id]||null:null}
+function teamRunnersForCharacter(characterId){return Object.values(teamWinData.runners).filter(r=>Number(r.characterId)===Number(characterId)).sort((a,b)=>a.number-b.number)}
+function saveTeamWin(){try{localStorage.setItem(TEAM_WIN_KEY,JSON.stringify(teamWinData))}catch(e){alert('저장 공간이 부족합니다.')}}
+function createTeamRunner(characterId){const list=teamRunnersForCharacter(characterId),number=list.reduce((n,r)=>Math.max(n,Number(r.number)||0),0)+1,id='tw-'+characterId+'-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,6);const runner={id,characterId:Number(characterId),number,wins:0,losses:0,lastWins:0,lastLosses:0};teamWinData.runners[id]=runner;return runner}
+function assignTeamRunner(index,runnerId){teamWinData.members[index]={runnerId};saveTeamWin();closeTeamCharacterPicker();renderTeamWin()}
 function renderTeamWin(){
- const tw=teamWinData.total,tl=teamWinData.last;
- $('teamTotalRate').textContent=teamWinRate(teamWinCount(tw.wins),teamWinCount(tw.losses));
- $('teamTotalRecord').textContent=teamWinCount(tw.wins)+'승 '+teamWinCount(tw.losses)+'패';
- $('teamLastRate').textContent=teamWinRate(teamWinCount(tl.wins),teamWinCount(tl.losses));
- $('teamLastRecord').textContent=teamWinCount(tl.wins)+'승 '+teamWinCount(tl.losses)+'패';
- $('teamTotalWins').value=tw.wins;$('teamTotalLosses').value=tw.losses;$('teamLastWins').value=tl.wins;$('teamLastLosses').value=tl.losses;
- $('teamWinDistances').innerHTML=TEAM_WIN_DISTANCES.map((distance,d)=>{
-  const group=teamWinData.members.slice(d*3,d*3+3);
-  const total=group.reduce((a,m)=>{a.w+=teamWinCount(m.wins);a.l+=teamWinCount(m.losses);return a},{w:0,l:0});
-  return '<section class="team-distance"><h3>'+distance+'</h3>'+group.map((m,j)=>{
-   const idx=d*3+j,ch=m.characterId?CHARACTER_DATA.find(x=>Number(x.id)===Number(m.characterId)):null;
-   const src=ch?.image?'<img src="'+escapeHtml(imageProxy(ch.image))+'" alt="'+escapeHtml(characterDisplay(ch))+'">':m.image?'<img src="'+m.image+'" alt="캐릭터 초상화">':'<div class="empty">캐릭터<br>선택</div>';
-   return '<article class="team-member"><button type="button" class="team-avatar" data-team-win-pick="'+idx+'" aria-label="캐릭터 선택">'+src+'</button><div class="member-rate">'+teamWinRate(teamWinCount(m.wins),teamWinCount(m.losses))+'</div><div class="member-record">'+teamWinCount(m.wins)+'승 '+teamWinCount(m.losses)+'패</div><div class="member-inputs"><label>승<input type="number" min="0" step="1" value="'+m.wins+'" data-team-win-member="'+idx+'" data-team-win-field="wins"></label><label>패<input type="number" min="0" step="1" value="'+m.losses+'" data-team-win-member="'+idx+'" data-team-win-field="losses"></label></div></article>';
-  }).join('')+'<div class="distance-total"><strong>'+teamWinRate(total.w,total.l)+'</strong><small>'+total.w+'승 '+total.l+'패</small></div></section>';
- }).join('');
+ const tw=teamWinData.total,tl=teamWinData.last;$('teamTotalRate').textContent=teamWinRate(teamWinCount(tw.wins),teamWinCount(tw.losses));$('teamTotalRecord').textContent=teamWinCount(tw.wins)+'승 '+teamWinCount(tw.losses)+'패';$('teamLastRate').textContent=teamWinRate(teamWinCount(tl.wins),teamWinCount(tl.losses));$('teamLastRecord').textContent=teamWinCount(tl.wins)+'승 '+teamWinCount(tl.losses)+'패';$('teamTotalWins').value=tw.wins;$('teamTotalLosses').value=tw.losses;$('teamLastWins').value=tl.wins;$('teamLastLosses').value=tl.losses;
+ $('teamWinDistances').innerHTML=TEAM_WIN_DISTANCES.map((distance,d)=>{const runners=teamWinData.members.slice(d*3,d*3+3).map((m,j)=>teamRunnerForSlot(d*3+j)),total=runners.reduce((a,m)=>{if(m){a.w+=teamWinCount(m.wins);a.l+=teamWinCount(m.losses)}return a},{w:0,l:0});return '<section class="team-distance"><h3>'+distance+'</h3>'+runners.map((r,j)=>{const idx=d*3+j,ch=r?CHARACTER_DATA.find(x=>Number(x.id)===Number(r.characterId)):null,src=ch?.image?'<img src="'+escapeHtml(imageProxy(ch.image))+'" alt="'+escapeHtml(characterDisplay(ch))+'">':'<div class="empty">캐릭터<br>선택</div>';return '<article class="team-member"><div class="member-runner-number">'+(r?'주자 '+r.number:'')+'</div><button type="button" class="team-avatar" data-team-win-pick="'+idx+'" aria-label="캐릭터 선택">'+src+'</button><div class="member-rate">'+(r?teamWinRate(teamWinCount(r.wins),teamWinCount(r.losses)):'—')+'</div><div class="member-record">'+(r?teamWinCount(r.wins)+'승 '+teamWinCount(r.losses)+'패':'미편성')+'</div>'+(r?'<div class="member-inputs"><label>승<input type="number" min="0" step="1" value="'+r.wins+'" data-team-runner="'+escapeHtml(r.id)+'" data-team-runner-field="wins"></label><label>패<input type="number" min="0" step="1" value="'+r.losses+'" data-team-runner="'+escapeHtml(r.id)+'" data-team-runner-field="losses"></label></div>':'')+'</article>'}).join('')+'<div class="distance-total"><strong>'+teamWinRate(total.w,total.l)+'</strong><small>'+total.w+'승 '+total.l+'패</small></div></section>'}).join('');
 }
-function openTeamCharacterPicker(index){
- teamWinPickingIndex=Number(index);
- const modal=$('teamCharacterPickerModal');if(!modal)return;
- modal.classList.add('open');
- const search=$('teamCharacterSearch');if(search){search.value='';renderTeamCharacterPicker();search.focus()}
-}
-function closeTeamCharacterPicker(){$('teamCharacterPickerModal')?.classList.remove('open');teamWinPickingIndex=null}
-function renderTeamCharacterPicker(){
- const host=$('teamCharacterPickerGrid');if(!host)return;
- const q=String($('teamCharacterSearch')?.value||'').trim().toLocaleLowerCase();
- const selected=Number(teamWinData.members[teamWinPickingIndex]?.characterId||0);
- const items=uniqueCharacterRoster().filter(ch=>[ch.name,characterOutfitLabel(ch)].some(v=>String(v||'').toLocaleLowerCase().includes(q)));
- host.innerHTML=items.map(ch=>'<button type="button" class="team-picker-card '+(Number(ch.id)===selected?'selected':'')+'" data-team-character-id="'+Number(ch.id)+'">'+(ch.image?'<img src="'+escapeHtml(imageProxy(ch.image))+'" alt="" loading="lazy">':'<div class="owned-character-noimage">이미지 없음</div>')+'<strong>'+escapeHtml(ch.name)+'</strong><small>'+escapeHtml(characterOutfitLabel(ch)||'기본 승부복')+'</small>'+(ch.krReleased===false?'<small>한섭 미출시</small>':'')+'</button>').join('')||'<div style="grid-column:1/-1;text-align:center;padding:24px;color:#557386">검색 결과가 없습니다.</div>';
-}
-$('teamCharacterPickerGrid').addEventListener('click',e=>{
- const button=e.target.closest('[data-team-character-id]');if(!button||teamWinPickingIndex===null)return;
- const member=teamWinData.members[teamWinPickingIndex];member.characterId=Number(button.dataset.teamCharacterId);member.image='';saveTeamWin();closeTeamCharacterPicker();renderTeamWin();
-});
+function openTeamCharacterPicker(index){teamWinPickingIndex=Number(index);teamPickerCharacterId=null;teamPickerStage='characters';const modal=$('teamCharacterPickerModal');if(!modal)return;modal.classList.add('open');$('teamCharacterPickerTitle').textContent='출전 캐릭터 선택';const search=$('teamCharacterSearch');if(search){search.value='';search.placeholder='캐릭터 또는 의상 검색';renderTeamCharacterPicker();search.focus()}}
+function closeTeamCharacterPicker(){$('teamCharacterPickerModal')?.classList.remove('open');teamWinPickingIndex=null;teamPickerCharacterId=null}
+function showTeamPickerActions(){const host=$('teamPickerActions');host.hidden=false;if(teamPickerStage==='same')host.innerHTML='<button type="button" data-team-picker-action="back">취소</button><button type="button" class="primary" data-team-picker-action="roster">주자 교체</button>';else if(teamPickerStage==='runners')host.innerHTML='<button type="button" data-team-picker-action="back">캐릭터 목록</button><button type="button" class="primary" data-team-picker-action="new">새 주자 등록</button>';else host.hidden=true}
+function renderTeamCharacterPicker(){const host=$('teamCharacterPickerGrid'),actions=$('teamPickerActions');if(!host)return;const q=String($('teamCharacterSearch')?.value||'').trim().toLocaleLowerCase(),current=teamRunnerForSlot(teamWinPickingIndex),items=uniqueCharacterRoster().filter(ch=>[ch.name,characterOutfitLabel(ch)].some(v=>String(v||'').toLocaleLowerCase().includes(q)));host.className='team-picker-grid';host.innerHTML=items.map(ch=>'<button type="button" class="team-picker-card '+(Number(ch.id)===Number(current?.characterId)?'selected':'')+'" data-team-character-id="'+Number(ch.id)+'">'+(ch.image?'<img src="'+escapeHtml(imageProxy(ch.image))+'" alt="" loading="lazy">':'<div class="owned-character-noimage">이미지 없음</div>')+'<strong>'+escapeHtml(ch.name)+'</strong><small>'+escapeHtml(characterOutfitLabel(ch)||'기본 승부복')+'</small>'+(ch.krReleased===false?'<small>한섭 미출시</small>':'')+'</button>').join('')||'<div style="grid-column:1/-1;text-align:center;padding:24px;color:#557386">검색 결과가 없습니다.</div>';$('teamCharacterPickerTitle').textContent='출전 캐릭터 선택';$('teamCharacterSearch').style.display='';actions.hidden=true}
+function renderTeamRunnerList(characterId){teamPickerCharacterId=Number(characterId);teamPickerStage='runners';const ch=CHARACTER_DATA.find(x=>Number(x.id)===Number(characterId)),host=$('teamCharacterPickerGrid');$('teamCharacterPickerTitle').textContent=(ch?characterDisplay(ch):'캐릭터')+' · 주자 리스트';$('teamCharacterSearch').style.display='none';const list=teamRunnersForCharacter(characterId),active=teamRunnerForSlot(teamWinPickingIndex);host.className='team-runner-list';host.innerHTML=list.map(r=>'<button type="button" class="team-runner-card" data-team-runner-pick="'+escapeHtml(r.id)+'"><span class="runner-no">'+r.number+'</span><span><strong>주자 '+r.number+(active?.id===r.id?' · 현재 편성':'')+'</strong><small>'+teamWinRate(r.wins,r.losses)+'　'+r.wins+'승 '+r.losses+'패'+(r.lastWins+r.lastLosses?' · 최근 '+r.lastWins+'승 '+r.lastLosses+'패':'')+'</small></span></button>').join('')||'<div style="padding:24px;text-align:center;color:#557386">등록된 주자가 없습니다.</div>';showTeamPickerActions()}
+$('teamCharacterPickerGrid').addEventListener('click',e=>{const runnerButton=e.target.closest('[data-team-runner-pick]');if(runnerButton&&teamWinPickingIndex!==null){assignTeamRunner(teamWinPickingIndex,runnerButton.dataset.teamRunnerPick);return}const button=e.target.closest('[data-team-character-id]');if(!button||teamWinPickingIndex===null)return;const id=Number(button.dataset.teamCharacterId),current=teamRunnerForSlot(teamWinPickingIndex);if(current&&Number(current.characterId)===id){teamPickerCharacterId=id;teamPickerStage='same';showTeamPickerActions();return}const list=teamRunnersForCharacter(id);if(!list.length){const runner=createTeamRunner(id);assignTeamRunner(teamWinPickingIndex,runner.id)}else renderTeamRunnerList(id)});
+$('teamPickerActions').addEventListener('click',e=>{const action=e.target.closest('[data-team-picker-action]')?.dataset.teamPickerAction;if(!action)return;if(action==='back'){if(teamPickerStage==='runners'){$('teamCharacterSearch').style.display='';$('teamCharacterSearch').value='';renderTeamCharacterPicker()}else renderTeamCharacterPicker();return}if(action==='roster'){renderTeamRunnerList(teamPickerCharacterId);return}if(action==='new'){const runner=createTeamRunner(teamPickerCharacterId);assignTeamRunner(teamWinPickingIndex,runner.id)}});
 $('teamCharacterSearch').addEventListener('input',renderTeamCharacterPicker);
 $('teamCharacterPickerModal').addEventListener('click',e=>{if(e.target.id==='teamCharacterPickerModal')closeTeamCharacterPicker()});
-['teamTotalWins','teamTotalLosses','teamLastWins','teamLastLosses'].forEach(id=>$(id).addEventListener('change',e=>{const last=id.startsWith('teamLast'),field=id.endsWith('Wins')?'wins':'losses';teamWinData[last?'last':'total'][field]=teamWinCount(e.target.value);if(last&&teamWinData.last.wins+teamWinData.last.losses>100){teamWinData.last[field]=Math.max(0,100-teamWinData.last[field==='wins'?'losses':'wins']);}saveTeamWin();renderTeamWin()}));
+['teamTotalWins','teamTotalLosses','teamLastWins','teamLastLosses'].forEach(id=>$(id).addEventListener('change',e=>{const last=id.startsWith('teamLast'),field=id.endsWith('Wins')?'wins':'losses';teamWinData[last?'last':'total'][field]=teamWinCount(e.target.value);if(last&&teamWinData.last.wins+teamWinData.last.losses>100)teamWinData.last[field]=Math.max(0,100-teamWinData.last[field==='wins'?'losses':'wins']);saveTeamWin();renderTeamWin()}));
 $('teamWinDistances').addEventListener('click',e=>{const button=e.target.closest('[data-team-win-pick]');if(button)openTeamCharacterPicker(button.dataset.teamWinPick)});
-$('teamWinDistances').addEventListener('change',e=>{
- const input=e.target.closest('input[data-team-win-member]');if(input){const m=teamWinData.members[Number(input.dataset.teamWinMember)];m[input.dataset.teamWinField]=teamWinCount(input.value);saveTeamWin();renderTeamWin()}
-});
+$('teamWinDistances').addEventListener('change',e=>{const input=e.target.closest('input[data-team-runner]');if(input){const runner=teamWinData.runners[input.dataset.teamRunner];if(runner){runner[input.dataset.teamRunnerField]=teamWinCount(input.value);saveTeamWin();renderTeamWin()}}});
 renderTeamWin();
 
 function showTab(id){if(!document.getElementById(id)||!document.getElementById(id).classList.contains('tab'))id='home';document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('hidden',x.id!==id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));try{localStorage.setItem('prep_activeTab',id);sessionStorage.setItem('prep_activeTab',id)}catch(e){}}

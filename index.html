@@ -574,19 +574,19 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
 #teamWinPanel .distance-total small{font-size:9px;color:#e0f3fb}
 #teamWinPanel .team-note{font-size:11px;color:#d2eaf5;margin:12px 2px 0;line-height:1.5}
 #teamWinPanel .team-edit-hint{color:#ffe18a;font-weight:800}
-#teamCharacterPickerModal{display:none;position:fixed;inset:0;z-index:10020;background:#061b2bd9;padding:14px}
+#teamCharacterPickerModal{display:none;position:fixed;inset:0;z-index:10020;background:#061b2bd9;padding:calc(12px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));box-sizing:border-box}
 #teamCharacterPickerModal.open{display:flex;align-items:center;justify-content:center}
-#teamCharacterPickerModal .team-picker-panel{width:min(900px,100%);height:min(90vh,820px);display:flex;flex-direction:column;overflow:hidden;border:2px solid #74b7d2;border-radius:15px;background:#eaf5fa;box-shadow:0 20px 70px #001421aa}
-#teamCharacterPickerModal .team-picker-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;background:linear-gradient(90deg,#0b3c5c,#176f91);color:#fff}
+#teamCharacterPickerModal .team-picker-panel{box-sizing:border-box;width:min(900px,100%);height:min(90dvh,820px);max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden;border:2px solid #74b7d2;border-radius:15px;background:#eaf5fa;box-shadow:0 20px 70px #001421aa}
+#teamCharacterPickerModal .team-picker-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;background:linear-gradient(90deg,#0b3c5c,#176f91);color:#fff;flex:0 0 auto;min-width:0}
 #teamCharacterPickerModal .team-picker-head h2{margin:0;font-size:18px}
 #teamCharacterPickerModal .team-picker-head p{margin:4px 0 0;color:#c8e8f4;font-size:11px}
-#teamCharacterPickerModal .team-picker-search{padding:10px 14px;background:#d9edf5;border-bottom:1px solid #a8cbd9}
+#teamCharacterPickerModal .team-picker-search{padding:10px 14px;background:#d9edf5;border-bottom:1px solid #a8cbd9;flex:0 0 auto;min-width:0}
 #teamCharacterPickerModal .team-picker-search input{width:100%;padding:10px;border:1px solid #9abfd0;border-radius:7px;font:inherit}
-#teamCharacterPickerModal .team-picker-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px;overflow:auto;align-content:start;padding:12px}
-#teamCharacterPickerModal .team-picker-card{min-width:0;padding:7px 5px;border:1px solid #b5d0dc;border-radius:9px;background:#fff;color:#163e53;text-align:center;cursor:pointer}
+#teamCharacterPickerModal .team-picker-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;align-content:start;padding:12px;flex:1 1 0;min-width:0;min-height:0}
+#teamCharacterPickerModal .team-picker-card{box-sizing:border-box;display:flex;flex-direction:column;align-items:stretch;gap:4px;min-width:0;min-height:0;padding:7px 5px;border:1px solid #b5d0dc;border-radius:9px;background:#fff;color:#163e53;text-align:center;cursor:pointer}
 #teamCharacterPickerModal .team-picker-card:active{transform:scale(.98)}
 #teamCharacterPickerModal .team-picker-card.selected{border:2px solid #e0a92d;background:#fff8dc;padding:6px}
-@media(max-width:560px){#teamWinPanel .team-distance-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}#teamWinPanel .team-distance{padding:4px 2px}#teamWinPanel .team-member{padding:5px 0}#teamWinPanel .team-stat-card{padding:9px}#teamWinPanel .team-inputs{gap:3px}#teamWinPanel .member-inputs{gap:2px}#teamWinPanel .member-inputs input{padding:4px 0;font-size:9px}#teamCharacterPickerModal{padding:0}#teamCharacterPickerModal .team-picker-panel{height:100dvh;border-radius:0}}
+@media(max-width:560px){#teamWinPanel .team-distance-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}#teamWinPanel .team-distance{padding:4px 2px}#teamWinPanel .team-member{padding:5px 0}#teamWinPanel .team-stat-card{padding:9px}#teamWinPanel .team-inputs{gap:3px}#teamWinPanel .member-inputs{gap:2px}#teamWinPanel .member-inputs input{padding:4px 0;font-size:9px}#teamCharacterPickerModal .team-picker-panel{width:100%;height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));border-radius:0}}
 
 
 
@@ -671,7 +671,7 @@ input[type=checkbox]{accent-color:#9bd43b}
 #teamCharacterPickerModal .team-picker-card{padding:4px 3px!important}
 
 
-/* Final character image safeguard: never stretch source artwork to fill a frame. */
+/* Character artwork: preserve each source image's intrinsic proportions. */
 img.character-art,
 img.fixed-parent-image,
 img.trainee-portrait,
@@ -683,42 +683,46 @@ img.fc-recommend-portrait,
 #teamWinPanel img.team-character-art,
 #teamCharacterPickerModal img.team-picker-art,
 .blueprint-root-portrait img{
- width:auto!important;
- height:auto!important;
- max-width:100%!important;
- max-height:100%!important;
- aspect-ratio:auto!important;
- object-fit:contain!important;
- object-position:center!important;
- flex:0 0 auto!important;
- align-self:center!important;
+ display:block;
+ width:auto;
+ height:auto;
+ max-width:100%;
+ max-height:100%;
+ aspect-ratio:auto;
+ object-fit:contain;
+ object-position:center;
+ flex:0 0 auto;
+ align-self:center;
 }
 #teamWinPanel .team-avatar-frame,
 #teamCharacterPickerModal .team-picker-image-frame{
- display:flex!important;
- align-items:center!important;
- justify-content:center!important;
- min-width:0!important;
- overflow:hidden!important;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ min-width:0;
+ overflow:hidden;
 }
+#teamWinPanel .team-avatar-frame{width:100%;height:100%}
+#teamCharacterPickerModal .team-picker-image-frame{width:100%;height:88px;flex:0 0 88px}
+
 #teamWinPanel .team-avatar-frame{width:100%!important;height:100%!important}
 #teamCharacterPickerModal .team-picker-image-frame{width:100%!important;height:88px!important}
 
 </style>
 <style>
  .fc-character-picker-item.selected{border:2px solid #1d9bf0;background:#eff8ff;padding:6px}
-.fc-modal{display:none;position:fixed;inset:0;z-index:10000;background:rgba(12,24,36,.72);padding:14px}.fc-modal.open{display:flex;align-items:center;justify-content:center}.fc-modal-panel{width:min(1200px,100%);height:min(92vh,900px);background:#fff;border-radius:18px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 80px rgba(0,0,0,.3)}.fc-modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);flex:none}.fc-modal-head h2{font-size:18px;margin:0}.fc-modal-head p{font-size:12px;color:var(--muted);margin:3px 0 0}.fc-modal-body{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(340px,.9fr);gap:14px;padding:14px;min-height:0;flex:1}.fc-gallery{overflow:auto;min-width:0;background:#eef3f7;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:12px;align-items:center}.fc-photo{margin:0;width:100%;text-align:center}.fc-photo figcaption{font-size:12px;color:#536471;margin-bottom:6px}.fc-photo img{display:block;max-width:100%;height:auto;max-height:65vh;object-fit:contain;margin:auto;background:#fff;border-radius:8px}.fc-record-panel{overflow:auto;min-width:0;padding:2px 4px}.fc-record{position:relative;border:1px solid var(--line);border-radius:10px;padding:9px 32px 8px 10px;margin:8px 0;background:#fff}.fc-record.needs-review{border-color:#e5b95b;background:#fffaf0}.fc-edit-fields{display:flex;gap:6px}.fc-edit-fields input{flex:1;min-width:0}.fc-edit-fields select{width:88px;min-width:88px}.fc-record-display{display:flex;align-items:center;gap:8px}.fc-record-display strong{flex:1;min-width:0;overflow-wrap:anywhere}.fc-record-display span{white-space:nowrap;font-weight:800}.fc-record small{display:block;font-size:10px;color:#8a6a27;margin-top:4px}.fc-record .fc-match-label{color:#39825b}.fc-remove{position:absolute;right:7px;top:7px;border:0;background:transparent;color:#788896;font-size:20px;cursor:pointer}.fc-summary-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line)}body.fc-modal-open{overflow:hidden}@media(max-width:720px){.fc-modal{padding:0}.fc-modal-panel{width:100%;height:100dvh;border-radius:0}.fc-modal-head{padding:10px 12px}.fc-modal-body{grid-template-columns:1fr;grid-template-rows:minmax(170px,.8fr) minmax(0,1.2fr);gap:8px;padding:8px}.fc-gallery{min-height:0;flex-direction:row;align-items:flex-start}.fc-photo{flex:0 0 92%;width:92%}.fc-photo img{max-height:36vh}.fc-record-panel{min-height:0}}
+.fc-modal{display:none;position:fixed;inset:0;z-index:10000;background:rgba(12,24,36,.72);padding:14px}.fc-modal.open{display:flex;align-items:center;justify-content:center}.fc-modal-panel{box-sizing:border-box;width:min(1200px,100%);height:min(92dvh,900px);max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));min-width:0;min-height:0;background:#fff;border-radius:18px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 80px rgba(0,0,0,.3)}.fc-modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);flex:0 0 auto;min-width:0}.fc-modal-head h2{font-size:18px;margin:0}.fc-modal-head p{font-size:12px;color:var(--muted);margin:3px 0 0}.fc-modal-body{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:14px;padding:14px;min-width:0;min-height:0;flex:1 1 0;overflow:auto}.fc-gallery{overflow:auto;min-width:0;background:#eef3f7;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:12px;align-items:center}.fc-photo{margin:0;width:100%;text-align:center}.fc-photo figcaption{font-size:12px;color:#536471;margin-bottom:6px}.fc-photo img{display:block;max-width:100%;height:auto;max-height:65vh;object-fit:contain;margin:auto;background:#fff;border-radius:8px}.fc-record-panel{overflow:auto;min-width:0;padding:2px 4px}.fc-record{position:relative;border:1px solid var(--line);border-radius:10px;padding:9px 32px 8px 10px;margin:8px 0;background:#fff}.fc-record.needs-review{border-color:#e5b95b;background:#fffaf0}.fc-edit-fields{display:flex;gap:6px}.fc-edit-fields input{flex:1;min-width:0}.fc-edit-fields select{width:88px;min-width:88px}.fc-record-display{display:flex;align-items:center;gap:8px}.fc-record-display strong{flex:1;min-width:0;overflow-wrap:anywhere}.fc-record-display span{white-space:nowrap;font-weight:800}.fc-record small{display:block;font-size:10px;color:#8a6a27;margin-top:4px}.fc-record .fc-match-label{color:#39825b}.fc-remove{position:absolute;right:7px;top:7px;border:0;background:transparent;color:#788896;font-size:20px;cursor:pointer}.fc-summary-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line)}body.fc-modal-open{overflow:hidden}@media(max-width:720px){.fc-modal{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}.fc-modal-panel{width:100%;height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));border-radius:0}.fc-modal-head{padding:10px 12px}.fc-modal-body{grid-template-columns:1fr;grid-template-rows:minmax(170px,.8fr) minmax(0,1.2fr);gap:8px;padding:8px}.fc-gallery{min-height:0;flex-direction:row;align-items:flex-start}.fc-photo{flex:0 0 92%;width:92%}.fc-photo img{max-height:36vh}.fc-record-panel{min-height:0}}
 </style><style>
-.fc-detail-panel{width:min(1000px,100%);height:min(92vh,900px);background:#fff;border-radius:18px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 80px rgba(0,0,0,.3)}
-.fc-detail-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line);flex:none}
+.fc-detail-panel{box-sizing:border-box;width:min(1000px,100%);height:min(92dvh,900px);max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));min-width:0;min-height:0;background:#fff;border-radius:18px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 80px rgba(0,0,0,.3)}
+.fc-detail-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line);flex:0 0 auto;min-width:0}
 .fc-detail-character{display:flex;align-items:center;gap:14px;min-width:0}.fc-detail-character h2{font-size:18px;margin:0}.fc-detail-character p{font-size:12px;color:var(--muted);margin:4px 0 0}.fc-slot-character-empty{width:76px;height:76px;display:flex;align-items:center;justify-content:center;background:#f1f6fa;border:1px dashed #cbd8e2;border-radius:10px;color:#8796a3;font-size:11px}
  .fc-detail-portrait{width:76px;height:76px;flex:none;border-radius:12px;overflow:hidden;background:#f1f6fa;border:1px solid #dce7ef;display:flex;align-items:center;justify-content:center}.fc-detail-no-image{font-size:11px;color:#8796a3;text-align:center}
-.fc-detail-list-wrap{padding:14px 18px;overflow:auto;min-height:0;flex:1;background:#f6f8fa}
+.fc-detail-list-wrap{box-sizing:border-box;padding:14px 18px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;min-width:0;min-height:0;flex:1 1 0;background:#f6f8fa}
 .fc-detail-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 10px}
 .fc-detail-factor{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;min-height:42px;padding:8px 12px;border:1px solid #dfe6ec;border-radius:7px;background:#fff}
 .fc-detail-factor-name{min-width:0;text-align:left;overflow-wrap:anywhere;font-size:13px;color:#263746}
 .fc-detail-factor-stars{flex:none;text-align:right;white-space:nowrap;font-size:14px;letter-spacing:1px;color:#d99a23;font-weight:800}
-@media(max-width:600px){.fc-detail-panel{width:100%;height:100dvh;border-radius:0}.fc-detail-head{padding:10px 12px}.fc-detail-portrait{width:60px;height:60px}.fc-detail-list-wrap{padding:8px}.fc-detail-list{gap:5px}.fc-detail-factor{padding:7px 8px;min-height:40px}.fc-detail-factor-name{font-size:12px}.fc-detail-factor-stars{font-size:12px}}
+@media(max-width:600px){.fc-detail-panel{width:100%;height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));border-radius:0}.fc-detail-head{padding:10px 12px}.fc-detail-portrait{width:60px;height:60px}.fc-detail-list-wrap{padding:8px}.fc-detail-list{gap:5px}.fc-detail-factor{padding:7px 8px;min-height:40px}.fc-detail-factor-name{font-size:12px}.fc-detail-factor-stars{font-size:12px}}
 .fc-skill-group{border:1px solid var(--line);border-radius:9px;background:#fff;margin:5px 0;overflow:hidden}.fc-skill-group summary{display:flex;align-items:center;gap:10px;list-style:none;cursor:pointer;padding:9px 11px;font-size:13px}.fc-skill-group summary::-webkit-details-marker{display:none}.fc-skill-group summary strong{min-width:42px}.fc-skill-group summary span:nth-child(2){color:var(--muted)}.fc-skill-chevron{margin-left:auto;font-size:17px;transition:transform .15s}.fc-skill-group[open] .fc-skill-chevron{transform:rotate(180deg)}.fc-skill-items{border-top:1px solid var(--line);padding:5px 9px 8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 12px}.fc-skill-item{display:flex;align-items:center;gap:8px;min-width:0;padding:5px 3px;font-size:12px}.fc-skill-icon{width:26px;height:26px;flex:none;display:block;object-fit:contain;border-radius:5px}.fc-skill-icon{visibility:hidden}.fc-skill-icon[style*="display: none"]{display:none!important}.fc-skill-item>span:last-child{overflow-wrap:anywhere}@media(max-width:520px){.fc-skill-items{grid-template-columns:1fr}}</style><style id="pedigree-gate-style">
 #nav button.pedigree-locked{background:#e5e7eb!important;color:#9ca3af!important;border-color:#d1d5db!important;cursor:pointer!important;opacity:.78}
 #pedigreeGateOverlay{position:fixed;inset:0;z-index:10050;background:rgba(15,23,42,.48);display:flex;align-items:center;justify-content:center;padding:20px}
@@ -960,9 +964,9 @@ main .suggestion-item:hover,main .suggestion-item:active{background:#f1f8e6!impo
 <div class="row between" style="margin:10px 0;gap:8px;flex-wrap:wrap"><div class="muted">기본 등록 칸 2개 · 사진과 인식 결과는 이 기기에 저장됩니다.</div><div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn primary" type="button" onclick="openFactorCompareRecommendations()">인자 추천</button><button class="btn" type="button" onclick="openFactorCompareSaveLoad()">세이브 / 로드</button><button class="btn" type="button" onclick="resetAllFactorCompare()">인자 전체 초기화</button><button class="btn primary" type="button" onclick="addFactorCompareSlot()">+ 칸 추가</button></div></div>
 <div id="factorCompareSlots" class="grid"><div class="card span6" style="box-shadow:none;border:1px solid var(--line);min-width:0"><div style="display:flex;gap:12px;align-items:flex-start"><div class="fc-slot-character-empty">캐릭터</div><div style="min-width:0;flex:1"><strong>인자 1</strong><div class="muted" style="font-size:12px;margin-top:8px">아직 사진을 선택하지 않았습니다.</div><button class="btn primary" type="button" onclick="document.getElementById('fcFiles1').click()">사진 인식</button><input id="fcFiles1" type="file" accept="image/*" multiple style="display:none" onchange="updateFactorCompareFiles(1,this.files)"></div></div></div><div class="card span6" style="box-shadow:none;border:1px solid var(--line);min-width:0"><div style="display:flex;gap:12px;align-items:flex-start"><div class="fc-slot-character-empty">캐릭터</div><div style="min-width:0;flex:1"><strong>인자 2</strong><div class="muted" style="font-size:12px;margin-top:8px">아직 사진을 선택하지 않았습니다.</div><button class="btn primary" type="button" onclick="document.getElementById('fcFiles2').click()">사진 인식</button><input id="fcFiles2" type="file" accept="image/*" multiple style="display:none" onchange="updateFactorCompareFiles(2,this.files)"></div></div></div></div>
 </div></div></section>
-<div id="fcCharacterPickerModal" class="fc-modal" aria-modal="true" role="dialog" aria-labelledby="fcCharacterPickerTitle" onclick="if(event.target===this)closeFactorCompareCharacterPicker()"><div class="fc-modal-panel" style="max-width:760px;height:min(88vh,780px)"><div class="fc-modal-head"><div><h2 id="fcCharacterPickerTitle">기능시험 캐릭터 선택</h2><p>캐릭터 이름을 검색하거나 이미지를 눌러 선택하세요.</p></div><button class="btn" type="button" onclick="closeFactorCompareCharacterPicker()">닫기</button></div><div style="padding:12px 14px;border-bottom:1px solid var(--line)"><input id="fcCharacterSearch" type="search" autocomplete="off" placeholder="캐릭터 이름 검색" aria-label="캐릭터 이름 검색" oninput="renderFactorCompareCharacterGrid()" style="width:100%"></div><div id="fcCharacterPickerGrid" class="owned-character-grid" style="overflow:auto;flex:1;padding:12px;align-content:start"></div></div></div>
+<div id="fcCharacterPickerModal" class="fc-modal" aria-modal="true" role="dialog" aria-labelledby="fcCharacterPickerTitle" onclick="if(event.target===this)closeFactorCompareCharacterPicker()"><div class="fc-modal-panel" style="max-width:760px"><div class="fc-modal-head"><div><h2 id="fcCharacterPickerTitle">기능시험 캐릭터 선택</h2><p>캐릭터 이름을 검색하거나 이미지를 눌러 선택하세요.</p></div><button class="btn" type="button" onclick="closeFactorCompareCharacterPicker()">닫기</button></div><div style="padding:12px 14px;border-bottom:1px solid var(--line)"><input id="fcCharacterSearch" type="search" autocomplete="off" placeholder="캐릭터 이름 검색" aria-label="캐릭터 이름 검색" oninput="renderFactorCompareCharacterGrid()" style="width:100%"></div><div id="fcCharacterPickerGrid" class="owned-character-grid" style="overflow:auto;flex:1;padding:12px;align-content:start"></div></div></div>
 <div id="factorCompareRecommendations" class="fc-modal" aria-modal="true" role="dialog" aria-labelledby="fcRecommendTitle">
- <div class="fc-modal-panel" style="max-width:860px;height:min(90vh,850px)">
+ <div class="fc-modal-panel" style="max-width:860px">
   <div class="fc-modal-head"><div><h2 id="fcRecommendTitle">기능시험 백인자 추천</h2><p>기능시험 적성 보정과 백인자 생성·계승 기대값을 반영합니다. 부모·조부모별 실제 상성값은 자료가 없어 상성 0 기준입니다.</p></div><button class="btn" type="button" onclick="closeFactorCompareRecommendations()">닫기</button></div>
   <div class="fc-modal-body" style="display:block;overflow:auto;padding:14px">
    <div class="notice" style="margin-bottom:12px">계승 확률과 힌트 레벨은 커뮤니티 실측 기반 추정치입니다. 스킬의 시험 점수와 힌트로 절약되는 SP를 함께 반영하며, 같은 스킬을 주는 중복 인자는 추가 기여도를 낮춰 계산합니다.</div>
@@ -972,7 +976,7 @@ main .suggestion-item:hover,main .suggestion-item:active{background:#f1f8e6!impo
  </div>
 </div>
 <div id="fcRecommendInfoModal" class="fc-modal" aria-modal="true" role="dialog" aria-labelledby="fcRecommendInfoTitle">
- <div class="fc-modal-panel" style="max-width:620px;height:min(82vh,720px)">
+ <div class="fc-modal-panel" style="max-width:620px">
   <div class="fc-modal-head"><div><h2 id="fcRecommendInfoTitle">추천 산정 기준 및 참고사항</h2><p>추천 점수의 계산 방식과 아직 반영하지 않은 요소입니다.</p></div><button class="btn" type="button" onclick="closeFactorCompareRecommendationInfo()">닫기</button></div>
   <div class="fc-modal-body" style="display:block;overflow:auto;padding:16px;line-height:1.65">
    <p>각 스킬의 기초 평가점에 적성 보정 배수를 적용한 뒤 기능시험 추가점수(노멀 400 / 레어 1,200 / 진화 1,500)를 더하고, 힌트 Lv 확률별 실제 필요 SP로 나눈 효율을 계산합니다.</p>
@@ -3748,32 +3752,6 @@ initializePedigreeGate();
  gap:3px!important;min-width:0!important;overflow:hidden!important;text-align:center!important;
 }
 
-/* Unified character artwork rules: preserve the original image canvas and ratio. */
-img.character-art,img.fixed-parent-image,img.trainee-portrait,img.parent-portrait,
-img.fc-aptitude-portrait,img.fc-slot-character-image,img.fc-detail-character-image,
-img.fc-recommend-portrait,#teamWinPanel img.team-character-art,
-#teamCharacterPickerModal img.team-picker-art,.blueprint-root-portrait img{
- display:block!important;width:auto!important;height:auto!important;
- max-width:100%!important;max-height:100%!important;aspect-ratio:auto!important;
- object-fit:contain!important;object-position:center!important;flex:none!important;
-}
-.fixed-parent-head .fixed-parent-image{max-height:100px!important}
-.character-profile-head .trainee-portrait{max-height:88px!important}
-.parent-card-head .parent-portrait{max-height:76px!important}
-.parentapt .trainee-portrait{max-height:58px!important}
-.gpapt .trainee-portrait{max-height:52px!important}
-.fc-aptitude-profile .fc-aptitude-portrait{max-height:104px!important}
-.blueprint-root-portrait img{max-height:86px!important;margin:2px auto 5px!important}
-.fc-slot-character-image{max-height:76px!important;border-radius:10px}
-.fc-detail-portrait .fc-detail-character-image{max-height:100%!important}
-.fc-recommend-portrait{max-height:48px!important}
-.owned-character-card img.character-art,.fc-picker-card img.character-art{max-height:88px!important;margin:0 auto 5px!important}
-.owned-character-card:not(.owned) img.character-art{filter:brightness(.32) grayscale(.35)!important}
-.owned-character-card.owned img.character-art{filter:none!important}
-.lineage-image-wrap{display:flex;align-items:center;justify-content:center;overflow:hidden}
-.lineage-image-wrap img.character-art{max-width:100%!important;max-height:100%!important}
-.fc-aptitude-empty{width:68px;height:88px}
-
 /* Rebuilt Team Stadium layout: fixed image frames prevent flex/grid distortion. */
 #teamWinPanel .team-distance-grid{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;width:100%!important;min-width:0!important;gap:clamp(2px,1vw,5px)!important;overflow:hidden!important;padding:0!important}
 #teamWinPanel .team-distance{display:flex!important;flex-direction:column!important;min-width:0!important;width:auto!important;flex:none!important;padding:clamp(2px,1vw,5px)!important;overflow:hidden!important}
@@ -3783,7 +3761,7 @@ img.fc-recommend-portrait,#teamWinPanel img.team-character-art,
 #teamWinPanel .member-runner-number{font-size:clamp(7px,1.9vw,10px)!important;line-height:1.2!important}
 #teamWinPanel .team-avatar{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;height:clamp(48px,14vw,66px)!important;min-width:0!important;padding:0!important;margin:2px auto 4px!important;border:0!important;background:transparent!important;overflow:hidden!important;line-height:normal!important}
 #teamWinPanel .team-avatar-frame{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;overflow:hidden!important}
-#teamWinPanel img.team-character-art{display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;object-position:center!important;aspect-ratio:auto!important;flex:none!important}
+#teamWinPanel img.team-character-art{display:block;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;object-position:center;aspect-ratio:auto;flex:0 0 auto}
 #teamWinPanel .member-rate{font-size:clamp(9px,2.7vw,15px)!important;line-height:1.2!important;white-space:nowrap!important}
 #teamWinPanel .member-record{font-size:clamp(7px,1.8vw,10px)!important;line-height:1.25!important;white-space:normal!important;overflow-wrap:anywhere!important}
 #teamWinPanel .member-inputs{display:grid!important;grid-template-columns:1fr 1fr!important;gap:2px!important;min-width:0!important;width:100%!important}
@@ -3792,10 +3770,10 @@ img.fc-recommend-portrait,#teamWinPanel img.team-character-art,
 #teamWinPanel .distance-total{min-width:0!important;padding:5px 1px!important;overflow:hidden!important}
 #teamWinPanel .distance-total .distance-total-label,#teamWinPanel .distance-total small{font-size:clamp(7px,1.7vw,9px)!important;white-space:normal!important}
 #teamWinPanel .distance-total strong{font-size:clamp(12px,3.4vw,18px)!important;line-height:1.2!important}
-#teamCharacterPickerModal .team-picker-grid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(88px,1fr))!important;align-content:start!important;gap:7px!important;padding:8px!important;min-width:0!important;min-height:0!important;overflow:auto!important}
-#teamCharacterPickerModal .team-picker-card{box-sizing:border-box!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:4px!important;min-width:0!important;min-height:0!important;height:auto!important;padding:7px 4px!important;overflow:hidden!important;text-align:center!important;white-space:normal!important;line-height:normal!important}
+#teamCharacterPickerModal .team-picker-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));align-content:start;gap:7px;padding:8px;min-width:0;min-height:0;overflow-x:hidden;overflow-y:auto;flex:1 1 0}
+#teamCharacterPickerModal .team-picker-card{box-sizing:border-box;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:4px;min-width:0;min-height:0;height:auto;padding:7px 4px;overflow:visible;text-align:center;white-space:normal;line-height:normal}
 #teamCharacterPickerModal .team-picker-image-frame{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;height:88px!important;min-width:0!important;flex:none!important;overflow:hidden!important}
-#teamCharacterPickerModal img.team-picker-art{display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;object-position:center!important;aspect-ratio:auto!important;flex:none!important;margin:0!important}
+#teamCharacterPickerModal img.team-picker-art{display:block;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;object-position:center;aspect-ratio:auto;flex:0 0 auto;margin:0}
 #teamCharacterPickerModal .team-picker-card strong,#teamCharacterPickerModal .team-picker-card small{display:block!important;position:static!important;box-sizing:border-box!important;flex:none!important;width:100%!important;min-width:0!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:keep-all!important;text-align:center!important;line-height:1.3!important}
 #teamCharacterPickerModal .team-picker-card strong{font-size:11px!important}
 #teamCharacterPickerModal .team-picker-card small{font-size:9px!important;color:#737b84!important}
@@ -3803,97 +3781,4 @@ img.fc-recommend-portrait,#teamWinPanel img.team-character-art,
 #teamCharacterPickerModal .team-runner-card{min-width:0!important}
 #teamCharacterPickerModal .team-runner-card strong,#teamCharacterPickerModal .team-runner-card small{white-space:normal!important;overflow-wrap:anywhere!important}
 
-/* Final character image safeguard: preserve original artwork proportions across every tab. */
-img.character-art,
-img.fixed-parent-image,
-img.trainee-portrait,
-img.parent-portrait,
-img.fc-aptitude-portrait,
-img.fc-slot-character-image,
-img.fc-detail-character-image,
-img.fc-recommend-portrait,
-#teamWinPanel img.team-character-art,
-#teamCharacterPickerModal img.team-picker-art,
-.blueprint-root-portrait img{
- width:auto!important;height:auto!important;
- max-width:100%!important;max-height:100%!important;
- aspect-ratio:auto!important;object-fit:contain!important;
- object-position:center!important;flex:0 0 auto!important;
- align-self:center!important;
-}
-#teamWinPanel .team-avatar-frame,
-#teamCharacterPickerModal .team-picker-image-frame{
- display:flex!important;align-items:center!important;
- justify-content:center!important;min-width:0!important;overflow:hidden!important;
-}
-#teamWinPanel .team-avatar-frame{width:100%!important;height:100%!important}
-#teamCharacterPickerModal .team-picker-image-frame{width:100%!important;height:88px!important}
-
-
-
-/* Layout recovery: prevent modal flex children and option lists from collapsing. */
-#teamCharacterPickerModal,
-.fc-modal{
- box-sizing:border-box!important;
-}
-#teamCharacterPickerModal .team-picker-panel{
- box-sizing:border-box!important;
- min-width:0!important;
- min-height:0!important;
- max-height:calc(100dvh - 16px)!important;
- height:min(90dvh,820px)!important;
-}
-#teamCharacterPickerModal .team-picker-head,
-#teamCharacterPickerModal .team-picker-search,
-#teamCharacterPickerModal .team-picker-actions{
- flex:0 0 auto!important;
- min-width:0!important;
-}
-#teamCharacterPickerModal .team-picker-grid{
- display:grid!important;
- flex:1 1 0px!important;
- min-width:0!important;
- min-height:0!important;
- height:auto!important;
- overflow-x:hidden!important;
- overflow-y:auto!important;
- overscroll-behavior:contain!important;
- align-content:start!important;
-}
-#teamCharacterPickerModal .team-picker-card{
- flex:0 0 auto!important;
- min-width:0!important;
- min-height:0!important;
- height:auto!important;
-}
-.fc-modal-panel,
-.fc-detail-panel{
- box-sizing:border-box!important;
- min-width:0!important;
- min-height:0!important;
- max-height:calc(100dvh - 16px)!important;
-}
-.fc-modal-head,
-.fc-detail-head{
- flex:0 0 auto!important;
- min-width:0!important;
-}
-.fc-modal-body,
-.fc-detail-list-wrap{
- min-width:0!important;
- min-height:0!important;
-}
-.fc-detail-list-wrap{
- flex:1 1 0px!important;
- overflow-x:hidden!important;
- overflow-y:auto!important;
-}
-#teamCharacterPickerModal select,
-.fc-modal select,
-.fc-detail-panel select{
- box-sizing:border-box!important;
- max-width:100%!important;
- min-width:0!important;
- min-height:38px!important;
-}
 </style>

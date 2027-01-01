@@ -3829,4 +3829,71 @@ img.fc-recommend-portrait,
 #teamWinPanel .team-avatar-frame{width:100%!important;height:100%!important}
 #teamCharacterPickerModal .team-picker-image-frame{width:100%!important;height:88px!important}
 
+
+
+/* Layout recovery: prevent modal flex children and option lists from collapsing. */
+#teamCharacterPickerModal,
+.fc-modal{
+ box-sizing:border-box!important;
+}
+#teamCharacterPickerModal .team-picker-panel{
+ box-sizing:border-box!important;
+ min-width:0!important;
+ min-height:0!important;
+ max-height:calc(100dvh - 16px)!important;
+ height:min(90dvh,820px)!important;
+}
+#teamCharacterPickerModal .team-picker-head,
+#teamCharacterPickerModal .team-picker-search,
+#teamCharacterPickerModal .team-picker-actions{
+ flex:0 0 auto!important;
+ min-width:0!important;
+}
+#teamCharacterPickerModal .team-picker-grid{
+ display:grid!important;
+ flex:1 1 0px!important;
+ min-width:0!important;
+ min-height:0!important;
+ height:auto!important;
+ overflow-x:hidden!important;
+ overflow-y:auto!important;
+ overscroll-behavior:contain!important;
+ align-content:start!important;
+}
+#teamCharacterPickerModal .team-picker-card{
+ flex:0 0 auto!important;
+ min-width:0!important;
+ min-height:0!important;
+ height:auto!important;
+}
+.fc-modal-panel,
+.fc-detail-panel{
+ box-sizing:border-box!important;
+ min-width:0!important;
+ min-height:0!important;
+ max-height:calc(100dvh - 16px)!important;
+}
+.fc-modal-head,
+.fc-detail-head{
+ flex:0 0 auto!important;
+ min-width:0!important;
+}
+.fc-modal-body,
+.fc-detail-list-wrap{
+ min-width:0!important;
+ min-height:0!important;
+}
+.fc-detail-list-wrap{
+ flex:1 1 0px!important;
+ overflow-x:hidden!important;
+ overflow-y:auto!important;
+}
+#teamCharacterPickerModal select,
+.fc-modal select,
+.fc-detail-panel select{
+ box-sizing:border-box!important;
+ max-width:100%!important;
+ min-width:0!important;
+ min-height:38px!important;
+}
 </style>

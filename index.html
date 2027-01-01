@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#83c928">
+<meta name="theme-color" content="#f1f2f3">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/jpeg" href="./icon-192.jpg">
 <link rel="apple-touch-icon" href="./icon-192.jpg">
 <title>우마무스메 기능시험 준비실</title>
 <style>
-:root{--bg:#f7fbe9;--panel:#fff;--ink:#27351d;--muted:#68765b;--green:#83c928;--line:#dce9c7;--soft:#eff8dc;--accent:#d9efad}
+:root{--bg:#f1f2f3;--panel:#fff;--ink:#30343a;--muted:#737b84;--green:#9bd43b;--line:#dfe2e5;--soft:#f1f8e6;--accent:#d9efad}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Noto Sans KR",sans-serif}
 header{background:linear-gradient(120deg,#e1f3ff,#f7fbff);border-bottom:1px solid var(--line);padding:26px max(20px,calc((100vw - 1100px)/2))}
 header small{color:var(--green);font-weight:800;letter-spacing:.08em}h1{margin:5px 0;font-size:clamp(24px,4vw,34px)}header p{margin:0;color:var(--muted)}
@@ -609,39 +609,40 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
 
 
 
-/* Bright, lively Uma Musume-inspired site-wide theme */
-body{background:var(--bg);color:var(--ink)}
-header{background:linear-gradient(120deg,#e5f8b7 0%,#f4fbe2 55%,#fbfff4 100%);border-bottom:1px solid #d6e8b6}
-header small{color:#639d20}
-nav button.active,.btn.primary{background:linear-gradient(135deg,#8bd32d,#a5df45);border-color:#79bd22;color:#294515;box-shadow:0 2px 0 #6eaa1e}
-nav button:hover,.btn:not(.danger):hover{border-color:#9bcf54;background:#f2f9e5}
-.card{border-color:var(--line);box-shadow:0 4px 18px #6e98200d}
-input,select,textarea{border-color:#d5e4c0;background:#fcfff7}
-input:focus,select:focus,textarea:focus{outline:2px solid #b5df72;border-color:#83c928}
-input[type=checkbox]{accent-color:#83c928}
-.check,.pill{background:#eff8dc;color:#527f1c}
-.notice{background:#f2f9df;border-color:#d5e9a8;color:#4c6e20}
-.node{background:#fbfff4;border-color:#dce9c7}
-.target-aptitude.selected{border-color:#83c928!important;background:#eff8dc!important;box-shadow:0 0 0 2px #83c92822!important}
-.game-rank-select,.game-aptitude-select{border-color:#83c928}
-.score-value{color:#659d22}
-#teamWinPanel .team-board{background:linear-gradient(145deg,#f5fbe6,#e5f4c7 55%,#f8fce9);color:#30451e;box-shadow:inset 0 0 0 1px #cfe5a8}
-#teamWinPanel .team-board-head h2{color:#385b1e}
-#teamWinPanel .team-board-head small{color:#6c8e3d}
-#teamWinPanel .team-stat-card{background:linear-gradient(160deg,#fffef7,#edf7d9);border-color:#cde3a5;box-shadow:0 3px 8px #668c1a12}
-#teamWinPanel .team-stat-card small{color:#718653}
-#teamWinPanel .team-stat-card strong{color:#61951c;text-shadow:none}
-#teamWinPanel .team-stat-card .muted{color:#61734b!important}
-#teamWinPanel .team-inputs label{color:#61734b}
-#teamWinPanel .team-distance{border-color:#c8df9c;background:linear-gradient(180deg,#fbfff3,#e8f5ce);box-shadow:0 4px 9px #668c1a18}
-#teamWinPanel .team-distance h3{background:linear-gradient(110deg,#82c72b,#a8df4b 78%,#8bd332);color:#294515;text-shadow:none}
-#teamWinPanel .team-member{border-bottom-color:#d2e4b3}
-#teamWinPanel .member-rate{color:#56851c}
-#teamWinPanel .member-record{color:#6b8051}
-#teamWinPanel .member-inputs label{color:#61734b}
-#teamWinPanel .member-inputs input{border-color:#c9dda7}
-#teamCharacterPickerModal .team-runner-card{border-color:#d3e5b8;color:#344b24}
-#teamCharacterPickerModal .team-runner-card small{color:#71865a}
+/* Bright neutral-gray base with lively Uma Musume lime accents */
+body{background:#f1f2f3;color:#30343a}
+header{background:linear-gradient(120deg,#f8f9fa 0%,#eef0f2 100%);border-bottom:1px solid #dfe2e5}
+header small{color:#78ae24}
+nav button.active,.btn.primary{background:linear-gradient(135deg,#a7dc4b,#c1e96d);border-color:#91c936;color:#30451b;box-shadow:0 2px 0 #83b52d}
+nav button:hover,.btn:not(.danger):hover{border-color:#a9d36b;background:#f5faed}
+.card{border-color:#dfe2e5;box-shadow:0 4px 18px #30343a0b}
+input,select,textarea{border-color:#d9dde1;background:#fff}
+input:focus,select:focus,textarea:focus{outline:2px solid #c4e68c;border-color:#9bd43b}
+input[type=checkbox]{accent-color:#9bd43b}
+.check,.pill{background:#f1f8e6;color:#5c861f}
+.notice{background:#f7faef;border-color:#dce9c7;color:#536b32}
+.node{background:#fafbfc;border-color:#dfe2e5}
+.target-aptitude.selected{border-color:#9bd43b!important;background:#f1f8e6!important;box-shadow:0 0 0 2px #9bd43b22!important}
+.game-rank-select,.game-aptitude-select{border-color:#9bd43b}
+.score-value{color:#78ae24}
+#teamWinPanel .card.span12{background:#f1f2f3!important;border:1px solid #dfe2e5!important}
+#teamWinPanel .team-board{background:linear-gradient(145deg,#f8f9fa,#eceff1 65%,#f6f7f8);color:#30343a;box-shadow:inset 0 0 0 1px #dfe2e5}
+#teamWinPanel .team-board-head h2{color:#30343a}
+#teamWinPanel .team-board-head small{color:#78ae24}
+#teamWinPanel .team-stat-card{background:linear-gradient(160deg,#fff,#f5f6f7);border-color:#dfe2e5;box-shadow:0 3px 8px #30343a0b}
+#teamWinPanel .team-stat-card small{color:#737b84}
+#teamWinPanel .team-stat-card strong{color:#78ae24;text-shadow:none}
+#teamWinPanel .team-stat-card .muted{color:#737b84!important}
+#teamWinPanel .team-inputs label{color:#606971}
+#teamWinPanel .team-distance{border-color:#dfe2e5;background:linear-gradient(180deg,#fff,#f3f5f6);box-shadow:0 4px 9px #30343a0b}
+#teamWinPanel .team-distance h3{background:linear-gradient(110deg,#a4d943,#c2e96c 78%,#afe052);color:#30451b;text-shadow:none}
+#teamWinPanel .team-member{border-bottom-color:#e3e6e8}
+#teamWinPanel .member-rate{color:#6b9d20}
+#teamWinPanel .member-record{color:#737b84}
+#teamWinPanel .member-inputs label{color:#606971}
+#teamWinPanel .member-inputs input{border-color:#d9dde1}
+#teamCharacterPickerModal .team-runner-card{border-color:#dfe2e5;color:#30343a}
+#teamCharacterPickerModal .team-runner-card small{color:#737b84}
 </style>
 <style>
  .fc-character-picker-item.selected{border:2px solid #1d9bf0;background:#eff8ff;padding:6px}

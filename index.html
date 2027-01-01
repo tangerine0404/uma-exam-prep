@@ -1053,7 +1053,7 @@ function renderTeamWin(){
    const total=runners.reduce((acc,r)=>{if(r){acc.w+=teamWinCount(r.wins);acc.l+=teamWinCount(r.losses)}return acc},{w:0,l:0});
    const cards=runners.map((r,j)=>{
     const idx=d*3+j,ch=r?CHARACTER_DATA.find(x=>Number(x.id)===Number(r.characterId)):null;
-    const iconPath=ch?'./assets/character-icons/'+Number(ch.id)+'.webp?v=20270102':'';const fallback=ch?escapeHtml(ch.image||''):'';const src=ch?'<img class="team-character-art" src="'+iconPath+'" alt="'+escapeHtml(characterDisplay(ch))+'" loading="lazy" decoding="async" onerror="if(this.dataset.fallback!==\'1\'&&'+(fallback?'true':'false')+'){this.dataset.fallback=\'1\';this.src=\''+fallback+'\'}else{this.style.display=\'none\';this.parentElement.classList.add(\'portrait-unavailable\')}">':'<div class="empty">캐릭터<br>선택</div>';
+    const iconPath=ch?'./assets/character-icons/'+Number(ch.id)+'.webp?v=20270102':'';const fallback=ch?escapeHtml(ch.image||''):'';const src=ch?'<img class="character-art team-character-art" src="'+iconPath+'" alt="'+escapeHtml(characterDisplay(ch))+'" loading="lazy" decoding="async" onerror="if(this.dataset.fallback!==\'1\'&&'+(fallback?'true':'false')+'){this.dataset.fallback=\'1\';this.src=\''+fallback+'\'}else{this.style.display=\'none\';this.parentElement.classList.add(\'portrait-unavailable\')}">':'<div class="empty">캐릭터<br>선택</div>';
     return '<article class="team-member"><div class="member-runner-number">'+(r?'주자 '+r.number:'')+'</div><button type="button" class="team-avatar" data-team-win-pick="'+idx+'" aria-label="캐릭터 선택">'+src+'</button><div class="member-rate">'+(r?teamWinRate(teamWinCount(r.wins),teamWinCount(r.losses)):'—')+'</div><div class="member-record">'+(r?teamWinCount(r.wins)+'승 '+teamWinCount(r.losses)+'패':'미편성')+'</div>'+(r?'<div class="member-inputs"><label>승<input type="number" min="0" step="1" value="'+teamWinCount(r.wins)+'" data-team-runner="'+escapeHtml(r.id)+'" data-team-runner-field="wins"></label><label>패<input type="number" min="0" step="1" value="'+teamWinCount(r.losses)+'" data-team-runner="'+escapeHtml(r.id)+'" data-team-runner-field="losses"></label></div>':'')+'</article>';
    }).join('');
    return '<section class="team-distance"><h3>'+distance+'</h3><div class="team-distance-entries">'+cards+'</div><div class="distance-total"><small class="distance-total-label">거리 합산 승률</small><strong>'+teamWinRate(total.w,total.l)+'</strong><small>'+total.w+'승 '+total.l+'패</small></div></section>';
@@ -1401,7 +1401,7 @@ function findCharacter(value){
  return CHARACTER_DATA.find(ch=>characterDisplay(ch)===v || ch.name===v || (ch.name+' ('+characterOutfitLabel(ch)+')')===v || (ch.name+' '+characterOutfitLabel(ch))===v || ch.id===Number(v))||CHARACTER_DATA.find(ch=>String(ch.searchName||'').toLocaleLowerCase().includes(v.toLocaleLowerCase()))||null;
 }
 function imageProxy(src){return src?String(src):'';}
-function imageTag(ch,cls,alt){if(!ch?.image)return '';const src=escapeHtml(imageProxy(ch.image));return '<img class="'+cls+'" src="'+src+'" alt="'+escapeHtml(alt||characterDisplay(ch))+'" loading="lazy" onerror="this.style.display=\'none\'">';}
+function imageTag(ch,cls,alt){if(!ch?.image)return '';const src=escapeHtml(imageProxy(ch.image));return '<img class="character-art '+cls+'" src="'+src+'" alt="'+escapeHtml(alt||characterDisplay(ch))+'" loading="lazy" onerror="this.style.display=\'none\'">';}
 function renderBlueprintRoot(ch){const host=$('blueprintTraineePortrait'),name=$('blueprintTraineeName');if(name)name.textContent=ch?characterDisplay(ch):'육성 캐릭터를 먼저 선택해 주세요';if(host)host.innerHTML=imageTag(ch,'blueprint-trainee-image',characterDisplay(ch));}
 function lineageAdjustedAptitude(ch){if(!ch)return null;const p=get('pedigree',{}),node=(p.factorAssignments||[]).find(x=>Number(x.id)===Number(ch.charId));return node?.adjustedAptitude||null;}
 function parentCardMarkup(ch){if(!ch)return '캐릭터를 선택하면 적성이 표시됩니다.';return aptitudeMarkup(ch,lineageAdjustedAptitude(ch))+lineageFactorMarkup(ch);}
@@ -3650,4 +3650,11 @@ initializePedigreeGate();
 #teamWinPanel .team-note{margin-top:5px!important;padding:5px 6px!important}
 #teamCharacterPickerModal .team-picker-grid{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))!important;gap:5px!important;padding:6px!important}
 #teamCharacterPickerModal .team-picker-card{min-width:0!important;padding:4px 3px!important;overflow:visible!important}
+
+/* One shared native-ratio rule for character artwork throughout every tab. */
+img.character-art{
+ display:block!important;width:100%!important;height:auto!important;
+ min-width:0!important;min-height:0!important;max-width:100%!important;max-height:none!important;
+ aspect-ratio:auto!important;object-fit:contain!important;object-position:center!important;
+}
 </style>

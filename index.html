@@ -643,6 +643,38 @@ input[type=checkbox]{accent-color:#9bd43b}
 #teamWinPanel .member-inputs input{border-color:#d9dde1}
 #teamCharacterPickerModal .team-runner-card{border-color:#dfe2e5;color:#30343a}
 #teamCharacterPickerModal .team-runner-card small{color:#737b84}
+
+/* Unified character-art rendering: preserve the original full icon canvas ratio everywhere in Team Stadium. */
+#teamWinPanel .team-avatar{
+ box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;
+ flex:0 1 auto!important;width:clamp(40px,14vw,62px)!important;height:auto!important;
+ min-width:0!important;max-width:100%!important;min-height:0!important;max-height:none!important;
+ aspect-ratio:auto!important;overflow:visible!important;margin:0 auto 2px!important;padding:0!important;
+ border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important
+}
+#teamWinPanel .team-avatar:after,
+#teamWinPanel .team-member:not(:last-of-type):after{content:none!important;display:none!important}
+#teamWinPanel .team-character-art,
+#teamCharacterPickerModal .team-character-art{
+ display:block!important;width:100%!important;height:auto!important;
+ min-width:0!important;min-height:0!important;max-width:100%!important;max-height:none!important;
+ aspect-ratio:auto!important;object-fit:contain!important;object-position:center!important;
+ margin:0 auto!important;padding:0!important;border:0!important;border-radius:0!important;
+ background:transparent!important;box-shadow:none!important
+}
+#teamCharacterPickerModal .team-picker-card{box-sizing:border-box!important;min-width:0!important;overflow:visible!important}
+#teamCharacterPickerModal .team-picker-card .team-character-art{max-width:110px!important;margin:0 auto 3px!important}
+#teamWinPanel .team-distance-grid{gap:3px!important;padding:0!important}
+#teamWinPanel .team-distance{padding:3px 1px!important}
+#teamWinPanel .team-distance h3{margin:0 0 4px!important;padding:5px 1px!important}
+#teamWinPanel .team-member{padding:3px 0 4px!important}
+#teamWinPanel .team-board{padding:7px!important}
+#teamWinPanel .team-stats-top{gap:5px!important;margin-bottom:7px!important}
+#teamWinPanel .team-stat-card{padding:7px!important}
+#teamWinPanel .distance-total{margin-top:3px!important;padding:4px 1px!important}
+#teamWinPanel .team-note{margin-top:5px!important;padding:5px 6px!important}
+#teamCharacterPickerModal .team-picker-grid{gap:5px!important;padding:6px!important}
+#teamCharacterPickerModal .team-picker-card{padding:4px 3px!important}
 </style>
 <style>
  .fc-character-picker-item.selected{border:2px solid #1d9bf0;background:#eff8ff;padding:6px}
@@ -1070,7 +1102,7 @@ function renderTeamWin(){
    const total=runners.reduce((acc,r)=>{if(r){acc.w+=teamWinCount(r.wins);acc.l+=teamWinCount(r.losses)}return acc},{w:0,l:0});
    const cards=runners.map((r,j)=>{
     const idx=d*3+j,ch=r?CHARACTER_DATA.find(x=>Number(x.id)===Number(r.characterId)):null;
-    const iconPath=ch?'./assets/character-icons/'+Number(ch.id)+'.webp?v=20270102':'';const fallback=ch?escapeHtml(ch.image||''):'';const src=ch?'<img src="'+iconPath+'" alt="'+escapeHtml(characterDisplay(ch))+'" loading="lazy" decoding="async" onerror="if(this.dataset.fallback!==\'1\'&&'+(fallback?'true':'false')+'){this.dataset.fallback=\'1\';this.src=\''+fallback+'\'}else{this.style.display=\'none\';this.parentElement.classList.add(\'portrait-unavailable\')}">':'<div class="empty">캐릭터<br>선택</div>';
+    const iconPath=ch?'./assets/character-icons/'+Number(ch.id)+'.webp?v=20270102':'';const fallback=ch?escapeHtml(ch.image||''):'';const src=ch?'<img class="team-character-art" src="'+iconPath+'" alt="'+escapeHtml(characterDisplay(ch))+'" loading="lazy" decoding="async" onerror="if(this.dataset.fallback!==\'1\'&&'+(fallback?'true':'false')+'){this.dataset.fallback=\'1\';this.src=\''+fallback+'\'}else{this.style.display=\'none\';this.parentElement.classList.add(\'portrait-unavailable\')}">':'<div class="empty">캐릭터<br>선택</div>';
     return '<article class="team-member"><div class="member-runner-number">'+(r?'주자 '+r.number:'')+'</div><button type="button" class="team-avatar" data-team-win-pick="'+idx+'" aria-label="캐릭터 선택">'+src+'</button><div class="member-rate">'+(r?teamWinRate(teamWinCount(r.wins),teamWinCount(r.losses)):'—')+'</div><div class="member-record">'+(r?teamWinCount(r.wins)+'승 '+teamWinCount(r.losses)+'패':'미편성')+'</div>'+(r?'<div class="member-inputs"><label>승<input type="number" min="0" step="1" value="'+teamWinCount(r.wins)+'" data-team-runner="'+escapeHtml(r.id)+'" data-team-runner-field="wins"></label><label>패<input type="number" min="0" step="1" value="'+teamWinCount(r.losses)+'" data-team-runner="'+escapeHtml(r.id)+'" data-team-runner-field="losses"></label></div>':'')+'</article>';
    }).join('');
    return '<section class="team-distance"><h3>'+distance+'</h3><div class="team-distance-entries">'+cards+'</div><div class="distance-total"><small class="distance-total-label">거리 합산 승률</small><strong>'+teamWinRate(total.w,total.l)+'</strong><small>'+total.w+'승 '+total.l+'패</small></div></section>';

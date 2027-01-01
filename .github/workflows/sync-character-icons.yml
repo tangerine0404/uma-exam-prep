@@ -16,6 +16,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Install image metadata reader
+        run: npm install --no-save --no-package-lock sharp
       - name: Download exact outfit-specific silver-frame icons without changing source dimensions
         run: |
           node --input-type=module <<'NODE'

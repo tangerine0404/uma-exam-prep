@@ -1186,7 +1186,7 @@ async function teamPhotoRead(file){
    $('teamPhotoReview').hidden=false;$('teamPhotoReview').innerHTML='<strong>실제 출전 캐릭터 인식이 불충분합니다</strong><p class="muted">사진에서 출전 캐릭터 3명과 서로 다른 착순을 모두 확인하지 못했습니다. 편성이나 기록을 임의로 바꾸지 않았습니다. 글자가 선명한 결과 화면으로 다시 시도해 주세요.</p><details><summary>인식된 문자 확인</summary><pre style="white-space:pre-wrap;font-size:11px;max-height:180px;overflow:auto">'+escapeHtml(res.data.text||'인식된 글자가 없습니다.')+'</pre></details>';teamPhotoStatus('실제 출전 주자 '+uniqueRows.length+'/3명만 확실하게 인식했습니다.');return
   }
   const current=Array.from({length:3},(_,i)=>teamRunnerForSlot(distanceIndex*3+i)?.characterId||null),actual=uniqueRows.map(x=>x.characterId);
-  const mismatch=current.some((id,i)=>Number(id)!==Number(actual[i]))||new Set(current.filter(Boolean).map(Number)).size!==3;
+  const mismatch=current.filter(Boolean).map(Number).sort((x,y)=>x-y).join(',')!==actual.slice().sort((x,y)=>x-y).join(',')||current.filter(Boolean).length!==3;
   teamPhotoDraft={rows:uniqueRows,mode,distanceIndex,mismatch,currentIds:current};teamPhotoRenderReview();teamPhotoStatus(mismatch?'실제 출전 편성이 저장된 편성과 다릅니다. 확인 후 실제 편성으로 갱신합니다.':'실제 출전 주자 3명을 인식했습니다. 착순을 확인해 주세요.');
  }catch(e){console.error(e);teamPhotoStatus(e.message||'사진을 읽지 못했습니다.')}
 }

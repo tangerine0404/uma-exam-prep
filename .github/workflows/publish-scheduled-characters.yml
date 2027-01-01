@@ -86,8 +86,10 @@ jobs:
               if (!iconBytes) throw new Error(`Exact outfit icon unavailable for ${ch.name} (${id}); publishing aborted.`);
               const meta = await sharp(iconBytes).metadata();
               if (meta.format !== 'webp' || !meta.width || !meta.height) throw new Error(`Invalid source icon for ${id}`);
-              // Keep the original WebP bytes and dimensions. Never stretch the silver-frame artwork.
-              await fs.writeFile(iconPath, iconBytes);
+              const fitted = await sharp(iconBytes)
+                .resize({ width: meta.width, height: Math.round(meta.width / 0.985), fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 }, position: 'centre' })
+                .webp({ lossless: true }).toBuffer();
+              await fs.writeFile(iconPath, fitted);
             }
 
             if (existing) Object.assign(existing, publishedCharacter);

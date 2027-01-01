@@ -791,6 +791,28 @@ function normalizeFactorType(value){const key=String(value??'').trim().toLowerCa
  activate(saved);
 })();
  
+/* Team Stadium palette: bright in-game green and clean ivory panels */
+#teamWinPanel .team-board{background:linear-gradient(180deg,#f7fbf2,#eaf3e3);border:3px solid #78ad35;box-shadow:inset 0 0 0 2px #d5e8bd;color:#24452b;border-radius:18px;padding:14px}
+#teamWinPanel .team-board-head small{color:#668a3b;letter-spacing:.12em}
+#teamWinPanel .team-board-head h2{color:#294d2d}
+#teamWinPanel .team-edit-hint{color:#527c27}
+#teamWinPanel .team-stat-card{background:linear-gradient(180deg,#fff,#f3f8ed);border:1px solid #c6d9ae;color:#35543a;border-radius:12px}
+#teamWinPanel .team-stat-card small,#teamWinPanel .team-stat-card .muted{color:#647c5b}
+#teamWinPanel .team-stat-card strong{color:#397b25}
+#teamWinPanel .team-distance{background:#fff;border:1px solid #c7d9b4;box-shadow:0 2px 6px #385b2118}
+#teamWinPanel .team-distance h3{background:linear-gradient(110deg,#5b9f25,#8acb43);color:#fff;text-shadow:0 1px 1px #315d19}
+#teamWinPanel .team-member{border-color:#e0ead6}
+#teamWinPanel .member-runner-number{color:#658a38}
+#teamWinPanel .member-rate{color:#397b25}
+#teamWinPanel .member-record,#teamWinPanel .member-inputs label{color:#61765a}
+#teamWinPanel .distance-total{background:#edf5e5;border:1px solid #c9ddb4}
+#teamWinPanel .distance-total strong{color:#397b25}
+#teamWinPanel .distance-total small{color:#607b50}
+#teamWinPanel .team-note{color:#60765a}
+#teamWinPanel input[type=number]{background:#fff;color:#29452e;border-color:#c4d8b0}
+#teamWinPanel .team-render-error{grid-column:1/-1;padding:14px;border:1px solid #d88;background:#fff4f2;color:#9a332a;border-radius:10px}
+@media(max-width:560px){#teamWinPanel .team-board{padding:10px}#teamWinPanel .team-stats-top{gap:8px}#teamWinPanel .team-distance-grid{gap:4px}#teamWinPanel .team-distance{padding:5px 2px}}
+
 /* Team Stadium win-rate data */
 const TEAM_WIN_KEY='prep_teamWinStats_v1';
 const TEAM_WIN_DISTANCES=['단거리','마일','중거리','장거리','더트'];
@@ -805,8 +827,31 @@ function saveTeamWin(){try{localStorage.setItem(TEAM_WIN_KEY,JSON.stringify(team
 function createTeamRunner(characterId){const list=teamRunnersForCharacter(characterId),number=list.reduce((n,r)=>Math.max(n,Number(r.number)||0),0)+1,id='tw-'+characterId+'-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,6);const runner={id,characterId:Number(characterId),number,wins:0,losses:0,lastWins:0,lastLosses:0};teamWinData.runners[id]=runner;return runner}
 function assignTeamRunner(index,runnerId){teamWinData.members[index]={runnerId};saveTeamWin();closeTeamCharacterPicker();renderTeamWin()}
 function renderTeamWin(){
- const tw=teamWinData.total,tl=teamWinData.last;$('teamTotalRate').textContent=teamWinRate(teamWinCount(tw.wins),teamWinCount(tw.losses));$('teamTotalRecord').textContent=teamWinCount(tw.wins)+'승 '+teamWinCount(tw.losses)+'패';$('teamLastRate').textContent=teamWinRate(teamWinCount(tl.wins),teamWinCount(tl.losses));$('teamLastRecord').textContent=teamWinCount(tl.wins)+'승 '+teamWinCount(tl.losses)+'패';$('teamTotalWins').value=tw.wins;$('teamTotalLosses').value=tw.losses;$('teamLastWins').value=tl.wins;$('teamLastLosses').value=tl.losses;
- $('teamWinDistances').innerHTML=TEAM_WIN_DISTANCES.map((distance,d)=>{const runners=teamWinData.members.slice(d*3,d*3+3).map((m,j)=>teamRunnerForSlot(d*3+j)),total=runners.reduce((a,m)=>{if(m){a.w+=teamWinCount(m.wins);a.l+=teamWinCount(m.losses)}return a},{w:0,l:0});return '<section class="team-distance"><h3>'+distance+'</h3>'+runners.map((r,j)=>{const idx=d*3+j,ch=r?CHARACTER_DATA.find(x=>Number(x.id)===Number(r.characterId)):null,src=ch?'<img src="https://assets.uma.moe/en/art/umas/'+Number(ch.id)+'/icon.webp" data-fallback="'+escapeHtml(imageProxy(ch.image||''))+'" alt="'+escapeHtml(characterDisplay(ch))+'" onerror="if(this.dataset.fallback){this.onerror=null;this.src=this.dataset.fallback}else{this.style.display=\'none\'}">':'<div class="empty">캐릭터<br>선택</div>';return '<article class="team-member"><div class="member-runner-number">'+(r?'주자 '+r.number:'')+'</div><button type="button" class="team-avatar" data-team-win-pick="'+idx+'" aria-label="캐릭터 선택">'+src+'</button><div class="member-rate">'+(r?teamWinRate(teamWinCount(r.wins),teamWinCount(r.losses)):'—')+'</div><div class="member-record">'+(r?teamWinCount(r.wins)+'승 '+teamWinCount(r.losses)+'패':'미편성')+'</div>'+(r?'<div class="member-inputs"><label>승<input type="number" min="0" step="1" value="'+r.wins+'" data-team-runner="'+escapeHtml(r.id)+'" data-team-runner-field="wins"></label><label>패<input type="number" min="0" step="1" value="'+r.losses+'" data-team-runner="'+escapeHtml(r.id)+'" data-team-runner-field="losses"></label></div>':'')+'</article>'}).join('')+'<div class="distance-total"><strong>'+teamWinRate(total.w,total.l)+'</strong><small>'+total.w+'승 '+total.l+'패</small></div></section>'}).join('');
+ const tw=teamWinData.total||{wins:0,losses:0},tl=teamWinData.last||{wins:0,losses:0};
+ $('teamTotalRate').textContent=teamWinRate(teamWinCount(tw.wins),teamWinCount(tw.losses));
+ $('teamTotalRecord').textContent=teamWinCount(tw.wins)+'승 '+teamWinCount(tw.losses)+'패';
+ $('teamLastRate').textContent=teamWinRate(teamWinCount(tl.wins),teamWinCount(tl.losses));
+ $('teamLastRecord').textContent=teamWinCount(tl.wins)+'승 '+teamWinCount(tl.losses)+'패';
+ $('teamTotalWins').value=tw.wins;$('teamTotalLosses').value=tw.losses;$('teamLastWins').value=tl.wins;$('teamLastLosses').value=tl.losses;
+ const host=$('teamWinDistances');
+ try{
+  if(!Array.isArray(teamWinData.members))teamWinData.members=[];
+  if(!teamWinData.runners||typeof teamWinData.runners!=='object')teamWinData.runners={};
+  host.innerHTML=TEAM_WIN_DISTANCES.map((distance,d)=>{
+   const runners=Array.from({length:3},(_,j)=>teamRunnerForSlot(d*3+j));
+   const total=runners.reduce((acc,r)=>{if(r){acc.w+=teamWinCount(r.wins);acc.l+=teamWinCount(r.losses)}return acc},{w:0,l:0});
+   const cards=runners.map((r,j)=>{
+    const idx=d*3+j,ch=r?CHARACTER_DATA.find(x=>Number(x.id)===Number(r.characterId)):null;
+    const src=ch?'<img src="https://assets.uma.moe/en/art/umas/'+Number(ch.id)+'/icon.webp" data-fallback="'+escapeHtml(imageProxy(ch.image||''))+'" alt="'+escapeHtml(characterDisplay(ch))+'" onerror="if(this.dataset.fallback){this.onerror=null;this.src=this.dataset.fallback}else{this.style.display=\'none\'}">':'<div class="empty">캐릭터<br>선택</div>';
+    return '<article class="team-member"><div class="member-runner-number">'+(r?'주자 '+r.number:'')+'</div><button type="button" class="team-avatar" data-team-win-pick="'+idx+'" aria-label="캐릭터 선택">'+src+'</button><div class="member-rate">'+(r?teamWinRate(teamWinCount(r.wins),teamWinCount(r.losses)):'—')+'</div><div class="member-record">'+(r?teamWinCount(r.wins)+'승 '+teamWinCount(r.losses)+'패':'미편성')+'</div>'+(r?'<div class="member-inputs"><label>승<input type="number" min="0" step="1" value="'+teamWinCount(r.wins)+'" data-team-runner="'+escapeHtml(r.id)+'" data-team-runner-field="wins"></label><label>패<input type="number" min="0" step="1" value="'+teamWinCount(r.losses)+'" data-team-runner="'+escapeHtml(r.id)+'" data-team-runner-field="losses"></label></div>':'')+'</article>';
+   }).join('');
+   return '<section class="team-distance"><h3>'+distance+'</h3>'+cards+'<div class="distance-total"><strong>'+teamWinRate(total.w,total.l)+'</strong><small>'+total.w+'승 '+total.l+'패</small></div></section>';
+  }).join('');
+  if(!host.children.length)throw new Error('거리별 편성 칸이 생성되지 않았습니다.');
+ }catch(err){
+  console.error('Team Stadium render failed:',err);
+  host.innerHTML='<div class="team-render-error">거리별 편성을 불러오지 못했습니다. 페이지를 새로고침해 주세요.</div>';
+ }
 }
 function openTeamCharacterPicker(index){teamWinPickingIndex=Number(index);teamPickerCharacterId=null;teamPickerStage='characters';const modal=$('teamCharacterPickerModal');if(!modal)return;modal.classList.add('open');$('teamCharacterPickerTitle').textContent='출전 캐릭터 선택';const search=$('teamCharacterSearch');if(search){search.value='';search.placeholder='캐릭터 또는 의상 검색';renderTeamCharacterPicker();search.focus()}}
 function closeTeamCharacterPicker(){$('teamCharacterPickerModal')?.classList.remove('open');teamWinPickingIndex=null;teamPickerCharacterId=null}

@@ -519,6 +519,35 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
 .parent-g1-summary>.parent-g1-rotation-title,.parent-g1-summary>.parent-g1-group,.parent-g1-summary>.parent-g1-empty,.parent-g1-summary>.parent-g1-candidates,.parent-g1-summary>.muted{margin-left:0}
 .parent-g1-candidates{margin-top:8px}
 .parent-g1-candidates>summary{cursor:pointer;color:#287eae;font-size:11px;font-weight:750}
+
+/* Team Stadium win-rate tab */
+#teamWinPanel .team-stats-top{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
+#teamWinPanel .team-stat-card{background:#f1f8fd;border:1px solid var(--line);border-radius:12px;padding:12px}
+#teamWinPanel .team-stat-card small{display:block;color:var(--muted);font-size:12px}
+#teamWinPanel .team-stat-card strong{display:block;font-size:27px;color:#1688cf;line-height:1.3;font-variant-numeric:tabular-nums}
+#teamWinPanel .team-inputs{display:flex;gap:6px;margin-top:8px}
+#teamWinPanel .team-inputs label{flex:1;font-size:10px;color:var(--muted)}
+#teamWinPanel input[type=number]{width:100%;min-width:0;padding:6px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink);font:inherit;font-size:12px}
+#teamWinPanel .team-distance-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+#teamWinPanel .team-distance{min-width:0;border:1px solid var(--line);border-radius:11px;padding:5px 3px;background:#fff}
+#teamWinPanel .team-distance h3{text-align:center;margin:2px 0 7px;padding:6px 0;border-radius:7px;background:#e8f5fd;color:#1688cf;font-size:clamp(10px,2.4vw,14px)}
+#teamWinPanel .team-member{text-align:center;padding:5px 1px 8px;border-bottom:1px solid var(--line)}
+#teamWinPanel .team-member:last-of-type{border-bottom:0}
+#teamWinPanel .team-avatar{display:block;width:100%;max-width:88px;aspect-ratio:1;margin:0 auto 4px;cursor:pointer}
+#teamWinPanel .team-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%;border:2px solid #d6e9f5;background:#f5faff}
+#teamWinPanel .team-avatar .empty{height:100%;display:flex;align-items:center;justify-content:center;border:2px dashed #c9dce9;border-radius:50%;font-size:10px;color:var(--muted);background:#f7fbff}
+#teamWinPanel .team-avatar input{display:none}
+#teamWinPanel .member-rate{font-weight:850;color:#1688cf;font-size:clamp(12px,2.7vw,17px);font-variant-numeric:tabular-nums;white-space:nowrap}
+#teamWinPanel .member-record{font-size:clamp(9px,2vw,11px);color:var(--muted);white-space:nowrap}
+#teamWinPanel .member-inputs{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin-top:5px}
+#teamWinPanel .member-inputs label{font-size:9px;color:var(--muted)}
+#teamWinPanel .member-inputs input{font-size:10px;text-align:center;padding:4px 1px}
+#teamWinPanel .distance-total{text-align:center;background:#f1f8fd;border-radius:7px;padding:6px 1px;margin-top:6px}
+#teamWinPanel .distance-total strong{display:block;color:#1688cf;font-size:13px}
+#teamWinPanel .distance-total small{font-size:9px;color:var(--muted)}
+#teamWinPanel .team-note{font-size:11px;color:var(--muted);margin:10px 2px 0}
+@media(max-width:430px){#teamWinPanel .team-distance-grid{gap:4px}#teamWinPanel .team-distance{padding:4px 2px}#teamWinPanel .team-member{padding-left:0;padding-right:0}#teamWinPanel .team-stat-card{padding:9px}#teamWinPanel .team-stat-card strong{font-size:23px}}
+
 </style>
 <style>
  .fc-character-picker-item.selected{border:2px solid #1d9bf0;background:#eff8ff;padding:6px}
@@ -548,8 +577,23 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
 <header><small>UMAMUSUME · TRAINER SKILL EXAM</small><h1>기능시험 준비실</h1><p>프리 과정 고점 갱신 · 스코어 보너스 관리 · 시나리오 자동 전환</p></header>
 <main>
 <nav id="nav">
-<button data-tab="home" class="active">홈</button><button data-tab="factorCompare">백인자 비교</button>
+<button data-tab="teamWinPanel">팀레 승률</button><button data-tab="home" class="active">홈</button><button data-tab="factorCompare">백인자 비교</button>
 </nav>
+
+<section id="teamWinPanel" class="tab hidden">
+<div class="grid">
+<div class="card span12">
+<h2>팀 레이스 승률</h2>
+<div class="team-stats-top">
+<div class="team-stat-card"><small>전체 누적 승률</small><strong id="teamTotalRate">—</strong><div id="teamTotalRecord" class="muted" style="font-size:11px">0승 0패</div><div class="team-inputs"><label>승<input id="teamTotalWins" type="number" min="0" step="1" value="0"></label><label>패<input id="teamTotalLosses" type="number" min="0" step="1" value="0"></label></div></div>
+<div class="team-stat-card"><small>최근 100경기 승률</small><strong id="teamLastRate">—</strong><div id="teamLastRecord" class="muted" style="font-size:11px">0승 0패</div><div class="team-inputs"><label>승<input id="teamLastWins" type="number" min="0" max="100" step="1" value="0"></label><label>패<input id="teamLastLosses" type="number" min="0" max="100" step="1" value="0"></label></div></div>
+</div>
+<div id="teamWinDistances" class="team-distance-grid"></div>
+<p class="team-note">캐릭터 이미지를 눌러 초상화를 등록하고, 승·패 횟수를 입력해 주세요. 누적 기록과 최근 100경기 기록은 별도로 저장됩니다. 거리별 승률은 해당 거리의 3명 기록을 합산합니다.</p>
+</div>
+</div>
+</section>
+
 <section id="home" class="tab">
 <div class="grid">
 <div class="card span12"><div id="scenarioInfo" style="font-size:16px;font-weight:750"><strong>온천향</strong><div class="muted" style="margin-top:3px">기능시험 · 2027.02.17 ~ 2027.02.26 · 한국 서버 예상 일정</div></div></div>
@@ -681,6 +725,40 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
 let factorLearningClient=null,factorLearningRows=[],factorLearningSubmitterId=null;
 const $=id=>document.getElementById(id), APTS=['마일','중거리','장거리','잔디','더트'], FACTOR_TYPE_LABELS={turf:'잔디',dirt:'더트',sprint:'단거리',mile:'마일',medium:'중거리',long:'장거리',front_runner:'도주',pace_chaser:'선행',late_surger:'선입',end_closer:'추입'}, FACTOR_TYPE_ALIASES={'잔디':'turf','더트':'dirt','단거리':'sprint','마일':'mile','중거리':'medium','장거리':'long','도주':'front_runner','선행':'pace_chaser','선입':'late_surger','추입':'end_closer','turf':'turf','dirt':'dirt','sprint':'sprint','mile':'mile','medium':'medium','long':'long','front_runner':'front_runner','pace_chaser':'pace_chaser','late_surger':'late_surger','end_closer':'end_closer'}, GOAL_APTS=[['turf','잔디'],['dirt','더트'],['sprint','단거리'],['mile','마일'],['medium','중거리'],['long','장거리'],['front_runner','도주'],['pace_chaser','선행'],['late_surger','선입'],['end_closer','추입']];
 function normalizeFactorType(value){const key=String(value??'').trim().toLowerCase();return FACTOR_TYPE_ALIASES[key]||null;}function factorTypeLabel(value){const key=normalizeFactorType(value);return key?FACTOR_TYPE_LABELS[key]:String(value??'인자');}
+
+/* Team Stadium win-rate data */
+const TEAM_WIN_KEY='prep_teamWinStats_v1';
+const TEAM_WIN_DISTANCES=['단거리','마일','중거리','장거리','더트'];
+const teamWinEmpty=()=>({total:{wins:0,losses:0},last:{wins:0,losses:0},members:Array.from({length:15},()=>({wins:0,losses:0,lastWins:0,lastLosses:0,image:''}))});
+let teamWinData=teamWinEmpty();
+try{const raw=JSON.parse(localStorage.getItem(TEAM_WIN_KEY)||'null');if(raw){teamWinData={...teamWinEmpty(),...raw,total:{...teamWinEmpty().total,...raw.total},last:{...teamWinEmpty().last,...raw.last},members:Array.from({length:15},(_,i)=>({...teamWinEmpty().members[i],...(raw.members?.[i]||{})}))}}}catch(e){}
+const teamWinCount=v=>Math.max(0,Math.floor(Number(v)||0));
+const teamWinRate=(w,l)=>w+l?(w/(w+l)*100).toFixed(1)+'%':'—';
+function saveTeamWin(){try{localStorage.setItem(TEAM_WIN_KEY,JSON.stringify(teamWinData))}catch(e){alert('저장 공간이 부족합니다. 초상화 이미지를 작은 크기로 등록해 주세요.')}}
+function renderTeamWin(){
+ const tw=teamWinData.total,tl=teamWinData.last;
+ $('teamTotalRate').textContent=teamWinRate(teamWinCount(tw.wins),teamWinCount(tw.losses));
+ $('teamTotalRecord').textContent=teamWinCount(tw.wins)+'승 '+teamWinCount(tw.losses)+'패';
+ $('teamLastRate').textContent=teamWinRate(teamWinCount(tl.wins),teamWinCount(tl.losses));
+ $('teamLastRecord').textContent=teamWinCount(tl.wins)+'승 '+teamWinCount(tl.losses)+'패';
+ $('teamTotalWins').value=tw.wins;$('teamTotalLosses').value=tw.losses;$('teamLastWins').value=tl.wins;$('teamLastLosses').value=tl.losses;
+ $('teamWinDistances').innerHTML=TEAM_WIN_DISTANCES.map((distance,d)=>{
+  const group=teamWinData.members.slice(d*3,d*3+3);
+  const total=group.reduce((a,m)=>{a.w+=teamWinCount(m.wins);a.l+=teamWinCount(m.losses);return a},{w:0,l:0});
+  return '<section class="team-distance"><h3>'+distance+'</h3>'+group.map((m,j)=>{
+   const idx=d*3+j,src=m.image?'<img src="'+m.image+'" alt="캐릭터 초상화">':'<div class="empty">이미지<br>등록</div>';
+   return '<article class="team-member"><label class="team-avatar" title="초상화 등록/변경">'+src+'<input type="file" accept="image/*" data-team-win-image="'+idx+'"></label><div class="member-rate">'+teamWinRate(teamWinCount(m.wins),teamWinCount(m.losses))+'</div><div class="member-record">'+teamWinCount(m.wins)+'승 '+teamWinCount(m.losses)+'패</div><div class="member-inputs"><label>승<input type="number" min="0" step="1" value="'+m.wins+'" data-team-win-member="'+idx+'" data-team-win-field="wins"></label><label>패<input type="number" min="0" step="1" value="'+m.losses+'" data-team-win-member="'+idx+'" data-team-win-field="losses"></label></div></article>';
+  }).join('')+'<div class="distance-total"><strong>'+teamWinRate(total.w,total.l)+'</strong><small>'+total.w+'승 '+total.l+'패</small></div></section>';
+ }).join('');
+}
+['teamTotalWins','teamTotalLosses','teamLastWins','teamLastLosses'].forEach(id=>$(id).addEventListener('change',e=>{const last=id.startsWith('teamLast'),field=id.endsWith('Wins')?'wins':'losses';teamWinData[last?'last':'total'][field]=teamWinCount(e.target.value);if(last&&teamWinData.last.wins+teamWinData.last.losses>100){teamWinData.last[field]=Math.max(0,100-teamWinData.last[field==='wins'?'losses':'wins']);}saveTeamWin();renderTeamWin()}));
+$('teamWinDistances').addEventListener('change',e=>{
+ const file=e.target.closest('input[data-team-win-image]');
+ if(file){const f=file.files?.[0];if(!f)return;if(!f.type.startsWith('image/'))return alert('이미지 파일을 선택해 주세요.');const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas'),scale=Math.min(1,220/Math.max(img.width,img.height));c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);c.getContext('2d').drawImage(img,0,0,c.width,c.height);teamWinData.members[Number(file.dataset.teamWinImage)].image=c.toDataURL('image/jpeg',.8);saveTeamWin();renderTeamWin()};img.src=reader.result};reader.readAsDataURL(f);return}
+ const input=e.target.closest('input[data-team-win-member]');if(input){const m=teamWinData.members[Number(input.dataset.teamWinMember)];m[input.dataset.teamWinField]=teamWinCount(input.value);saveTeamWin();renderTeamWin()}
+});
+renderTeamWin();
+
 function showTab(id){if(!document.getElementById(id)||!document.getElementById(id).classList.contains('tab'))id='home';document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('hidden',x.id!==id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));try{localStorage.setItem('prep_activeTab',id);sessionStorage.setItem('prep_activeTab',id)}catch(e){}}
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
 function get(k,d){try{return JSON.parse(localStorage.getItem('prep_'+k))??d}catch{return d}}function put(k,v){localStorage.setItem('prep_'+k,JSON.stringify(v))}

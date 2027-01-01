@@ -85,11 +85,9 @@ jobs:
               }
               if (!iconBytes) throw new Error(`Exact outfit icon unavailable for ${ch.name} (${id}); publishing aborted.`);
               const meta = await sharp(iconBytes).metadata();
-              if (!meta.width || !meta.height) throw new Error(`Invalid source icon for ${id}`);
-              const normalized = await sharp(iconBytes)
-                .resize({ width: meta.width, height: Math.round(meta.width / 0.985), fit: 'fill' })
-                .webp({ lossless: true }).toBuffer();
-              await fs.writeFile(iconPath, normalized);
+              if (meta.format !== 'webp' || !meta.width || !meta.height) throw new Error(`Invalid source icon for ${id}`);
+              // Keep the original WebP bytes and dimensions. Never stretch the silver-frame artwork.
+              await fs.writeFile(iconPath, iconBytes);
             }
 
             if (existing) Object.assign(existing, publishedCharacter);
@@ -111,8 +109,8 @@ jobs:
           for (const ch of chars) {
             const bytes = await fs.readFile(`assets/character-icons/${Number(ch.id)}.webp`);
             const meta = await sharp(bytes).metadata();
-            if (meta.format !== 'webp' || meta.height !== Math.round(meta.width / 0.985)) {
-              throw new Error(`Invalid silver-frame icon for ${ch.id}`);
+            if (meta.format !== 'webp' || !meta.width || !meta.height) {
+              throw new Error(`Invalid source-proportion silver-frame icon for ${ch.id}`);
             }
           }
           console.log(`Verified ${chars.length} outfit icons`);

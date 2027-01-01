@@ -16,10 +16,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Download exact outfit-specific silver-frame icons
+      - name: Install image processor
+        run: npm install --no-save --no-package-lock sharp
+      - name: Download and normalize exact outfit-specific silver-frame icons
         run: |
           node --input-type=module <<'NODE'
           import fs from 'node:fs/promises';
+          import sharp from 'sharp';
           const characters = JSON.parse(await fs.readFile('data/characters.json', 'utf8'));
           await fs.mkdir('assets/character-icons', { recursive: true });
           let downloaded = 0, failed = [];
@@ -38,7 +41,14 @@ jobs:
                 } catch {}
               }
               if (!bytes) { failed.push(id); return; }
-              await fs.writeFile(`assets/character-icons/${id}.webp`, bytes);
+              const metadata = await sharp(bytes).metadata();
+              if (!metadata.width || !metadata.height) { failed.push(id); return; }
+              const targetHeight = Math.round(metadata.width / 0.985);
+              const normalized = await sharp(bytes)
+                .resize({ width: metadata.width, height: targetHeight, fit: 'fill' })
+                .webp({ lossless: true })
+                .toBuffer();
+              await fs.writeFile(`assets/character-icons/${id}.webp`, normalized);
               downloaded++;
             }));
           }
@@ -54,7 +64,10 @@ jobs:
           for (const ch of characters) {
             try {
               const bytes = await fs.readFile(`assets/character-icons/${Number(ch.id)}.webp`);
-              if (bytes.length < 1000 || bytes.toString('ascii', 0, 4) !== 'RIFF' || bytes.toString('ascii', 8, 12) !== 'WEBP') missing.push(ch.id);
+              if (bytes.length < 1000 || bytes.toString('ascii', 0, 4) !== 'RIFF' || bytes.toString('ascii', 8, 12) !== 'WEBP') { missing.push(ch.id); continue; }
+              const meta = await sharp(bytes).metadata();
+              const expectedHeight = Math.round(meta.width / 0.985);
+              if (meta.height !== expectedHeight) missing.push(`${ch.id} (expected ${meta.width}x${expectedHeight}, got ${meta.width}x${meta.height})`);
             } catch { missing.push(ch.id); }
           }
           console.log(`Verified ${characters.length - missing.length}/${characters.length} outfit icons`);

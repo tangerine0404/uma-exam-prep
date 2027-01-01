@@ -3503,4 +3503,24 @@ initializePedigreeGate();
 
 .fc-recommend-portrait{display:block;width:48px!important;height:48px!important;max-width:48px;object-fit:contain;object-position:center;flex:none;border-radius:8px;background:#eef3f7}
 .fc-recommend-portrait-empty{width:48px;height:48px;flex:0 0 48px;border-radius:8px;background:#eef3f7;color:#7b8794;display:flex;align-items:center;justify-content:center;font-size:10px;text-align:center}
+
+
+/* Team portraits: identical square crops and a consistent silver frame */
+#teamWinPanel .team-avatar{
+ box-sizing:border-box!important;border:2px solid #b8c0c8!important;
+ border-radius:9px!important;background:linear-gradient(145deg,#f8fafb,#dce2e7)!important;
+ padding:2px!important;overflow:hidden!important
+}
+#teamWinPanel .team-avatar img{
+ box-sizing:border-box!important;width:100%!important;height:100%!important;
+ object-fit:cover!important;object-position:center center!important;
+ border:1px solid #e9edf0!important;border-radius:5px!important
+}
+#teamCharacterPickerModal .team-picker-card img{
+ box-sizing:border-box!important;width:100%!important;height:94px!important;
+ aspect-ratio:1/1!important;max-width:104px!important;flex:0 0 94px!important;
+ object-fit:cover!important;object-position:center center!important;
+ padding:2px!important;border:2px solid #b8c0c8!important;
+ border-radius:9px!important;background:linear-gradient(145deg,#f8fafb,#dce2e7)!important
+}
 </style>

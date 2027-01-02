@@ -1154,8 +1154,40 @@ function teamPhotoProgress(value,label){const host=$('teamPhotoProgress'),fill=$
 function teamPhotoModeUI(){const mode=$('teamPhotoMode')?.value||'result',distance=$('teamPhotoDistance');if(distance)distance.style.display=mode==='roster'?'none':'';const label=document.querySelector('label[for="teamResultPhoto"]');if(label)label.textContent=mode==='roster'?'전체 편성 스크린샷 선택':'경기 결과 스크린샷 선택';}
 async function teamPhotoWorker(){
  if(teamPhotoWorkerPromise)return teamPhotoWorkerPromise;
- teamPhotoWorkerPromise=(async()=>{if(!window.Tesseract)await new Promise((ok,no)=>{const x=document.createElement('script');x.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';x.onload=ok;x.onerror=()=>no(new Error('문자 인식 모듈을 불러오지 못했습니다.'));document.head.appendChild(x)});return Tesseract.createWorker('kor+eng')})();
+ teamPhotoWorkerPromise=(async()=>{
+  if(!window.Tesseract)await new Promise((ok,no)=>{
+   const x=document.createElement('script');x.src='./assets/vendor/tesseract.min.js';
+   x.onload=()=>window.Tesseract?ok():no(new Error('로컬 문자 인식 모듈을 불러오지 못했습니다.'));
+   x.onerror=()=>no(new Error('저장소의 문자 인식 모듈을 불러오지 못했습니다.'));
+   document.head.appendChild(x);
+  });
+  return window.Tesseract.createWorker('kor+eng',undefined,{
+   workerPath:'./assets/vendor/tesseract-worker.min.js',
+   corePath:'./assets/vendor/tesseract-core',
+   langPath:'./assets/vendor/tessdata',
+   gzip:true
+  });
+ })();
  try{return await teamPhotoWorkerPromise}catch(e){teamPhotoWorkerPromise=null;throw e}
+}
+function teamPhotoOcrLines(data){
+ const found=[],seen=new Set();
+ const add=line=>{
+  if(!line)return;
+  const text=String(line.text||'').trim();
+  if(!text)return;
+  const box=line.bbox||null,key=text+'|'+(box?[box.x0,box.y0,box.x1,box.y1].join(','):'');
+  if(seen.has(key))return;
+  seen.add(key);found.push({text,bbox:box});
+ };
+ if(Array.isArray(data?.lines))data.lines.forEach(add);
+ if(!found.length&&Array.isArray(data?.blocks)){
+  for(const block of data.blocks)for(const paragraph of block.paragraphs||[])for(const line of paragraph.lines||[])add(line);
+ }
+ if(!found.length&&data?.text){
+  String(data.text).split(/\\r?\\n/).map(text=>({text,bbox:null})).forEach(add);
+ }
+ return found;
 }
 function teamPhotoNorm(v){return String(v||'').toLowerCase().replace(/[\s·ㆍ.,()（）［］【】「」『』\[\]]/g,'')}
 function teamPhotoRank(v){const m=String(v||'').match(/(?:^|\s)(1[0-2]|[1-9])\s*(?:착|위|등|位|着)/)||String(v||'').match(/(?:^|\s)(1[0-2]|[1-9])\s*[.．、)]/);return m?Number(m[1]):null}
@@ -1298,7 +1330,7 @@ async function teamPhotoRecognizeRoster(bitmap){
 }
 async function teamPhotoExtractFrame(canvas,worker){
  const res=await worker.recognize(canvas),rows=[],bitmap=canvas;
- for(const line of (res.data.lines||[])){
+ for(const line of teamPhotoOcrLines(res.data)){
   const rank=teamPhotoRank(line.text);if(!rank)continue;
   const candidates=teamPhotoCandidates(line.text);if(!candidates.length)continue;
   const matched=candidates.length>1?await teamPhotoMatchPortrait(bitmap,line,candidates):{character:candidates[0]};
@@ -1350,7 +1382,7 @@ async function teamPhotoRead(file){
   const distanceIndex=Number($('teamPhotoDistance')?.value);
   if(!Number.isInteger(distanceIndex)||distanceIndex<0||distanceIndex>4){teamPhotoStatus('먼저 경기 거리를 선택해 주세요.');return}
   const bitmap=await createImageBitmap(file),rows=[];
-  for(const line of (res.data.lines||[])){
+  for(const line of teamPhotoOcrLines(res.data)){
    const rank=teamPhotoRank(line.text);if(!rank)continue;
    const candidates=teamPhotoCandidates(line.text);if(!candidates.length)continue;
    const matched=candidates.length>1?await teamPhotoMatchPortrait(bitmap,line,candidates):{character:candidates[0]};

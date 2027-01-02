@@ -1475,14 +1475,14 @@ function teamPhotoFindGrid(bitmap){
   for(const p of rawPeaks){const near=peaks.find(q=>Math.abs(q.y-p.y)<H*.025);if(!near)peaks.push({...p});else if(p.v>near.v){near.y=p.y;near.v=p.v}}
   peaks.sort((a,b)=>a.y-b.y);const pairs=[];
   for(let a=0;a<peaks.length;a++)for(let b=a+1;b<peaks.length;b++){
-   const span=peaks[b].y-peaks[a].y;if(span<H*.055)continue;if(span>H*.17)break;
+   const span=peaks[b].y-peaks[a].y;if(span<H*.025)continue;if(span>H*.17)break;
    pairs.push({a,b,cy:(peaks[a].y+peaks[b].y)/2,score:peaks[a].v+peaks[b].v});
   }
   let best=null;
   for(const p1 of pairs)for(const p2 of pairs)for(const p3 of pairs){
    const ids=[p1.a,p1.b,p2.a,p2.b,p3.a,p3.b];if(new Set(ids).size!==6)continue;
    const group=[p1,p2,p3].sort((a,b)=>a.cy-b.cy),d1=group[1].cy-group[0].cy,d2=group[2].cy-group[1].cy;
-   if(d1<H*.105||d2<H*.105)continue;
+   if(d1<H*.075||d2<H*.075)continue;
    const score=group.reduce((n,p)=>n+p.score,0)-Math.abs(d1-d2)*.08;
    if(!best||score>best.score)best={group,score};
   }

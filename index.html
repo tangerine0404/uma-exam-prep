@@ -1154,7 +1154,7 @@ function teamPhotoProgress(value,label){const host=$('teamPhotoProgress'),fill=$
 function teamPhotoModeUI(){const mode=$('teamPhotoMode')?.value||'result',distance=$('teamPhotoDistance');if(distance)distance.style.display=mode==='roster'?'none':'';const label=document.querySelector('label[for="teamResultPhoto"]');if(label)label.textContent=mode==='roster'?'전체 편성 스크린샷 선택':'경기 결과 스크린샷 선택';}
 async function teamPhotoWorker(){
  if(teamPhotoWorkerPromise)return teamPhotoWorkerPromise;
- teamPhotoWorkerPromise=(async()=>{if(!window.Tesseract)await new Promise((ok,no)=>{const x=document.createElement('script');x.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';x.onload=ok;x.onerror=()=>no(new Error('문자 인식 모듈을 불러오지 못했습니다.'));document.head.appendChild(x)});return Tesseract.createWorker('kor+eng')})();
+ teamPhotoWorkerPromise=(async()=>{await ensureFactorCompareTesseract();return Tesseract.createWorker('kor+eng',undefined,{workerPath:'./assets/vendor/tesseract-worker.min.js',corePath:'./assets/vendor/tesseract-core',langPath:'./assets/vendor/tessdata',gzip:true})})();
  try{return await teamPhotoWorkerPromise}catch(e){teamPhotoWorkerPromise=null;throw e}
 }
 function teamPhotoNorm(v){return String(v||'').toLowerCase().replace(/[\s·ㆍ.,()（）［］【】「」『』\[\]]/g,'')}

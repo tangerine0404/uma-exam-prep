@@ -1487,33 +1487,37 @@ function teamPhotoFindGrid(bitmap){
  return slots;
 }
 function teamPhotoBuildFeatureFromCanvas(canvas){
- const n=40,g=document.createElement('canvas');g.width=n;g.height=n;
+ const n=48,g=document.createElement('canvas');g.width=n;g.height=n;
  const x=g.getContext('2d',{willReadFrequently:true});x.drawImage(canvas,0,0,n,n);
  const d=x.getImageData(0,0,n,n).data,gray=new Float32Array(n*n),edge=new Float32Array(n*n),mask=new Uint8Array(n*n);
- const hueHist=new Float32Array(16*8),satMean=new Float32Array(16),cellCount=new Float32Array(16);
+ const hueHist=new Float32Array(16*8),rgbMean=new Float32Array(16*3),satMean=new Float32Array(16),cellCount=new Float32Array(16);
  let sum=0,count=0;
  for(let y=0;y<n;y++)for(let xx=0;xx<n;xx++){
   const i=y*n+xx,u=(xx+.5)/n,v=(y+.5)/n,dx=u-.5,dy=v-.5,r=Math.hypot(dx,dy);
-  const badge=(u>.66&&v<.36),style=(u<.35&&v>.65);
-  // 초상화 내부를 넓게 사용해 의상 색도 반영하되 배지와 외곽 링은 제외한다.
-  mask[i]=r<.435&&!badge&&!style?1:0;
+  // 우상단 랭크와 좌하단 각질 마크, 금색 외곽 링은 제외한다.
+  const badge=(u>.68&&v<.34),style=(u<.34&&v>.68);
+  mask[i]=r<.455&&!badge&&!style?1:0;
   const p=i*4,R=d[p]/255,G=d[p+1]/255,B=d[p+2]/255;
   gray[i]=.2126*R+.7152*G+.0722*B;
   if(mask[i]){
    sum+=gray[i];count++;
    const mx=Math.max(R,G,B),mn=Math.min(R,G,B),delta=mx-mn;
    let h=0;if(delta>1e-5){if(mx===R)h=((G-B)/delta)%6;else if(mx===G)h=(B-R)/delta+2;else h=(R-G)/delta+4;h=(h/6+1)%1}
-   const sat=mx>1e-5?delta/mx:0,cell=Math.min(3,Math.floor(y/10))*4+Math.min(3,Math.floor(xx/10)),bin=Math.min(7,Math.floor(h*8));
-   // 저채도 배경/흰색은 hue 정보가 거의 없으므로 saturation으로 가중한다.
-   hueHist[cell*8+bin]+=sat; satMean[cell]+=sat;cellCount[cell]++;
+   const sat=mx>1e-5?delta/mx:0,cell=Math.min(3,Math.floor(y/12))*4+Math.min(3,Math.floor(xx/12)),bin=Math.min(7,Math.floor(h*8));
+   hueHist[cell*8+bin]+=sat; satMean[cell]+=sat;
+   rgbMean[cell*3]+=R;rgbMean[cell*3+1]+=G;rgbMean[cell*3+2]+=B;cellCount[cell]++;
   }
  }
  const mean=sum/Math.max(1,count);let variance=0;
  for(let i=0;i<gray.length;i++)if(mask[i])variance+=(gray[i]-mean)*(gray[i]-mean);
  const sd=Math.sqrt(variance/Math.max(1,count))||1;
  for(let i=0;i<gray.length;i++)gray[i]=mask[i]?(gray[i]-mean)/sd:0;
- for(let c=0;c<16;c++){const base=c*8,total=hueHist.slice(base,base+8).reduce((a,b)=>a+b,0);if(total>1e-6)for(let k=0;k<8;k++)hueHist[base+k]/=total;satMean[c]/=Math.max(1,cellCount[c])}
- // Sobel 윤곽 특징
+ for(let c=0;c<16;c++){
+  const base=c*8,total=hueHist.slice(base,base+8).reduce((a,b)=>a+b,0);
+  if(total>1e-6)for(let k=0;k<8;k++)hueHist[base+k]/=total;
+  satMean[c]/=Math.max(1,cellCount[c]);
+  for(let k=0;k<3;k++)rgbMean[c*3+k]/=Math.max(1,cellCount[c]);
+ }
  let es=0,ec=0;
  for(let y=1;y<n-1;y++)for(let xx=1;xx<n-1;xx++){const i=y*n+xx;if(!mask[i])continue;
   const gx=-gray[i-n-1]+gray[i-n+1]-2*gray[i-1]+2*gray[i+1]-gray[i+n-1]+gray[i+n+1];
@@ -1522,7 +1526,7 @@ function teamPhotoBuildFeatureFromCanvas(canvas){
  }
  const em=es/Math.max(1,ec);let ev=0;for(let i=0;i<edge.length;i++)if(mask[i])ev+=(edge[i]-em)*(edge[i]-em);
  const ed=Math.sqrt(ev/Math.max(1,ec))||1;for(let i=0;i<edge.length;i++)edge[i]=mask[i]?(edge[i]-em)/ed:0;
- return {gray,edge,mask,hueHist,satMean,n,validCount:count};
+ return {gray,edge,mask,hueHist,rgbMean,satMean,n,validCount:count};
 }
 function teamPhotoRosterHash(canvas){return teamPhotoBuildFeatureFromCanvas(canvas).gray}
 function teamPhotoNormalizeIconCanvas(img){
@@ -1555,13 +1559,15 @@ function teamPhotoSlotFeatures(bitmap,slot){
  return out;
 }
 function teamPhotoColorDistance(a,b){
- if(!a.hueHist||!b.hueHist)return .5;
- let hist=0,sat=0;
+ if(!a.hueHist||!b.hueHist||!a.rgbMean||!b.rgbMean)return .5;
+ let hist=0,sat=0,rgb=0;
  for(let c=0;c<16;c++){
   let h=0;for(let k=0;k<8;k++){const x=a.hueHist[c*8+k],y=b.hueHist[c*8+k];h+=(x-y)*(x-y)/(x+y+1e-4)}
   hist+=Math.min(1,h*.5);sat+=Math.abs(a.satMean[c]-b.satMean[c]);
+  for(let k=0;k<3;k++)rgb+=Math.abs(a.rgbMean[c*3+k]-b.rgbMean[c*3+k])/3;
  }
- return .88*(hist/16)+.12*(sat/16);
+ // HSV hue distribution + 실제 RGB 평균을 함께 사용한다. hue만 비슷한 다른 옷갈의 오인을 줄인다.
+ return .38*(hist/16)+.12*(sat/16)+.50*(rgb/16);
 }
 function teamPhotoCompareFeature(a,b){
  const n=a.n||40,mask=a.mask;let bestGray=-1,bestEdge=-1;
@@ -1578,7 +1584,7 @@ function teamPhotoCompareFeature(a,b){
  const structure=.68*(1-Math.max(-1,Math.min(1,bestGray)))/2+.32*(1-Math.max(-1,Math.min(1,bestEdge)))/2;
  const color=teamPhotoColorDistance(a,b);
  // 얼굴·헤어 구조를 주특징으로 유지하면서 의상 색 분포를 추가해 옷갈 혼동을 줄인다.
- return .64*structure+.36*color;
+ return .48*structure+.52*color;
 }
 function renderTeamPhotoDebugOverlay(canvas,bitmap,slots,results){
  const ctx=canvas.getContext('2d',{willReadFrequently:true});canvas.width=bitmap.width;canvas.height=bitmap.height;ctx.drawImage(bitmap,0,0);

@@ -1431,7 +1431,7 @@ $('teamPhotoReview')?.addEventListener('click',e=>{
 });
 
 function showTab(id){if(!document.getElementById(id)||!document.getElementById(id).classList.contains('tab'))id='home';document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('hidden',x.id!==id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));try{localStorage.setItem('prep_activeTab',id);sessionStorage.setItem('prep_activeTab',id)}catch(e){}}
-document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+// Navigation is delegated once by the early #nav handler; avoid a second click listener.
 function get(k,d){try{return JSON.parse(localStorage.getItem('prep_'+k))??d}catch{return d}}function put(k,v){localStorage.setItem('prep_'+k,JSON.stringify(v))}
 // 마지막으로 사용한 탭을 복원합니다. 세션 저장값을 우선하고 로컬 저장값을 보조로 사용합니다.
 try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);if('scrollRestoration'in history)history.scrollRestoration='manual'}catch(e){}

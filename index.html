@@ -1457,7 +1457,7 @@ function findCharacter(value){
  return CHARACTER_DATA.find(ch=>characterDisplay(ch)===v || ch.name===v || (ch.name+' ('+characterOutfitLabel(ch)+')')===v || (ch.name+' '+characterOutfitLabel(ch))===v || ch.id===Number(v))||CHARACTER_DATA.find(ch=>String(ch.searchName||'').toLocaleLowerCase().includes(v.toLocaleLowerCase()))||null;
 }
 function imageProxy(src){return src?String(src):'';}
-function characterIconPath(ch){const id=Number(ch?.id);return Number.isFinite(id)&&id>0?'./assets/character-icons/'+id+'.webp':'';}
+function characterIconPath(ch){const id=Number(ch?.id);return Number.isFinite(id)&&id>0?'./assets/character-icons/'+id+'.png':'';}
 function imageTag(ch,cls,alt){const src=characterIconPath(ch);if(!src)return '';return '<img class="character-art '+cls+'" src="'+src+'" alt="'+escapeHtml(alt||characterDisplay(ch))+'" loading="lazy" decoding="async" onerror="this.style.display=\'none\'">';}
 function renderBlueprintRoot(ch){const host=$('blueprintTraineePortrait'),name=$('blueprintTraineeName');if(name)name.textContent=ch?characterDisplay(ch):'육성 캐릭터를 먼저 선택해 주세요';if(host)host.innerHTML=imageTag(ch,'blueprint-trainee-image',characterDisplay(ch));}
 function lineageAdjustedAptitude(ch){if(!ch)return null;const p=get('pedigree',{}),node=(p.factorAssignments||[]).find(x=>Number(x.id)===Number(ch.charId));return node?.adjustedAptitude||null;}

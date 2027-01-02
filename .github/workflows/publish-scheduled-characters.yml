@@ -128,7 +128,7 @@ jobs:
             }
           }
 
-          await fs.writeFile(charactersPath, JSON.stringify(characters, null, 2) + '\\n');
+          await fs.writeFile(charactersPath, JSON.stringify(characters, null, 2) + '\n');
           await fs.writeFile(queuePath, JSON.stringify(queue, null, 2) + '\\n');
           console.log(`Verified ${characters.length} portrait-format character icons`);
           NODE

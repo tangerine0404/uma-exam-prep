@@ -1,7 +1,7 @@
 name: Validate site JavaScript
 on:
   push:
-    branches: [main]
+    branches: [main, 'chatgpt/team-photo-ocr-audit']
   workflow_dispatch:
 jobs:
   syntax:

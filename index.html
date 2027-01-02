@@ -1567,7 +1567,7 @@ const SCENARIO_SCHEDULE = [
  {name:'Dreams',start:'2027-06-14',end:'2027-06-24',status:'한국 서버 예상 일정 · 공식 공지 전',format:'프리 과정 · 5개 종목 공통',threshold:'프리 과정(7단계) 우(優) 기준 65,000점',rules:'기초 능력치 1,000 이상 각 +3,000점 · 1,201 이상이면 각 +2,000점 추가 · 스피드 2,001 이상 +1,000점 · 회차 지정 스킬 보너스'},
  {name:'트레센켄',start:'2027-10-18',end:'2027-10-29',status:'한국 서버 예상 일정 · 공식 공지 전',format:'프리 과정 · 5개 종목 공통',threshold:'프리 과정(7단계) 우(優) 기준 65,000점',rules:'기초 능력치 1000 이상 각 3,000점 · 1201 이상 각 2,000점 · 스피드 2001 이상 추가 1,000점 · 시나리오 고유 시스템 및 스킬 보너스 확인 필요'}
 ];
-function dateISO(d){return d.toISOString().slice(0,10)}
+function dateISO(d){const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(d).map(x=>[x.type,x.value]));return p.year+'-'+p.month+'-'+p.day}
 function stayGoldIsLocked(){return dateISO(new Date())>SCENARIO_SCHEDULE[0].end;}
 const EPIPHANEIA_DEFAULT_DATE='2027-12-20';
 function getStayGoldCharacter(){return CHARACTER_DATA.find(ch=>/^stay gold$/i.test(ch.baseName||'')||/스테이\s*골드|ステイゴールド/i.test(ch.name||''))||null;}

@@ -1447,38 +1447,20 @@ function teamPhotoRenderReview(){
  host.innerHTML='<strong>경기 결과 인식 결과 확인</strong><p class="muted">사진에서 실제 출전한 캐릭터와 착순을 인식했습니다. 각 항목을 확인해 주세요.</p>'+(draft.mismatch?'<div class="team-photo-warning"><strong>저장된 편성과 실제 출전 캐릭터가 다릅니다.</strong><br>기존 편성: '+draft.currentIds.map(id=>{const c=uniqueCharacterRoster().find(x=>Number(x.id)===Number(id));return c?escapeHtml(characterDisplay(c)):'미등록'}).join(' · ')+'<br>사진 속 출전: '+rows.map(r=>escapeHtml(r.name)).join(' · ')+'<br>저장하면 이 거리의 편성을 실제 출전 캐릭터 3명으로 갱신합니다. 다른 4개 거리 편성은 유지됩니다.</div>':'')+rows.map((r,i)=>'<div class="team-photo-row"><span><strong>'+escapeHtml(r.name)+'</strong><small style="display:block;color:#8a6a27">'+escapeHtml(r.source)+'</small></span><select data-photo-rank="'+i+'"><option value="">확인 필요</option>'+Array.from({length:12},(_,n)=>'<option value="'+(n+1)+'" '+(r.rank===n+1?'selected':'')+'>'+(n+1)+'등</option>').join('')+'</select></div>').join('')+'<div class="team-photo-actions"><button class="btn primary" id="teamPhotoSave" type="button">확인하고 저장'+(draft.mismatch?' · 편성 갱신':'')+'</button><button class="btn" id="teamPhotoCancel" type="button">취소</button></div>';
 }
 function teamPhotoFindGrid(bitmap){
- const W=bitmap.width,H=bitmap.height,canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
- const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(bitmap,0,0);
- const data=ctx.getImageData(0,0,W,H).data;
- const green=p=>{const r=data[p],g=data[p+1],b=data[p+2];return g>95&&g>r*1.12&&g>b*1.08};
- const step=Math.max(1,Math.floor(W/900)),ys=Math.floor(H*.10),ye=Math.floor(H*.82),rows=new Float32Array(H);
- for(let y=ys;y<ye;y++){let n=0;for(let x=0;x<W;x+=step)if(green((y*W+x)*4))n++;rows[y]=n}
- let headerY=-1,headerScore=-1;
- for(let y=ys+2;y<ye-2;y++){const v=rows[y-2]+rows[y-1]+rows[y]+rows[y+1]+rows[y+2];if(v>headerScore){headerScore=v;headerY=y}}
- if(headerY<0||headerScore<Math.max(24,W/step*.42))throw new Error('5개 거리 제목 바를 찾지 못했습니다. 팀 편성 화면 전체가 보이는지 확인해 주세요.');
- const xs=[];for(let x=0;x<W;x+=step){let n=0;for(let dy=-4;dy<=4;dy+=2)if(green((Math.max(0,Math.min(H-1,headerY+dy))*W+x)*4))n++;xs.push(n>=2?x:-1)}
- const runs=[];let run=[];const flush=()=>{if(run.length&&run[run.length-1]-run[0]>=Math.max(10,W*.018))runs.push(run);run=[]};
- for(const x of xs){if(x>=0)run.push(x);else flush()}flush();
- if(runs.length!==5)throw new Error('거리 제목 5개 열을 구분하지 못했습니다. 화면이 잘리지 않았는지 확인해 주세요.');
- const columns=runs.map(a=>({cx:(a[0]+a[a.length-1])/2,left:a[0],right:a[a.length-1]}));
- // 팀 편성 UI는 열마다 3개 초상화가 동일한 세로 간격으로 배치된다.
- // 슬롯 중심은 제목 바를 기준으로 계산하고, 랭크 배지/각질 아이콘은 위치 검증용으로만 측정한다.
- const firstOffset=H*.064,rowPitch=H*.098,size=Math.min(W*.155,H*.12);
- const colorRatio=(cx,cy,rx,ry)=>{
-  let total=0,color=0;const x0=Math.max(0,Math.floor(cx-rx)),x1=Math.min(W,Math.ceil(cx+rx)),y0=Math.max(0,Math.floor(cy-ry)),y1=Math.min(H,Math.ceil(cy+ry));
-  for(let y=y0;y<y1;y+=2)for(let x=x0;x<x1;x+=2){const p=(y*W+x)*4,r=data[p],g=data[p+1],b=data[p+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b);total++;if(mx-mn>42&&mx>85)color++}
-  return total?color/total:0;
- };
+ const W=bitmap.width,H=bitmap.height;
+ // 팀 편성 화면은 5열×3행의 고정 UI다. 색상 임계값으로 제목 바를 찾지 않고
+ // 원본 편성 화면의 정규화 좌표를 사용해 기기별 해상도 차이만 흡수한다.
+ const columnRatios=[.0979,.2683,.4381,.6079,.7799];
+ const rowRatios=[.4165,.5180,.6195];
+ const size=Math.min(W*.158,H*.078);
  const slots=[];
  for(let col=0;col<5;col++)for(let row=0;row<3;row++){
-  const c=columns[col],cy=headerY+firstOffset+row*rowPitch;
-  if(cy-size*.52<0||cy+size*.52>=H)throw new Error('편성 화면 아래쪽이 잘려 15개 초상화를 모두 확인할 수 없습니다. 전체 화면으로 다시 캡처해 주세요.');
-  const rankBadge=colorRatio(c.cx+size*.29,cy-size*.29,size*.17,size*.15);
-  const styleIcon=colorRatio(c.cx-size*.30,cy+size*.30,size*.15,size*.14);
-  slots.push({index:col*3+row,col,row,cx:c.cx,cy,size,rankBadge,styleIcon,layoutMethod:'fixed-team-grid'});
+  const cx=W*columnRatios[col],cy=H*rowRatios[row];
+  if(cx-size/2<0||cx+size/2>W||cy-size/2<0||cy+size/2>H)
+   throw new Error('편성 화면 크기나 비율이 예상과 달라 초상화 위치를 계산할 수 없습니다.');
+  slots.push({index:col*3+row,col,row,cx,cy,size,layoutMethod:'fixed-normalized-layout'});
  }
- if(slots.length!==15)throw new Error('그리드 탐지 결과가 15칸이 아닙니다.');
- window.__teamPhotoGridDebug={headerY,columns,firstOffset,rowPitch,size,slots:slots.map(s=>({index:s.index+1,cx:s.cx,cy:s.cy,rankBadge:s.rankBadge,styleIcon:s.styleIcon}))};
+ window.__teamPhotoGridDebug={method:'fixed-normalized-layout',width:W,height:H,columnRatios,rowRatios,size,slots:slots.map(s=>({index:s.index+1,cx:s.cx,cy:s.cy}))};
  return slots;
 }
 function teamPhotoBuildFeatureFromCanvas(canvas,inner=true){

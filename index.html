@@ -3263,7 +3263,7 @@ function factorCompareRecommendationScore(slot,aptitude){
  });
  const parameterFactors=(slot.records||[]).filter(r=>FC_RECOMMEND_PARAMETER_FACTORS.has(normalizeFactorName(matchKnownFactorName(r.name)||r.name))).length;
  const scenarioEffects=factorCompareScenarioEffects(slot),raceFactorCount=skills.filter(x=>x.kind==='race').length;
- return {score,skills:skills.length,matched,factorCount:(slot.records||[]).length,details:details.sort((a,b)=>b.weightedEfficiency-a.weightedEfficiency).slice(0,8),unscored,parameterFactors,scenarioEffects,raceFactorCount};
+ return {score,skills:skills.length,matched,factorCount:(slot.records||[]).length,details:details.sort((a,b)=>b.weightedEfficiency-a.weightedEfficiency),unscored,parameterFactors,scenarioEffects,raceFactorCount};
 }
 function calculateFactorCompareRecommendations(data){
  return factorCompareSlots.map((slot,index)=>{

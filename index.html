@@ -1295,7 +1295,7 @@ async function teamPhotoReadVideo(file){
    const rows=await teamPhotoExtractFrame(canvas,worker);
    if(rows){
     const signature=rows.map(x=>x.characterId+':'+x.rank).sort().join('|'),last=seen.get(signature);
-    if(last===undefined||t-last>25){matches.push({rows,distanceIndex,time:t,timeLabel=Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')});seen.set(signature,t)}
+    if(last===undefined||t-last>25){matches.push({rows,distanceIndex,time:t,timeLabel:Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')});seen.set(signature,t)}
    }
    teamPhotoProgress(5+Math.round(90*(n+1)/total),'영상 분석 '+(n+1)+'/'+total+' 프레임 · '+Math.round((n+1)/total*100)+'%');
   }

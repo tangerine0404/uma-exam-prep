@@ -2860,20 +2860,48 @@ function openFactorCompareDetail(id){
 }
 function closeFactorCompareDetail(){const modal=$('factorCompareDetail');if(modal)modal.classList.remove('open');if(!$('factorCompareEditor')?.classList.contains('open'))document.body.classList.remove('fc-modal-open');}
 function detectFactorCompareCharacter(slot,text){
- const normalize=s=>String(s||'').normalize('NFKC').toLocaleLowerCase().replace(/[\\s·・「」『』【】［］()（）★☆]/g,'').replace(/[^가-힣a-z0-9]/g,'');
+ const normalize=s=>String(s||'').normalize('NFKC').toLocaleLowerCase().replace(/[\\s·・「」『』【】［］()（）★☆［］]/g,'').replace(/[^가-힣a-z0-9]/g,'');
  const distance=(a,b)=>{const row=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){let prev=row[0];row[0]=i;for(let j=1;j<=b.length;j++){const cur=row[j];row[j]=Math.min(row[j]+1,row[j-1]+1,prev+(a[i-1]===b[j-1]?0:1));prev=cur;}}return row[b.length];};
- const lines=String(text||'').split(/[\\n\\r]+/).map(x=>normalize(x)).filter(x=>x.length>=3);
- let best=null,bestScore=0,second=0;
- for(const ch of CHARACTER_DATA){
-  const aliases=[ch.name,ch.searchName,characterDisplay(ch),ch.baseName].filter(Boolean).map(normalize).filter(x=>x.length>=3);
-  for(const alias of aliases)for(const line of lines){
-   if(line.includes(alias)){const score=1; if(score>bestScore){second=bestScore;bestScore=score;best=ch;}continue;}
-   if(Math.abs(line.length-alias.length)>Math.max(2,Math.floor(alias.length*.28)))continue;
-   const score=1-distance(line,alias)/Math.max(line.length,alias.length);
-   if(score>bestScore){second=bestScore;bestScore=score;best=ch;}else if(score>second)second=score;
+ const rawLines=String(text||'').split(/[\\n\\r]+/).map(x=>normalize(x)).filter(Boolean),whole=normalize(text);
+ const containsOrFuzzy=(haystack,needle)=>{
+  if(!needle||needle.length<4)return 0;
+  if(haystack.includes(needle))return 1;
+  let best=0;
+  for(const line of rawLines){
+   if(line.length<needle.length-2||line.length>needle.length+3)continue;
+   const min=Math.max(needle.length-2,4),max=Math.min(line.length,needle.length+2);
+   for(let len=min;len<=max;len++)for(let i=0;i<=line.length-len;i++){
+    const part=line.slice(i,i+len),score=1-distance(part,needle)/Math.max(part.length,needle.length);
+    if(score>best)best=score;
+   }
   }
+  return best;
+ };
+ const candidates=[];
+ for(const ch of CHARACTER_DATA){
+  const outfit=normalize(characterOutfitLabel(ch));
+  if(!outfit||outfit.length<4)continue;
+  const outfitScore=containsOrFuzzy(whole,outfit);
+  if(outfitScore<.78)continue;
+  const charAliases=[ch.name,ch.baseName].filter(Boolean).map(normalize).filter(x=>x.length>=3);
+  const hasCharacterName=charAliases.some(alias=>whole.includes(alias));
+  candidates.push({ch,outfitScore,hasCharacterName,score:outfitScore+(hasCharacterName ? .08 : 0)});
  }
- if(best&&bestScore>=.78&&(bestScore===1||bestScore-second>=.06)){slot.characterId=Number(best.id);slot.characterName=characterDisplay(best);return true;}
+ candidates.sort((a,b)=>b.score-a.score);
+ const best=candidates[0],second=candidates[1];
+ if(best&&best.outfitScore>=.78&&(!second||best.score-second.score>=.045)){
+  slot.characterId=Number(best.ch.id);slot.characterName=characterDisplay(best.ch);return true;
+ }
+ // 의상명이 읽히지 않은 경우 캐릭터명만으로 여러 옷갈 중 하나를 임의 선택하지 않습니다.
+ const nameMatches=CHARACTER_DATA.filter(ch=>{
+  const aliases=[ch.name,ch.baseName].filter(Boolean).map(normalize).filter(x=>x.length>=3);
+  return aliases.some(alias=>whole.includes(alias));
+ });
+ const distinctIds=[...new Set(nameMatches.map(ch=>Number(ch.charId)))];
+ if(distinctIds.length===1){
+  const variants=CHARACTER_DATA.filter(ch=>Number(ch.charId)===distinctIds[0]);
+  if(variants.length===1){slot.characterId=Number(variants[0].id);slot.characterName=characterDisplay(variants[0]);return true;}
+ }
  return false;
 }
 function openFactorCompareEditor(id){const slot=factorCompareSlots.find(x=>x.id===id),modal=$('factorCompareEditor');if(!slot||!modal)return;modal.dataset.slotId=String(id);$('fcEditorTitle').textContent=(slot.displayName||('인자 '+(factorCompareSlots.indexOf(slot)+1)))+' · 사진 확인 및 수정';const gallery=$('fcEditorGallery');gallery.querySelectorAll('img').forEach(img=>{const src=img.getAttribute('src');if(src&&src.startsWith('blob:'))URL.revokeObjectURL(src)});gallery.innerHTML=slot.files.length?'<div class="notice" style="width:100%;box-sizing:border-box">사진 '+slot.files.length+'장 판독 완료 · 사진별 인자 검출 결과와 원본을 아래에서 확인할 수 있습니다.</div>'+slot.files.map((file,index)=>{const src=URL.createObjectURL(file);return '<figure style="width:100%;box-sizing:border-box;margin:10px 0;padding:8px;border:1px solid var(--line);border-radius:10px"><figcaption style="font-size:12px;margin-bottom:6px">원본 사진 '+(index+1)+' / '+slot.files.length+' · '+escapeHtml(file.name||'스크린샷')+'</figcaption><img src="'+src+'" alt="인자 인식 원본 사진 '+(index+1)+'" loading="lazy" decoding="async" style="display:block;width:100%;max-height:340px;object-fit:contain;background:#111;border-radius:6px"></figure>';}).join(''):'<div class="notice">사진을 먼저 추가해 주세요.</div>';$('fcEditorRecords').innerHTML=(slot.records||[]).map((rec,i)=>factorCompareRecordHtml(id,rec,i)).join('');$('fcKnownFactorNames').innerHTML=FACTOR_KNOWN_NAMES.map(n=>'<option value="'+escapeHtml(n)+'"></option>').join('');const diag=$('fcEditorDiagnostics');if(diag)diag.innerHTML='';const learningStatus=$('fcLearningStatus');if(learningStatus)learningStatus.textContent='수정한 인자명은 백인자 인식 원문과 정답만 익명으로 공유 학습에 사용됩니다. 원본 사진은 전송하지 않습니다.';modal.classList.add('open');document.body.classList.add('fc-modal-open');}
@@ -3021,7 +3049,7 @@ function factorCompareSkillSummaryHtml(slot){
  const rewardByFactor=new Map(Object.entries(factorSkillRewards).map(([factor,skill])=>[normalizeFactorName(factor),skill]));
  // 레이스 인자는 전부 스킬이 아닙니다. 계승 시 스킬 힌트를 주는 레이스만 보상 스킬로 집계하고,
  // 스킬 보상이 없는 G1 레이스 인자는 스킬 목록에서 제외합니다.
- const raceFactorNames=new Set(FACTOR_KNOWN_NAMES.filter(name=>/상$|배$|S$|컵$|우준$|더비$|클래식$|기념$/.test(name)).map(normalizeFactorName));
+ const raceFactorNames=new Set([...FACTOR_KNOWN_NAMES.filter(name=>/상$|배$|S$|컵$|우준$|더비$|클래식$|기념$/.test(name)),'빅토리아 마일'].map(normalizeFactorName));
  const distinct=new Map();
  (slot.records||[]).forEach(r=>{
   const n=matchKnownFactorName(r.name);

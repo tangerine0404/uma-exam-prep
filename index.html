@@ -1436,97 +1436,118 @@ async function teamPhotoMatchPortrait(bitmap,line,candidates){
 function teamPhotoRenderReview(){
  const host=$('teamPhotoReview'),draft=teamPhotoDraft;host.hidden=false;
  if(draft.mode==='roster'){
-  host.innerHTML='<strong>전체 편성 인식 결과 확인</strong><p class="muted">단거리부터 더트까지 5개 거리, 총 15명입니다. 화면의 5개 거리 열 × 3개 초상화 행을 비교한 결과입니다. 각 칸을 확인해 주세요. 불확실한 칸만 선택해 주시면 됩니다.</p>'+
-  ['단거리','마일','중거리','장거리','더트'].map((d,di)=>'<section style="padding:8px 0;border-bottom:1px solid #eee"><strong>'+d+'</strong>'+[0,1,2].map(j=>{const i=di*3+j,r=draft.rows[i],ch=r.character;return '<div class="team-photo-row"><span><strong>'+(j+1)+'번 · '+(ch?escapeHtml(characterDisplay(ch)):'확인 필요')+'</strong><small style="display:block;color:'+(ch?'#38744b':'#a16b16')+'">'+escapeHtml(r.source||'초상화 판별 실패')+' · '+escapeHtml(r.imageNote||'')+'</small></span>'+(ch?'<button type="button" class="btn" data-photo-edit="'+i+'">변경</button>':'<select data-photo-choice="'+i+'"><option value="">캐릭터 선택</option>'+'<optgroup label="초상화 유사 후보">'+(r.candidates||[]).map(c=>'<option value="'+c.id+'">'+escapeHtml(characterDisplay(c))+'</option>').join('')+'</optgroup><optgroup label="전체 캐릭터">'+uniqueCharacterRoster().map(c=>'<option value="'+c.id+'">'+escapeHtml(characterDisplay(c))+'</option>').join('')+'</optgroup>'+'</select>')+'</div>'}).join('')+'</section>').join('')+
-  '<div class="team-photo-warning">'+draft.rows.filter(r=>!r.character).length+'칸을 확인해야 합니다. 초상화 비교가 불확실한 칸은 직접 선택해 주세요.</div><div class="team-photo-actions"><button class="btn primary" id="teamPhotoSave" type="button" '+(draft.rows.some(r=>!r.character)?'disabled':'')+'>15명 전체 편성 저장</button><button class="btn" id="teamPhotoCancel" type="button">취소</button></div>';
+  const debug=window.__teamPhotoLastDebug,panel=debug?.overlayUrl?'<details style="margin:10px 0;padding:8px;border:1px solid #d8dee4;border-radius:8px"><summary>인식 디버그 보기 · 그리드 '+debug.grid.slotCount+'/15 · 자동 후보 '+debug.matching.assigned+'/15</summary><p class="muted">원본 위 상자는 탐지된 슬롯 위치입니다. 점수는 낮을수록 유사하며, 기준값은 실측 전 임시값입니다.</p><img src="'+debug.overlayUrl+'" alt="15개 슬롯 탐지 오버레이" style="display:block;width:100%;height:auto;border-radius:6px">'+debug.entries.map(e=>'<div style="padding:5px 0;border-bottom:1px solid #eee;font-size:11px"><strong>'+(e.index+1)+'번</strong> · '+escapeHtml(e.reason)+' · '+e.top3.map(x=>escapeHtml(x.name)+' '+x.score).join(' / ')+'</div>').join('')+'</details>':'';
+  host.innerHTML='<strong>전체 편성 인식 결과 확인</strong><p class="muted">단거리부터 더트까지 5개 거리, 총 15명입니다. 자동 후보도 틀릴 수 있으니 이름을 확인한 뒤 저장해 주세요.</p>'+panel+
+  ['단거리','마일','중거리','장거리','더트'].map((d,di)=>'<section style="padding:8px 0;border-bottom:1px solid #eee"><strong>'+d+'</strong>'+[0,1,2].map(j=>{const i=di*3+j,r=draft.rows[i],ch=r.character,preview=r.debugPreview?'<img src="'+r.debugPreview+'" alt="" style="width:48px;height:48px;object-fit:cover;border-radius:6px;flex:none">':'';const info=(r.debugTop3||[]).map(x=>x.name+' '+x.score).join(' / ');const control=ch?'<button type="button" class="btn" data-photo-edit="'+i+'">변경</button>':'<select data-photo-choice="'+i+'"><option value="">캐릭터 선택</option><optgroup label="초상화 유사 후보">'+(r.candidates||[]).map(c=>'<option value="'+c.id+'">'+escapeHtml(characterDisplay(c))+'</option>').join('')+'</optgroup><optgroup label="전체 캐릭터">'+uniqueCharacterRoster().map(c=>'<option value="'+c.id+'">'+escapeHtml(characterDisplay(c))+'</option>').join('')+'</optgroup></select>';return '<div class="team-photo-row"><span style="display:flex;align-items:center;gap:8px;min-width:0">'+preview+'<span><strong>'+(j+1)+'번 · '+(ch?escapeHtml(characterDisplay(ch)):'확인 필요')+'</strong><small style="display:block;color:'+(ch?'#38744b':'#a16b16')+'">'+escapeHtml(r.source||'초상화 판별 실패')+' · '+escapeHtml(r.imageNote||'')+'</small><small style="display:block;color:#77818a">'+escapeHtml(info)+'</small></span></span>'+control+'</div>'}).join('')+'</section>').join('')+
+  '<div class="team-photo-warning">'+draft.rows.filter(r=>!r.character).length+'칸을 직접 확인해야 합니다. 자동 후보도 실제 캐릭터와 일치하는지 확인해 주세요.</div><div class="team-photo-actions"><button class="btn primary" id="teamPhotoSave" type="button" '+(draft.rows.some(r=>!r.character)?'disabled':'')+'>15명 전체 편성 저장</button><button class="btn" id="teamPhotoCancel" type="button">취소</button></div>';
   return;
  }
- if(draft.mode==='batch'){
-  host.innerHTML='<strong>영상에서 찾은 경기 결과 '+draft.matches.length+'건</strong><p class="muted">각 경기의 캐릭터와 착순을 확인한 뒤 한꺼번에 저장합니다. 같은 결과 화면이 반복된 구간은 중복 제거했습니다.</p>'+draft.matches.map((m,mi)=>'<section style="padding:10px 0;border-bottom:1px solid #e5e9ed"><strong>경기 '+(mi+1)+' · '+m.timeLabel+'</strong>'+m.rows.map((r,ri)=>'<div class="team-photo-row"><span><strong>'+escapeHtml(r.name)+'</strong></span><select data-batch-rank="'+mi+':'+ri+'">'+Array.from({length:12},(_,n)=>'<option value="'+(n+1)+'" '+(r.rank===n+1?'selected':'')+'>'+(n+1)+'등</option>').join('')+'</select></div>').join('')+'</section>').join('')+'<div class="team-photo-actions"><button class="btn primary" id="teamPhotoSave" type="button">확인한 '+draft.matches.length+'경기 저장</button><button class="btn" id="teamPhotoCancel" type="button">취소</button></div>';
-  return;
- }
+ if(draft.mode==='batch'){host.innerHTML='<strong>영상에서 찾은 경기 결과 '+draft.matches.length+'건</strong><p class="muted">각 경기의 캐릭터와 착순을 확인한 뒤 한꺼번에 저장합니다. 같은 결과 화면이 반복된 구간은 중복 제거했습니다.</p>'+draft.matches.map((m,mi)=>'<section style="padding:10px 0;border-bottom:1px solid #e5e9ed"><strong>경기 '+(mi+1)+' · '+m.timeLabel+'</strong>'+m.rows.map((r,ri)=>'<div class="team-photo-row"><span><strong>'+escapeHtml(r.name)+'</strong></span><select data-batch-rank="'+mi+':'+ri+'">'+Array.from({length:12},(_,n)=>'<option value="'+(n+1)+'" '+(r.rank===n+1?'selected':'')+'>'+(n+1)+'등</option>').join('')+'</select></div>').join('')+'</section>').join('')+'<div class="team-photo-actions"><button class="btn primary" id="teamPhotoSave" type="button">확인한 '+draft.matches.length+'경기 저장</button><button class="btn" id="teamPhotoCancel" type="button">취소</button></div>';return}
  const rows=draft.rows;
  host.innerHTML='<strong>경기 결과 인식 결과 확인</strong><p class="muted">사진에서 실제 출전한 캐릭터와 착순을 인식했습니다. 각 항목을 확인해 주세요.</p>'+(draft.mismatch?'<div class="team-photo-warning"><strong>저장된 편성과 실제 출전 캐릭터가 다릅니다.</strong><br>기존 편성: '+draft.currentIds.map(id=>{const c=uniqueCharacterRoster().find(x=>Number(x.id)===Number(id));return c?escapeHtml(characterDisplay(c)):'미등록'}).join(' · ')+'<br>사진 속 출전: '+rows.map(r=>escapeHtml(r.name)).join(' · ')+'<br>저장하면 이 거리의 편성을 실제 출전 캐릭터 3명으로 갱신합니다. 다른 4개 거리 편성은 유지됩니다.</div>':'')+rows.map((r,i)=>'<div class="team-photo-row"><span><strong>'+escapeHtml(r.name)+'</strong><small style="display:block;color:#8a6a27">'+escapeHtml(r.source)+'</small></span><select data-photo-rank="'+i+'"><option value="">확인 필요</option>'+Array.from({length:12},(_,n)=>'<option value="'+(n+1)+'" '+(r.rank===n+1?'selected':'')+'>'+(n+1)+'등</option>').join('')+'</select></div>').join('')+'<div class="team-photo-actions"><button class="btn primary" id="teamPhotoSave" type="button">확인하고 저장'+(draft.mismatch?' · 편성 갱신':'')+'</button><button class="btn" id="teamPhotoCancel" type="button">취소</button></div>';
 }
 function teamPhotoFindGrid(bitmap){
  const W=bitmap.width,H=bitmap.height,canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
  const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(bitmap,0,0);
- const data=ctx.getImageData(0,0,W,H).data;
- const green=(p)=>{const r=data[p],g=data[p+1],b=data[p+2];return g>105&&g>r*1.18&&g>b*1.12};
- // 5개 거리 제목의 실제 녹색 헤더를 찾아 열의 좌표를 얻습니다.
- const yStart=Math.floor(H*.12),yEnd=Math.floor(H*.78),step=Math.max(1,Math.floor(W/600));
- let headerY=-1,headerScore=0;
- for(let y=yStart;y<yEnd;y+=2){let n=0;for(let x=0;x<W;x+=step)if(green((y*W+x)*4))n++;if(n>headerScore){headerScore=n;headerY=y}}
- if(headerY<0||headerScore<Math.max(10,W/step*.12))throw new Error('5개 거리 제목 바를 찾지 못했습니다. 팀 편성 화면 전체가 포함된 사진인지 확인해 주세요.');
- const rowXs=[];for(let x=0;x<W;x+=step){let hit=0;for(let dy=-3;dy<=3;dy+=2){const y=Math.max(0,Math.min(H-1,headerY+dy));if(green((y*W+x)*4))hit++}rowXs.push(hit>=2?x:-1)}
- const runs=[];let run=[];for(const x of rowXs){if(x>=0)run.push(x);else if(run.length){if(run.length>=Math.max(2,Math.floor(W/100)))runs.push(run);run=[]}}if(run.length>=Math.max(2,Math.floor(W/100)))runs.push(run);
- if(runs.length!==5)throw new Error('거리 제목 5개 열을 정확히 구분하지 못했습니다. 사진의 잘림이나 화면 배율을 확인해 주세요.');
- const columns=runs.map(a=>({cx:(a[0]+a[a.length-1])/2,half:Math.max(W*.035,(a[a.length-1]-a[0])/2)}));
- const gold=(p)=>{const r=data[p],g=data[p+1],b=data[p+2];return r>135&&g>82&&r>g*1.06&&g>b*1.18};
+ const data=ctx.getImageData(0,0,W,H).data,green=p=>{const r=data[p],g=data[p+1],b=data[p+2];return g>100&&g>r*1.16&&g>b*1.10};
+ const step=Math.max(1,Math.floor(W/700)),ys=Math.floor(H*.12),ye=Math.floor(H*.78),rows=new Float32Array(H);
+ for(let y=ys;y<ye;y++){let n=0;for(let x=0;x<W;x+=step)if(green((y*W+x)*4))n++;rows[y]=n}
+ let headerY=-1,headerScore=-1;
+ for(let y=ys+2;y<ye-2;y++){const v=rows[y-2]+rows[y-1]+rows[y]+rows[y+1]+rows[y+2];if(v>headerScore){headerScore=v;headerY=y}}
+ if(headerY<0||headerScore<Math.max(30,W/step*.55))throw new Error('5개 거리 제목 바를 찾지 못했습니다. 전체 편성 화면인지 확인해 주세요.');
+ const xs=[];for(let x=0;x<W;x+=step){let n=0;for(let dy=-4;dy<=4;dy+=2)if(green((Math.max(0,Math.min(H-1,headerY+dy))*W+x)*4))n++;xs.push(n>=2?x:-1)}
+ const runs=[];let run=[];const flush=()=>{if(run.length&&run[run.length-1]-run[0]>=Math.max(12,W*.025))runs.push(run);run=[]};
+ for(const x of xs){if(x>=0)run.push(x);else flush()}flush();
+ if(runs.length!==5)throw new Error('거리 제목 5개 열을 구분하지 못했습니다. 화면 잘림이나 배율을 확인해 주세요.');
+ const columns=runs.map(a=>({cx:(a[0]+a[a.length-1])/2,half:Math.max(W*.045,(a[a.length-1]-a[0])*.65)}));
+ const gold=p=>{const r=data[p],g=data[p+1],b=data[p+2];return r>130&&g>78&&r>g*1.05&&g>b*1.15};
  const slots=[];
  for(let col=0;col<5;col++){
-  const c=columns[col],counts=new Float32Array(H);
-  const x0=Math.max(0,Math.floor(c.cx-W*.085)),x1=Math.min(W,Math.ceil(c.cx+W*.085));
-  for(let y=Math.max(headerY,Math.floor(H*.18));y<Math.floor(H*.94);y+=1){let n=0;for(let x=x0;x<x1;x+=step){if(gold((y*W+x)*4))n++}counts[y]=n}
+  const c=columns[col],counts=new Float32Array(H),x0=Math.max(0,Math.floor(c.cx-c.half)),x1=Math.min(W,Math.ceil(c.cx+c.half));
+  for(let y=Math.max(headerY,Math.floor(H*.18));y<H*.95;y++){let n=0;for(let x=x0;x<x1;x+=step)if(gold((y*W+x)*4))n++;counts[y]=n}
   const smooth=new Float32Array(H);for(let y=2;y<H-2;y++)smooth[y]=(counts[y-2]+counts[y-1]+counts[y]+counts[y+1]+counts[y+2])/5;
-  const rawPeaks=[];for(let y=Math.floor(headerY+H*.035);y<Math.floor(H*.96);y++){if(smooth[y]>Math.max(2,(x1-x0)/step*.025)&&smooth[y]>=smooth[y-1]&&smooth[y]>=smooth[y+1])rawPeaks.push({y,v:smooth[y]})}
-  // 원형 초상화 테두리의 위·아래 봉우리를 쌍으로 묶어 실제 중심을 계산합니다.
-  rawPeaks.sort((a,b)=>b.v-a.v);const peaks=[];
-  for(const p of rawPeaks){const near=peaks.find(q=>Math.abs(q.y-p.y)<H*.025);if(!near)peaks.push({...p});else if(p.v>near.v){near.y=p.y;near.v=p.v}}
+  const raw=[];for(let y=Math.floor(headerY+H*.03);y<H*.96;y++)if(smooth[y]>Math.max(2,(x1-x0)/step*.025)&&smooth[y]>=smooth[y-1]&&smooth[y]>=smooth[y+1])raw.push({y,v:smooth[y]});
+  raw.sort((a,b)=>b.v-a.v);const peaks=[];
+  for(const p of raw){const near=peaks.find(q=>Math.abs(q.y-p.y)<H*.025);if(!near)peaks.push({...p});else if(p.v>near.v)Object.assign(near,p)}
   peaks.sort((a,b)=>a.y-b.y);const pairs=[];
-  for(let a=0;a<peaks.length;a++)for(let b=a+1;b<peaks.length;b++){
-   const span=peaks[b].y-peaks[a].y;if(span<H*.025)continue;if(span>H*.17)break;
-   pairs.push({a,b,cy:(peaks[a].y+peaks[b].y)/2,score:peaks[a].v+peaks[b].v});
+  for(let a=0;a<peaks.length;a++)for(let b=a+1;b<peaks.length;b++){const span=peaks[b].y-peaks[a].y;if(span<H*.035)continue;if(span>H*.18)break;pairs.push({a,b,span,cy:(peaks[a].y+peaks[b].y)/2,score:peaks[a].v+peaks[b].v})}
+  pairs.sort((a,b)=>b.score-a.score);const shortlist=pairs.slice(0,30);let best=null;
+  for(let a=0;a<shortlist.length;a++)for(let b=a+1;b<shortlist.length;b++)for(let c2=b+1;c2<shortlist.length;c2++){
+   const group=[shortlist[a],shortlist[b],shortlist[c2]],ids=group.flatMap(p=>[p.a,p.b]);if(new Set(ids).size!==6)continue;
+   group.sort((p,q)=>p.cy-q.cy);const d1=group[1].cy-group[0].cy,d2=group[2].cy-group[1].cy;if(d1<H*.07||d2<H*.07)continue;
+   const avgSpan=group.reduce((s,p)=>s+p.span,0)/3,score=group.reduce((s,p)=>s+p.score,0)-Math.abs(d1-d2)*H*.00012;
+   if(!best||score>best.score)best={group,avgSpan,score};
   }
-  let best=null;
-  for(const p1 of pairs)for(const p2 of pairs)for(const p3 of pairs){
-   const ids=[p1.a,p1.b,p2.a,p2.b,p3.a,p3.b];if(new Set(ids).size!==6)continue;
-   const group=[p1,p2,p3].sort((a,b)=>a.cy-b.cy),d1=group[1].cy-group[0].cy,d2=group[2].cy-group[1].cy;
-   if(d1<H*.075||d2<H*.075)continue;
-   const score=group.reduce((n,p)=>n+p.score,0)-Math.abs(d1-d2)*.08;
-   if(!best||score>best.score)best={group,score};
-  }
-  if(!best)throw new Error((['단거리','마일','중거리','장거리','더트'][col])+' 열에서 초상화 3개의 위·아래 테두리를 구분하지 못했습니다. 편성 화면 전체가 보이는 이미지인지 확인해 주세요.');
-  best.group.forEach((p,row)=>slots.push({index:col*3+row,col,row,cx:c.cx,cy:p.cy,size:Math.min(W*.16,H*.15)}));
+  if(!best)throw new Error(['단거리','마일','중거리','장거리','더트'][col]+' 열에서 초상화 3개를 찾지 못했습니다.');
+  best.group.forEach((p,row)=>slots.push({index:col*3+row,col,row,cx:c.cx,cy:p.cy,size:Math.max(W*.07,Math.min(W*.17,best.avgSpan*1.06,H*.16))}));
  }
+ if(slots.length!==15)throw new Error('그리드 탐지 결과가 15칸이 아닙니다.');
  return slots;
 }
-function teamPhotoRosterHash(canvas,inner=false){
- const c=document.createElement('canvas');c.width=9;c.height=8;const x=c.getContext('2d',{willReadFrequently:true});
- const sx=inner?.11:0,sy=inner?.09:0,sw=inner?.78:1,sh=inner?.82:1;
- x.drawImage(canvas,canvas.width*sx,canvas.height*sy,canvas.width*sw,canvas.height*sh,0,0,9,8);
- const d=x.getImageData(0,0,9,8).data;let bits='';
- for(let channel=0;channel<3;channel++)for(let y=0;y<8;y++)for(let i=0;i<8;i++){
-  const a=d[(y*9+i)*4+channel],b=d[(y*9+i+1)*4+channel];bits+=a>b?'1':'0';
- }
- return bits;
+function teamPhotoBuildFeatureFromCanvas(canvas,inner=true){
+ const sx=inner?.12:0,sy=inner?.10:0,sw=inner?.76:1,sh=inner?.80:1,gc=document.createElement('canvas');gc.width=32;gc.height=32;
+ const gx=gc.getContext('2d',{willReadFrequently:true});gx.drawImage(canvas,canvas.width*sx,canvas.height*sy,canvas.width*sw,canvas.height*sh,0,0,32,32);
+ const d=gx.getImageData(0,0,32,32).data,gray=new Float32Array(1024),hist=new Float32Array(27);let sum=0,sq=0;
+ for(let i=0;i<1024;i++){const r=d[i*4],g=d[i*4+1],b=d[i*4+2],v=(.299*r+.587*g+.114*b)/255;gray[i]=v;sum+=v;sq+=v*v;hist[Math.min(2,r/86|0)*9+Math.min(2,g/86|0)*3+Math.min(2,b/86|0)]++}
+ const mean=sum/1024,std=Math.sqrt(Math.max(1e-6,sq/1024-mean*mean));for(let i=0;i<1024;i++)gray[i]=(gray[i]-mean)/std;for(let i=0;i<27;i++)hist[i]/=1024;
+ const hc=document.createElement('canvas');hc.width=9;hc.height=8;const hx=hc.getContext('2d',{willReadFrequently:true});hx.drawImage(canvas,canvas.width*sx,canvas.height*sy,canvas.width*sw,canvas.height*sh,0,0,9,8);
+ const hd=hx.getImageData(0,0,9,8).data;let dHash='';for(let ch=0;ch<3;ch++)for(let y=0;y<8;y++)for(let x=0;x<8;x++)dHash+=hd[(y*9+x)*4+ch]>hd[(y*9+x+1)*4+ch]?'1':'0';
+ return {gray,hist,dHash};
 }
-async function teamPhotoRosterIconHash(ch){
- const key='roster-'+Number(ch.id);if(teamPhotoPortraitCache.has(key))return teamPhotoPortraitCache.get(key);
- const promise=new Promise(resolve=>{
-  const img=new Image();img.onload=()=>{try{const c=document.createElement('canvas');c.width=96;c.height=96;c.getContext('2d',{willReadFrequently:true}).drawImage(img,0,0,96,96);resolve(teamPhotoRosterHash(c,true))}catch(e){resolve(null)}};
-  img.onerror=()=>resolve(null);img.src=characterIconPath(ch)+'?v=20270102';
- });
- teamPhotoPortraitCache.set(key,promise);return promise;
+function teamPhotoRosterHash(canvas,inner=false){return teamPhotoBuildFeatureFromCanvas(canvas,inner).dHash}
+function teamPhotoNormalizeIconCanvas(img){
+ const w=img.naturalWidth||img.width,h=img.naturalHeight||img.height,s=document.createElement('canvas');s.width=w;s.height=h;s.getContext('2d',{willReadFrequently:true}).drawImage(img,0,0);
+ const d=s.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h).data;let x0=w,y0=h,x1=-1,y1=-1;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>24){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}
+ const out=document.createElement('canvas');out.width=96;out.height=96;const c=out.getContext('2d',{willReadFrequently:true});c.fillStyle='#e8edf2';c.fillRect(0,0,96,96);
+ if(x1>=x0&&y1>=y0){const pad=Math.max(x1-x0+1,y1-y0+1)*.06,sx=Math.max(0,x0-pad),sy=Math.max(0,y0-pad),sw=Math.min(w-sx,x1-x0+1+2*pad),sh=Math.min(h-sy,y1-y0+1+2*pad),scale=88/Math.max(sw,sh),dw=sw*scale,dh=sh*scale;c.drawImage(s,sx,sy,sw,sh,(96-dw)/2,(96-dh)/2,dw,dh)}else c.drawImage(s,0,0,96,96);
+ return out;
 }
-function teamPhotoSlotHashes(bitmap,slot){
- const hashes=[],c=document.createElement('canvas');c.width=96;c.height=96;const x=c.getContext('2d',{willReadFrequently:true});
- for(const scale of [.78,.88,.98])for(const ox of [-.025,0,.025])for(const oy of [-.025,0,.025]){
-  const size=slot.size*scale,sx=Math.max(0,Math.min(bitmap.width-size,slot.cx-size/2+slot.size*ox)),sy=Math.max(0,Math.min(bitmap.height-size,slot.cy-size/2+slot.size*oy));
-  x.clearRect(0,0,96,96);x.drawImage(bitmap,sx,sy,size,size,0,0,96,96);hashes.push(teamPhotoRosterHash(c,true));
+async function teamPhotoRosterIconFeature(ch){
+ const key='roster-feature-v3-'+Number(ch.id);if(teamPhotoPortraitCache.has(key))return await teamPhotoPortraitCache.get(key);
+ const src=characterIconPath(ch),sep=src.includes('?')?'&':'?';
+ const promise=new Promise(resolve=>{const img=new Image();img.crossOrigin='anonymous';img.onload=()=>{try{resolve(teamPhotoBuildFeatureFromCanvas(teamPhotoNormalizeIconCanvas(img),true))}catch(e){resolve(null)}};img.onerror=()=>resolve(null);img.src=src+sep+'v=20270102'}).then(v=>{if(!v)teamPhotoPortraitCache.delete(key);return v});
+ teamPhotoPortraitCache.set(key,promise);return await promise;
+}
+async function teamPhotoRosterIconHash(ch){const f=await teamPhotoRosterIconFeature(ch);return f?f.dHash:null}
+function teamPhotoSlotFeatures(bitmap,slot){
+ const out=[],c=document.createElement('canvas');c.width=96;c.height=96;const x=c.getContext('2d',{willReadFrequently:true});
+ for(const scale of [.82,.94,1.04])for(const ox of [-.02,0,.02])for(const oy of [-.02,0,.02]){const size=slot.size*scale,sx=Math.max(0,Math.min(bitmap.width-size,slot.cx-size/2+slot.size*ox)),sy=Math.max(0,Math.min(bitmap.height-size,slot.cy-size/2+slot.size*oy));x.clearRect(0,0,96,96);x.drawImage(bitmap,sx,sy,size,size,0,0,96,96);out.push({feature:teamPhotoBuildFeatureFromCanvas(c,true),preview:scale===.94&&ox===0&&oy===0?c.toDataURL('image/jpeg',.72):null})}
+ return out;
+}
+function teamPhotoCompareFeature(a,b){
+ let dot=0,l1=0;for(let i=0;i<1024;i++)dot+=a.gray[i]*b.gray[i];for(let i=0;i<27;i++)l1+=Math.abs(a.hist[i]-b.hist[i]);
+ return Math.max(0,Math.min(1,1-dot/1024))*.5+Math.min(1,l1*.5)*.3+teamPhotoDistanceHash(a.dHash,b.dHash)/192*.2;
+}
+function renderTeamPhotoDebugOverlay(canvas,bitmap,slots,results){
+ const ctx=canvas.getContext('2d',{willReadFrequently:true});canvas.width=bitmap.width;canvas.height=bitmap.height;ctx.drawImage(bitmap,0,0);
+ const colors=['#ff5b45','#168bda','#19a36b','#b05bd6','#d28a19'];ctx.lineWidth=Math.max(2,bitmap.width/700);ctx.font='bold '+Math.max(12,bitmap.width/85)+'px sans-serif';
+ slots.forEach((s,i)=>{const z=s.size/2,x=s.cx-z,y=s.cy-z;ctx.strokeStyle=colors[s.col%5];ctx.strokeRect(x,y,s.size,s.size);ctx.fillStyle=colors[s.col%5];ctx.fillRect(x,y,Math.max(28,bitmap.width*.035),Math.max(18,bitmap.width*.025));ctx.fillStyle='#fff';ctx.fillText(String(i+1),x+3,y+Math.max(14,bitmap.width*.019))});
+ return canvas.toDataURL('image/jpeg',.82);
+}
+function teamPhotoRosterAssign(entries){
+ const used=new Set(),MAX_SCORE=.46,MIN_MARGIN=.035;let assigned=0;
+ while(assigned<entries.length){
+  let choice=null;
+  for(const e of entries){if(e.character)continue;const a=e.scores.filter(s=>!used.has(Number(s.ch.id))),one=a[0],two=a[1],gap=two?two.score-one.score:1,confidence=one?gap-one.score*.25:-Infinity;e.available=a;
+   if(one&&one.score<=MAX_SCORE&&gap>=MIN_MARGIN&&(!choice||confidence>choice.confidence))choice={e,one,gap,confidence}}
+  if(!choice)break;choice.e.character=choice.one.ch;choice.e.assignedScore=choice.one.score;choice.e.assignedGap=choice.gap;choice.e.reason='자동 후보(검토 필요)';used.add(Number(choice.one.ch.id));assigned++;
  }
- return hashes;
+ for(const e of entries)if(!e.character){e.available=e.scores.filter(s=>!used.has(Number(s.ch.id)));const a=e.available[0],b=e.available[1];e.assignedScore=a?.score??null;e.assignedGap=b?b.score-a.score:0;e.reason=!a?'사용 가능한 후보 없음':a.score>MAX_SCORE?'유사도 기준 미달':'전역 후보 경합 · 재평가 후 보류'}
+ return {assigned,maxScore:MAX_SCORE,minMargin:MIN_MARGIN};
 }
 async function teamPhotoRecognizeRoster(bitmap){
- teamPhotoProgress(5,'편성 화면 영역 분석 중');
- const slots=teamPhotoFindGrid(bitmap),roster=uniqueCharacterRoster();teamPhotoProgress(8,'저장된 캐릭터 아이콘 불러오는 중');
- let loaded=0;const hashes=await Promise.all(roster.map(async ch=>{const hash=await teamPhotoRosterIconHash(ch);loaded++;if(loaded%4===0||loaded===roster.length)teamPhotoProgress(8+Math.round(37*loaded/roster.length),'캐릭터 초상화 특징 추출 '+loaded+'/'+roster.length);return {ch,hash}}));
- const results=[];for(let i=0;i<slots.length;i++){const slot=slots[i],crops=teamPhotoSlotHashes(bitmap,slot),scores=hashes.filter(x=>x.hash).map(x=>({ch:x.ch,distance:Math.min(...crops.map(h=>teamPhotoDistanceHash(h,x.hash)))})).sort((a,b)=>a.distance-b.distance);results.push({slot,scores,best:scores[0],gap:scores[1]?scores[1].distance-scores[0].distance:192});teamPhotoProgress(45+Math.round(50*(i+1)/slots.length),'초상화 '+(i+1)+'/15 비교 중')}
- const ordered=results.slice().sort((a,b)=>(b.gap-a.gap)||(a.best?.distance||64)-(b.best?.distance||64)),used=new Set();
- // 해시만으로 오인식하는 문제를 막기 위해 거의 동일한 경우에만 자동 후보로 확정합니다.
- for(const result of ordered){const pick=result.scores.find(x=>!used.has(Number(x.ch.charId)||Number(x.ch.id))&&x.distance<=42);if(pick&&result.gap>=7){result.character=pick.ch;used.add(Number(pick.ch.charId)||Number(pick.ch.id))}}
- teamPhotoProgress(98,'15칸 판별 결과 정리 중');
- return results.map(r=>{const ch=r.character||null;return {character:ch,characterId:ch?Number(ch.id):null,source:'초상화 색상·윤곽 비교',imageNote:ch?'유사도 후보 · 차이 '+r.best.distance+'/192':'자동 확정 보류 · 상위 후보 '+(r.scores[0]?.distance??'없음')+'/192',candidates:r.scores.slice(0,8).map(x=>x.ch)}})
+ teamPhotoProgress(5,'편성 화면 영역 분석 중');const slots=teamPhotoFindGrid(bitmap),all=uniqueCharacterRoster(),released=all.filter(ch=>ch.krReleased!==false),pool=released.length>=15?released:all;
+ if(!pool.length)throw new Error('비교할 캐릭터 목록이 없습니다.');
+ teamPhotoProgress(8,'저장된 캐릭터 아이콘 불러오는 중');const features=[];
+ for(let i=0;i<pool.length;i+=16){const batch=pool.slice(i,i+16),loaded=await Promise.all(batch.map(async ch=>({ch,feature:await teamPhotoRosterIconFeature(ch)})));features.push(...loaded.filter(x=>x.feature));teamPhotoProgress(8+Math.round(37*Math.min(pool.length,i+batch.length)/pool.length),'캐릭터 초상화 특징 추출 '+Math.min(pool.length,i+batch.length)+'/'+pool.length)}
+ if(features.length<15)throw new Error('비교 가능한 캐릭터 아이콘이 15개 미만입니다.');
+ const entries=[];
+ for(let i=0;i<slots.length;i++){const slot=slots[i],crops=teamPhotoSlotFeatures(bitmap,slot),preview=crops.find(x=>x.preview)?.preview||null,scores=features.map(x=>{let score=Infinity;for(const c of crops)score=Math.min(score,teamPhotoCompareFeature(c.feature,x.feature));return {ch:x.ch,score,distance:Math.round(score*192)}}).sort((a,b)=>a.score-b.score);entries.push({slot,scores,preview,character:null,reason:'미확정'});teamPhotoProgress(45+Math.round(45*(i+1)/slots.length),'초상화 '+(i+1)+'/15 비교 중')}
+ const assignment=teamPhotoRosterAssign(entries),overlay=document.createElement('canvas'),overlayUrl=renderTeamPhotoDebugOverlay(overlay,bitmap,slots,entries);
+ window.__teamPhotoLastDebug={grid:{success:true,slotCount:slots.length,columns:5,rowsPerColumn:3},matching:{availableIcons:features.length,assigned:assignment.assigned,unresolved:entries.filter(e=>!e.character).length,maxScore:assignment.maxScore,minMargin:assignment.minMargin},slots,overlayUrl,entries:entries.map(e=>({index:e.slot.index,col:e.slot.col,row:e.slot.row,cx:e.slot.cx,cy:e.slot.cy,size:e.slot.size,previewUrl:e.preview,characterId:e.character?Number(e.character.id):null,reason:e.reason,top3:e.scores.slice(0,3).map(s=>({id:Number(s.ch.id),name:characterDisplay(s.ch),score:Number(s.score.toFixed(4))}))}))};
+ teamPhotoProgress(98,'그리드 15칸 탐지 완료 · 캐릭터 대조 결과 정리 중');
+ return entries.map(e=>{const ch=e.character||null,top=e.available?.[0]||e.scores[0],score=Number.isFinite(e.assignedScore)?e.assignedScore:top?.score,gap=Number.isFinite(e.assignedGap)?e.assignedGap:0;return {character:ch,characterId:ch?Number(ch.id):null,source:'다중 특징 비교 · NCC/색분포/dHash',imageNote:ch?'자동 후보 · 점수 '+score.toFixed(3)+' · 1·2위 격차 '+gap.toFixed(3)+' (검토 필요)':e.reason+' · 최고 점수 '+(Number.isFinite(score)?Math.round((1-score)*100):0)+'%',candidates:e.scores.slice(0,8).map(x=>x.ch),debugPreview:e.preview,debugTop3:e.scores.slice(0,3).map(x=>({name:characterDisplay(x.ch),score:x.score.toFixed(3)}))}});
 }
 async function teamPhotoExtractFrame(canvas,worker){
  const res=await worker.recognize(canvas),rows=[],bitmap=canvas;

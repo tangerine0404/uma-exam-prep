@@ -1453,17 +1453,21 @@ function teamPhotoFindGrid(bitmap){
  const green=(x,y)=>{const [r,g,b]=at(x,y);return g>92&&g>r*1.12&&g>b*1.08&&g-r>24};
  const gold=(x,y)=>{const [r,g,b]=at(x,y);return r>135&&g>82&&r>g*1.12&&g>b*1.12&&r-b>55};
  const step=Math.max(1,Math.floor(W/900)),y0=Math.floor(H*.18),y1=Math.floor(H*.62),row=new Float32Array(H);
- // 1) 실제 초록색 거리 제목 띠의 Y를 영상 내에서 탐지한다.
- for(let y=y0;y<y1;y++){let n=0;for(let x=0;x<W;x+=step)if(green(x,y))n++;row[y]=n}
- const smooth=(arr,y,r)=>{let v=0;for(let k=-r;k<=r;k++)v+=arr[Math.max(0,Math.min(H-1,y+k))];return v/(2*r+1)};
- let headerY=-1,best=-1;for(let y=y0+3;y<y1-3;y++){const v=smooth(row,y,3);if(v>best){best=v;headerY=y}}
- if(headerY<0||best<Math.max(12,W/step*.22))throw new Error('거리 제목 영역을 찾지 못했습니다. 편성 화면 전체가 보이는지 확인해 주세요.');
- // 2) 제목 띠 중심선에서 5개 열의 실제 가로 구간을 추출한다.
- const band=[];for(let x=0;x<W;x+=step){let n=0;for(let dy=-3;dy<=3;dy++)if(green(x,headerY+dy))n++;band.push(n>=3?x:-1)}
- const runs=[];let cur=[];const flush=()=>{if(cur.length>=Math.max(8,W/step*.075))runs.push(cur);cur=[]};
- for(const x of band){if(x>=0)cur.push(x);else flush()}flush();
- if(runs.length!==5)throw new Error('거리 제목 5개 열을 구분하지 못했습니다. 이미지 잘림이나 압축 상태를 확인해 주세요.');
- const cols=runs.map((a)=>({x0:Math.max(0,a[0]-step*2),x1:Math.min(W,a[a.length-1]+step*3),cx:(a[0]+a[a.length-1])/2}));
+ // 1) 이미지 전체에서 5개의 초록색 거리 헤더가 같은 높이에 놓인 행을 찾는다.
+ const candidates=[];
+ for(let y=Math.floor(H*.04);y<Math.floor(H*.92);y+=Math.max(1,step)){
+  const xs=[];for(let x=0;x<W;x+=step){let n=0;for(let dy=-2;dy<=2;dy++)if(green(x,Math.max(0,Math.min(H-1,y+dy))))n++;xs.push(n>=2?x:-1)}
+  const rs=[];let run=[];const endRun=()=>{if(run.length>=Math.max(8,W/step*.055))rs.push(run);run=[]};
+  for(const x of xs){if(x>=0)run.push(x);else endRun()}endRun();
+  if(rs.length!==5)continue;
+  const widths=rs.map(r=>r.length),centers=rs.map(r=>(r[0]+r[r.length-1])/2),gaps=centers.slice(1).map((v,i)=>v-centers[i]);
+  const meanGap=gaps.reduce((x,y)=>x+y,0)/4,regularity=gaps.reduce((v,x)=>v+Math.abs(x-meanGap),0)/4;
+  const widthMean=widths.reduce((x,y)=>x+y,0)/5,widthVar=widths.reduce((v,x)=>v+Math.abs(x-widthMean),0)/5;
+  candidates.push({y,rs,score:widthMean-regularity*.8-widthVar*.25});
+ }
+ if(!candidates.length)throw new Error('초록색 거리 헤더 5개를 찾지 못했습니다. 전체 편성 화면인지 확인해 주세요.');
+ candidates.sort((a,b)=>b.score-a.score);const headerY=candidates[0].y,chosenRuns=candidates[0].rs;
+ const runs=chosenRuns.map(r=>r); const cols=runs.map((a)=>({x0:Math.max(0,a[0]-step*2),x1:Math.min(W,a[a.length-1]+step*3),cx:(a[0]+a[a.length-1])/2}));
  // 3) 각 열에서 초상화의 금색 링 상·하단을 찾아 세 행의 중심을 계산한다.
  const slots=[],diagnostics=[];
  for(let col=0;col<5;col++){

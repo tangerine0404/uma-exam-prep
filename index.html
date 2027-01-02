@@ -2885,7 +2885,7 @@ function detectFactorCompareCharacter(slot,text){
   if(outfitScore<.78)continue;
   const charAliases=[ch.name,ch.baseName].filter(Boolean).map(normalize).filter(x=>x.length>=3);
   const hasCharacterName=charAliases.some(alias=>whole.includes(alias));
-  candidates.push({ch,outfitScore,hasCharacterName,score:outfitScore+(hasCharacterName?.08:0)});
+  candidates.push({ch,outfitScore,hasCharacterName,score:outfitScore+(hasCharacterName ? .08 : 0)});
  }
  candidates.sort((a,b)=>b.score-a.score);
  const best=candidates[0],second=candidates[1];

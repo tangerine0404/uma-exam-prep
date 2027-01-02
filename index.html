@@ -1185,7 +1185,7 @@ function teamPhotoOcrLines(data){
   for(const block of data.blocks)for(const paragraph of block.paragraphs||[])for(const line of paragraph.lines||[])add(line);
  }
  if(!found.length&&data?.text){
-  String(data.text).split(/\\r?\\n/).map(text=>({text,bbox:null})).forEach(add);
+  String(data.text).split(/\r?\n/).map(text=>({text,bbox:null})).forEach(add);
  }
  return found;
 }

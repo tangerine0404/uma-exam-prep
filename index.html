@@ -1237,33 +1237,64 @@ function teamPhotoFindGrid(bitmap){
   const x0=Math.max(0,Math.floor(c.cx-W*.085)),x1=Math.min(W,Math.ceil(c.cx+W*.085));
   for(let y=Math.max(headerY,Math.floor(H*.18));y<Math.floor(H*.94);y+=1){let n=0;for(let x=x0;x<x1;x+=step){if(gold((y*W+x)*4))n++}counts[y]=n}
   const smooth=new Float32Array(H);for(let y=2;y<H-2;y++)smooth[y]=(counts[y-2]+counts[y-1]+counts[y]+counts[y+1]+counts[y+2])/5;
-  const peaks=[];for(let y=Math.floor(headerY+H*.035);y<Math.floor(H*.96);y++){if(smooth[y]>Math.max(2,(x1-x0)/step*.025)&&smooth[y]>=smooth[y-1]&&smooth[y]>=smooth[y+1])peaks.push({y,v:smooth[y]})}
-  peaks.sort((a,b)=>b.v-a.v);const chosen=[];
-  for(const p of peaks){if(chosen.every(q=>Math.abs(q.y-p.y)>H*.075))chosen.push(p);if(chosen.length===3)break}
-  if(chosen.length!==3)throw new Error((['단거리','마일','중거리','장거리','더트'][col])+' 열에서 초상화 테두리 3개를 찾지 못했습니다. 잘못된 인식을 막기 위해 자동 등록을 중단했습니다.');
-  chosen.sort((a,b)=>a.y-b.y);
-  chosen.forEach((p,row)=>slots.push({index:col*3+row,col,row,cx:c.cx,cy:p.y,size:Math.min(W*.17,H*.16)}));
+  const rawPeaks=[];for(let y=Math.floor(headerY+H*.035);y<Math.floor(H*.96);y++){if(smooth[y]>Math.max(2,(x1-x0)/step*.025)&&smooth[y]>=smooth[y-1]&&smooth[y]>=smooth[y+1])rawPeaks.push({y,v:smooth[y]})}
+  // 원형 초상화 테두리의 위·아래 봉우리를 쌍으로 묶어 실제 중심을 계산합니다.
+  rawPeaks.sort((a,b)=>b.v-a.v);const peaks=[];
+  for(const p of rawPeaks){const near=peaks.find(q=>Math.abs(q.y-p.y)<H*.025);if(!near)peaks.push({...p});else if(p.v>near.v){near.y=p.y;near.v=p.v}}
+  peaks.sort((a,b)=>a.y-b.y);const pairs=[];
+  for(let a=0;a<peaks.length;a++)for(let b=a+1;b<peaks.length;b++){
+   const span=peaks[b].y-peaks[a].y;if(span<H*.055)continue;if(span>H*.17)break;
+   pairs.push({a,b,cy:(peaks[a].y+peaks[b].y)/2,score:peaks[a].v+peaks[b].v});
+  }
+  let best=null;
+  for(const p1 of pairs)for(const p2 of pairs)for(const p3 of pairs){
+   const ids=[p1.a,p1.b,p2.a,p2.b,p3.a,p3.b];if(new Set(ids).size!==6)continue;
+   const group=[p1,p2,p3].sort((a,b)=>a.cy-b.cy),d1=group[1].cy-group[0].cy,d2=group[2].cy-group[1].cy;
+   if(d1<H*.105||d2<H*.105)continue;
+   const score=group.reduce((n,p)=>n+p.score,0)-Math.abs(d1-d2)*.08;
+   if(!best||score>best.score)best={group,score};
+  }
+  if(!best)throw new Error((['단거리','마일','중거리','장거리','더트'][col])+' 열에서 초상화 3개의 위·아래 테두리를 구분하지 못했습니다. 편성 화면 전체가 보이는 이미지인지 확인해 주세요.');
+  best.group.forEach((p,row)=>slots.push({index:col*3+row,col,row,cx:c.cx,cy:p.cy,size:Math.min(W*.16,H*.15)}));
  }
  return slots;
 }
+function teamPhotoRosterHash(canvas,inner=false){
+ const c=document.createElement('canvas');c.width=9;c.height=8;const x=c.getContext('2d',{willReadFrequently:true});
+ const sx=inner?.11:0,sy=inner?.09:0,sw=inner?.78:1,sh=inner?.82:1;
+ x.drawImage(canvas,canvas.width*sx,canvas.height*sy,canvas.width*sw,canvas.height*sh,0,0,9,8);
+ const d=x.getImageData(0,0,9,8).data;let bits='';
+ for(let channel=0;channel<3;channel++)for(let y=0;y<8;y++)for(let i=0;i<8;i++){
+  const a=d[(y*9+i)*4+channel],b=d[(y*9+i+1)*4+channel];bits+=a>b?'1':'0';
+ }
+ return bits;
+}
+async function teamPhotoRosterIconHash(ch){
+ const key='roster-'+Number(ch.id);if(teamPhotoPortraitCache.has(key))return teamPhotoPortraitCache.get(key);
+ const promise=new Promise(resolve=>{
+  const img=new Image();img.onload=()=>{try{const c=document.createElement('canvas');c.width=96;c.height=96;c.getContext('2d',{willReadFrequently:true}).drawImage(img,0,0,96,96);resolve(teamPhotoRosterHash(c,true))}catch(e){resolve(null)}};
+  img.onerror=()=>resolve(null);img.src=characterIconPath(ch)+'?v=20270102';
+ });
+ teamPhotoPortraitCache.set(key,promise);return promise;
+}
 function teamPhotoSlotHashes(bitmap,slot){
- const hashes=[],c=document.createElement('canvas');c.width=96;c.height=96;const x=c.getContext('2d');
- for(const scale of [.76,.86,.96])for(const ox of [-.025,0,.025])for(const oy of [-.025,0,.025]){
+ const hashes=[],c=document.createElement('canvas');c.width=96;c.height=96;const x=c.getContext('2d',{willReadFrequently:true});
+ for(const scale of [.78,.88,.98])for(const ox of [-.025,0,.025])for(const oy of [-.025,0,.025]){
   const size=slot.size*scale,sx=Math.max(0,Math.min(bitmap.width-size,slot.cx-size/2+slot.size*ox)),sy=Math.max(0,Math.min(bitmap.height-size,slot.cy-size/2+slot.size*oy));
-  x.clearRect(0,0,96,96);x.drawImage(bitmap,sx,sy,size,size,0,0,96,96);hashes.push(teamPhotoDhash(c));
+  x.clearRect(0,0,96,96);x.drawImage(bitmap,sx,sy,size,size,0,0,96,96);hashes.push(teamPhotoRosterHash(c,true));
  }
  return hashes;
 }
 async function teamPhotoRecognizeRoster(bitmap){
  teamPhotoProgress(5,'편성 화면 영역 분석 중');
  const slots=teamPhotoFindGrid(bitmap),roster=uniqueCharacterRoster();teamPhotoProgress(8,'저장된 캐릭터 아이콘 불러오는 중');
- let loaded=0;const hashes=await Promise.all(roster.map(async ch=>{const hash=await teamPhotoIconHash(ch);loaded++;if(loaded%4===0||loaded===roster.length)teamPhotoProgress(8+Math.round(37*loaded/roster.length),'캐릭터 아이콘 비교 준비 '+loaded+'/'+roster.length);return {ch,hash}}));
- const results=[];for(let i=0;i<slots.length;i++){const slot=slots[i],crops=teamPhotoSlotHashes(bitmap,slot),scores=hashes.filter(x=>x.hash).map(x=>({ch:x.ch,distance:Math.min(...crops.map(h=>teamPhotoDistanceHash(h,x.hash)))})).sort((a,b)=>a.distance-b.distance);results.push({slot,scores,best:scores[0],gap:scores[1]?scores[1].distance-scores[0].distance:64});teamPhotoProgress(45+Math.round(50*(i+1)/slots.length),'초상화 '+(i+1)+'/15 비교 중')}
+ let loaded=0;const hashes=await Promise.all(roster.map(async ch=>{const hash=await teamPhotoRosterIconHash(ch);loaded++;if(loaded%4===0||loaded===roster.length)teamPhotoProgress(8+Math.round(37*loaded/roster.length),'캐릭터 초상화 특징 추출 '+loaded+'/'+roster.length);return {ch,hash}}));
+ const results=[];for(let i=0;i<slots.length;i++){const slot=slots[i],crops=teamPhotoSlotHashes(bitmap,slot),scores=hashes.filter(x=>x.hash).map(x=>({ch:x.ch,distance:Math.min(...crops.map(h=>teamPhotoDistanceHash(h,x.hash)))})).sort((a,b)=>a.distance-b.distance);results.push({slot,scores,best:scores[0],gap:scores[1]?scores[1].distance-scores[0].distance:192});teamPhotoProgress(45+Math.round(50*(i+1)/slots.length),'초상화 '+(i+1)+'/15 비교 중')}
  const ordered=results.slice().sort((a,b)=>(b.gap-a.gap)||(a.best?.distance||64)-(b.best?.distance||64)),used=new Set();
  // 해시만으로 오인식하는 문제를 막기 위해 거의 동일한 경우에만 자동 후보로 확정합니다.
- for(const result of ordered){const pick=result.scores.find(x=>!used.has(Number(x.ch.charId)||Number(x.ch.id))&&x.distance<=5);if(pick&&result.gap>=4){result.character=pick.ch;used.add(Number(pick.ch.charId)||Number(pick.ch.id))}}
+ for(const result of ordered){const pick=result.scores.find(x=>!used.has(Number(x.ch.charId)||Number(x.ch.id))&&x.distance<=42);if(pick&&result.gap>=7){result.character=pick.ch;used.add(Number(pick.ch.charId)||Number(pick.ch.id))}}
  teamPhotoProgress(98,'15칸 판별 결과 정리 중');
- return results.map(r=>{const ch=r.character||null;return {character:ch,characterId:ch?Number(ch.id):null,source:'초상화 영역 대조',imageNote:ch?'매우 높은 유사도 · 거리 '+r.best.distance+'/64':'확실한 일치 없음 · 후보 확인 필요',candidates:r.scores.slice(0,5).map(x=>x.ch)}})
+ return results.map(r=>{const ch=r.character||null;return {character:ch,characterId:ch?Number(ch.id):null,source:'초상화 색상·윤곽 비교',imageNote:ch?'유사도 후보 · 차이 '+r.best.distance+'/192':'자동 확정 보류 · 상위 후보 '+(r.scores[0]?.distance??'없음')+'/192',candidates:r.scores.slice(0,8).map(x=>x.ch)}})
 }
 async function teamPhotoExtractFrame(canvas,worker){
  const res=await worker.recognize(canvas),rows=[],bitmap=canvas;

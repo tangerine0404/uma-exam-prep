@@ -1490,20 +1490,30 @@ function teamPhotoBuildFeatureFromCanvas(canvas){
  const n=40,g=document.createElement('canvas');g.width=n;g.height=n;
  const x=g.getContext('2d',{willReadFrequently:true});x.drawImage(canvas,0,0,n,n);
  const d=x.getImageData(0,0,n,n).data,gray=new Float32Array(n*n),edge=new Float32Array(n*n),mask=new Uint8Array(n*n);
+ const hueHist=new Float32Array(16*8),satMean=new Float32Array(16),cellCount=new Float32Array(16);
  let sum=0,count=0;
  for(let y=0;y<n;y++)for(let xx=0;xx<n;xx++){
   const i=y*n+xx,u=(xx+.5)/n,v=(y+.5)/n,dx=u-.5,dy=v-.5,r=Math.hypot(dx,dy);
   const badge=(u>.66&&v<.36),style=(u<.35&&v>.65);
-  // 원형 초상화의 얼굴/헤어 중심만 사용. 금색 링과 우상단 랭크, 좌하단 각질 배지는 제외.
-  mask[i]=r<.405&&!badge&&!style?1:0;
-  const p=i*4;gray[i]=(.2126*d[p]+.7152*d[p+1]+.0722*d[p+2])/255;
-  if(mask[i]){sum+=gray[i];count++}
+  // 초상화 내부를 넓게 사용해 의상 색도 반영하되 배지와 외곽 링은 제외한다.
+  mask[i]=r<.435&&!badge&&!style?1:0;
+  const p=i*4,R=d[p]/255,G=d[p+1]/255,B=d[p+2]/255;
+  gray[i]=.2126*R+.7152*G+.0722*B;
+  if(mask[i]){
+   sum+=gray[i];count++;
+   const mx=Math.max(R,G,B),mn=Math.min(R,G,B),delta=mx-mn;
+   let h=0;if(delta>1e-5){if(mx===R)h=((G-B)/delta)%6;else if(mx===G)h=(B-R)/delta+2;else h=(R-G)/delta+4;h=(h/6+1)%1}
+   const sat=mx>1e-5?delta/mx:0,cell=Math.min(3,Math.floor(y/10))*4+Math.min(3,Math.floor(xx/10)),bin=Math.min(7,Math.floor(h*8));
+   // 저채도 배경/흰색은 hue 정보가 거의 없으므로 saturation으로 가중한다.
+   hueHist[cell*8+bin]+=sat; satMean[cell]+=sat;cellCount[cell]++;
+  }
  }
  const mean=sum/Math.max(1,count);let variance=0;
  for(let i=0;i<gray.length;i++)if(mask[i])variance+=(gray[i]-mean)*(gray[i]-mean);
  const sd=Math.sqrt(variance/Math.max(1,count))||1;
  for(let i=0;i<gray.length;i++)gray[i]=mask[i]?(gray[i]-mean)/sd:0;
- // Sobel magnitude: 구조/윤곽을 보조 특징으로 사용한다.
+ for(let c=0;c<16;c++){const base=c*8,total=hueHist.slice(base,base+8).reduce((a,b)=>a+b,0);if(total>1e-6)for(let k=0;k<8;k++)hueHist[base+k]/=total;satMean[c]/=Math.max(1,cellCount[c])}
+ // Sobel 윤곽 특징
  let es=0,ec=0;
  for(let y=1;y<n-1;y++)for(let xx=1;xx<n-1;xx++){const i=y*n+xx;if(!mask[i])continue;
   const gx=-gray[i-n-1]+gray[i-n+1]-2*gray[i-1]+2*gray[i+1]-gray[i+n-1]+gray[i+n+1];
@@ -1512,7 +1522,7 @@ function teamPhotoBuildFeatureFromCanvas(canvas){
  }
  const em=es/Math.max(1,ec);let ev=0;for(let i=0;i<edge.length;i++)if(mask[i])ev+=(edge[i]-em)*(edge[i]-em);
  const ed=Math.sqrt(ev/Math.max(1,ec))||1;for(let i=0;i<edge.length;i++)edge[i]=mask[i]?(edge[i]-em)/ed:0;
- return {gray,edge,mask,n,validCount:count};
+ return {gray,edge,mask,hueHist,satMean,n,validCount:count};
 }
 function teamPhotoRosterHash(canvas){return teamPhotoBuildFeatureFromCanvas(canvas).gray}
 function teamPhotoNormalizeIconCanvas(img){

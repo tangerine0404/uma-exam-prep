@@ -3049,7 +3049,7 @@ function factorCompareSkillSummaryHtml(slot){
  const rewardByFactor=new Map(Object.entries(factorSkillRewards).map(([factor,skill])=>[normalizeFactorName(factor),skill]));
  // 레이스 인자는 전부 스킬이 아닙니다. 계승 시 스킬 힌트를 주는 레이스만 보상 스킬로 집계하고,
  // 스킬 보상이 없는 G1 레이스 인자는 스킬 목록에서 제외합니다.
- const raceFactorNames=new Set(FACTOR_KNOWN_NAMES.filter(name=>/상$|배$|S$|컵$|우준$|더비$|클래식$|기념$/.test(name)).map(normalizeFactorName));
+ const raceFactorNames=new Set([...FACTOR_KNOWN_NAMES.filter(name=>/상$|배$|S$|컵$|우준$|더비$|클래식$|기념$/.test(name)),'빅토리아 마일'].map(normalizeFactorName));
  const distinct=new Map();
  (slot.records||[]).forEach(r=>{
   const n=matchKnownFactorName(r.name);

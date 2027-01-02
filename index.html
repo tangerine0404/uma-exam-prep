@@ -1436,7 +1436,7 @@ async function teamPhotoMatchPortrait(bitmap,line,candidates){
 function teamPhotoRenderReview(){
  const host=$('teamPhotoReview'),draft=teamPhotoDraft;host.hidden=false;
  if(draft.mode==='roster'){
-  const debug=window.__teamPhotoLastDebug,panel=debug?.overlayUrl?'<details style="margin:10px 0;padding:8px;border:1px solid #d8dee4;border-radius:8px"><summary>인식 디버그 보기 · 그리드 '+debug.grid.slotCount+'/15 · 자동 후보 '+debug.matching.assigned+'/15</summary><p class="muted">원본 위 상자는 탐지된 슬롯 위치입니다. 점수는 낮을수록 유사하며, 기준값은 실측 전 임시값입니다.</p><img src="'+debug.overlayUrl+'" alt="15개 슬롯 탐지 오버레이" style="display:block;width:100%;height:auto;border-radius:6px">'+debug.entries.map(e=>'<div style="padding:5px 0;border-bottom:1px solid #eee;font-size:11px"><strong>'+(e.index+1)+'번</strong> · '+escapeHtml(e.reason)+' · '+e.top3.map(x=>escapeHtml(x.name)+' '+x.score).join(' / ')+'</div>').join('')+'</details>':'';
+  const debug=window.__teamPhotoLastDebug,panel=debug?.overlayUrl?'<details style="margin:10px 0;padding:8px;border:1px solid #d8dee4;border-radius:8px"><summary>인식 디버그 보기 · 슬롯 '+debug.grid.slotCount+'/15 · 후보 확정 '+debug.matching.assigned+'/15 · 확인 필요 '+debug.matching.unresolved+'</summary><p class="muted">원본 오버레이는 슬롯 좌표 확인용입니다. 점수는 마스크된 얼굴·헤어 구조의 비교 오차이며 낮을수록 유사합니다. 임계값은 실제 정답셋 검증 전 임시값입니다.</p><img src="'+debug.overlayUrl+'" alt="15개 슬롯 탐지 오버레이" style="display:block;width:100%;height:auto;border-radius:6px">'+debug.entries.map(e=>'<div style="padding:8px 0;border-bottom:1px solid #eee;font-size:11px"><strong>'+e.index+'번 · '+escapeHtml(e.status)+'</strong> · '+escapeHtml(e.reason)+'<div style="display:flex;gap:6px;align-items:center;margin:5px 0"><img src="'+(e.previewUrl||'')+'" alt="원본 크롭" style="width:64px;height:64px;object-fit:cover;border:1px solid #ddd;border-radius:6px"><img src="'+(e.maskPreviewUrl||'')+'" alt="마스크 적용 크롭" style="width:64px;height:64px;object-fit:cover;border:1px solid #ddd;border-radius:6px"><span>1·2위 격차 '+e.gap+'</span></div><div>Top-3: '+e.top3.map((x,i)=>(i+1)+'. '+escapeHtml(x.name)+(x.outfit?' ['+escapeHtml(x.outfit)+']':'')+' · '+x.score).join(' / ')+'</div></div>').join('')+'</details>':'';
   host.innerHTML='<strong>전체 편성 인식 결과 확인</strong><p class="muted">단거리부터 더트까지 5개 거리, 총 15명입니다. 자동 후보도 틀릴 수 있으니 이름을 확인한 뒤 저장해 주세요.</p>'+panel+
   ['단거리','마일','중거리','장거리','더트'].map((d,di)=>'<section style="padding:8px 0;border-bottom:1px solid #eee"><strong>'+d+'</strong>'+[0,1,2].map(j=>{const i=di*3+j,r=draft.rows[i],ch=r.character,preview=r.debugPreview?'<img src="'+r.debugPreview+'" alt="" style="width:48px;height:48px;object-fit:cover;border-radius:6px;flex:none">':'';const info=(r.debugTop3||[]).map(x=>x.name+' '+x.score).join(' / ');const control=ch?'<button type="button" class="btn" data-photo-edit="'+i+'">변경</button>':'<select data-photo-choice="'+i+'"><option value="">캐릭터 선택</option><optgroup label="초상화 유사 후보">'+(r.candidates||[]).map(c=>'<option value="'+c.id+'">'+escapeHtml(characterDisplay(c))+'</option>').join('')+'</optgroup><optgroup label="전체 캐릭터">'+uniqueCharacterRoster().map(c=>'<option value="'+c.id+'">'+escapeHtml(characterDisplay(c))+'</option>').join('')+'</optgroup></select>';return '<div class="team-photo-row"><span style="display:flex;align-items:center;gap:8px;min-width:0">'+preview+'<span><strong>'+(j+1)+'번 · '+(ch?escapeHtml(characterDisplay(ch)):'확인 필요')+'</strong><small style="display:block;color:'+(ch?'#38744b':'#a16b16')+'">'+escapeHtml(r.source||'초상화 판별 실패')+' · '+escapeHtml(r.imageNote||'')+'</small><small style="display:block;color:#77818a">'+escapeHtml(info)+'</small></span></span>'+control+'</div>'}).join('')+'</section>').join('')+
   '<div class="team-photo-warning">'+draft.rows.filter(r=>!r.character).length+'칸을 직접 확인해야 합니다. 자동 후보도 실제 캐릭터와 일치하는지 확인해 주세요.</div><div class="team-photo-actions"><button class="btn primary" id="teamPhotoSave" type="button" '+(draft.rows.some(r=>!r.character)?'disabled':'')+'>15명 전체 편성 저장</button><button class="btn" id="teamPhotoCancel" type="button">취소</button></div>';
@@ -1448,82 +1448,113 @@ function teamPhotoRenderReview(){
 }
 function teamPhotoFindGrid(bitmap){
  const W=bitmap.width,H=bitmap.height;
- // 팀 편성 화면은 5열×3행의 고정 UI다. 색상 임계값으로 제목 바를 찾지 않고
- // 원본 편성 화면의 정규화 좌표를 사용해 기기별 해상도 차이만 흡수한다.
- const columnRatios=[.0979,.2683,.4381,.6079,.7799];
- const rowRatios=[.4165,.5180,.6195];
+ // 공통 팀 편성 UI의 실제 카드 중심 비율. 해상도만 정규화하며 945×2048 기준 좌표를 하드코딩하지 않는다.
+ const columnRatios=[.112,.309,.504,.700,.895];
+ const rowRatios=[.434,.533,.659];
  const size=Math.min(W*.158,H*.078);
  const slots=[];
  for(let col=0;col<5;col++)for(let row=0;row<3;row++){
   const cx=W*columnRatios[col],cy=H*rowRatios[row];
-  if(cx-size/2<0||cx+size/2>W||cy-size/2<0||cy+size/2>H)
-   throw new Error('편성 화면 크기나 비율이 예상과 달라 초상화 위치를 계산할 수 없습니다.');
-  slots.push({index:col*3+row,col,row,cx,cy,size,layoutMethod:'fixed-normalized-layout'});
+  if(cx-size/2<0||cx+size/2>W||cy-size/2<0||cy+size/2>H)throw new Error('편성 화면 비율이 예상 범위를 벗어났습니다.');
+  slots.push({index:col*3+row,col,row,cx,cy,size,layoutMethod:'normalized-fixed-ui'});
  }
- window.__teamPhotoGridDebug={method:'fixed-normalized-layout',width:W,height:H,columnRatios,rowRatios,size,slots:slots.map(s=>({index:s.index+1,cx:s.cx,cy:s.cy}))};
+ window.__teamPhotoGridDebug={method:'normalized-fixed-ui',width:W,height:H,columnRatios,rowRatios,size,slots:slots.map(s=>({index:s.index+1,cx:s.cx,cy:s.cy,size:s.size}))};
  return slots;
 }
-function teamPhotoBuildFeatureFromCanvas(canvas,inner=true){
- const sx=inner?.12:0,sy=inner?.10:0,sw=inner?.76:1,sh=inner?.80:1,gc=document.createElement('canvas');gc.width=32;gc.height=32;
- const gx=gc.getContext('2d',{willReadFrequently:true});gx.drawImage(canvas,canvas.width*sx,canvas.height*sy,canvas.width*sw,canvas.height*sh,0,0,32,32);
- const d=gx.getImageData(0,0,32,32).data,gray=new Float32Array(1024),hist=new Float32Array(27);let sum=0,sq=0;
- for(let i=0;i<1024;i++){const r=d[i*4],g=d[i*4+1],b=d[i*4+2],v=(.299*r+.587*g+.114*b)/255;gray[i]=v;sum+=v;sq+=v*v;hist[Math.min(2,r/86|0)*9+Math.min(2,g/86|0)*3+Math.min(2,b/86|0)]++}
- const mean=sum/1024,std=Math.sqrt(Math.max(1e-6,sq/1024-mean*mean));for(let i=0;i<1024;i++)gray[i]=(gray[i]-mean)/std;for(let i=0;i<27;i++)hist[i]/=1024;
- const hc=document.createElement('canvas');hc.width=9;hc.height=8;const hx=hc.getContext('2d',{willReadFrequently:true});hx.drawImage(canvas,canvas.width*sx,canvas.height*sy,canvas.width*sw,canvas.height*sh,0,0,9,8);
- const hd=hx.getImageData(0,0,9,8).data;let dHash='';for(let ch=0;ch<3;ch++)for(let y=0;y<8;y++)for(let x=0;x<8;x++)dHash+=hd[(y*9+x)*4+ch]>hd[(y*9+x+1)*4+ch]?'1':'0';
- return {gray,hist,dHash};
+function teamPhotoBuildFeatureFromCanvas(canvas){
+ const n=40,g=document.createElement('canvas');g.width=n;g.height=n;
+ const x=g.getContext('2d',{willReadFrequently:true});x.drawImage(canvas,0,0,n,n);
+ const d=x.getImageData(0,0,n,n).data,gray=new Float32Array(n*n),edge=new Float32Array(n*n),mask=new Uint8Array(n*n);
+ let sum=0,count=0;
+ for(let y=0;y<n;y++)for(let xx=0;xx<n;xx++){
+  const i=y*n+xx,u=(xx+.5)/n,v=(y+.5)/n,dx=u-.5,dy=v-.5,r=Math.hypot(dx,dy);
+  const badge=(u>.66&&v<.36),style=(u<.35&&v>.65);
+  // 원형 초상화의 얼굴/헤어 중심만 사용. 금색 링과 우상단 랭크, 좌하단 각질 배지는 제외.
+  mask[i]=r<.405&&!badge&&!style?1:0;
+  const p=i*4;gray[i]=(.2126*d[p]+.7152*d[p+1]+.0722*d[p+2])/255;
+  if(mask[i]){sum+=gray[i];count++}
+ }
+ const mean=sum/Math.max(1,count);let variance=0;
+ for(let i=0;i<gray.length;i++)if(mask[i])variance+=(gray[i]-mean)*(gray[i]-mean);
+ const sd=Math.sqrt(variance/Math.max(1,count))||1;
+ for(let i=0;i<gray.length;i++)gray[i]=mask[i]?(gray[i]-mean)/sd:0;
+ // Sobel magnitude: 구조/윤곽을 보조 특징으로 사용한다.
+ let es=0,ec=0;
+ for(let y=1;y<n-1;y++)for(let xx=1;xx<n-1;xx++){const i=y*n+xx;if(!mask[i])continue;
+  const gx=-gray[i-n-1]+gray[i-n+1]-2*gray[i-1]+2*gray[i+1]-gray[i+n-1]+gray[i+n+1];
+  const gy=-gray[i-n-1]-2*gray[i-n]-gray[i-n+1]+gray[i+n-1]+2*gray[i+n]+gray[i+n+1];
+  edge[i]=Math.hypot(gx,gy);es+=edge[i];ec++;
+ }
+ const em=es/Math.max(1,ec);let ev=0;for(let i=0;i<edge.length;i++)if(mask[i])ev+=(edge[i]-em)*(edge[i]-em);
+ const ed=Math.sqrt(ev/Math.max(1,ec))||1;for(let i=0;i<edge.length;i++)edge[i]=mask[i]?(edge[i]-em)/ed:0;
+ return {gray,edge,mask,n,validCount:count};
 }
-function teamPhotoRosterHash(canvas,inner=false){return teamPhotoBuildFeatureFromCanvas(canvas,inner).dHash}
+function teamPhotoRosterHash(canvas){return teamPhotoBuildFeatureFromCanvas(canvas).gray}
 function teamPhotoNormalizeIconCanvas(img){
  const w=img.naturalWidth||img.width,h=img.naturalHeight||img.height,s=document.createElement('canvas');s.width=w;s.height=h;s.getContext('2d',{willReadFrequently:true}).drawImage(img,0,0);
  const d=s.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h).data;let x0=w,y0=h,x1=-1,y1=-1;
  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>24){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}
  const out=document.createElement('canvas');out.width=96;out.height=96;const c=out.getContext('2d',{willReadFrequently:true});c.fillStyle='#e8edf2';c.fillRect(0,0,96,96);
- if(x1>=x0&&y1>=y0){const pad=Math.max(x1-x0+1,y1-y0+1)*.06,sx=Math.max(0,x0-pad),sy=Math.max(0,y0-pad),sw=Math.min(w-sx,x1-x0+1+2*pad),sh=Math.min(h-sy,y1-y0+1+2*pad),scale=88/Math.max(sw,sh),dw=sw*scale,dh=sh*scale;c.drawImage(s,sx,sy,sw,sh,(96-dw)/2,(96-dh)/2,dw,dh)}else c.drawImage(s,0,0,96,96);
+ if(x1>=x0&&y1>=y0){const pad=Math.max(x1-x0+1,y1-y0+1)*.025,sx=Math.max(0,x0-pad),sy=Math.max(0,y0-pad),sw=Math.min(w-sx,x1-x0+1+2*pad),sh=Math.min(h-sy,y1-y0+1+2*pad),scale=94/Math.max(sw,sh),dw=sw*scale,dh=sh*scale;c.drawImage(s,sx,sy,sw,sh,(96-dw)/2,(96-dh)/2,dw,dh)}else c.drawImage(s,0,0,96,96);
  return out;
 }
 async function teamPhotoRosterIconFeature(ch){
- const key='roster-feature-v3-'+Number(ch.id);if(teamPhotoPortraitCache.has(key))return await teamPhotoPortraitCache.get(key);
+ const key='roster-masked-struct-v4-'+Number(ch.id);if(teamPhotoPortraitCache.has(key))return await teamPhotoPortraitCache.get(key);
  const src=characterIconPath(ch),sep=src.includes('?')?'&':'?';
- const promise=new Promise(resolve=>{const img=new Image();img.crossOrigin='anonymous';img.onload=()=>{try{resolve(teamPhotoBuildFeatureFromCanvas(teamPhotoNormalizeIconCanvas(img),true))}catch(e){resolve(null)}};img.onerror=()=>resolve(null);img.src=src+sep+'v=20270102'}).then(v=>{if(!v)teamPhotoPortraitCache.delete(key);return v});
+ const promise=new Promise(resolve=>{const img=new Image();img.crossOrigin='anonymous';img.onload=()=>{try{resolve(teamPhotoBuildFeatureFromCanvas(teamPhotoNormalizeIconCanvas(img)))}catch(e){resolve(null)}};img.onerror=()=>resolve(null);img.src=src+sep+'v=20270102'}).then(v=>{if(!v)teamPhotoPortraitCache.delete(key);return v});
  teamPhotoPortraitCache.set(key,promise);return await promise;
 }
-async function teamPhotoRosterIconHash(ch){const f=await teamPhotoRosterIconFeature(ch);return f?f.dHash:null}
+async function teamPhotoRosterIconHash(ch){const f=await teamPhotoRosterIconFeature(ch);return f?f.gray:null}
 function teamPhotoSlotFeatures(bitmap,slot){
  const out=[],c=document.createElement('canvas');c.width=96;c.height=96;const x=c.getContext('2d',{willReadFrequently:true});
- for(const scale of [.82,.94,1.04])for(const ox of [-.02,0,.02])for(const oy of [-.02,0,.02]){const size=slot.size*scale,sx=Math.max(0,Math.min(bitmap.width-size,slot.cx-size/2+slot.size*ox)),sy=Math.max(0,Math.min(bitmap.height-size,slot.cy-size/2+slot.size*oy));x.clearRect(0,0,96,96);x.drawImage(bitmap,sx,sy,size,size,0,0,96,96);out.push({feature:teamPhotoBuildFeatureFromCanvas(c,true),preview:scale===.94&&ox===0&&oy===0?c.toDataURL('image/jpeg',.72):null})}
+ for(const scale of [.90,1,1.10])for(const ox of [-.015,0,.015])for(const oy of [-.015,0,.015]){
+  const size=slot.size*scale,sx=Math.max(0,Math.min(bitmap.width-size,slot.cx-size/2+slot.size*ox)),sy=Math.max(0,Math.min(bitmap.height-size,slot.cy-size/2+slot.size*oy));
+  x.clearRect(0,0,96,96);x.drawImage(bitmap,sx,sy,size,size,0,0,96,96);
+  const feature=teamPhotoBuildFeatureFromCanvas(c),preview=scale===1&&ox===0&&oy===0?c.toDataURL('image/jpeg',.82):null;
+  if(preview){
+   const m=document.createElement('canvas');m.width=96;m.height=96;const mx=m.getContext('2d');mx.drawImage(c,0,0);
+   mx.fillStyle='rgba(0,0,0,.72)';for(let yy=0;yy<96;yy++)for(let xx=0;xx<96;xx++){const u=(xx+.5)/96,v=(yy+.5)/96,r=Math.hypot(u-.5,v-.5);if(!(r<.405&&!(u>.66&&v<.36)&&!(u<.35&&v>.65)))mx.fillRect(xx,yy,1,1)}
+   out.push({feature,preview,maskPreview: m.toDataURL('image/jpeg',.8)});
+  }else out.push({feature,preview:null,maskPreview:null});
+ }
  return out;
 }
 function teamPhotoCompareFeature(a,b){
- // Crop 위치가 1~2px 어긋나도 같은 초상화로 비교되도록 작은 평행 이동 중 최고 NCC를 사용한다.
- let best=-Infinity,l1=0;
- for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){
-  let dot=0,n=0;
-  for(let y=0;y<32;y++){const by=y+dy;if(by<0||by>=32)continue;
-   for(let x=0;x<32;x++){const bx=x+dx;if(bx<0||bx>=32)continue;dot+=a.gray[y*32+x]*b.gray[by*32+bx];n++}
+ const n=a.n||40,mask=a.mask;let bestGray=-1,bestEdge=-1;
+ for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+  let ga=0,gb=0,ea=0,eb=0,count=0;
+  for(let y=1;y<n-1;y++){const by=y+dy;if(by<1||by>=n-1)continue;
+   for(let x=1;x<n-1;x++){const bx=x+dx;if(bx<1||bx>=n-1)continue;const i=y*n+x,j=by*n+bx;if(!mask[i]||!b.mask[j])continue;ga+=a.gray[i];gb+=b.gray[j];ea+=a.edge[i];eb+=b.edge[j];count++}
   }
-  if(n&&dot/n>best)best=dot/n;
+  if(count<300)continue;ga/=count;gb/=count;ea/=count;eb/=count;
+  let cov=0,va=0,vb=0,ecov=0,eva=0,evb=0;
+  for(let y=1;y<n-1;y++){const by=y+dy;if(by<1||by>=n-1)continue;for(let x=1;x<n-1;x++){const bx=x+dx;if(bx<1||bx>=n-1)continue;const i=y*n+x,j=by*n+bx;if(!mask[i]||!b.mask[j])continue;const u=a.gray[i]-ga,v=b.gray[j]-gb,eu=a.edge[i]-ea,ev=b.edge[j]-eb;cov+=u*v;va+=u*u;vb+=v*v;ecov+=eu*ev;eva+=eu*eu;evb+=ev*ev}}
+  const cg=cov/Math.sqrt(Math.max(1e-9,va*vb)),ce=ecov/Math.sqrt(Math.max(1e-9,eva*evb));
+  if(cg>bestGray){bestGray=cg;bestEdge=ce}
  }
- for(let i=0;i<27;i++)l1+=Math.abs(a.hist[i]-b.hist[i]);
- const grayError=Math.max(0,Math.min(1,1-best));
- return grayError*.65+Math.min(1,l1*.5)*.27+teamPhotoDistanceHash(a.dHash,b.dHash)/192*.08;
+ if(bestGray<0)return 1;
+ return .72*(1-Math.max(-1,Math.min(1,bestGray)))/2+.28*(1-Math.max(-1,Math.min(1,bestEdge)))/2;
 }
 function renderTeamPhotoDebugOverlay(canvas,bitmap,slots,results){
  const ctx=canvas.getContext('2d',{willReadFrequently:true});canvas.width=bitmap.width;canvas.height=bitmap.height;ctx.drawImage(bitmap,0,0);
  const colors=['#ff5b45','#168bda','#19a36b','#b05bd6','#d28a19'];ctx.lineWidth=Math.max(2,bitmap.width/700);ctx.font='bold '+Math.max(12,bitmap.width/85)+'px sans-serif';
- slots.forEach((s,i)=>{const z=s.size/2,x=s.cx-z,y=s.cy-z;ctx.strokeStyle=colors[s.col%5];ctx.strokeRect(x,y,s.size,s.size);ctx.fillStyle=colors[s.col%5];ctx.fillRect(x,y,Math.max(28,bitmap.width*.035),Math.max(18,bitmap.width*.025));ctx.fillStyle='#fff';ctx.fillText(String(i+1),x+3,y+Math.max(14,bitmap.width*.019));ctx.lineWidth=Math.max(2,bitmap.width/420);ctx.strokeStyle='#ff9d28';ctx.beginPath();ctx.arc(s.cx+s.size*.29,s.cy-s.size*.29,s.size*.10,0,Math.PI*2);ctx.stroke();ctx.strokeStyle='#20a7d8';ctx.beginPath();ctx.arc(s.cx-s.size*.30,s.cy+s.size*.30,s.size*.09,0,Math.PI*2);ctx.stroke()});
- return canvas.toDataURL('image/jpeg',.82);
+ slots.forEach((s,i)=>{const z=s.size/2,x=s.cx-z,y=s.cy-z;ctx.strokeStyle=colors[s.col%5];ctx.strokeRect(x,y,s.size,s.size);ctx.fillStyle=colors[s.col%5];ctx.fillRect(x,y,Math.max(28,bitmap.width*.035),Math.max(18,bitmap.width*.025));ctx.fillStyle='#fff';ctx.fillText(String(i+1),x+3,y+Math.max(14,bitmap.width*.019))});
+ return canvas.toDataURL('image/jpeg',.84);
 }
 function teamPhotoRosterAssign(entries){
- const used=new Set(),MAX_SCORE=.46,MIN_MARGIN=.035;let assigned=0;
- while(assigned<entries.length){
+ // 의상 고유 id 기준으로만 중복을 차단한다. 동일 캐릭터의 다른 의상 허용 여부는 별도 정책으로 분리한다.
+ const ALLOW_MULTIPLE_OUTFITS_PER_CHARACTER=true,used=new Set(),MAX_SCORE=.34,MIN_MARGIN=.025;let assigned=0,rounds=0;
+ while(rounds++<entries.length){
   let choice=null;
-  for(const e of entries){if(e.character)continue;const a=e.scores.filter(s=>!used.has(Number(s.ch.id))),one=a[0],two=a[1],gap=two?two.score-one.score:1,confidence=one?gap-one.score*.25:-Infinity;e.available=a;
+  for(const e of entries){if(e.character)continue;const a=e.scores.filter(s=>!used.has(Number(s.ch.id))),one=a[0],two=a[1],gap=two?two.score-one.score:1,confidence=one?gap-one.score*.15:-Infinity;e.available=a;
    if(one&&one.score<=MAX_SCORE&&gap>=MIN_MARGIN&&(!choice||confidence>choice.confidence))choice={e,one,gap,confidence}}
-  if(!choice)break;choice.e.character=choice.one.ch;choice.e.assignedScore=choice.one.score;choice.e.assignedGap=choice.gap;choice.e.reason='자동 후보(검토 필요)';used.add(Number(choice.one.ch.id));assigned++;
+  if(!choice)break;
+  choice.e.character=choice.one.ch;choice.e.assignedScore=choice.one.score;choice.e.assignedGap=choice.gap;choice.e.reason='기준 통과 · 전역 1:1 배정';
+  used.add(Number(choice.one.ch.id));assigned++;
+  // 다음 라운드에서 모든 미확정 슬롯의 후보 목록을 used 기준으로 다시 계산한다.
  }
- for(const e of entries)if(!e.character){e.available=e.scores.filter(s=>!used.has(Number(s.ch.id)));const a=e.available[0],b=e.available[1];e.assignedScore=a?.score??null;e.assignedGap=b?b.score-a.score:0;e.reason=!a?'사용 가능한 후보 없음':a.score>MAX_SCORE?'유사도 기준 미달':'전역 후보 경합 · 재평가 후 보류'}
- return {assigned,maxScore:MAX_SCORE,minMargin:MIN_MARGIN};
+ for(const e of entries)if(!e.character){e.available=e.scores.filter(s=>!used.has(Number(s.ch.id)));const a=e.available[0],b=e.available[1];e.assignedScore=a?.score??null;e.assignedGap=b?b.score-a.score:0;e.reason=!a?'사용 가능한 후보 없음':a.score>MAX_SCORE?'유사도 기준 미달 · 확인 필요':'후보 경합 · 확인 필요'}
+ return {assigned,maxScore:MAX_SCORE,minMargin:MIN_MARGIN,rounds:Math.min(rounds,entries.length),duplicateKey:'costume-id',allowMultipleOutfitsPerCharacter:ALLOW_MULTIPLE_OUTFITS_PER_CHARACTER};
 }
 async function teamPhotoRecognizeRoster(bitmap){
  teamPhotoProgress(5,'편성 화면 영역 분석 중');const slots=teamPhotoFindGrid(bitmap),all=uniqueCharacterRoster(),released=all.filter(ch=>ch.krReleased!==false),pool=released.length>=15?released:all;
@@ -1532,11 +1563,17 @@ async function teamPhotoRecognizeRoster(bitmap){
  for(let i=0;i<pool.length;i+=16){const batch=pool.slice(i,i+16),loaded=await Promise.all(batch.map(async ch=>({ch,feature:await teamPhotoRosterIconFeature(ch)})));features.push(...loaded.filter(x=>x.feature));teamPhotoProgress(8+Math.round(37*Math.min(pool.length,i+batch.length)/pool.length),'캐릭터 초상화 특징 추출 '+Math.min(pool.length,i+batch.length)+'/'+pool.length)}
  if(features.length<15)throw new Error('비교 가능한 캐릭터 아이콘이 15개 미만입니다.');
  const entries=[];
- for(let i=0;i<slots.length;i++){const slot=slots[i],crops=teamPhotoSlotFeatures(bitmap,slot),preview=crops.find(x=>x.preview)?.preview||null,scores=features.map(x=>{let score=Infinity;for(const c of crops)score=Math.min(score,teamPhotoCompareFeature(c.feature,x.feature));return {ch:x.ch,score,distance:Math.round(score*192)}}).sort((a,b)=>a.score-b.score);entries.push({slot,scores,preview,character:null,reason:'미확정'});teamPhotoProgress(45+Math.round(45*(i+1)/slots.length),'초상화 '+(i+1)+'/15 비교 중')}
+ for(let i=0;i<slots.length;i++){
+  const slot=slots[i],crops=teamPhotoSlotFeatures(bitmap,slot),bestPreview=crops.find(x=>x.preview)||crops[4],scores=features.map(x=>{let score=Infinity;for(const c of crops)score=Math.min(score,teamPhotoCompareFeature(c.feature,x.feature));return {ch:x.ch,score,distance:Math.round(score*1000)/1000}}).sort((a,b)=>a.score-b.score);
+  const gap=scores[1]?scores[1].score-scores[0].score:1;
+  entries.push({slot,scores,preview:bestPreview?.preview||null,maskPreview:bestPreview?.maskPreview||null,character:null,reason:'미확정',topGap:gap});
+  teamPhotoProgress(45+Math.round(45*(i+1)/slots.length),'초상화 '+(i+1)+'/15 비교 중');
+ }
  const assignment=teamPhotoRosterAssign(entries),overlay=document.createElement('canvas'),overlayUrl=renderTeamPhotoDebugOverlay(overlay,bitmap,slots,entries);
- window.__teamPhotoLastDebug={grid:{success:true,slotCount:slots.length,columns:5,rowsPerColumn:3,method:'거리 제목 바 + 고정 슬롯 간격 + 랭크/각질 위치 검증',layout:window.__teamPhotoGridDebug||null},matching:{availableIcons:features.length,assigned:assignment.assigned,unresolved:entries.filter(e=>!e.character).length,maxScore:assignment.maxScore,minMargin:assignment.minMargin},slots,overlayUrl,entries:entries.map(e=>({index:e.slot.index,col:e.slot.col,row:e.slot.row,cx:e.slot.cx,cy:e.slot.cy,size:e.slot.size,previewUrl:e.preview,characterId:e.character?Number(e.character.id):null,reason:e.reason,top3:e.scores.slice(0,3).map(s=>({id:Number(s.ch.id),name:characterDisplay(s.ch),score:Number(s.score.toFixed(4))}))}))};
- teamPhotoProgress(98,'그리드 15칸 탐지 완료 · 캐릭터 대조 결과 정리 중');
- return entries.map(e=>{const ch=e.character||null,top=e.available?.[0]||e.scores[0],score=Number.isFinite(e.assignedScore)?e.assignedScore:top?.score,gap=Number.isFinite(e.assignedGap)?e.assignedGap:0;return {character:ch,characterId:ch?Number(ch.id):null,source:'다중 특징 비교 · NCC/색분포/dHash',imageNote:ch?'자동 후보 · 점수 '+score.toFixed(3)+' · 1·2위 격차 '+gap.toFixed(3)+' (검토 필요)':e.reason+' · 최고 점수 '+(Number.isFinite(score)?Math.round((1-score)*100):0)+'%',candidates:e.scores.slice(0,8).map(x=>x.ch),debugPreview:e.preview,debugTop3:e.scores.slice(0,3).map(x=>({name:characterDisplay(x.ch),score:x.score.toFixed(3)}))}});
+ const gridMetrics={success:slots.length===15,slotCount:slots.length,detectedSlotRate:slots.length/15,verifiedHitRate:null,columns:5,rowsPerColumn:3,method:'normalized-fixed-ui',sourceWidth:bitmap.width,sourceHeight:bitmap.height};
+ window.__teamPhotoLastDebug={grid:gridMetrics,matching:{availableIcons:features.length,assigned:assignment.assigned,unresolved:entries.filter(e=>!e.character).length,maxScore:assignment.maxScore,minMargin:assignment.minMargin,duplicateKey:assignment.duplicateKey,allowMultipleOutfitsPerCharacter:assignment.allowMultipleOutfitsPerCharacter,top1Accuracy:null,top3Accuracy:null,accuracyStatus:'정답셋 실제 채점 대기'},evaluation:{gridHitRate:null,top1Accuracy:null,top3Accuracy:null,holdCount:entries.filter(e=>!e.character).length,misidentificationCauses:null},slots,overlayUrl,entries:entries.map(e=>({index:e.slot.index,col:e.slot.col,row:e.slot.row,cx:e.slot.cx,cy:e.slot.cy,size:e.slot.size,previewUrl:e.preview,maskPreviewUrl:e.maskPreview,characterId:e.character?Number(e.character.id):null,status:e.character?'확정':'확인 필요',reason:e.reason,gap:Number((e.scores[1]?.score-e.scores[0]?.score||0).toFixed(4)),top3:e.scores.slice(0,3).map(s=>({id:Number(s.ch.id),name:characterDisplay(s.ch),outfit:characterOutfitLabel(s.ch),score:Number(s.score.toFixed(4))}))}))};
+ teamPhotoProgress(98,'15칸 탐지 완료 · 식별 결과 정리 중');
+ return entries.map(e=>{const ch=e.character||null,top=e.available?.[0]||e.scores[0],score=Number.isFinite(e.assignedScore)?e.assignedScore:top?.score,gap=Number.isFinite(e.assignedGap)?e.assignedGap:0;return {character:ch,characterId:ch?Number(ch.id):null,source:'마스크 적용 얼굴·헤어 구조 비교',imageNote:ch?'후보 확정 · 점수 '+score.toFixed(3)+' · 격차 '+gap.toFixed(3)+' (반드시 확인)':e.reason+' · 점수 '+(Number.isFinite(score)?score.toFixed(3):'—'),candidates:e.scores.slice(0,8).map(x=>x.ch),debugPreview:e.preview,debugMaskPreview:e.maskPreview,debugTop3:e.scores.slice(0,3).map(x=>({name:characterDisplay(x.ch),score:x.score.toFixed(3)}))}});
 }
 async function teamPhotoExtractFrame(canvas,worker){
  const res=await worker.recognize(canvas),rows=[],bitmap=canvas;

@@ -2509,10 +2509,17 @@ async function loadCharacterData(){
   [CHARACTER_DATA,RELATION_TYPES,RELATION_GROUPS]=loaded.slice(0,3);
   G1_RACES=loaded[3].races||[];
   CAREER_OBJECTIVES=loaded[4].characters||{};
-  UTOOLS_PAIR_OVERRIDES=new Map(Object.entries(loaded[5]?.pairScores||{}).map(([key,value])=>[key,Number(value)]));
-  UTOOLS_CHARACTER_GROUPS=new Map(Object.entries(loaded[5]?.characterGroups||{}).map(([id,groups])=>[Number(id),new Set(groups.map(Number))]));
-  UTOOLS_GROUP_WEIGHTS=new Map(Object.entries(loaded[5]?.groupWeights||{}).map(([id,value])=>[Number(id),Number(value)]));
-  if(UTOOLS_PAIR_OVERRIDES.size!==7381||UTOOLS_CHARACTER_GROUPS.size!==122)throw new Error('U-tools 상성 데이터가 완전하지 않습니다.');
+  const utools=loaded[5]||{};
+  const pairEntries=Object.entries(utools.pairScores||{});
+  const characterGroupEntries=Object.entries(utools.characterGroups||{});
+  const groupWeightEntries=Object.entries(utools.groupWeights||{});
+  const validPairEntries=pairEntries.length>0&&pairEntries.every(([key,value])=>/^\\d+:\\d+$/.test(key)&&Number.isFinite(Number(value)));
+  const validCharacterGroups=characterGroupEntries.length>0&&characterGroupEntries.every(([id,groups])=>/^\\d+$/.test(id)&&Array.isArray(groups)&&groups.length>0&&groups.every(groupId=>Number.isInteger(Number(groupId))&&Number(groupId)>0));
+  const validGroupWeights=groupWeightEntries.length>0&&groupWeightEntries.every(([id,value])=>/^\\d+$/.test(id)&&Number.isFinite(Number(value)));
+  if(!validPairEntries||!validCharacterGroups||!validGroupWeights)throw new Error('U-tools 상성 데이터 형식이 올바르지 않습니다.');
+  UTOOLS_PAIR_OVERRIDES=new Map(pairEntries.map(([key,value])=>[key,Number(value)]));
+  UTOOLS_CHARACTER_GROUPS=new Map(characterGroupEntries.map(([id,groups])=>[Number(id),new Set(groups.map(Number))]));
+  UTOOLS_GROUP_WEIGHTS=new Map(groupWeightEntries.map(([id,value])=>[Number(id),Number(value)]));
   RELATION_MEMBERS=new Map();RELATION_GROUPS.forEach(row=>{const key=Number(row.relation_type);if(!RELATION_MEMBERS.has(key))RELATION_MEMBERS.set(key,new Set());RELATION_MEMBERS.get(key).add(Number(row.chara_id))});
 
   const savedPedigree=get('pedigree',{});

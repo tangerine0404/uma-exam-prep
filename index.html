@@ -1463,7 +1463,7 @@ function teamPhotoFindGrid(bitmap){
  const columns=runs.map(a=>({cx:(a[0]+a[a.length-1])/2,left:a[0],right:a[a.length-1]}));
  // 팀 편성 UI는 열마다 3개 초상화가 동일한 세로 간격으로 배치된다.
  // 슬롯 중심은 제목 바를 기준으로 계산하고, 랭크 배지/각질 아이콘은 위치 검증용으로만 측정한다.
- const firstOffset=W*.125,rowPitch=W*.18,size=Math.min(W*.155,H*.12);
+ const firstOffset=H*.064,rowPitch=H*.098,size=Math.min(W*.155,H*.12);
  const colorRatio=(cx,cy,rx,ry)=>{
   let total=0,color=0;const x0=Math.max(0,Math.floor(cx-rx)),x1=Math.min(W,Math.ceil(cx+rx)),y0=Math.max(0,Math.floor(cy-ry)),y1=Math.min(H,Math.ceil(cy+ry));
   for(let y=y0;y<y1;y+=2)for(let x=x0;x<x1;x+=2){const p=(y*W+x)*4,r=data[p],g=data[p+1],b=data[p+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b);total++;if(mx-mn>42&&mx>85)color++}
@@ -1513,8 +1513,18 @@ function teamPhotoSlotFeatures(bitmap,slot){
  return out;
 }
 function teamPhotoCompareFeature(a,b){
- let dot=0,l1=0;for(let i=0;i<1024;i++)dot+=a.gray[i]*b.gray[i];for(let i=0;i<27;i++)l1+=Math.abs(a.hist[i]-b.hist[i]);
- return Math.max(0,Math.min(1,1-dot/1024))*.5+Math.min(1,l1*.5)*.3+teamPhotoDistanceHash(a.dHash,b.dHash)/192*.2;
+ // Crop 위치가 1~2px 어긋나도 같은 초상화로 비교되도록 작은 평행 이동 중 최고 NCC를 사용한다.
+ let best=-Infinity,l1=0;
+ for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){
+  let dot=0,n=0;
+  for(let y=0;y<32;y++){const by=y+dy;if(by<0||by>=32)continue;
+   for(let x=0;x<32;x++){const bx=x+dx;if(bx<0||bx>=32)continue;dot+=a.gray[y*32+x]*b.gray[by*32+bx];n++}
+  }
+  if(n&&dot/n>best)best=dot/n;
+ }
+ for(let i=0;i<27;i++)l1+=Math.abs(a.hist[i]-b.hist[i]);
+ const grayError=Math.max(0,Math.min(1,1-best));
+ return grayError*.65+Math.min(1,l1*.5)*.27+teamPhotoDistanceHash(a.dHash,b.dHash)/192*.08;
 }
 function renderTeamPhotoDebugOverlay(canvas,bitmap,slots,results){
  const ctx=canvas.getContext('2d',{willReadFrequently:true});canvas.width=bitmap.width;canvas.height=bitmap.height;ctx.drawImage(bitmap,0,0);

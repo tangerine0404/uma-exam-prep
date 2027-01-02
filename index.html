@@ -1465,10 +1465,11 @@ function teamPhotoFindGrid(bitmap){
   candidates.push({y,rs,score:widthMean-regularity*.8-widthVar*.25});
  }
  if(!candidates.length)throw new Error('초록색 거리 헤더 5개를 찾지 못했습니다. 전체 편성 화면인지 확인해 주세요.');
- candidates.sort((a,b)=>b.score-a.score);const headerY=candidates[0].y,chosenRuns=candidates[0].rs;
+ candidates.sort((a,b)=>b.score-a.score);const topScore=candidates[0].score,bandCandidates=candidates.filter(c=>c.score>=topScore*.995);bandCandidates.sort((a,b)=>a.y-b.y);const headerPick=bandCandidates[Math.floor(bandCandidates.length/2)],headerY=headerPick.y,chosenRuns=headerPick.rs;
  const runs=chosenRuns.map(r=>r); const cols=runs.map((a)=>({x0:Math.max(0,a[0]-step*2),x1:Math.min(W,a[a.length-1]+step*3),cx:(a[0]+a[a.length-1])/2}));
  // 3) 제목 띠의 실제 폭을 UI 스케일 기준으로 삼아 3행을 배치한다.
  // 기기 해상도/캡처 비율이 달라도 초록색 헤더 폭과 열 중심은 같은 게임 UI 단위로 함께 확대·축소된다.
+ const slots=[],diagnostics=[];
  const headerWidths=cols.map(c=>c.x1-c.x0),uiUnit=headerWidths.reduce((v,x)=>v+x,0)/headerWidths.length;
  if(!Number.isFinite(uiUnit)||uiUnit<W*.07)throw new Error('거리 헤더 크기가 비정상적이라 초상화 위치를 계산할 수 없습니다.');
  const rowOffsets=[.64,1.86,3.10],portraitSize=uiUnit*.78;

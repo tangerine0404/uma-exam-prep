@@ -654,14 +654,17 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
 #teamCharacterPickerModal .team-runner-card small{display:block;margin-top:4px;color:#668493;font-size:11px;overflow-wrap:anywhere}
 #teamCharacterPickerModal .team-runner-card .runner-no{display:grid;flex:none;place-items:center;width:42px;height:42px;border-radius:50%;background:#f8e7a9;color:#76591f;font-weight:900;font-size:18px}
 @media(max-width:768px){
- #teamCharacterPickerModal .team-picker-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:max-content;gap:8px}
- #teamCharacterPickerModal .team-picker-card{min-height:158px;padding:7px 5px}
- #teamCharacterPickerModal .team-picker-image-frame{flex-basis:82px;height:82px}
- #teamCharacterPickerModal img.team-picker-art{max-height:82px}
-}
-@media(max-width:420px){
- #teamCharacterPickerModal .team-picker-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
- #teamCharacterPickerModal .team-picker-card{min-height:154px}
+ #teamCharacterPickerModal .team-picker-grid{
+  grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:max-content;
+  grid-auto-flow:row;align-items:stretch;gap:6px
+ }
+ #teamCharacterPickerModal .team-picker-card{
+  min-width:0;min-height:148px;height:100%;padding:6px 3px;gap:3px
+ }
+ #teamCharacterPickerModal .team-picker-image-frame{flex:0 0 72px;height:72px}
+ #teamCharacterPickerModal img.team-picker-art{max-height:72px}
+ #teamCharacterPickerModal .team-picker-card strong{font-size:10px;line-height:1.25}
+ #teamCharacterPickerModal .team-picker-card small{font-size:8px;line-height:1.2}
 }
 @media(max-width:560px){
  #teamWinPanel .team-distance-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
@@ -749,7 +752,7 @@ img.character-art{
 .owned-character-card img.character-art,.fc-picker-card img.character-art{max-height:88px;margin:0 auto 5px}
 .blueprint-root-portrait img{max-height:86px;margin:2px auto 5px}
 #teamWinPanel .team-avatar-frame{width:100%;height:100%}
-#teamCharacterPickerModal .team-picker-image-frame{width:100%;height:88px}
+/* The picker image-frame dimensions are defined with the modal rules above. */
 </style>
 <style>
  .fc-character-picker-item.selected{border:2px solid #1d9bf0;background:#eff8ff;padding:6px}

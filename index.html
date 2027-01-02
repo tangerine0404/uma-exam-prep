@@ -1340,8 +1340,8 @@ async function teamPhotoExtractFrame(canvas,worker){
  if(unique.length!==3||new Set(unique.map(x=>x.rank)).size!==3)return null;
  return unique.sort((a,b)=>a.rank-b.rank);
 }
-async function teamPhotoReadVideo(file){
- const distanceIndex=Number($('teamPhotoDistance')?.value);
+async function teamPhotoReadVideo(file,lockedDistanceIndex=null){
+ const distanceIndex=lockedDistanceIndex===null?Number($('teamPhotoDistance')?.value):Number(lockedDistanceIndex);
  if(!Number.isInteger(distanceIndex)||distanceIndex<0||distanceIndex>4){teamPhotoStatus('먼저 경기 거리를 선택해 주세요.');return}
  teamPhotoDraft=null;$('teamPhotoReview').hidden=true;teamPhotoProgress(1,'영상 불러오는 중');teamPhotoStatus('영상의 경기 결과 화면을 검색하고 있습니다.');
  const video=document.createElement('video');video.muted=true;video.playsInline=true;video.preload='metadata';
@@ -1368,7 +1368,10 @@ async function teamPhotoReadVideo(file){
  finally{URL.revokeObjectURL(url);video.remove()}
 }
 async function teamPhotoRead(file){
- if(!file)return;teamPhotoDraft=null;$('teamPhotoReview').hidden=true;const mode=$('teamPhotoMode')?.value||'result';teamPhotoProgress(2,'사진 준비 중');
+ if(!file)return;teamPhotoDraft=null;$('teamPhotoReview').hidden=true;const mode=$('teamPhotoMode')?.value||'result';
+ const selectedDistanceIndex=Number($('teamPhotoDistance')?.value);
+ if(mode==='result'&&(!Number.isInteger(selectedDistanceIndex)||selectedDistanceIndex<0||selectedDistanceIndex>4)){teamPhotoStatus('먼저 경기 거리를 선택해 주세요.');return}
+ teamPhotoProgress(2,'사진 준비 중');
  teamPhotoStatus(mode==='roster'?'초상화 영역과 저장된 캐릭터 이미지를 대조합니다.':'사진의 글자를 읽고 있습니다.');
  try{
   if(mode==='roster'){
@@ -1379,8 +1382,7 @@ async function teamPhotoRead(file){
    return;
   }
   const worker=await teamPhotoWorker(),res=await worker.recognize(file);
-  const distanceIndex=Number($('teamPhotoDistance')?.value);
-  if(!Number.isInteger(distanceIndex)||distanceIndex<0||distanceIndex>4){teamPhotoStatus('먼저 경기 거리를 선택해 주세요.');return}
+  const distanceIndex=selectedDistanceIndex;
   const bitmap=await createImageBitmap(file),rows=[];
   for(const line of teamPhotoOcrLines(res.data)){
    const rank=teamPhotoRank(line.text);if(!rank)continue;
@@ -1402,18 +1404,19 @@ $('teamPhotoMode')?.addEventListener('change',teamPhotoModeUI);teamPhotoModeUI()
 $('teamResultPhotoButton')?.addEventListener('click',()=>{ $('teamPhotoMode').value='result';teamPhotoModeUI();$('teamResultPhoto').click() });
 $('teamRosterPhotoButton')?.addEventListener('click',()=>{ $('teamPhotoMode').value='roster';teamPhotoModeUI();$('teamResultPhoto').click() });
 $('teamResultPhoto')?.addEventListener('change',e=>teamPhotoRead(e.target.files?.[0]));
-let teamScreenStream=null,teamScreenRecorder=null,teamScreenChunks=[];
+let teamScreenStream=null,teamScreenRecorder=null,teamScreenChunks=[],teamScreenDistanceIndex=null;
 $('teamScreenStart')?.addEventListener('click',async()=>{
  try{
   const distance=Number($('teamPhotoDistance')?.value);if(!Number.isInteger(distance)||distance<0||distance>4){teamPhotoStatus('먼저 경기 거리를 선택해 주세요.');return}
   if(!navigator.mediaDevices?.getDisplayMedia||!window.MediaRecorder){teamPhotoStatus('이 브라우저는 화면 녹화를 지원하지 않습니다. Chrome 또는 Edge PC 브라우저를 사용해 주세요.');return}
+  teamScreenDistanceIndex=distance;$('teamPhotoDistance').disabled=true;
   teamScreenStream=await navigator.mediaDevices.getDisplayMedia({video:true,audio:false});
   teamScreenChunks=[];teamScreenRecorder=new MediaRecorder(teamScreenStream);
   teamScreenRecorder.ondataavailable=e=>{if(e.data?.size)teamScreenChunks.push(e.data)};
-  teamScreenRecorder.onstop=async()=>{teamScreenStream?.getTracks().forEach(t=>t.stop());teamScreenStream=null;$('teamScreenStart').hidden=false;$('teamScreenStop').hidden=true;const blob=new Blob(teamScreenChunks,{type:teamScreenRecorder.mimeType||'video/webm'});teamScreenChunks=[];if(blob.size)await teamPhotoReadVideo(new File([blob],'team-stadium-capture.webm',{type:blob.type}))};
+  teamScreenRecorder.onstop=async()=>{teamScreenStream?.getTracks().forEach(t=>t.stop());teamScreenStream=null;$('teamScreenStart').hidden=false;$('teamScreenStop').hidden=true;$('teamPhotoDistance').disabled=false;const lockedDistance=teamScreenDistanceIndex;teamScreenDistanceIndex=null;const blob=new Blob(teamScreenChunks,{type:teamScreenRecorder.mimeType||'video/webm'});teamScreenChunks=[];if(blob.size)await teamPhotoReadVideo(new File([blob],'team-stadium-capture.webm',{type:blob.type}),lockedDistance)};
   teamScreenRecorder.start(1000);$('teamScreenStart').hidden=true;$('teamScreenStop').hidden=false;teamPhotoStatus('PC 화면 녹화 중입니다. 경기 결과 화면이 지나간 뒤 녹화 종료를 눌러 주세요.');
   teamScreenStream.getVideoTracks()[0].addEventListener('ended',()=>{if(teamScreenRecorder?.state==='recording')teamScreenRecorder.stop()},{once:true});
- }catch(e){teamScreenStream?.getTracks().forEach(t=>t.stop());teamScreenStream=null;teamPhotoStatus(e.message||'화면 공유를 시작하지 못했습니다.')}
+ }catch(e){teamScreenStream?.getTracks().forEach(t=>t.stop());teamScreenStream=null;teamScreenDistanceIndex=null;$('teamPhotoDistance').disabled=false;teamPhotoStatus(e.message||'화면 공유를 시작하지 못했습니다.')}
 });
 $('teamScreenStop')?.addEventListener('click',()=>{if(teamScreenRecorder?.state==='recording')teamScreenRecorder.stop()});
 $('teamBatchVideo')?.addEventListener('change',e=>{const f=e.target.files?.[0];if(f)teamPhotoReadVideo(f);e.target.value=''});

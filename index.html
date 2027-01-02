@@ -1468,43 +1468,21 @@ function teamPhotoFindGrid(bitmap){
  if(!candidates.length)throw new Error('초록색 거리 헤더 5개를 찾지 못했습니다. 전체 편성 화면인지 확인해 주세요.');
  candidates.sort((a,b)=>b.score-a.score);const headerY=candidates[0].y,chosenRuns=candidates[0].rs;
  const runs=chosenRuns.map(r=>r); const cols=runs.map((a)=>({x0:Math.max(0,a[0]-step*2),x1:Math.min(W,a[a.length-1]+step*3),cx:(a[0]+a[a.length-1])/2}));
- // 3) 각 열에서 초상화의 금색 링 상·하단을 찾아 세 행의 중심을 계산한다.
- const slots=[],diagnostics=[];
+ // 3) 제목 띠의 실제 폭을 UI 스케일 기준으로 삼아 3행을 배치한다.
+ // 기기 해상도/캡처 비율이 달라도 초록색 헤더 폭과 열 중심은 같은 게임 UI 단위로 함께 확대·축소된다.
+ const headerWidths=cols.map(c=>c.x1-c.x0),uiUnit=headerWidths.reduce((v,x)=>v+x,0)/headerWidths.length;
+ if(!Number.isFinite(uiUnit)||uiUnit<W*.07)throw new Error('거리 헤더 크기가 비정상적이라 초상화 위치를 계산할 수 없습니다.');
+ const rowOffsets=[.64,1.86,3.10],portraitSize=uiUnit*.78;
  for(let col=0;col<5;col++){
-  const c=cols[col],profile=new Float32Array(H),sx=Math.max(0,Math.floor(c.x0-W*.018)),ex=Math.min(W,Math.ceil(c.x1+W*.018));
-  for(let y=Math.floor(headerY+H*.018);y<Math.floor(H*.78);y++){let n=0;for(let x=sx;x<ex;x+=step)if(gold(x,y))n++;profile[y]=n}
-  const prof=new Float32Array(H);for(let y=3;y<H-3;y++)prof[y]=smooth(profile,y,2);
-  const peaks=[];for(let y=Math.floor(headerY+H*.02);y<Math.floor(H*.78);y++){
-   if(prof[y]>=prof[y-1]&&prof[y]>prof[y+1]&&prof[y]>=Math.max(1.5,(ex-sx)/step*.012))peaks.push({y,v:prof[y]});
+  const c=cols[col],centers=rowOffsets.map(offset=>headerY+uiUnit*offset);
+  for(let row=0;row<3;row++){
+   const cy=centers[row],size=portraitSize;
+   if(cy-size/2<headerY||cy+size/2>H*.96)throw new Error('초상화 '+(col*3+row+1)+'번 위치가 화면 범위를 벗어났습니다.');
+   slots.push({index:col*3+row,col,row,cx:c.cx,cy,size,layoutMethod:'green-header-ui-scale'});
   }
-  // nearby maxima are merged; retain spatially distinct ring edges.
-  peaks.sort((a,b)=>b.v-a.v);const kept=[];
-  for(const p of peaks){if(!kept.some(q=>Math.abs(q.y-p.y)<H*.012))kept.push(p)}
-  kept.sort((a,b)=>a.y-b.y);
-  const pairs=[];
-  for(let i=0;i<kept.length;i++)for(let j=i+1;j<kept.length;j++){
-   const span=kept[j].y-kept[i].y;if(span<H*.025)continue;if(span>H*.105)break;
-   pairs.push({top:kept[i],bottom:kept[j],cy:(kept[i].y+kept[j].y)/2,span,score:kept[i].v+kept[j].v});
-  }
-  let chosen=null;
-  // Select three non-overlapping pairs with regular row spacing; do not assume a fixed screen ratio.
-  for(let a=0;a<pairs.length;a++)for(let b=a+1;b<pairs.length;b++)for(let d=b+1;d<pairs.length;d++){
-   const ps=[pairs[a],pairs[b],pairs[d]].sort((u,v)=>u.cy-v.cy);
-   const ids=ps.flatMap(p=>[p.top.y,p.bottom.y]);if(new Set(ids).size!==6)continue;
-   const d1=ps[1].cy-ps[0].cy,d2=ps[2].cy-ps[1].cy;
-   if(d1<H*.055||d2<H*.055||d1>H*.16||d2>H*.16)continue;
-   const spanMean=ps.reduce((v,p)=>v+p.span,0)/3,spanVar=ps.reduce((v,p)=>v+Math.abs(p.span-spanMean),0);
-   const score=ps.reduce((v,p)=>v+p.score,0)-spanVar*.18-Math.abs(d1-d2)*.08;
-   if(!chosen||score>chosen.score)chosen={ps,score};
-  }
-  if(!chosen){
-   diagnostics.push({col,headerY,peaks:kept.map(p=>({y:p.y,v:p.v})),bounds:[sx,ex]});
-   throw new Error(['단거리','마일','중거리','장거리','더트'][col]+' 열의 초상화 링 3개를 안정적으로 찾지 못했습니다. 오인식 방지를 위해 중단했습니다.');
-  }
-  const centers=chosen.ps.map(p=>p.cy),sizes=chosen.ps.map(p=>Math.max(W*.105,Math.min(W*.17,p.span*1.75)));
-  for(let row=0;row<3;row++)slots.push({index:col*3+row,col,row,cx:c.cx,cy:centers[row],size:sizes[row],layoutMethod:'green-header+gold-ring'});
-  diagnostics.push({col,headerY,headerBounds:[c.x0,c.x1],centers,ringSpans:chosen.ps.map(p=>p.span),peaks:kept.map(p=>p.y)});
+  diagnostics.push({col,headerY,headerBounds:[c.x0,c.x1],headerWidth:uiUnit,rowCenters:centers,rowOffsets});
  }
+ window.__teamPhotoGridDebug={method:'green-header-ui-scale',width:W,height:H,headerY,uiUnit,rowOffsets,columns:cols,diagnostics,slots:slots.map(s=>({index:s.index+1,col:s.col,row:s.row,cx:s.cx,cy:s.cy,size:s.size}))};
  if(slots.length!==15)throw new Error('15개 초상화 위치를 모두 찾지 못했습니다.');
  window.__teamPhotoGridDebug={method:'green-header+gold-ring',width:W,height:H,headerY,columns:cols,diagnostics,slots:slots.map(s=>({index:s.index+1,col:s.col,row:s.row,cx:s.cx,cy:s.cy,size:s.size}))};
  return slots;

@@ -1451,8 +1451,7 @@ function teamPhotoFindGrid(bitmap){
  const ctx=cv.getContext('2d',{willReadFrequently:true});ctx.drawImage(bitmap,0,0);
  const data=ctx.getImageData(0,0,W,H).data,at=(x,y)=>{const p=(y*W+x)*4;return [data[p],data[p+1],data[p+2]]};
  const green=(x,y)=>{const [r,g,b]=at(x,y);return g>92&&g>r*1.12&&g>b*1.08&&g-r>24};
- const gold=(x,y)=>{const [r,g,b]=at(x,y);return r>135&&g>82&&r>g*1.12&&g>b*1.12&&r-b>55};
- const step=Math.max(1,Math.floor(W/900)),y0=Math.floor(H*.18),y1=Math.floor(H*.62),row=new Float32Array(H);
+ const step=Math.max(1,Math.floor(W/900));
  // 1) 이미지 전체에서 5개의 초록색 거리 헤더가 같은 높이에 놓인 행을 찾는다.
  const candidates=[];
  for(let y=Math.floor(H*.04);y<Math.floor(H*.92);y+=Math.max(1,step)){
@@ -1484,7 +1483,6 @@ function teamPhotoFindGrid(bitmap){
  }
  window.__teamPhotoGridDebug={method:'green-header-ui-scale',width:W,height:H,headerY,uiUnit,rowOffsets,columns:cols,diagnostics,slots:slots.map(s=>({index:s.index+1,col:s.col,row:s.row,cx:s.cx,cy:s.cy,size:s.size}))};
  if(slots.length!==15)throw new Error('15개 초상화 위치를 모두 찾지 못했습니다.');
- window.__teamPhotoGridDebug={method:'green-header+gold-ring',width:W,height:H,headerY,columns:cols,diagnostics,slots:slots.map(s=>({index:s.index+1,col:s.col,row:s.row,cx:s.cx,cy:s.cy,size:s.size}))};
  return slots;
 }
 function teamPhotoBuildFeatureFromCanvas(canvas){
